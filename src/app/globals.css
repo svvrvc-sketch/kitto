@@ -237,3 +237,12 @@ html.is-telegram-webapp header {
   animation: qrScanLaser 2.2s ease-in-out infinite;
 }
 
+
+/* Standard web typography: consistent across all routes. */
+body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.55; font-weight: 400; letter-spacing: normal; }
+.font-sans, .font-serif { font-family: Arial, Helvetica, sans-serif; }
+h1, h2, h3, h4 { letter-spacing: normal !important; font-weight: 600 !important; }
+button, input, select, textarea { font-family: inherit; letter-spacing: normal; }
+footer { font-size: 15px !important; line-height: 1.6; }
+footer h4 { font-size: 16px !important; }
+footer p, footer li { font-size: 15px !important; font-weight: 400; }
