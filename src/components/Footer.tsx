@@ -7,7 +7,7 @@ import { ShieldCheck, Heart, Send, BookOpen, Compass, HelpCircle, FileText } fro
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="w-full bg-[#EAF1EB] dark:bg-[#14211C] border-t border-stone-200/80 dark:border-stone-800 pt-10 pb-24 sm:py-14 text-sm text-stone-600 dark:text-stone-400 font-sans transition-colors">
+    <footer className="w-full bg-[#EAF1EB] dark:bg-[#14211C] border-t border-stone-200/80 dark:border-stone-800 pt-10 pb-24 sm:py-14 text-sm text-stone-600 dark:text-stone-300 font-sans transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Mobile View: Ultra-Compact & Minimalist (No endless scrolling) */}
         <div className="md:hidden space-y-5">
@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
             <Link href="/" className="inline-block">
               <Logo showTagline={false} size={24} />
             </Link>
-            <div className="inline-flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
+            <div className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
               <span className="w-2 h-2 rounded-full bg-emerald-500 " />
               <span>100% Bepul almashuv</span>
             </div>
@@ -24,10 +24,10 @@ export const Footer: React.FC = () => {
           {/* Compact 2-Column Links Grid */}
           <div className="grid grid-cols-2 gap-4 text-xs font-medium py-2 border-y border-stone-200/70 dark:border-stone-800">
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-900 dark:text-stone-100">
+              <span className="text-sm font-medium text-stone-900 dark:text-stone-100">
                 Platforma
               </span>
-              <ul className="space-y-1.5 text-stone-600 dark:text-stone-400">
+              <ul className="space-y-1.5 text-stone-600 dark:text-stone-300">
                 <li>
                   <Link href="/catalog" className="hover:text-emerald-600 transition-colors">
                     Kitoblar katalogi
@@ -47,10 +47,10 @@ export const Footer: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-900 dark:text-stone-100">
+              <span className="text-sm font-medium text-stone-900 dark:text-stone-100">
                 Yo&#39;riqnoma
               </span>
-              <ul className="space-y-1.5 text-stone-600 dark:text-stone-400">
+              <ul className="space-y-1.5 text-stone-600 dark:text-stone-300">
                 <li>
                   <Link href="/how-it-works" className="hover:text-emerald-600 transition-colors">
                     Qanday ishlaydi?
@@ -72,14 +72,14 @@ export const Footer: React.FC = () => {
 
           {/* Mobile Bottom Actions */}
           <div className="flex items-center justify-between gap-3 pt-1">
-            <span className="text-[11px] text-stone-500">
+            <span className="text-xs text-stone-500">
               &copy; {new Date().getFullYear()} Kitto.uz
             </span>
             <a
               href="https://t.me/kitto_admin"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-[#174D3B] hover:bg-[#21664E] text-white font-bold text-[11px] shadow-2xs transition-all active:scale-95 shrink-0"
+              className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-[#174D3B] hover:bg-[#21664E] text-white font-medium text-xs shadow-2xs transition-all active:scale-95 shrink-0"
             >
               <Send className="w-3 h-3" />
               <span>Telegram yordam</span>
@@ -88,7 +88,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Desktop View: Full 4-Column Layout */}
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
+        <div className="hidden md:grid md:grid-cols-2 xl:grid-cols-4 gap-10 mb-10">
           {/* 1. Brand & Info */}
           <div className="md:col-span-1 space-y-3">
             <Link href="/" className="inline-block">
@@ -97,7 +97,7 @@ export const Footer: React.FC = () => {
             <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed pt-1">
               O‘zbekiston bo‘ylab kitobxonlar o‘rtasida o‘zaro ishonch asosidagi kitob almashish va mutolaa platformasi.
             </p>
-            <div className="flex items-center gap-2 text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
+            <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Respublika bo‘ylab 100% bepul faoliyat</span>
             </div>
@@ -105,7 +105,7 @@ export const Footer: React.FC = () => {
 
           {/* 2. Platforma Sahifalari */}
           <div>
-            <h4 className="font-bold tracking-tight text-sm text-stone-900 dark:text-stone-100 mb-3.5">
+            <h4 className="font-medium tracking-normal text-sm text-stone-900 dark:text-stone-100 mb-3.5">
               Platforma
             </h4>
             <ul className="space-y-2.5">
@@ -134,7 +134,7 @@ export const Footer: React.FC = () => {
 
           {/* 3. Qo'llanma & Qoidalar */}
           <div>
-            <h4 className="font-bold tracking-tight text-sm text-stone-900 dark:text-stone-100 mb-3.5">
+            <h4 className="font-medium tracking-normal text-sm text-stone-900 dark:text-stone-100 mb-3.5">
               Yo‘riqnoma & Yordam
             </h4>
             <ul className="space-y-2.5">
@@ -163,7 +163,7 @@ export const Footer: React.FC = () => {
 
           {/* 4. Bog'lanish & Telegram */}
           <div>
-            <h4 className="font-bold tracking-tight text-sm text-stone-900 dark:text-stone-100 mb-3.5">
+            <h4 className="font-medium tracking-normal text-sm text-stone-900 dark:text-stone-100 mb-3.5">
               Hamjamiyat & Aloqa
             </h4>
             <p className="text-sm text-stone-600 dark:text-stone-300 mb-3 leading-relaxed">
@@ -173,7 +173,7 @@ export const Footer: React.FC = () => {
               href="https://t.me/kitto_admin"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 py-2 px-3.5 rounded-xl bg-[#174D3B] hover:bg-[#21664E] text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
+              className="inline-flex items-center gap-2 py-2 px-3.5 rounded-xl bg-[#174D3B] hover:bg-[#21664E] text-white font-medium text-xs shadow-2xs transition-all active:scale-95"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Telegramda bog‘lanish</span>
@@ -182,7 +182,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Desktop Bottom bar */}
-        <div className="hidden md:flex pt-6 border-t border-stone-200/60 dark:border-stone-800 items-center justify-between gap-3 text-[11px] text-stone-500">
+        <div className="hidden md:flex pt-6 border-t border-stone-200/60 dark:border-stone-800 items-center justify-between gap-3 text-xs text-stone-500">
           <div>
             &copy; {new Date().getFullYear()} Kitto.uz — Barcha huquqlar himoyalangan.
           </div>
