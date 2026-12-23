@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Inter } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -14,6 +14,8 @@ const sansFont = Inter({
   variable: "--font-sans",
   display: "swap",
 });
+
+const headingFont = Manrope({ subsets: ["latin"], variable: "--font-heading", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kitto.uz'),
@@ -65,7 +67,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="uz" className={`dark ${sansFont.variable}`} suppressHydrationWarning>
+    <html lang="uz" className={`dark ${sansFont.variable} ${headingFont.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
