@@ -194,23 +194,23 @@ export const BookCard: React.FC<BookCardProps> = ({
   return (
     <article
       onClick={() => onClick(book)}
-      className={`group relative flex flex-col bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-book hover:shadow-book-hover card-hover-lift cursor-pointer ${
+      className={`group relative flex flex-col bg-white dark:bg-[#14211C] rounded-[22px] overflow-hidden border border-stone-200/90 dark:border-[#294137] hover:border-emerald-500/50 shadow-sm hover:shadow-lg card-hover-lift cursor-pointer ${
         isInactive ? 'opacity-85' : ''
       }`}
     >
       {/* Cover Image Container */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100 dark:bg-zinc-950 book-spine-effect before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1.5 before:bg-gradient-to-r before:from-black/25 before:to-transparent before:z-10 before:pointer-events-none">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#E8EDE5] dark:bg-[#20352B] p-5 sm:p-6">
         {isRealPhoto && !imageError ? (
           <img
             src={book.coverUrl}
             alt={book.title}
             onError={() => setImageError(true)}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-contain drop-shadow-xl transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             loading="lazy"
           />
         ) : (
           /* Editorial Typographic Book Cover (Legacy fallback — never stock coffee photos) */
-          <div className="flex h-full w-full flex-col justify-between bg-stone-100 dark:bg-zinc-850 dark:bg-zinc-900 p-4 border-l-2 border-stone-300 dark:border-zinc-700 select-none">
+          <div className="flex h-full w-full flex-col justify-between bg-[#DDE8D5] dark:bg-[#294137] p-4 border-l-4 border-[#91AD80] rounded-r-lg shadow-lg select-none">
             <div className="flex items-center justify-between opacity-60">
               <span className="text-[10px] uppercase font-bold tracking-widest text-stone-700 dark:text-stone-300">
                 Kitto
@@ -297,8 +297,8 @@ export const BookCard: React.FC<BookCardProps> = ({
       </div>
 
       {/* Book Metadata */}
-      <div className="flex flex-col flex-1 p-3.5">
-        <h3 className="font-sans font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 line-clamp-1 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors tracking-tight leading-snug">
+      <div className="flex flex-col flex-1 p-4">
+        <h3 className="font-sans font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 line-clamp-2 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors tracking-tight leading-snug">
           {book.title || 'Nomsiz kitob'}
         </h3>
         <p className="text-xs text-stone-500 dark:text-zinc-400 line-clamp-1 mt-0.5">
@@ -356,7 +356,7 @@ export const BookCard: React.FC<BookCardProps> = ({
                   e.stopPropagation();
                   onClick(book);
                 }}
-                className="py-1 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all active:scale-95 shrink-0"
+                className="py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all active:scale-95 shrink-0"
                 title="Kitobni qabul qilish"
               >
                 <Gift className="w-3 h-3 text-white" />
@@ -370,7 +370,7 @@ export const BookCard: React.FC<BookCardProps> = ({
                   e.stopPropagation();
                   onClick(book);
                 }}
-                className="py-1 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all shrink-0"
+                className="py-2 px-3 rounded-lg bg-[#174D3B] hover:bg-[#21664E] active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all shrink-0"
                 title="Vaqtincha mutolaa"
               >
                 <Clock className="w-3 h-3 text-white" />
@@ -384,7 +384,7 @@ export const BookCard: React.FC<BookCardProps> = ({
                   e.stopPropagation();
                   onOpenSwapModal(book);
                 }}
-                className="py-1 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all shrink-0"
+                className="py-2 px-3 rounded-lg bg-[#174D3B] hover:bg-[#21664E] active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all shrink-0"
                 title="Almashish taklifini yuborish"
               >
                 <ArrowLeftRight className="w-3 h-3 text-white" />
