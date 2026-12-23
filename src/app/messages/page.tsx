@@ -238,9 +238,9 @@ function MessagesContent() {
   // If not authenticated
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#FAF9F5] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
-          <div className="w-16 h-16 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto mb-4 border border-amber-500/20">
+      <div className="min-h-screen bg-[#F4F7F3] dark:bg-[#0D1712] flex flex-col justify-center items-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-[#14211C] border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
+          <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
             <MessageSquare className="w-8 h-8 stroke-[1.8]" />
           </div>
           <h1 className="font-sans text-2xl font-extrabold text-stone-900 dark:text-stone-100 mb-2">
@@ -252,7 +252,7 @@ function MessagesContent() {
 
           <button
             onClick={() => loginWithGoogle().catch(() => openAuthModal())}
-            className="w-full py-3.5 px-5 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-98 text-white font-bold text-xs tracking-wide shadow-md flex items-center justify-center gap-2.5 transition-all"
+            className="w-full py-3.5 px-5 rounded-2xl bg-[#174D3B] hover:bg-[#21664E] active:scale-98 text-white font-bold text-xs tracking-wide shadow-md flex items-center justify-center gap-2.5 transition-all"
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -266,7 +266,7 @@ function MessagesContent() {
           <div className="mt-5">
             <Link
               href="/catalog"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 dark:hover:text-stone-200 transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-500 hover:text-stone-900 dark:hover:text-stone-200 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Kitoblar katalogiga o&#39;tish</span>
@@ -290,9 +290,9 @@ function MessagesContent() {
   });
 
   return (
-    <div className="h-screen flex flex-col bg-[#FAF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
+    <div className="h-screen flex flex-col bg-[#F4F7F3] dark:bg-[#0D1712] text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
       {/* 1. Dedicated Full-Width Header (Clean & Uncrowded on Mobile & Desktop) */}
-      <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
+      <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-[#14211C]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           {/* Mobile Back Button to Catalog */}
           <Link
@@ -311,7 +311,7 @@ function MessagesContent() {
 
           <Link
             href="/catalog"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 dark:text-stone-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors shrink-0"
           >
             <Compass className="w-3.5 h-3.5" />
             <span>Katalog</span>
@@ -331,7 +331,7 @@ function MessagesContent() {
           {/* New Chat Button */}
           <button
             onClick={() => setIsNewChatModalOpen(true)}
-            className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1.5"
+            className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-[#174D3B] hover:bg-[#21664E] active:scale-95 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1.5"
             title="Yangi kitobxon bilan suhbat ochish"
           >
             <UserPlus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
@@ -341,7 +341,7 @@ function MessagesContent() {
           {/* Link to Cabinet (Desktop only) */}
           <Link
             href="/cabinet"
-            className="hidden lg:flex px-3 py-1.5 rounded-xl border border-stone-200/90 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-xs font-semibold shadow-2xs transition-all items-center gap-1.5"
+            className="hidden lg:flex px-3 py-1.5 rounded-xl border border-stone-200/90 dark:border-stone-800 bg-white/80 dark:bg-[#20352B]/80 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-sm font-medium shadow-2xs transition-all items-center gap-1.5"
             title="Kabinetga o'tish"
           >
             <span>Kabinetim</span>
@@ -351,7 +351,7 @@ function MessagesContent() {
           {userThreads.length > 0 && (
             <button
               onClick={handleClearAllChatsConfirm}
-              className="hidden sm:flex p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 hover:bg-red-50 dark:hover:bg-red-950/40 text-stone-500 hover:text-red-600 transition-colors shadow-2xs"
+              className="hidden sm:flex p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-[#20352B]/80 hover:bg-red-50 dark:hover:bg-red-950/40 text-stone-500 hover:text-red-600 transition-colors shadow-2xs"
               title="Suhbatlar tarixini tozalash"
             >
               <Trash2 className="w-4 h-4" />
@@ -361,10 +361,10 @@ function MessagesContent() {
           {/* Theme Toggle (Desktop only on top bar; mobile in drawer) */}
           <button
             onClick={toggleTheme}
-            className="hidden sm:flex p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 hover:bg-stone-100 transition-colors shadow-2xs"
+            className="hidden sm:flex p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-[#20352B]/80 text-stone-600 dark:text-stone-300 hover:bg-stone-100 transition-colors shadow-2xs"
             title="Mavzuni almashtirish"
           >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            {isDark ? <Sun className="w-4 h-4 text-emerald-400" /> : <Moon className="w-4 h-4" />}
           </button>
         </div>
       </header>
@@ -382,7 +382,7 @@ function MessagesContent() {
 
         {/* Left Pane: Conversations List */}
         <div
-          className={`w-full md:w-80 lg:w-96 border-r border-stone-200/80 dark:border-stone-800 flex flex-col bg-white dark:bg-stone-900 shrink-0 ${
+          className={`w-full md:w-80 lg:w-96 border-r border-stone-200/80 dark:border-stone-800 flex flex-col bg-white dark:bg-[#14211C] shrink-0 ${
             activeThreadId ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
@@ -399,13 +399,13 @@ function MessagesContent() {
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                   {userThreads.length} ta
                 </span>
                 {userThreads.length > 0 && (
                   <button
                     onClick={handleClearAllChatsConfirm}
-                    className="p-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-stone-400 hover:text-red-500 transition-colors"
+                    className="p-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] hover:bg-red-50 dark:hover:bg-red-950/40 text-stone-400 hover:text-red-500 transition-colors"
                     title="Barcha suhbatlarni tozalash"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -422,7 +422,7 @@ function MessagesContent() {
                 value={searchThreadsQuery}
                 onChange={(e) => setSearchThreadsQuery(e.target.value)}
                 placeholder="Ism yoki kitob nomi..."
-                className="w-full pl-8 pr-7 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                className="w-full pl-8 pr-7 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
               {searchThreadsQuery && (
                 <button
@@ -457,17 +457,17 @@ function MessagesContent() {
                     }}
                     className={`p-3.5 flex items-center gap-3 cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-amber-500/10 dark:bg-stone-800/90 border-l-4 border-amber-600'
+                        ? 'bg-emerald-500/10 dark:bg-[#20352B]/90 border-l-4 border-emerald-600'
                         : 'hover:bg-stone-50 dark:hover:bg-stone-800/50'
                     }`}
                   >
                     {/* User Avatar */}
                     <div className="relative shrink-0">
-                      <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-600 to-amber-500 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                      <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white font-bold text-sm flex items-center justify-center shadow-xs">
                         {(otherPartyName || 'K').charAt(0).toUpperCase()}
                       </div>
                       {isUnread && (
-                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-stone-900" />
+                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-stone-900" />
                       )}
                     </div>
 
@@ -488,7 +488,7 @@ function MessagesContent() {
                       </div>
 
                       {/* Book name badge */}
-                      <div className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 truncate flex items-center gap-1 mb-0.5">
+                      <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 truncate flex items-center gap-1 mb-0.5">
                         <BookOpen className="w-2.5 h-2.5 shrink-0" />
                         <span className="truncate">{thread.bookTitle}</span>
                       </div>
@@ -510,10 +510,10 @@ function MessagesContent() {
               })
             ) : (
               <div className="p-8 text-center text-stone-400">
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto mb-3">
                   <MessageSquare className="w-6 h-6 stroke-[1.8]" />
                 </div>
-                <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                <p className="text-sm font-semibold text-stone-700 dark:text-stone-300">
                   Hozircha suhbatlar yo&#39;q
                 </p>
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
@@ -522,7 +522,7 @@ function MessagesContent() {
                 <div className="mt-4 flex flex-col gap-2">
                   <button
                     onClick={() => setIsNewChatModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95"
+                    className="px-4 py-2 rounded-xl bg-[#174D3B] hover:bg-[#21664E] text-white font-bold text-xs shadow-xs transition-all active:scale-95"
                   >
                     + Yangi suhbat boshlash
                   </button>
@@ -540,19 +540,19 @@ function MessagesContent() {
 
         {/* Right Pane: Telegram Interactive Chat Window */}
         <div
-          className={`flex-1 min-w-0 flex flex-col bg-[#EFECE6] dark:bg-stone-950 relative overflow-hidden ${
+          className={`flex-1 min-w-0 flex flex-col bg-[#EFECE6] dark:bg-[#0D1712] relative overflow-hidden ${
             !activeThreadId ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
           {activeThread ? (
             <>
               {/* Telegram Top Bar */}
-              <div className="px-4 py-3 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 shadow-2xs z-10">
+              <div className="px-4 py-3 bg-white/95 dark:bg-[#14211C]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 shadow-2xs z-10">
                 <div className="flex items-center gap-3 min-w-0">
                   {/* Back to list on mobile */}
                   <button
                     onClick={() => setActiveThreadId(null)}
-                    className="md:hidden p-1.5 -ml-1 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 text-stone-700 dark:text-stone-200 font-bold"
+                    className="md:hidden p-1.5 -ml-1 rounded-xl bg-stone-100 dark:bg-[#20352B] hover:bg-stone-200 text-stone-700 dark:text-stone-200 font-bold"
                     title="Orqaga"
                   >
                     <ArrowLeft className="w-5 h-5" />
@@ -560,7 +560,7 @@ function MessagesContent() {
 
                   {/* Partner Avatar */}
                   <div className="relative shrink-0">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-600 to-amber-500 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-500 text-white font-bold text-xs flex items-center justify-center shadow-xs">
                       {((activeThread.initiatorId === currentUserId
                         ? activeThread.ownerName
                         : activeThread.initiatorName) || 'K').charAt(0).toUpperCase()}
@@ -578,12 +578,12 @@ function MessagesContent() {
 
                     {/* Live typing or online indicator */}
                     {isTyping ? (
-                      <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-semibold animate-pulse">
+                      <div className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold animate-pulse">
                         <span>yozmoqda</span>
                         <span className="inline-flex gap-0.5">
-                          <span className="w-1 h-1 rounded-full bg-amber-600 animate-bounce" />
-                          <span className="w-1 h-1 rounded-full bg-amber-600 animate-bounce delay-100" />
-                          <span className="w-1 h-1 rounded-full bg-amber-600 animate-bounce delay-200" />
+                          <span className="w-1 h-1 rounded-full bg-emerald-600 animate-bounce" />
+                          <span className="w-1 h-1 rounded-full bg-emerald-600 animate-bounce delay-100" />
+                          <span className="w-1 h-1 rounded-full bg-emerald-600 animate-bounce delay-200" />
                         </span>
                       </div>
                     ) : (
@@ -599,9 +599,9 @@ function MessagesContent() {
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/book/${activeThread.bookId}`}
-                    className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 dark:text-stone-200 transition-colors"
+                    className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] hover:bg-stone-100 text-[11px] font-semibold text-stone-700 dark:text-stone-200 transition-colors"
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-amber-600" />
+                    <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
                     <span className="hidden sm:inline">Kitob: {activeThread.bookTitle}</span>
                     <span className="sm:hidden">Kitob</span>
                   </Link>
@@ -609,10 +609,10 @@ function MessagesContent() {
               </div>
 
               {/* Messages Body (Telegram aesthetic) */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#EFECE6] dark:bg-stone-950">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#EFECE6] dark:bg-[#0D1712]">
                 {/* Day Divider */}
                 <div className="flex justify-center my-3">
-                  <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-white/70 dark:bg-stone-800/70 text-stone-600 dark:text-stone-400 shadow-2xs backdrop-blur-xs">
+                  <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-white/70 dark:bg-[#20352B]/70 text-stone-600 dark:text-stone-400 shadow-2xs backdrop-blur-xs">
                     Bugun
                   </span>
                 </div>
@@ -647,14 +647,14 @@ function MessagesContent() {
                       <div
                         className={`max-w-[85%] sm:max-w-md px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs relative ${
                           isMe
-                            ? 'bg-amber-600 text-white rounded-tr-xs'
-                            : 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800 rounded-tl-xs'
+                            ? 'bg-[#174D3B] text-white rounded-tr-xs'
+                            : 'bg-white dark:bg-[#14211C] text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800 rounded-tl-xs'
                         }`}
                       >
                         <p className="whitespace-pre-wrap select-text">{msg.text}</p>
                         <div
                           className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
-                            isMe ? 'text-amber-100/90' : 'text-stone-400'
+                            isMe ? 'text-emerald-100/90' : 'text-stone-400'
                           }`}
                         >
                           <span>
@@ -669,7 +669,7 @@ function MessagesContent() {
                             (msg.isRead ? (
                               <CheckCheck className="w-3.5 h-3.5 text-cyan-200 stroke-[2.5]" />
                             ) : (
-                              <Check className="w-3.5 h-3.5 text-amber-200 stroke-[2.5]" />
+                              <Check className="w-3.5 h-3.5 text-emerald-200 stroke-[2.5]" />
                             ))}
                         </div>
                       </div>
@@ -680,10 +680,10 @@ function MessagesContent() {
                 {/* Typing animation bubble */}
                 {isTyping && (
                   <div className="flex justify-start animate-in fade-in duration-150">
-                    <div className="px-4 py-3 rounded-2xl rounded-tl-xs bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-amber-600 animate-bounce" />
-                      <span className="w-2 h-2 rounded-full bg-amber-600 animate-bounce delay-100" />
-                      <span className="w-2 h-2 rounded-full bg-amber-600 animate-bounce delay-200" />
+                    <div className="px-4 py-3 rounded-2xl rounded-tl-xs bg-white dark:bg-[#14211C] border border-stone-200/90 dark:border-stone-800 shadow-xs flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce delay-100" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce delay-200" />
                     </div>
                   </div>
                 )}
@@ -693,10 +693,10 @@ function MessagesContent() {
 
               {/* Meeting Point Picker Dropdown */}
               {showMetroPicker && (
-                <div className="p-3 bg-amber-50 dark:bg-stone-900 border-t border-amber-200 dark:border-stone-800 animate-in slide-in-from-bottom-2">
+                <div className="p-3 bg-emerald-50 dark:bg-[#14211C] border-t border-emerald-200 dark:border-stone-800 animate-in slide-in-from-bottom-2">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-amber-600" />
+                    <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                       <span>Qulay uchrashuv manzilini tanlang:</span>
                     </span>
                     <button
@@ -713,7 +713,7 @@ function MessagesContent() {
                         key={station}
                         type="button"
                         onClick={() => handleSendMetroSuggestion(station)}
-                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-amber-200/80 dark:border-stone-700 hover:border-amber-500 text-[11px] font-semibold transition-all active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#20352B] text-stone-800 dark:text-stone-200 border border-emerald-200/80 dark:border-stone-700 hover:border-emerald-500 text-[11px] font-semibold transition-all active:scale-95"
                       >
                         {station}
                       </button>
@@ -725,19 +725,19 @@ function MessagesContent() {
               {/* Message Input Form */}
               <form
                 onSubmit={handleSendMessage}
-                className="p-3 sm:p-4 bg-white dark:bg-stone-900 border-t border-stone-200/80 dark:border-stone-800 flex items-center gap-2"
+                className="p-3 sm:p-4 bg-white dark:bg-[#14211C] border-t border-stone-200/80 dark:border-stone-800 flex items-center gap-2"
               >
                 <button
                   type="button"
                   onClick={() => setShowMetroPicker(!showMetroPicker)}
                   className={`p-2.5 rounded-xl border transition-all shrink-0 ${
                     showMetroPicker
-                      ? 'bg-amber-600 text-white border-amber-600'
-                      : 'border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:border-amber-500'
+                      ? 'bg-[#174D3B] text-white border-emerald-600'
+                      : 'border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] text-stone-600 dark:text-stone-300 hover:border-emerald-500'
                   }`}
                   title="Uchrashuv joyi taklif qilish"
                 >
-                  <MapPin className="w-4 h-4 text-amber-600" />
+                  <MapPin className="w-4 h-4 text-emerald-600" />
                 </button>
 
                 <input
@@ -745,12 +745,12 @@ function MessagesContent() {
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Xabar yozing..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
                 />
                 <button
                   type="submit"
                   disabled={!inputText.trim()}
-                  className="p-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white transition-all disabled:opacity-40 shadow-xs shrink-0"
+                  className="p-2.5 rounded-xl bg-[#174D3B] hover:bg-[#21664E] active:scale-95 text-white transition-all disabled:opacity-40 shadow-xs shrink-0"
                   title="Yuborish"
                 >
                   <Send className="w-4 h-4" />
@@ -759,7 +759,7 @@ function MessagesContent() {
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-stone-400">
-              <div className="w-16 h-16 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex items-center justify-center mb-4 shadow-sm text-amber-600">
+              <div className="w-16 h-16 rounded-3xl bg-white dark:bg-[#14211C] border border-stone-200 dark:border-stone-800 flex items-center justify-center mb-4 shadow-sm text-emerald-600">
                 <MessageSquare className="w-8 h-8 stroke-[1.6]" />
               </div>
               <h3 className="font-sans text-lg font-bold text-stone-800 dark:text-stone-200">
@@ -770,7 +770,7 @@ function MessagesContent() {
               </p>
               <button
                 onClick={() => setIsNewChatModalOpen(true)}
-                className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-[#174D3B] hover:bg-[#21664E] text-white font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center gap-2"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>+ Yangi suhbat boshlash</span>
@@ -783,7 +783,7 @@ function MessagesContent() {
       {/* New Chat Search Modal */}
       {isNewChatModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#14211C] border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="p-4 sm:p-5 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-base text-stone-900 dark:text-stone-100">
@@ -810,7 +810,7 @@ function MessagesContent() {
                   value={newChatSearch}
                   onChange={(e) => setNewChatSearch(e.target.value)}
                   placeholder="Kitobxon ismi yoki kitob nomini qidiring..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-stone-50 dark:bg-[#20352B] border border-stone-200 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
                   autoFocus
                 />
               </div>
@@ -826,7 +826,7 @@ function MessagesContent() {
                     className="p-3 rounded-2xl hover:bg-stone-50 dark:hover:bg-stone-800/60 cursor-pointer flex items-center justify-between gap-3 transition-colors group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-13 rounded-lg overflow-hidden bg-stone-100 dark:bg-stone-800 shrink-0 border border-stone-200 dark:border-stone-700">
+                      <div className="w-10 h-13 rounded-lg overflow-hidden bg-stone-100 dark:bg-[#20352B] shrink-0 border border-stone-200 dark:border-stone-700">
                         {b.coverUrl ? (
                           <img src={b.coverUrl} alt={b.title} className="w-full h-full object-cover" />
                         ) : (
@@ -836,10 +836,10 @@ function MessagesContent() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100 truncate group-hover:text-amber-600 transition-colors">
+                        <h4 className="font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100 truncate group-hover:text-emerald-600 transition-colors">
                           {b.ownerName || 'Kitobxon'}
                         </h4>
-                        <p className="text-xs text-amber-700 dark:text-amber-400 font-semibold truncate mt-0.5">
+                        <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold truncate mt-0.5">
                           {b.title} ({b.author})
                         </p>
                         <p className="text-[10px] text-stone-400 flex items-center gap-1 mt-0.5">
@@ -851,7 +851,7 @@ function MessagesContent() {
 
                     <button
                       type="button"
-                      className="px-3 py-1.5 rounded-xl bg-amber-600 group-hover:bg-amber-700 text-white font-bold text-[11px] shadow-2xs shrink-0"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-bold text-[11px] shadow-2xs shrink-0"
                     >
                       Yozish
                     </button>
@@ -881,7 +881,7 @@ export default function MessagesPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF9F5] dark:bg-stone-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F4F7F3] dark:bg-[#0D1712] flex items-center justify-center">
           <div className="animate-pulse font-sans text-sm text-stone-600 font-bold">
             Xabarlar yuklanmoqda...
           </div>
