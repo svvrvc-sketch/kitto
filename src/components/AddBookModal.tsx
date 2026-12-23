@@ -282,11 +282,11 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100">
-                Kitobning haqiqiy rasmi <span className="text-amber-600 dark:text-amber-400">*</span>
+                Kitobning haqiqiy rasmi <span className="text-teal-600 dark:text-teal-400">*</span>
               </label>
               {coverUrl && (
-                <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                <span className="text-[10px] font-semibold text-teal-700 dark:text-teal-400 flex items-center gap-1">
+                  <CheckCircle2 className="w-3 h-3 text-teal-600 dark:text-teal-400" />
                   <span>Haqiqiy rasm yuklandi</span>
                 </span>
               )}
@@ -313,7 +313,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                 onDrop={handleDrop}
                 className={`relative group border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 ${
                   isDragging
-                    ? 'border-[#141413] dark:border-stone-100 bg-amber-50/40 dark:bg-zinc-800/80 scale-[1.01]'
+                    ? 'border-[#141413] dark:border-stone-100 bg-teal-50/40 dark:bg-zinc-800/80 scale-[1.01]'
                     : errors.cover
                     ? 'border-red-400 bg-red-50/30 dark:bg-red-950/20'
                     : 'border-stone-300 dark:border-zinc-700 hover:border-[#141413] dark:hover:border-stone-400 bg-stone-50/50 dark:bg-zinc-900/50'
@@ -321,7 +321,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
               >
                 {isCompressing ? (
                   <div className="py-4 flex flex-col items-center gap-2">
-                    <Loader2 className="w-8 h-8 text-amber-600 dark:text-amber-400 animate-spin" />
+                    <Loader2 className="w-8 h-8 text-teal-600 dark:text-teal-400 animate-spin" />
                     <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
                       Rasm optimallashtirilmoqda...
                     </span>
@@ -343,7 +343,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                       </p>
                     </div>
                     <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 text-[10px] font-semibold text-stone-700 dark:text-stone-300 shadow-xs mt-1">
-                      <UploadCloud className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                      <UploadCloud className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                       <span>Rasmni tanlash</span>
                     </div>
                   </>
@@ -359,7 +359,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                     className="w-full h-full object-cover"
                   />
                   {/* Corner Badge */}
-                  <span className="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#141413]/90 text-[#F8F7F4] backdrop-blur-md shadow-xs border border-white/10 flex items-center gap-1">
+                  <span className="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#141413]/90 text-[#F1F5F9] backdrop-blur-md shadow-xs border border-white/10 flex items-center gap-1">
                     <Check className="w-3 h-3 text-emerald-400 stroke-[2.5]" />
                     <span>Haqiqiy rasm yuklandi</span>
                   </span>
@@ -367,8 +367,8 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
 
                 <div className="flex flex-col justify-between flex-1 w-full gap-3 py-1 text-center sm:text-left">
                   <div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border border-amber-200/80 dark:border-amber-900/50">
-                      <ImageIcon className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-300 border border-teal-200/80 dark:border-teal-900/50">
+                      <ImageIcon className="w-3 h-3 text-teal-600 dark:text-teal-400" />
                       Haqiqiy muqova tayyor
                     </span>
                     <p className="text-xs text-stone-600 dark:text-stone-300 mt-1.5 leading-relaxed">
@@ -502,12 +502,12 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   onClick={() => setSwapType('temporary')}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     swapType === 'temporary'
-                      ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-500 dark:border-amber-400 shadow-xs'
+                      ? 'bg-teal-50/90 dark:bg-teal-950/40 border-teal-500 dark:border-teal-400 shadow-xs'
                       : 'bg-white dark:bg-zinc-900/70 border-stone-200 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <Clock className={`w-4 h-4 ${swapType === 'temporary' ? 'text-amber-600 dark:text-amber-400' : 'text-stone-400 dark:text-zinc-500'}`} />
+                    <Clock className={`w-4 h-4 ${swapType === 'temporary' ? 'text-teal-600 dark:text-teal-400' : 'text-stone-400 dark:text-zinc-500'}`} />
                     <span className="font-semibold text-xs text-stone-900 dark:text-stone-100">
                       Vaqtincha o&apos;qishga
                     </span>
@@ -524,12 +524,12 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   onClick={() => setSwapType('permanent')}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     swapType === 'permanent'
-                      ? 'bg-[#141413] text-[#F8F7F4] dark:bg-zinc-800 dark:border-stone-400 dark:text-stone-100 border-[#141413] shadow-xs'
+                      ? 'bg-[#141413] text-[#F1F5F9] dark:bg-zinc-800 dark:border-stone-400 dark:text-stone-100 border-[#141413] shadow-xs'
                       : 'bg-white dark:bg-zinc-900/70 border-stone-200 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <ArrowLeftRight className={`w-4 h-4 ${swapType === 'permanent' ? 'text-[#F8F7F4] dark:text-stone-100' : 'text-stone-400 dark:text-zinc-500'}`} />
+                    <ArrowLeftRight className={`w-4 h-4 ${swapType === 'permanent' ? 'text-[#F1F5F9] dark:text-stone-100' : 'text-stone-400 dark:text-zinc-500'}`} />
                     <span className="font-semibold text-xs text-stone-900 dark:text-stone-100">
                       Doimiy almashish
                     </span>
@@ -546,12 +546,12 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   onClick={() => setSwapType('gift')}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     swapType === 'gift'
-                      ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-500 dark:border-amber-400 shadow-xs'
+                      ? 'bg-teal-50/90 dark:bg-teal-950/40 border-teal-500 dark:border-teal-400 shadow-xs'
                       : 'bg-white dark:bg-zinc-900/70 border-stone-200 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <Gift className={`w-4 h-4 ${swapType === 'gift' ? 'text-amber-600 dark:text-amber-400' : 'text-stone-400 dark:text-zinc-500'}`} />
+                    <Gift className={`w-4 h-4 ${swapType === 'gift' ? 'text-teal-600 dark:text-teal-400' : 'text-stone-400 dark:text-zinc-500'}`} />
                     <span className="font-semibold text-xs text-stone-900 dark:text-stone-100">
                       Hadya qilinadi
                     </span>
@@ -580,8 +580,8 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                         onClick={() => setDurationPreset(preset.id)}
                         className={`py-2 px-2.5 rounded-xl text-xs font-medium border text-center transition-all ${
                           isSelected
-                            ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                            : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-amber-400'
+                            ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
+                            : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-teal-400'
                         }`}
                       >
                         {preset.label}
@@ -635,7 +635,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
             <button
               id="add-book-submit-btn"
               type="submit"
-              className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-[0.99]"
+              className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-teal-700 hover:bg-teal-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-[0.99]"
             >
               <Sparkles className="w-4 h-4 stroke-[2.2]" />
               <span>E&#39;lon joylash</span>

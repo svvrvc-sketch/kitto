@@ -237,9 +237,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
       >
         {/* Temporarily Given status banner */}
         {isTemporarilyGiven && (
-          <div className="mb-4 p-3 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/50 flex items-center justify-between text-xs">
+          <div className="mb-4 p-3 rounded-xl bg-teal-50 text-teal-900 border border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-900/50 flex items-center justify-between text-xs">
             <span className="flex items-center gap-1.5 font-semibold">
-              <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               Ushbu kitob hozir mutolaada
             </span>
           </div>
@@ -261,7 +261,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         <div className="flex items-center justify-between pb-3.5 border-b border-stone-200/60 dark:border-zinc-800">
           <div className="flex items-center gap-2">
             {termType === 'temporary' ? (
-              <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/50 text-[10px] font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1 bg-teal-50 text-teal-900 border border-teal-200 dark:bg-teal-950/20 dark:text-teal-400 dark:border-teal-900/50 text-[10px] font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-sm">
                 <span>Vaqtincha o&apos;qishga</span>
               </span>
             ) : termType === 'gift' ? (
@@ -269,7 +269,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <span>Hadya qilinadi</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 bg-[#141413] text-[#F8F7F4] dark:bg-zinc-800 dark:text-stone-100 border border-black/10 dark:border-zinc-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1 bg-[#141413] text-[#F1F5F9] dark:bg-zinc-800 dark:text-stone-100 border border-black/10 dark:border-zinc-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-sm">
                 <span>Doimiy almashish</span>
               </span>
             )}
@@ -285,7 +285,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               className="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-500 hover:text-stone-800 dark:text-zinc-400 dark:hover:text-stone-100 transition-colors"
               title="Ulashish"
             >
-              {copied ? <Check className="w-4 h-4 text-amber-600 dark:text-amber-400" /> : <Share2 className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-teal-600 dark:text-teal-400" /> : <Share2 className="w-4 h-4" />}
             </button>
             {onToggleSave && (
               <button
@@ -294,7 +294,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 className="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-500 hover:text-stone-800 dark:text-zinc-400 dark:hover:text-stone-100 transition-colors"
                 title={isSaved ? "Saqlanganlardan chiqarish" : "Saqlash"}
               >
-                <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400' : ''}`} />
+                <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-teal-500 text-teal-500 dark:fill-teal-400 dark:text-teal-400' : ''}`} />
               </button>
             )}
             <button
@@ -330,14 +330,14 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   className="w-full h-full object-cover transition-transform duration-300 group-hover/cover:scale-105"
                 />
                 {/* Micro-badge for authentic photo */}
-                <span className="absolute top-2 left-2 z-20 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#141413]/85 text-[#F8F7F4] backdrop-blur-xs shadow-xs border border-white/10 pointer-events-none flex items-center gap-1">
-                  <Camera className="w-2.5 h-2.5 text-amber-400" />
+                <span className="absolute top-2 left-2 z-20 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#141413]/85 text-[#F1F5F9] backdrop-blur-xs shadow-xs border border-white/10 pointer-events-none flex items-center gap-1">
+                  <Camera className="w-2.5 h-2.5 text-teal-400" />
                   <span>Haqiqiy rasm</span>
                 </span>
                 {/* Hover zoom hint */}
                 <div className="absolute inset-0 bg-stone-950/0 group-hover/cover:bg-stone-950/30 transition-colors flex items-center justify-center pointer-events-none z-20">
-                  <span className="opacity-0 group-hover/cover:opacity-100 transition-opacity px-2 py-1 rounded-md bg-[#141413]/90 text-[#F8F7F4] text-[10px] font-medium backdrop-blur-sm flex items-center gap-1 shadow-md">
-                    <ZoomIn className="w-3 h-3 text-amber-400" />
+                  <span className="opacity-0 group-hover/cover:opacity-100 transition-opacity px-2 py-1 rounded-md bg-[#141413]/90 text-[#F1F5F9] text-[10px] font-medium backdrop-blur-sm flex items-center gap-1 shadow-md">
+                    <ZoomIn className="w-3 h-3 text-teal-400" />
                     <span>Kattalashtirish</span>
                   </span>
                 </div>
@@ -389,15 +389,15 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 className="flex items-center gap-2 cursor-pointer group/owner hover:opacity-90 transition-opacity"
                 title="Foydalanuvchi profilini ko'rish"
               >
-                <div className="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-xs group-hover/owner:scale-105 transition-transform shadow-xs">
+                <div className="w-8 h-8 rounded-full bg-teal-700 text-white flex items-center justify-center font-bold text-xs group-hover/owner:scale-105 transition-transform shadow-xs">
                   {(book.ownerName || 'K').charAt(0).toUpperCase()}
                 </div>
                 <div>
                   <div className="text-xs font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5 flex-wrap">
                     <span className="group-hover/owner:underline underline-offset-2">{book.ownerName || 'Kitob egasi'}</span>
                     {(book.ownerIsTrusted || (book.ownerTrustScore && book.ownerTrustScore >= 3)) && (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[9px] font-bold border border-amber-500/25">
-                        <ShieldCheck className="w-3 h-3 text-amber-500" />
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-400 text-[9px] font-bold border border-teal-500/25">
+                        <ShieldCheck className="w-3 h-3 text-teal-500" />
                         <span>Ishonchli kitobxon</span>
                       </span>
                     )}
@@ -406,7 +406,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         E&#39;lon egasi (Siz)
                       </span>
                     ) : (
-                      <span className="text-[9px] text-amber-700 dark:text-amber-400 font-medium opacity-0 group-hover/owner:opacity-100 transition-opacity">
+                      <span className="text-[9px] text-teal-700 dark:text-teal-400 font-medium opacity-0 group-hover/owner:opacity-100 transition-opacity">
                         Profil &rarr;
                       </span>
                     )}
@@ -428,14 +428,14 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 Kitobni qayerdan olib ketish mumkin?
               </div>
               <div className="text-sm font-bold text-stone-900 dark:text-stone-100 mt-0.5 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span className="break-words">{addressText}</span>
               </div>
             </div>
 
             {distanceKm !== null && (
               <span className="shrink-0 px-2 py-0.5 rounded-md bg-stone-200/80 dark:bg-zinc-800 text-[10px] font-semibold text-stone-700 dark:text-stone-300 inline-flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                <MapPin className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>Sizdan {formatDistance(distanceKm)}</span>
               </span>
             )}
@@ -465,7 +465,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl bg-stone-900 hover:bg-black dark:bg-stone-800 dark:hover:bg-stone-700 text-white text-xs font-semibold shadow-xs transition-all active:scale-95 shrink-0"
             >
-              <Navigation className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
+              <Navigation className="w-3.5 h-3.5 text-teal-400 dark:text-teal-600" />
               <span>Yandex Xaritada yo&#39;nalish</span>
               <ExternalLink className="w-3 h-3 opacity-60 ml-0.5" />
             </a>
@@ -473,8 +473,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         </div>
 
         {/* Swap terms & Return condition note */}
-        <div className="mt-3.5 p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center justify-between">
+        <div className="mt-3.5 p-3.5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/70 dark:border-teal-900/40">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-900 dark:text-teal-300 flex items-center justify-between">
             <span>Kelishuv sharti</span>
             <span className="text-[10px] font-semibold">
               {termType === 'gift' ? 'Hadya qilinadi' : termType === 'temporary' ? "Vaqtincha o'qishga" : 'Doimiy almashish'}
@@ -490,7 +490,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           </p>
 
           {book.swapTerm?.returnConditionNote && (
-            <div className="mt-2 pt-2 border-t border-amber-200/60 dark:border-amber-900/40 text-[11px] text-amber-900 dark:text-amber-300 font-medium">
+            <div className="mt-2 pt-2 border-t border-teal-200/60 dark:border-teal-900/40 text-[11px] text-teal-900 dark:text-teal-300 font-medium">
               Egasi izohi: &ldquo;{book.swapTerm.returnConditionNote}&rdquo;
             </div>
           )}
@@ -520,7 +520,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors border ${
                     isInactive
                       ? 'bg-stone-100 text-stone-600 border border-stone-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800'
-                      : 'bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/50'
+                      : 'bg-teal-50 text-teal-900 border border-teal-200 dark:bg-teal-950/20 dark:text-teal-400 dark:border-teal-900/50'
                   }`}
                   title="Kitob holatini o'zgartirish"
                 >
@@ -599,7 +599,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                       onOpenSwapModal(book);
                     }
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99]"
+                  className="flex-1 flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-teal-700 hover:bg-teal-700 text-white font-semibold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99]"
                 >
                   <Clock className="w-4 h-4 text-white" />
                   <span>O&#39;qishga so&#39;rash</span>
@@ -617,7 +617,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                       onOpenSwapModal(book);
                     }
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99]"
+                  className="flex-1 flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-teal-700 hover:bg-teal-700 text-white font-semibold text-xs sm:text-sm shadow-md transition-all active:scale-[0.99]"
                 >
                   <ArrowLeftRight className="w-4 h-4 text-white" />
                   <span>Kitob almashish</span>
@@ -664,8 +664,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           >
             <div className="w-full flex items-center justify-between pb-3 text-stone-200">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center gap-1.5">
+                  <Check className="w-3.5 h-3.5 text-teal-400" />
                   <span>Haqiqiy fotosurat</span>
                 </span>
                 <span className="text-xs text-stone-300 font-sans truncate max-w-[180px] sm:max-w-md">
@@ -709,7 +709,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/40 text-teal-600 flex items-center justify-center">
                   <Share2 className="w-4 h-4" />
                 </div>
                 <h3 className="font-sans font-bold text-base text-stone-900 dark:text-stone-100">
@@ -743,7 +743,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <div className="text-[11px] text-stone-500 dark:text-zinc-400 truncate">
                   {book.author}
                 </div>
-                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold mt-0.5">
+                <div className="text-[10px] text-teal-600 dark:text-teal-400 font-semibold mt-0.5">
                   {book.swapTerm?.durationLabel || durationLabel}
                 </div>
               </div>
@@ -789,7 +789,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all active:scale-95"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-700 text-white text-xs font-bold transition-all active:scale-95"
                 >
                   {copied ? (
                     <>

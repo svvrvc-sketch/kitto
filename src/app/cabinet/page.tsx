@@ -120,7 +120,7 @@ function CabinetContent() {
       return {
         name: 'Mutolaa Ustasi',
         icon: '👑',
-        color: 'text-amber-800 dark:text-amber-300 bg-amber-500/15 border-amber-500/30',
+        color: 'text-teal-800 dark:text-teal-300 bg-teal-500/15 border-teal-500/30',
       };
     }
     if (count >= 3) {
@@ -387,7 +387,7 @@ function CabinetContent() {
   // Unauthenticated view
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#F8F7F4] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
+      <div className="min-h-screen bg-[#F1F5F9] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
         <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
           <div className="w-16 h-16 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 flex items-center justify-center mx-auto mb-4 border border-stone-200 dark:border-stone-700">
             <UserIcon className="w-8 h-8 stroke-[1.6]" />
@@ -401,7 +401,7 @@ function CabinetContent() {
 
           <button
             onClick={() => loginWithGoogle().catch(() => openAuthModal())}
-            className="w-full py-3.5 px-5 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-98 text-white font-semibold text-xs tracking-wide shadow-md flex items-center justify-center gap-2.5 transition-all"
+            className="w-full py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-98 text-white font-semibold text-xs tracking-wide shadow-md flex items-center justify-center gap-2.5 transition-all"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path
@@ -435,7 +435,7 @@ function CabinetContent() {
           </div>
 
           <div className="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
             <span>15 kunlik xavfsiz sessiya kafolatlangan</span>
           </div>
         </div>
@@ -444,14 +444,14 @@ function CabinetContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
+    <div className="min-h-screen bg-[#F1F5F9] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
       {/* Sidebar Navigation */}
       <Sidebar mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)} />
 
       {/* Main Content Pane */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Mobile Top Bar */}
-        <div className="lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#FAF9F5]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+        <div className="lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F1F5F9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -472,7 +472,7 @@ function CabinetContent() {
             </Link>
             <Link
               href="/add-book"
-              className="p-2 rounded-xl bg-amber-600 text-white shadow-xs"
+              className="p-2 rounded-xl bg-teal-600 text-white shadow-xs"
               title="Kitob qo'shish"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -502,7 +502,7 @@ function CabinetContent() {
                       className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-stone-200 dark:border-zinc-700 shadow-sm"
                     />
                   ) : (
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-600 text-white font-sans font-bold text-2xl sm:text-3xl flex items-center justify-center shadow-sm">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-teal-600 text-white font-sans font-bold text-2xl sm:text-3xl flex items-center justify-center shadow-sm">
                       {(user.name || 'K').charAt(0).toUpperCase()}
                     </div>
                   )}
@@ -516,7 +516,7 @@ function CabinetContent() {
                   >
                     <Camera className="w-5 h-5 drop-shadow-md" />
                   </button>
-                  <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-amber-500 text-white shadow-xs">
+                  <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-teal-500 text-white shadow-xs">
                     <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />
                   </div>
                 </div>
@@ -531,8 +531,8 @@ function CabinetContent() {
                       <span>{userTier.icon}</span>
                       <span>{userTier.name}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold shadow-2xs">
-                      <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-800 dark:text-teal-300 text-xs font-bold shadow-2xs">
+                      <ShieldCheck className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                       <span>{user.trustScore ?? 1} ball</span>
                     </div>
                   </div>
@@ -549,7 +549,7 @@ function CabinetContent() {
                       </span>
                     )}
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                       <span>{user.city ? normalizeRegionName(user.city) : 'O‘zbekiston'}</span>
                     </span>
                   </div>
@@ -656,7 +656,7 @@ function CabinetContent() {
                   <button
                     type="submit"
                     disabled={isSavingProfile}
-                    className="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50"
                   >
                     {isSavingProfile ? 'Saqlanmoqda...' : 'Saqlash'}
                   </button>
@@ -688,7 +688,7 @@ function CabinetContent() {
                 <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
                   Mutolaada
                 </div>
-                <div className="font-sans text-xl font-bold text-amber-700 dark:text-amber-400 mt-0.5">
+                <div className="font-sans text-xl font-bold text-teal-700 dark:text-teal-400 mt-0.5">
                   {lentBooks.length} ta
                 </div>
               </div>
@@ -715,7 +715,7 @@ function CabinetContent() {
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
-              <BookOpen className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Mening javonim ({myBooks.length})</span>
             </button>
 
@@ -727,7 +727,7 @@ function CabinetContent() {
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
-              <ArrowLeftRight className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Almashuvlar & Mutolaa {lentBooks.length > 0 && `(${lentBooks.length})`}</span>
             </button>
 
@@ -739,7 +739,7 @@ function CabinetContent() {
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
-              <Bookmark className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <Bookmark className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Istaklarim ({user.wishlistBooks?.length || 0})</span>
             </button>
 
@@ -751,7 +751,7 @@ function CabinetContent() {
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
-              <Compass className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Qiziqqan janrlar</span>
             </button>
 
@@ -763,7 +763,7 @@ function CabinetContent() {
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
-              <UserIcon className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <UserIcon className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Profil sozlamalari</span>
             </button>
 
@@ -775,7 +775,7 @@ function CabinetContent() {
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
-              <HelpCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <HelpCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Qo‘llanma</span>
             </button>
 
@@ -787,7 +787,7 @@ function CabinetContent() {
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
-              <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Xavfsizlik</span>
             </button>
           </div>
@@ -802,7 +802,7 @@ function CabinetContent() {
                 </div>
                 <Link
                   href="/add-book"
-                  className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shadow-xs transition-all active:scale-95"
+                  className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs shadow-xs transition-all active:scale-95"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Yangi kitob</span>
@@ -818,7 +818,7 @@ function CabinetContent() {
                     value={myBooksSearchQuery}
                     onChange={(e) => setMyBooksSearchQuery(e.target.value)}
                     placeholder="Javondan kitob qidirish..."
-                    className="w-full pl-8 pr-7 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full pl-8 pr-7 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-teal-500"
                   />
                   {myBooksSearchQuery && (
                     <button
@@ -855,7 +855,7 @@ function CabinetContent() {
                     onClick={() => setMyBooksFilterStatus('swapped')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                       myBooksFilterStatus === 'swapped'
-                        ? 'bg-amber-600 text-white shadow-2xs'
+                        ? 'bg-teal-600 text-white shadow-2xs'
                         : 'bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-stone-300'
                     }`}
                   >
@@ -901,7 +901,7 @@ function CabinetContent() {
                         </Link>
 
                         <Link href={`/book/${book.id}`} className="block">
-                          <h3 className="font-sans text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 truncate group-hover:text-amber-700 dark:group-hover:text-amber-400">
+                          <h3 className="font-sans text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 truncate group-hover:text-teal-700 dark:group-hover:text-teal-400">
                             {book.title}
                           </h3>
                           <p className="text-[11px] text-stone-500 dark:text-zinc-400 truncate mt-0.5">
@@ -952,7 +952,7 @@ function CabinetContent() {
                   ) : (
                     <Link
                       href="/add-book"
-                      className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all"
+                      className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Birinchi kitobni joylash</span>
@@ -971,14 +971,14 @@ function CabinetContent() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="font-sans text-base font-bold flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                      <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                       <span>Vaqtincha berilgan kitoblar (Lending Tracker)</span>
                     </h3>
                     <p className="text-xs text-stone-500 mt-0.5">
                       Boshqa kitobxonlarga vaqtincha mutolaaga berilgan kitoblar va ularning qaytish muddatlari
                     </p>
                   </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
                     {lentBooks.length} ta
                   </span>
                 </div>
@@ -990,7 +990,7 @@ function CabinetContent() {
                       return (
                         <div
                           key={book.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <div className="w-12 h-16 rounded-xl overflow-hidden bg-stone-200 dark:bg-zinc-800 shrink-0 border border-black/10">
@@ -1009,7 +1009,7 @@ function CabinetContent() {
                               <p className="text-xs text-stone-500 dark:text-zinc-400 truncate">
                                 {book.author}
                               </p>
-                              <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                              <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-teal-800 dark:text-teal-300">
                                 <Clock className="w-3.5 h-3.5" />
                                 <span>{daysLeft > 0 ? `${daysLeft} kun qoldi` : 'Muddat tugagan!'}</span>
                               </div>
@@ -1048,7 +1048,7 @@ function CabinetContent() {
                   </div>
                   <Link
                     href="/messages"
-                    className="text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
                   >
                     <span>Xabarlarga o&#39;tish</span>
                     <ExternalLink className="w-3 h-3" />
@@ -1077,7 +1077,7 @@ function CabinetContent() {
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                               : txn.status === 'declined'
                               ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
-                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                              : 'bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
                           }`}
                         >
                           {txn.status === 'accepted'
@@ -1106,7 +1106,7 @@ function CabinetContent() {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-sans text-base font-bold flex items-center gap-2">
-                    <Bookmark className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <Bookmark className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>Qidirayotgan kitoblarim (Wishlist)</span>
                   </h3>
                   <p className="text-xs text-stone-500 mt-0.5">
@@ -1130,7 +1130,7 @@ function CabinetContent() {
                 <button
                   type="submit"
                   disabled={!wishlistInput.trim()}
-                  className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs shadow-xs disabled:opacity-40"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-semibold text-xs shadow-xs disabled:opacity-40"
                 >
                   + Qo&#39;shish
                 </button>
@@ -1142,14 +1142,14 @@ function CabinetContent() {
                   {(user.wishlistBooks || []).map((item, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border border-amber-200/80 dark:border-amber-900/50 shadow-2xs"
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-300 border border-teal-200/80 dark:border-teal-900/50 shadow-2xs"
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      <BookOpen className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                       <span>{item}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveWishlistBook(item)}
-                        className="p-0.5 rounded-md hover:bg-amber-200/60 dark:hover:bg-amber-900 text-amber-700 dark:text-amber-400"
+                        className="p-0.5 rounded-md hover:bg-teal-200/60 dark:hover:bg-teal-900 text-teal-700 dark:text-teal-400"
                         title="O'chirish"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1170,7 +1170,7 @@ function CabinetContent() {
             <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-4 animate-in fade-in duration-200">
               <div>
                 <h3 className="font-sans text-base font-bold flex items-center gap-2">
-                  <Compass className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>Qiziqqan janrlarim</span>
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">
@@ -1188,8 +1188,8 @@ function CabinetContent() {
                       onClick={() => handleToggleGenre(genre)}
                       className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all border active:scale-95 ${
                         isSelected
-                          ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                          : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-amber-400'
+                          ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+                          : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:border-teal-400'
                       }`}
                     >
                       {genre}
@@ -1206,7 +1206,7 @@ function CabinetContent() {
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-sm space-y-8 animate-in fade-in duration-200">
               <div>
                 <h3 className="font-sans text-lg sm:text-xl font-bold flex items-center gap-2.5 text-stone-900 dark:text-stone-100">
-                  <UserIcon className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                  <UserIcon className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                   <span>Profil sozlamalari</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
@@ -1217,7 +1217,7 @@ function CabinetContent() {
               {/* Avatar Management Card */}
               <div className="p-5 sm:p-6 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-700/80 flex flex-col sm:flex-row items-center gap-6">
                 <div className="relative group shrink-0">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-amber-500 shadow-md bg-stone-200 dark:bg-stone-700">
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-teal-500 shadow-md bg-stone-200 dark:bg-stone-700">
                     <img
                       src={user.avatar || user.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}`}
                       alt={user.name}
@@ -1228,7 +1228,7 @@ function CabinetContent() {
                     type="button"
                     onClick={() => avatarInputRef.current?.click()}
                     disabled={isUploadingAvatar}
-                    className="absolute bottom-0 right-0 p-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white shadow-md border-2 border-white dark:border-stone-900 transition-transform active:scale-90"
+                    className="absolute bottom-0 right-0 p-2 rounded-full bg-teal-600 hover:bg-teal-700 text-white shadow-md border-2 border-white dark:border-stone-900 transition-transform active:scale-90"
                     title="Yangi rasm yuklash"
                   >
                     <Camera className="w-4 h-4" />
@@ -1254,7 +1254,7 @@ function CabinetContent() {
                       type="button"
                       onClick={() => avatarInputRef.current?.click()}
                       disabled={isUploadingAvatar}
-                      className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shadow-xs transition-all active:scale-95 disabled:opacity-50"
+                      className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs shadow-xs transition-all active:scale-95 disabled:opacity-50"
                     >
                       <Camera className="w-3.5 h-3.5" />
                       <span>{isUploadingAvatar ? 'Yuklanmoqda...' : 'Yangi rasm yuklash'}</span>
@@ -1291,7 +1291,7 @@ function CabinetContent() {
                   {/* Ism familiya */}
                   <div>
                     <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      Ism va familiyangiz <span className="text-amber-500">*</span>
+                      Ism va familiyangiz <span className="text-teal-500">*</span>
                     </label>
                     <input
                       type="text"
@@ -1299,7 +1299,7 @@ function CabinetContent() {
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                       placeholder="Masalan: Zuxriddin Hasanov"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                     />
                   </div>
 
@@ -1307,7 +1307,7 @@ function CabinetContent() {
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                        Telefon raqam <span className="text-amber-500">*</span>
+                        Telefon raqam <span className="text-teal-500">*</span>
                       </label>
                       {getUzbekOperator(editContact) && (
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300">
@@ -1315,7 +1315,7 @@ function CabinetContent() {
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-amber-500/40 focus-within:border-amber-500 overflow-hidden transition-all">
+                    <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
                       <div className="px-3.5 py-2.5 bg-stone-100 dark:bg-stone-700/60 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 border-r border-stone-200 dark:border-stone-700 shrink-0 select-none">
                         +998
                       </div>
@@ -1338,7 +1338,7 @@ function CabinetContent() {
                     <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
                       Telegram username (bogʻlanish uchun)
                     </label>
-                    <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-amber-500/40 focus-within:border-amber-500 overflow-hidden transition-all">
+                    <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
                       <span className="pl-3.5 text-stone-400 font-bold text-xs select-none">@</span>
                       <input
                         type="text"
@@ -1362,19 +1362,19 @@ function CabinetContent() {
                       value={editAge}
                       onChange={(e) => setEditAge(e.target.value)}
                       placeholder="Masalan: 22"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                     />
                   </div>
 
                   {/* Viloyat */}
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      Viloyat / Shahar <span className="text-amber-500">*</span>
+                      Viloyat / Shahar <span className="text-teal-500">*</span>
                     </label>
                     <select
                       value={editCity}
                       onChange={(e) => setEditCity(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all cursor-pointer"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all cursor-pointer"
                     >
                       {UZBEKISTAN_REGIONS.map((r) => (
                         <option key={r.id} value={r.name} className="bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100">
@@ -1394,7 +1394,7 @@ function CabinetContent() {
                       value={editBio}
                       onChange={(e) => setEditBio(e.target.value)}
                       placeholder="Kitoblar, sevimli mualliflaringiz yoki mutolaa maqsadlaringiz haqida qisqacha yozing..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all resize-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all resize-none"
                     />
                   </div>
                 </div>
@@ -1404,7 +1404,7 @@ function CabinetContent() {
                   <button
                     type="submit"
                     disabled={isSavingProfile}
-                    className="py-3 px-8 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
+                    className="py-3 px-8 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
                   >
                     {isSavingProfile ? (
                       <span className="animate-pulse">Saqlanmoqda...</span>
@@ -1424,8 +1424,8 @@ function CabinetContent() {
           {activeTab === 'guide' && (
             <div className="space-y-6 animate-in fade-in duration-200">
               <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-sm">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider mb-3">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-800 dark:text-teal-300 border border-teal-500/30 text-xs font-bold uppercase tracking-wider mb-3">
+                  <Sparkles className="w-3.5 h-3.5 text-teal-600" />
                   <span>Oddiy, tez va mutlaqo bepul</span>
                 </div>
                 <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-stone-100 mb-2">
@@ -1439,17 +1439,17 @@ function CabinetContent() {
               {/* 4 Interactive Step Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 {/* Step 1 */}
-                <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs hover:border-amber-500/40 transition-all flex flex-col justify-between">
+                <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs hover:border-teal-500/40 transition-all flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-500/20">
+                      <div className="w-12 h-12 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center border border-teal-500/20">
                         <BookOpen className="w-6 h-6 stroke-[2]" />
                       </div>
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-500/20">
                         1 daqiqada
                       </span>
                     </div>
-                    <div className="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-1">
+                    <div className="text-xs font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-widest mb-1">
                       01-qadam
                     </div>
                     <h3 className="font-sans text-lg font-bold text-stone-900 dark:text-stone-100 mb-2">
@@ -1462,7 +1462,7 @@ function CabinetContent() {
                   <div className="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800">
                     <Link
                       href="/add-book"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-600 hover:text-teal-700"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Hozir kitob qo‘shish &rarr;</span>
@@ -1471,7 +1471,7 @@ function CabinetContent() {
                 </div>
 
                 {/* Step 2 */}
-                <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs hover:border-amber-500/40 transition-all flex flex-col justify-between">
+                <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs hover:border-teal-500/40 transition-all flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
@@ -1503,7 +1503,7 @@ function CabinetContent() {
                 </div>
 
                 {/* Step 3 */}
-                <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs hover:border-amber-500/40 transition-all flex flex-col justify-between">
+                <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs hover:border-teal-500/40 transition-all flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20">
@@ -1526,7 +1526,7 @@ function CabinetContent() {
                 </div>
 
                 {/* Step 4 */}
-                <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs hover:border-amber-500/40 transition-all flex flex-col justify-between">
+                <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs hover:border-teal-500/40 transition-all flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center border border-purple-500/20">
@@ -1570,7 +1570,7 @@ function CabinetContent() {
               {/* Security Rules List */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-400 flex items-center justify-center shrink-0">
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div>
@@ -1671,7 +1671,7 @@ export default function CabinetPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8F7F4] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F1F5F9] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Kabinet yuklanmoqda...</div>
         </div>
       }

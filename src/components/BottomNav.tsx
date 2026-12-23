@@ -31,34 +31,34 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
   const isCabinet = (pathname === '/cabinet' && tab !== 'wishlist') || (pathname?.startsWith('/cabinet') && tab !== 'wishlist');
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-[#0e1110]/95 dark:bg-[#0e1110]/95 backdrop-blur-xl border-t border-black/5 dark:border-white/5 safe-bottom shadow-[0_-8px_30px_rgba(0,0,0,0.3)]">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/95 dark:bg-[#0e1110]/95 backdrop-blur-xl border-t border-black/5 dark:border-white/5 safe-bottom shadow-[0_-8px_30px_rgba(15,45,75,0.08)]">
       <div className="max-w-md mx-auto flex items-center justify-around px-2 py-2">
         {/* 1. Do'kon / Katalog */}
         <Link
           href="/catalog"
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all ${
+          className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all ${
             isCatalog && !isWishlist
-              ? 'bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 font-bold'
+              ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
               : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-300 font-medium'
           }`}
         >
           <Compass className="w-5 h-5 stroke-[2]" />
-          <span className="text-[10px] tracking-tight mt-0.5">Do&#39;kon</span>
+          <span className="text-[10px] tracking-tight mt-0.5">Katalog</span>
         </Link>
 
         {/* 2. Istaklar (Wishlist) */}
         <Link
           href="/cabinet?tab=wishlist"
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all relative ${
+          className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all relative ${
             isWishlist
-              ? 'bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 font-bold'
+              ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
               : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-300 font-medium'
           }`}
         >
           <div className="relative">
             <Bookmark className="w-5 h-5 stroke-[2]" />
             {savedCount > 0 && (
-              <span className="absolute -top-1 -right-2 px-1 min-w-[15px] h-[15px] flex items-center justify-center rounded-full text-[8px] font-bold bg-amber-500 text-white shadow-xs">
+              <span className="absolute -top-1 -right-2 px-1 min-w-[15px] h-[15px] flex items-center justify-center rounded-full text-[8px] font-bold bg-teal-500 text-white shadow-xs">
                 {savedCount}
               </span>
             )}
@@ -71,18 +71,18 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
           href="/add-book"
           className="flex flex-col items-center justify-center -mt-3.5 group active:scale-90 transition-transform"
         >
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-500 text-white flex items-center justify-center shadow-lg shadow-amber-600/30 border border-amber-400/30">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-teal-600/30 border border-teal-400/30">
             <Plus className="w-6 h-6 stroke-[2.75]" />
           </div>
-          <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-0.5">Joylash</span>
+          <span className="text-[10px] font-bold text-teal-600 dark:text-teal-400 mt-0.5">Joylash</span>
         </Link>
 
         {/* 4. Xabarlar (Chatlar) */}
         <Link
           href="/messages"
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all relative ${
+          className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all relative ${
             isMessages
-              ? 'bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 font-bold'
+              ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
               : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-300 font-medium'
           }`}
         >
@@ -100,9 +100,9 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
         {/* 5. Profil (Kabinet) */}
         <Link
           href="/cabinet"
-          className={`flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl transition-all relative ${
+          className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all relative ${
             isCabinet
-              ? 'bg-amber-500/15 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 font-bold'
+              ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
               : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-300 font-medium'
           }`}
         >
@@ -110,7 +110,7 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
             <img
               src={user.avatar}
               alt={user.name || 'Profil'}
-              className="w-5 h-5 rounded-full object-cover border border-amber-500/40"
+              className="w-5 h-5 rounded-full object-cover border border-teal-500/40"
             />
           ) : (
             <User className="w-5 h-5 stroke-[2]" />

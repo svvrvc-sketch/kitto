@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowRight, BookOpen, Search, MessagesSquare, ArrowLeftRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, BookPlus, Bookmark, MessageCircle, Compass, Search, MessagesSquare, ArrowLeftRight, ChevronDown } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { BottomNav } from '@/components/BottomNav';
@@ -56,37 +56,50 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-[#f1f5f9] dark:bg-stone-950 text-slate-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
       {/* 1. Global Uniform Header */}
       <Header />
 
-      <main className="flex-1">
-        <section className="mx-auto max-w-7xl grid md:grid-cols-2 items-center gap-4 px-5 sm:px-6 py-10 lg:py-16">
-          <div className="text-center md:text-left">
-            <div className="inline-flex gap-2 items-center text-sm font-semibold text-amber-800 dark:text-amber-300">
-              <BookOpen size={18}/> Bepul kitob almashish
+      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-7 flex-1">
+        <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#005f94] via-[#007e95] to-[#06cfb4] text-white grid md:grid-cols-[1.25fr_1fr] items-center">
+          <div className="p-5 md:p-9 lg:p-14 z-10">
+            <div className="inline-flex gap-2 items-center text-xs font-bold bg-white/15 rounded-full py-2 px-3">
+              <ArrowLeftRight size={16}/> Bepul kitob almashish
             </div>
-            <h1 className="mt-5 font-serif tracking-[-.05em] text-[clamp(2.6rem,6vw,5.4rem)] leading-[1.03] text-[#153f36] dark:text-stone-50">
-              Kitobingizga<br/> <em className="mr-[.12em] text-[#bd501d] dark:text-amber-400">yangi hayot</em> bering
+            <h1 className="mt-5 font-extrabold tracking-[-.045em] text-[clamp(1.5rem,7.5vw,2.5rem)] md:text-[clamp(2rem,4.65vw,4rem)] leading-[1.09]">
+              Kitob almashing.<br/> Yangi asar toping.
             </h1>
-            <p className="my-6 max-w-md mx-auto md:mx-0 text-stone-600 dark:text-stone-300 leading-relaxed lg:text-lg">
-              O‘qib bo‘lgan kitobingizni boshqa kitobxonga bering. Evaziga o‘zingiz izlagan asarni toping.
+            <p className="mt-4 mb-6 max-w-md text-sm sm:text-base leading-relaxed">
+              O‘qib bo‘lgan kitobingizni ulashing va boshqa kitobxonlardan sevimli asaringizni toping.
             </p>
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-xs lg:text-sm font-semibold">
-              <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-full px-3 lg:px-5 py-4 bg-[#15483d] text-white hover:bg-[#226658] dark:bg-emerald-800">
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
+              <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-2xl px-4 py-4 bg-white text-[#006882] hover:bg-cyan-50">
                 Katalogga o‘tish <ArrowRight size={17}/>
               </Link>
-              <button id="landing-hero-google-btn" onClick={handleGoogleAction} className="rounded-full px-3 lg:px-5 py-4 border border-stone-300 dark:border-stone-700 hover:border-amber-600">
-                {isAuthenticated ? 'Kabinetim' : 'Google orqali kirish'}
+              <button id="landing-hero-google-btn" onClick={handleGoogleAction} className="rounded-2xl px-4 py-4 bg-[#003f63]/40 hover:bg-[#003f63]/60">
+                {isAuthenticated ? 'Kabinetim' : 'Kirish'}
               </button>
             </div>
           </div>
-          <Image src="/mutolaa.svg" width={600} height={470} priority alt="" className="w-full max-w-sm md:max-w-none mx-auto"/>
+          <Image src="/exchange.svg" width={500} height={380} priority alt="" className="w-[64%] max-w-[240px] md:max-w-[500px] md:w-full mx-auto mb-3 md:mb-0"/>
         </section>
-        <section className="bg-[#e9efe6] dark:bg-[#142921] py-12 lg:py-16">
-          <div className="mx-auto max-w-7xl px-5 sm:px-6">
+        <nav aria-label="Tezkor amallar" className="grid grid-cols-4 gap-2 sm:gap-4 mt-4">
+          {[
+            {icon: Compass, href:'/catalog', title:'Katalog', color:'bg-cyan-50 text-cyan-700'},
+            {icon: BookPlus, href:'/add-book', title:'Joylash', color:'bg-teal-50 text-teal-700'},
+            {icon: Bookmark, href:'/cabinet?tab=wishlist', title:'Istaklar', color:'bg-indigo-50 text-indigo-600'},
+            {icon: MessageCircle, href:'/messages', title:'Chatlar', color:'bg-blue-50 text-blue-600'},
+          ].map(({icon: Icon, href, title, color}) => (
+            <Link key={href} href={href} className="flex flex-col md:flex-row items-center gap-2 lg:gap-4 bg-white dark:bg-slate-900 rounded-2xl py-4 md:p-5 shadow-sm hover:shadow-md transition-shadow text-[11px] sm:text-base font-bold">
+              <span className={'p-2.5 sm:p-3 rounded-2xl '+color}><Icon size={23}/></span>
+              {title}<ArrowRight size={18} className="hidden lg:block ml-auto text-slate-400"/>
+            </Link>
+          ))}
+        </nav>
+        <section className="py-10 lg:py-14">
+          <div>
             <div className="flex flex-wrap gap-3 items-center justify-between mb-8">
-              <h2 className="font-serif text-4xl tracking-tight">Kitto qanday ishlaydi?</h2>
+              <h2 className="font-bold text-2xl sm:text-3xl tracking-tight">Kitto qanday ishlaydi?</h2>
               <Link href="/how-it-works" className="flex items-center gap-2 text-sm font-semibold hover:underline">Batafsil <ArrowRight size={16}/></Link>
             </div>
             <ol className="grid md:grid-cols-3 gap-5">
@@ -95,10 +108,10 @@ export default function LandingPage() {
                 {icon: MessagesSquare, title: 'Kelishib oling', body: 'Kitob egasiga yozing. Kitobni vaqtincha o‘qish yoki butunlay almashtirishni kelishib oling.'},
                 {icon: ArrowLeftRight, title: 'Kitob almashing', body: 'Uchrashuv uchun qulay jamoat joyini tanlang va kitoblarni almashing.'},
               ].map(({icon: Icon, title, body}, i) => (
-                <li key={title} className="rounded-2xl bg-[#fffdf7] dark:bg-stone-900 p-6">
+                <li key={title} className="rounded-2xl bg-white shadow-sm dark:bg-stone-900 p-6">
                   <div className="flex items-center justify-between">
-                    <Icon size={27} className="text-[#246254] dark:text-emerald-300"/>
-                    <span className="font-serif italic text-2xl text-[#ae5329] dark:text-amber-300">0{i+1}</span>
+                    <Icon size={27} className="text-teal-700 dark:text-emerald-300"/>
+                    <span className="font-bold text-xl text-slate-400">0{i+1}</span>
                   </div>
                   <h3 className="text-xl font-semibold mt-5 mb-2">{title}</h3>
                   <p className="leading-relaxed text-stone-600 dark:text-stone-300">{body}</p>
@@ -107,8 +120,8 @@ export default function LandingPage() {
             </ol>
           </div>
         </section>
-        <section className="max-w-3xl mx-auto px-5 py-16">
-          <h2 className="font-serif text-4xl mb-6 tracking-tight">Ko‘p so‘raladigan savollar</h2>
+        <section className="bg-white dark:bg-stone-900 rounded-3xl p-6 sm:p-10 mb-16">
+          <h2 className="font-bold text-2xl sm:text-3xl mb-6 tracking-tight">Ko‘p so‘raladigan savollar</h2>
           {faqs.map(({ q, a }, i) => (
             <div key={q} className="border-b border-stone-300 dark:border-stone-700">
               <button aria-expanded={openFaqIndex === i} onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}

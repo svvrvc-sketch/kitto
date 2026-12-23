@@ -178,13 +178,13 @@ function AddBookContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
+    <div className="min-h-screen bg-[#F1F5F9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
       {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#FAF9F5]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <header className="sticky top-0 z-30 w-full bg-[#F1F5F9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="p-1.5 rounded-xl bg-amber-600 text-white shadow-xs">
+              <div className="p-1.5 rounded-xl bg-teal-600 text-white shadow-xs">
                 <LogoIcon size={20} />
               </div>
               <span className="font-sans text-lg font-bold">Kitto</span>
@@ -236,7 +236,7 @@ function AddBookContent() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-sans text-base font-bold flex items-center gap-2">
-                    <Camera className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                    <Camera className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>Kitobning haqiqiy fotosurati *</span>
                   </h2>
                   <p className="text-xs text-stone-500 mt-0.5">
@@ -301,7 +301,7 @@ function AddBookContent() {
             {/* 2. Book Info Section */}
             <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
               <h2 className="font-sans text-base font-bold flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Kitob maʼlumotlari</span>
               </h2>
 
@@ -363,7 +363,7 @@ function AddBookContent() {
                         onClick={() => setCondition(cond)}
                         className={`py-2 px-2 text-center rounded-xl text-xs font-semibold border transition-all ${
                           condition === cond
-                            ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                            ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
                             : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700'
                         }`}
                       >
@@ -391,7 +391,7 @@ function AddBookContent() {
             {/* 3. Swap Terms Section */}
             <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
               <h2 className="font-sans text-base font-bold flex items-center gap-2">
-                <ArrowLeftRight className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Almashuv shartlari *</span>
               </h2>
 
@@ -405,7 +405,7 @@ function AddBookContent() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <ArrowLeftRight className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                    <ArrowLeftRight className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                     {swapType === 'permanent' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
                   </div>
                   <div className="mt-4">
@@ -425,7 +425,7 @@ function AddBookContent() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                    <Clock className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                     {swapType === 'temporary' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
                   </div>
                   <div className="mt-4">
@@ -445,7 +445,7 @@ function AddBookContent() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <Gift className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                    <Gift className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                     {swapType === 'gift' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
                   </div>
                   <div className="mt-4">
@@ -459,8 +459,8 @@ function AddBookContent() {
 
               {/* Temporary duration presets */}
               {swapType === 'temporary' && (
-                <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50 space-y-3 animate-in fade-in duration-150">
-                  <label className="block text-xs font-semibold text-amber-950 dark:text-amber-200">
+                <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50 space-y-3 animate-in fade-in duration-150">
+                  <label className="block text-xs font-semibold text-teal-950 dark:text-teal-200">
                     Mutolaa muddati:
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -471,7 +471,7 @@ function AddBookContent() {
                         onClick={() => setDurationPreset(preset.id)}
                         className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
                           durationPreset === preset.id
-                            ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                            ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
                             : 'bg-white dark:bg-zinc-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-zinc-700'
                         }`}
                       >
@@ -499,7 +499,7 @@ function AddBookContent() {
             {/* 4. Location Section */}
             <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
               <h2 className="font-sans text-base font-bold flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <MapPin className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Kitob joylashgan manzil (Xarita)</span>
               </h2>
               <p className="text-xs text-stone-500">
@@ -515,7 +515,7 @@ function AddBookContent() {
                   value={addressText}
                   onChange={(e) => setAddressText(e.target.value)}
                   placeholder="Masalan: Samarqand shahri, Registon yonida yoki Chilonzor 9-mavze"
-                  className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-amber-600 dark:focus:ring-amber-500"
+                  className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-teal-600 dark:focus:ring-teal-500"
                 />
               </div>
 
@@ -546,7 +546,7 @@ function AddBookContent() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-8 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-[0.98] text-white font-semibold text-xs tracking-wide shadow-md transition-all disabled:opacity-50 flex items-center gap-2"
+                className="px-8 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-semibold text-xs tracking-wide shadow-md transition-all disabled:opacity-50 flex items-center gap-2"
               >
                 {isSubmitting ? (
                   <span>Joylashtirilmoqda...</span>
@@ -569,7 +569,7 @@ export default function AddBookPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8F7F4] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F1F5F9] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Yuklanmoqda...</div>
         </div>
       }

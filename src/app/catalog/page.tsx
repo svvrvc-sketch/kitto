@@ -596,7 +596,7 @@ export default function CatalogPage() {
   }, [myListings]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F4] dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#F1F5F9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
       <div className="flex flex-col flex-1 min-h-screen">
         {/* Geolocation Banner / Prompt */}
         <GeolocationPrompt
@@ -677,13 +677,13 @@ export default function CatalogPage() {
               <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-stone-500">
                 <Link
                   href="/"
-                  className="hover:text-amber-600 transition-colors flex items-center gap-1.5 text-stone-500 dark:text-stone-400"
+                  className="hover:text-teal-600 transition-colors flex items-center gap-1.5 text-stone-500 dark:text-stone-400"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Bosh sahifa</span>
                 </Link>
                 <span className="text-stone-300 dark:text-stone-700">/</span>
-                <span className="text-amber-600 dark:text-amber-400 font-bold">Katalog (Do&#39;kon)</span>
+                <span className="text-teal-600 dark:text-teal-400 font-bold">Katalog (Do&#39;kon)</span>
               </div>
 
               <div className="flex items-center justify-between">
@@ -761,7 +761,7 @@ export default function CatalogPage() {
                           )}
                         </div>
                         <div className="min-w-0 flex-1 text-left">
-                          <div className="font-sans font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100 group-hover:text-amber-700 dark:group-hover:text-amber-400 truncate">
+                          <div className="font-sans font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100 group-hover:text-teal-700 dark:group-hover:text-teal-400 truncate">
                             {suggestion.title}
                           </div>
                           <div className="text-[11px] text-stone-500 dark:text-zinc-400 truncate">
@@ -790,8 +790,8 @@ export default function CatalogPage() {
                   onClick={() => setFeedFilter('all')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98] border ${
                     feedFilter === 'all'
-                      ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-amber-400 dark:hover:border-amber-500/40'
+                      ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
+                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-teal-400 dark:hover:border-teal-500/40'
                   }`}
                 >
                   Barchasi
@@ -802,8 +802,8 @@ export default function CatalogPage() {
                   onClick={() => setFeedFilter('temporary')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
                     feedFilter === 'temporary'
-                      ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-amber-400 dark:hover:border-amber-500/40'
+                      ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
+                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-teal-400 dark:hover:border-teal-500/40'
                   }`}
                 >
                   <Clock className="w-3.5 h-3.5" />
@@ -815,8 +815,8 @@ export default function CatalogPage() {
                   onClick={() => setFeedFilter('permanent')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
                     feedFilter === 'permanent'
-                      ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-amber-400 dark:hover:border-amber-500/40'
+                      ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
+                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-teal-400 dark:hover:border-teal-500/40'
                   }`}
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -828,8 +828,8 @@ export default function CatalogPage() {
                   onClick={() => setFeedFilter('gift')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
                     feedFilter === 'gift'
-                      ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-amber-400 dark:hover:border-amber-500/40'
+                      ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
+                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-teal-400 dark:hover:border-teal-500/40'
                   }`}
                 >
                   <Gift className="w-3.5 h-3.5" />
@@ -850,7 +850,7 @@ export default function CatalogPage() {
                       setSearchQuery('');
                       setFeedFilter('all');
                     }}
-                    className="text-amber-700 dark:text-amber-400 hover:underline font-medium ml-1"
+                    className="text-teal-700 dark:text-teal-400 hover:underline font-medium ml-1"
                   >
                     Filtrni tozalash
                   </button>

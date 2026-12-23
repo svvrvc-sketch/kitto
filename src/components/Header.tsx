@@ -85,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full bg-[#FAF9F5]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 transition-colors">
+      <header className="sticky top-0 z-30 w-full bg-[#FFFFFF]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* 1. Left: Brand */}
           <div className="flex items-center gap-3 sm:gap-5 shrink-0">
@@ -103,7 +103,7 @@ export const Header: React.FC<HeaderProps> = ({
               href="/"
               className={`px-3.5 py-2 rounded-xl transition-all ${
                 isHomeActive
-                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/30'
+                  ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 font-bold border border-teal-500/30'
                   : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
               }`}
             >
@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
               href="/catalog"
               className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
                 isCatalogActive
-                  ? 'bg-amber-600 text-white font-bold shadow-xs'
+                  ? 'bg-teal-700 text-white font-bold shadow-xs'
                   : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
               }`}
             >
@@ -124,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
               href="/how-it-works"
               className={`px-3.5 py-2 rounded-xl transition-all ${
                 isHowItWorksActive
-                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/30'
+                  ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 font-bold border border-teal-500/30'
                   : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
               }`}
             >
@@ -134,7 +134,7 @@ export const Header: React.FC<HeaderProps> = ({
               href="/safety"
               className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
                 isSafetyActive
-                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold border border-amber-500/30'
+                  ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 font-bold border border-teal-500/30'
                   : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
               }`}
             >
@@ -148,7 +148,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* + Kitob joylash button (Desktop/Tablet only) */}
             <button
               onClick={handleAddBookClick}
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all"
+              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Kitob joylash</span>
@@ -185,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
                         className="w-7 h-7 rounded-full object-cover border border-stone-200 dark:border-stone-700 shrink-0"
                       />
                     ) : (
-                      <div className="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-full bg-teal-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
                         {(user.name || 'K').charAt(0).toUpperCase()}
                       </div>
                     )}
@@ -217,7 +217,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full text-left px-3 py-2 rounded-xl text-xs text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 font-semibold flex items-center justify-between"
                         >
                           <span className="flex items-center gap-2">
-                            <UserIcon className="w-3.5 h-3.5 text-amber-600" />
+                            <UserIcon className="w-3.5 h-3.5 text-teal-600" />
                             <span>Shaxsiy kabinetim</span>
                           </span>
                           <span className="text-[10px] text-stone-400">&rarr;</span>
@@ -260,7 +260,7 @@ export const Header: React.FC<HeaderProps> = ({
                             <span>Istaklarim (Wishlist)</span>
                           </span>
                           {savedCount > 0 && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 bg-amber-500 text-white rounded-full">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 bg-teal-500 text-white rounded-full">
                               {savedCount}
                             </span>
                           )}
@@ -270,7 +270,7 @@ export const Header: React.FC<HeaderProps> = ({
                           <Link
                             href="/admin"
                             onClick={() => setShowProfileMenu(false)}
-                            className="w-full text-left px-3 py-2 rounded-xl text-xs text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-semibold flex items-center gap-2"
+                            className="w-full text-left px-3 py-2 rounded-xl text-xs text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 font-semibold flex items-center gap-2"
                           >
                             <Shield className="w-3.5 h-3.5" />
                             <span>Admin boshqaruvi</span>
@@ -296,7 +296,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="header-google-login-btn"
                 onClick={handleGoogleLogin}
-                className="flex items-center gap-2 py-2 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all"
+                className="flex items-center gap-2 py-2 px-3.5 rounded-xl bg-teal-700 hover:bg-teal-700 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all"
               >
                 <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -314,7 +314,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/60 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors shadow-2xs shrink-0"
               title="Mavzuni almashtirish"
             >
-              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              {isDark ? <Sun className="w-4 h-4 text-teal-400" /> : <Moon className="w-4 h-4" />}
             </button>
 
 

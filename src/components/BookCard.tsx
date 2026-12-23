@@ -141,7 +141,7 @@ export const BookCard: React.FC<BookCardProps> = ({
     if (isTemporarilyGiven) {
       const returnDate = getReturnDateLabel();
       return (
-        <span className="inline-flex items-center gap-1 bg-amber-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-lg backdrop-blur-sm shadow-xs border border-amber-400">
+        <span className="inline-flex items-center gap-1 bg-teal-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-lg backdrop-blur-sm shadow-xs border border-teal-400">
           <Clock className="w-3 h-3" />
           <span>O&apos;qilmoqda • {returnDate} gacha</span>
         </span>
@@ -176,7 +176,7 @@ export const BookCard: React.FC<BookCardProps> = ({
 
     if (termType === 'temporary') {
       return (
-        <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-900 text-[10px] font-semibold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
+        <span className="inline-flex items-center gap-1 bg-teal-50 text-teal-900 border border-teal-300 dark:bg-teal-950/80 dark:text-teal-300 dark:border-teal-900 text-[10px] font-semibold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
           <span>Vaqtincha o&apos;qishga</span>
         </span>
       );
@@ -235,7 +235,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         {/* Status Overlays: Vaqtincha berilgan or Almashildi */}
         {isTemporarilyGiven ? (
           <div className="absolute inset-0 bg-stone-950/45 backdrop-blur-[2px] flex items-center justify-center z-10 pointer-events-none p-2 text-center">
-            <span className="px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-sans font-semibold tracking-wide shadow-md flex items-center gap-1.5">
+            <span className="px-3 py-1 rounded-full bg-teal-500 text-white text-xs font-sans font-semibold tracking-wide shadow-md flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-white" />
               <span>O&apos;qilmoqda • {getReturnDateLabel()} gacha</span>
             </span>
@@ -262,7 +262,7 @@ export const BookCard: React.FC<BookCardProps> = ({
               onClick={(e) => onToggleSave(book.id, e)}
               className={`pointer-events-auto p-1.5 rounded-full backdrop-blur-md transition-all active:scale-90 border ${
                 isSaved
-                  ? 'bg-amber-500 text-white border-amber-400 shadow-sm'
+                  ? 'bg-teal-500 text-white border-teal-400 shadow-sm'
                   : 'bg-black/40 hover:bg-black/60 dark:bg-black/50 text-white border-white/10'
               }`}
               title={isSaved ? "Saqlanganlardan chiqarish" : "Saqlash"}
@@ -275,8 +275,8 @@ export const BookCard: React.FC<BookCardProps> = ({
         {/* Proximity Distance Badge */}
         {distanceKm !== null && (
           <div className="absolute bottom-2.5 left-2.5 z-20 pointer-events-none">
-            <span className="inline-flex items-center gap-1 border border-black/20 dark:border-white/10 bg-[#141413]/85 text-[#F8F7F4] dark:bg-zinc-800/90 dark:text-stone-100 text-[9px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
-              <MapPin className="w-2.5 h-2.5 text-amber-500 shrink-0" />
+            <span className="inline-flex items-center gap-1 border border-black/20 dark:border-white/10 bg-[#141413]/85 text-[#F1F5F9] dark:bg-zinc-800/90 dark:text-stone-100 text-[9px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
+              <MapPin className="w-2.5 h-2.5 text-teal-500 shrink-0" />
               <span>{formatDistance(distanceKm)} uzoqlikda</span>
             </span>
           </div>
@@ -286,7 +286,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         <div className="absolute bottom-2.5 right-2.5 z-20 pointer-events-none flex items-center gap-1">
           {isRealPhoto && !imageError && (
             <span className="inline-flex items-center gap-1 border border-stone-200/60 dark:border-zinc-700 bg-white/90 dark:bg-zinc-800/90 text-stone-800 dark:text-stone-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
-              <Camera className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
+              <Camera className="w-2.5 h-2.5 text-teal-600 dark:text-teal-400" />
               <span>Haqiqiy</span>
             </span>
           )}
@@ -298,7 +298,7 @@ export const BookCard: React.FC<BookCardProps> = ({
 
       {/* Book Metadata */}
       <div className="flex flex-col flex-1 p-3.5">
-        <h3 className="font-sans font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 line-clamp-1 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors tracking-tight leading-snug">
+        <h3 className="font-sans font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 line-clamp-1 group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors tracking-tight leading-snug">
           {book.title || 'Nomsiz kitob'}
         </h3>
         <p className="text-xs text-stone-500 dark:text-zinc-400 line-clamp-1 mt-0.5">
@@ -308,7 +308,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         {/* Human-readable Address Text & Distance */}
         <div className="mt-2.5 flex items-center justify-between text-[11px] text-stone-500 dark:text-zinc-400">
           <div className="flex items-center gap-1 min-w-0 flex-1 mr-2 text-stone-600 dark:text-stone-300 font-medium">
-            <MapPin className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
             <span className="truncate">
               {distanceKm !== null
                 ? `Sizdan ${formatDistance(distanceKm)} • ${address}`
@@ -332,10 +332,10 @@ export const BookCard: React.FC<BookCardProps> = ({
             </button>
             {(book.ownerIsTrusted || (book.ownerTrustScore && book.ownerTrustScore >= 3)) && (
               <span
-                className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[9px] font-bold border border-amber-500/20"
+                className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-400 text-[9px] font-bold border border-teal-500/20"
                 title="Ishonchli kitobxon (Tasdiqlangan bitimlar)"
               >
-                <ShieldCheck className="w-2.5 h-2.5 text-amber-500" />
+                <ShieldCheck className="w-2.5 h-2.5 text-teal-500" />
                 <span>Ishonchli</span>
               </span>
             )}
@@ -345,7 +345,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         {/* Action Controls for Non-My Listing Cards (Feed View) */}
         {!isMyListing && onOpenSwapModal && (
           <div className="mt-3 pt-2.5 border-t border-stone-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-amber-800 dark:text-amber-300 truncate">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-teal-800 dark:text-teal-300 truncate">
               {book.swapTerm?.durationLabel || 'Almashuv'}
             </span>
             {isGift ? (
@@ -370,7 +370,7 @@ export const BookCard: React.FC<BookCardProps> = ({
                   e.stopPropagation();
                   onClick(book);
                 }}
-                className="py-1 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all shrink-0"
+                className="py-1 px-3 rounded-xl bg-teal-700 hover:bg-teal-700 active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all shrink-0"
                 title="Vaqtincha mutolaa"
               >
                 <Clock className="w-3 h-3 text-white" />
@@ -384,7 +384,7 @@ export const BookCard: React.FC<BookCardProps> = ({
                   e.stopPropagation();
                   onOpenSwapModal(book);
                 }}
-                className="py-1 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all shrink-0"
+                className="py-1 px-3 rounded-xl bg-teal-700 hover:bg-teal-700 active:scale-95 text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs transition-all shrink-0"
                 title="Almashish taklifini yuborish"
               >
                 <ArrowLeftRight className="w-3 h-3 text-white" />
@@ -405,7 +405,7 @@ export const BookCard: React.FC<BookCardProps> = ({
                   className={`flex-1 py-1.5 px-2 rounded-lg text-[10px] font-semibold tracking-wide flex items-center justify-center gap-1 transition-all border ${
                     isInactive
                       ? 'bg-stone-100 text-stone-600 border border-stone-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800'
-                      : 'bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/50'
+                      : 'bg-teal-50 text-teal-900 border border-teal-200 dark:bg-teal-950/20 dark:text-teal-400 dark:border-teal-900/50'
                   }`}
                   title="Kitob holatini o'zgartirish"
                 >
