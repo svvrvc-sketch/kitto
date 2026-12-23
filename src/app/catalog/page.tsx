@@ -596,7 +596,7 @@ export default function CatalogPage() {
   }, [myListings]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7F3] dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#F4F7F3] dark:bg-[#0D1712] text-stone-900 dark:text-stone-100 transition-colors duration-200">
       <div className="flex flex-col flex-1 min-h-screen">
         {/* Geolocation Banner / Prompt */}
         <GeolocationPrompt
@@ -705,6 +705,73 @@ export default function CatalogPage() {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] gap-6 items-start">
+              <aside className="rounded-2xl border border-stone-200 dark:border-[#294137] bg-white dark:bg-[#14211C] p-4 lg:sticky lg:top-24">
+                <h2 className="text-base font-semibold mb-4">Kitob turlari</h2>
+                            {/* Horizontal Filter Pills (Only on Home Feed) */}
+            {currentTab === 'home' && (
+              <div className="flex flex-col gap-2">
+                <button
+                  id="filter-all"
+                  onClick={() => setFeedFilter('all')}
+                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98] border ${
+                    feedFilter === 'all'
+                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
+                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
+                  }`}
+                >
+                  Barchasi
+                </button>
+
+                <button
+                  id="filter-temporary"
+                  onClick={() => setFeedFilter('temporary')}
+                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
+                    feedFilter === 'temporary'
+                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
+                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
+                  }`}
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Vaqtincha</span>
+                </button>
+
+                <button
+                  id="filter-permanent"
+                  onClick={() => setFeedFilter('permanent')}
+                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
+                    feedFilter === 'permanent'
+                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
+                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
+                  }`}
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>Doimiy</span>
+                </button>
+
+                <button
+                  id="filter-gift"
+                  onClick={() => setFeedFilter('gift')}
+                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
+                    feedFilter === 'gift'
+                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
+                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
+                  }`}
+                >
+                  <Gift className="w-3.5 h-3.5" />
+                  <span>Hadya</span>
+                </button>
+              </div>
+            )}
+
+
+                <div className="mt-5 pt-4 border-t border-stone-200 dark:border-[#294137] space-y-3 text-sm">
+                  <Link href="/cabinet?tab=wishlist" className="block hover:text-emerald-600">Saqlangan kitoblar</Link>
+                  <Link href="/cabinet" className="block hover:text-emerald-600">Mening javonim</Link>
+                  <Link href="/add-book" className="block rounded-xl bg-[#174D3B] text-white px-4 py-3 text-center">+ Kitob joylash</Link>
+                </div>
+              </aside>
+              <section className="min-w-0 rounded-[24px] border border-stone-200 dark:border-[#294137] bg-white dark:bg-[#14211C] p-4 sm:p-6">
             {/* Search Input Bar with Autocomplete Dropdown */}
             <div className="relative mb-4">
               <Search className="absolute left-3.5 top-4 w-4 h-4 text-stone-400 dark:text-zinc-400" />
@@ -716,7 +783,7 @@ export default function CatalogPage() {
                 onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Kitob nomi yoki muallifni yozing..."
-                className="w-full pl-10 pr-10 py-4 rounded-[22px] bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#174D3B] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
+                className="w-full pl-10 pr-10 py-4 rounded-[22px] bg-white dark:bg-[#14211C] border border-stone-200/90 dark:border-zinc-800 shadow-sm text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#174D3B] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
               />
               {searchQuery && (
                 <button
@@ -730,7 +797,7 @@ export default function CatalogPage() {
               {/* Instant Live Autocomplete Dropdown */}
               {isSearchFocused && searchQuery.trim().length > 0 && autocompleteSuggestions.length > 0 && (
                 <div
-                  className="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-2xl shadow-2xl p-2 z-40 animate-in fade-in duration-150 overflow-hidden"
+                  className="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-[#14211C] border border-stone-200/90 dark:border-zinc-800 rounded-2xl shadow-2xl p-2 z-40 animate-in fade-in duration-150 overflow-hidden"
                   onMouseDown={(e) => e.preventDefault()}
                 >
                   <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider text-stone-400 dark:text-zinc-500 border-b border-stone-100 dark:border-zinc-800">
@@ -781,62 +848,6 @@ export default function CatalogPage() {
                 </div>
               )}
             </div>
-
-            {/* Horizontal Filter Pills (Only on Home Feed) */}
-            {currentTab === 'home' && (
-              <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">
-                <button
-                  id="filter-all"
-                  onClick={() => setFeedFilter('all')}
-                  className={`px-4 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98] border ${
-                    feedFilter === 'all'
-                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
-                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
-                  }`}
-                >
-                  Barchasi
-                </button>
-
-                <button
-                  id="filter-temporary"
-                  onClick={() => setFeedFilter('temporary')}
-                  className={`px-4 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                    feedFilter === 'temporary'
-                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
-                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
-                  }`}
-                >
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Vaqtincha</span>
-                </button>
-
-                <button
-                  id="filter-permanent"
-                  onClick={() => setFeedFilter('permanent')}
-                  className={`px-4 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                    feedFilter === 'permanent'
-                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
-                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
-                  }`}
-                >
-                  <ArrowLeftRight className="w-3.5 h-3.5" />
-                  <span>Doimiy</span>
-                </button>
-
-                <button
-                  id="filter-gift"
-                  onClick={() => setFeedFilter('gift')}
-                  className={`px-4 py-3 rounded-2xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                    feedFilter === 'gift'
-                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
-                      : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
-                  }`}
-                >
-                  <Gift className="w-3.5 h-3.5" />
-                  <span>Hadya</span>
-                </button>
-              </div>
-            )}
 
             {/* Results count & clear filters info */}
             <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400 mb-3 font-sans">
@@ -896,6 +907,8 @@ export default function CatalogPage() {
                 searchQuery={searchQuery}
               />
             )}
+              </section>
+            </div>
           </>
         )}
       </main>
