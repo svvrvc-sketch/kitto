@@ -238,11 +238,11 @@ html.is-telegram-webapp header {
 }
 
 
-/* Standard web typography: consistent across all routes. */
-body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.55; font-weight: 400; letter-spacing: normal; }
-.font-sans, .font-serif { font-family: Arial, Helvetica, sans-serif; }
-h1, h2, h3, h4 { letter-spacing: normal !important; font-weight: 600 !important; }
-button, input, select, textarea { font-family: inherit; letter-spacing: normal; }
-footer { font-size: 15px !important; line-height: 1.6; }
-footer h4 { font-size: 16px !important; }
-footer p, footer li { font-size: 15px !important; font-weight: 400; }
+/* Kitto typography system */
+body, .font-sans { font-family: var(--font-sans), system-ui, sans-serif; }
+body { font-size: 16px; line-height: 1.55; font-weight: 400; }
+h1, h2, h3, h4, .font-serif { font-family: var(--font-heading, var(--font-sans)), system-ui, sans-serif !important; letter-spacing: -0.025em; }
+h1, h2 { font-weight: 700; }
+h3, h4 { font-weight: 600; }
+button, input, select, textarea { font-family: inherit; }
+footer { font-size: 15px; line-height: 1.6; }
