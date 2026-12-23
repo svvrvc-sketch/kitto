@@ -672,28 +672,28 @@ export default function CatalogPage() {
           /* Feed, Saved, or My Listings Tab */
           <>
             {/* Editorial Tab Header */}
-            <div className="mb-6 rounded-[28px] bg-[#174D3B] p-5 sm:p-8 text-white">
+            <div className="mb-5 rounded-2xl bg-white dark:bg-[#14211C] border border-stone-200 dark:border-[#294137] p-5 sm:p-6 text-stone-900 dark:text-stone-100">
               {/* Breadcrumb Navigation */}
-              <div className="mb-5 flex items-center gap-2 text-xs font-semibold text-white/70">
+              <div className="mb-5 flex items-center gap-2 text-xs font-semibold text-stone-500 dark:text-stone-400">
                 <Link
                   href="/"
-                  className="hover:text-white transition-colors flex items-center gap-1.5 text-white/70"
+                  className="hover:text-emerald-600 transition-colors flex items-center gap-1.5 text-stone-500 dark:text-stone-400"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Bosh sahifa</span>
                 </Link>
                 <span className="text-stone-300 dark:text-stone-700">/</span>
-                <span className="text-white font-bold">Katalog</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">Katalog</span>
               </div>
 
               <div className="flex items-center justify-between">
                 <div>
-                  <h1 className="font-sans text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-                    {currentTab === 'home' && 'Keyingi kitobingiz shu yerda.'}
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                    {currentTab === 'home' && 'Kitoblar katalogi'}
                     {currentTab === 'saved' && 'Saqlangan kitoblar'}
                     {currentTab === 'my_listings' && 'Eʼlonlarim'}
                   </h1>
-                  <p className="text-sm sm:text-base text-white/80 mt-3">
+                  <p className="text-sm text-stone-500 dark:text-stone-400 mt-2">
                     {currentTab === 'home' &&
                       "Oʻzbekiston boʻylab kitobxonlar bilan bevosita mutolaaga oling yoki almashtiring"}
                     {currentTab === 'saved' &&
@@ -705,73 +705,6 @@ export default function CatalogPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] gap-6 items-start">
-              <aside className="rounded-2xl border border-stone-200 dark:border-[#294137] bg-white dark:bg-[#14211C] p-4 lg:sticky lg:top-24">
-                <h2 className="text-base font-semibold mb-4">Kitob turlari</h2>
-                            {/* Horizontal Filter Pills (Only on Home Feed) */}
-            {currentTab === 'home' && (
-              <div className="flex flex-col gap-2">
-                <button
-                  id="filter-all"
-                  onClick={() => setFeedFilter('all')}
-                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98] border ${
-                    feedFilter === 'all'
-                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
-                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
-                  }`}
-                >
-                  Barchasi
-                </button>
-
-                <button
-                  id="filter-temporary"
-                  onClick={() => setFeedFilter('temporary')}
-                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                    feedFilter === 'temporary'
-                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
-                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
-                  }`}
-                >
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Vaqtincha</span>
-                </button>
-
-                <button
-                  id="filter-permanent"
-                  onClick={() => setFeedFilter('permanent')}
-                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                    feedFilter === 'permanent'
-                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
-                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
-                  }`}
-                >
-                  <ArrowLeftRight className="w-3.5 h-3.5" />
-                  <span>Doimiy</span>
-                </button>
-
-                <button
-                  id="filter-gift"
-                  onClick={() => setFeedFilter('gift')}
-                  className={`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                    feedFilter === 'gift'
-                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
-                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
-                  }`}
-                >
-                  <Gift className="w-3.5 h-3.5" />
-                  <span>Hadya</span>
-                </button>
-              </div>
-            )}
-
-
-                <div className="mt-5 pt-4 border-t border-stone-200 dark:border-[#294137] space-y-3 text-sm">
-                  <Link href="/cabinet?tab=wishlist" className="block hover:text-emerald-600">Saqlangan kitoblar</Link>
-                  <Link href="/cabinet" className="block hover:text-emerald-600">Mening javonim</Link>
-                  <Link href="/add-book" className="block rounded-xl bg-[#174D3B] text-white px-4 py-3 text-center">+ Kitob joylash</Link>
-                </div>
-              </aside>
-              <section className="min-w-0 rounded-[24px] border border-stone-200 dark:border-[#294137] bg-white dark:bg-[#14211C] p-4 sm:p-6">
             {/* Search Input Bar with Autocomplete Dropdown */}
             <div className="relative mb-4">
               <Search className="absolute left-3.5 top-4 w-4 h-4 text-stone-400 dark:text-zinc-400" />
@@ -783,7 +716,7 @@ export default function CatalogPage() {
                 onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Kitob nomi yoki muallifni yozing..."
-                className="w-full pl-10 pr-10 py-4 rounded-[22px] bg-white dark:bg-[#14211C] border border-stone-200/90 dark:border-zinc-800 shadow-sm text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#174D3B] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
+                className="w-full pl-10 pr-10 py-4 rounded-xl bg-white dark:bg-[#14211C] border border-stone-200/90 dark:border-zinc-800 shadow-sm text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#174D3B] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
               />
               {searchQuery && (
                 <button
@@ -849,6 +782,62 @@ export default function CatalogPage() {
               )}
             </div>
 
+            {currentTab === 'home' && (
+              <div className="flex flex-wrap items-center gap-2 mb-5">
+                <button
+                  id="filter-all"
+                  onClick={() => setFeedFilter('all')}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98] border ${
+                    feedFilter === 'all'
+                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
+                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
+                  }`}
+                >
+                  Barchasi
+                </button>
+
+                <button
+                  id="filter-temporary"
+                  onClick={() => setFeedFilter('temporary')}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
+                    feedFilter === 'temporary'
+                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
+                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
+                  }`}
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Vaqtincha</span>
+                </button>
+
+                <button
+                  id="filter-permanent"
+                  onClick={() => setFeedFilter('permanent')}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
+                    feedFilter === 'permanent'
+                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
+                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
+                  }`}
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <span>Doimiy</span>
+                </button>
+
+                <button
+                  id="filter-gift"
+                  onClick={() => setFeedFilter('gift')}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
+                    feedFilter === 'gift'
+                      ? 'bg-[#174D3B] text-white border-[#174D3B] shadow-xs'
+                      : 'bg-white dark:bg-[#20352B] text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-emerald-400 dark:hover:border-emerald-500/40'
+                  }`}
+                >
+                  <Gift className="w-3.5 h-3.5" />
+                  <span>Hadya</span>
+                </button>
+              </div>
+            )}
+
+
             {/* Results count & clear filters info */}
             <div className="flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400 mb-3 font-sans">
               <div className="flex items-center gap-2">
@@ -873,7 +862,7 @@ export default function CatalogPage() {
             {isLoadingBooks ? (
               <BookGridSkeleton count={8} />
             ) : filteredBooks.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {filteredBooks.map((book) => (
                   <BookCard
                     key={book.id}
@@ -907,8 +896,6 @@ export default function CatalogPage() {
                 searchQuery={searchQuery}
               />
             )}
-              </section>
-            </div>
           </>
         )}
       </main>
