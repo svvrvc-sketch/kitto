@@ -482,7 +482,7 @@ function CabinetContent() {
 
         {/* Hero Section */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">KITTO / KABINET</p><h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight">Mening dashboardim</h1><p className="mt-2 text-sm text-stone-500 dark:text-stone-400">Javoningiz va almashuvlaringiz bir joyda.</p></div><Link href="/add-book" className="inline-flex items-center gap-2 rounded-2xl bg-[#174D3B] px-5 py-3 text-sm font-semibold text-white"><Plus className="w-4 h-4" /> Kitob joylash</Link></div>
+          <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">KITTO / KABINET</p><h1 className="mt-1 text-3xl sm:text-4xl font-semibold tracking-tight">Shaxsiy kabinet</h1><p className="mt-2 text-sm text-stone-500 dark:text-stone-400">Javoningiz va almashuvlaringiz bir joyda.</p></div><Link href="/add-book" className="inline-flex items-center gap-2 rounded-2xl bg-[#174D3B] px-5 py-3 text-sm font-semibold text-white"><Plus className="w-4 h-4" /> Kitob joylash</Link></div>
           {/* Identity Header Card */}
           <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#14211C] border border-stone-200/80 dark:border-zinc-800 shadow-editorial relative overflow-hidden">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -676,7 +676,7 @@ function CabinetContent() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-[#20352B]/60 border border-stone-200/70 dark:border-zinc-700/60">
+              <div className="p-5 rounded-[24px] bg-[#EAF1EB] dark:bg-[#20352B]/60 border border-stone-200/70 dark:border-zinc-700/60">
                 <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">
                   Almashilgan
                 </div>
@@ -685,7 +685,7 @@ function CabinetContent() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-[#20352B]/60 border border-stone-200/70 dark:border-zinc-700/60">
+              <div className="p-5 rounded-[24px] bg-[#EAF1EB] dark:bg-[#20352B]/60 border border-stone-200/70 dark:border-zinc-700/60">
                 <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">
                   Mutolaada
                 </div>
@@ -694,7 +694,7 @@ function CabinetContent() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-[#20352B]/60 border border-stone-200/70 dark:border-zinc-700/60">
+              <div className="p-5 rounded-[24px] bg-[#EAF1EB] dark:bg-[#20352B]/60 border border-stone-200/70 dark:border-zinc-700/60">
                 <div className="text-xs font-medium text-stone-500 dark:text-zinc-400">
                   Ishonch nishoni
                 </div>
@@ -706,11 +706,13 @@ function CabinetContent() {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 xl:grid-cols-[240px_minmax(0,1fr)] gap-6 items-start">
+            <section aria-label="Kabinet bo‘limlari" className="xl:sticky xl:top-6"><p className="mb-3 px-2 text-sm font-medium text-stone-500">Kabinet bo‘limlari</p>
           {/* Navigation Sub-Tabs Bar */}
-          <div className="flex items-center gap-2 p-2 rounded-[24px] bg-white dark:bg-[#14211C] border border-stone-200/80 dark:border-stone-800 overflow-x-auto scrollbar-none">
+          <div className="flex flex-col gap-1 p-3 rounded-2xl bg-white dark:bg-[#14211C] border border-stone-200/80 dark:border-stone-800">
             <button
               onClick={() => setTab('my_books')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`flex w-full text-left items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'my_books'
                   ? 'bg-[#E5F0E8] dark:bg-[#20352B] text-emerald-900 dark:text-emerald-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
@@ -722,7 +724,7 @@ function CabinetContent() {
 
             <button
               onClick={() => setTab('swaps')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`flex w-full text-left items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'swaps'
                   ? 'bg-[#E5F0E8] dark:bg-[#20352B] text-emerald-900 dark:text-emerald-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
@@ -734,7 +736,7 @@ function CabinetContent() {
 
             <button
               onClick={() => setTab('wishlist')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`flex w-full text-left items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'wishlist'
                   ? 'bg-[#E5F0E8] dark:bg-[#20352B] text-emerald-900 dark:text-emerald-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
@@ -746,7 +748,7 @@ function CabinetContent() {
 
             <button
               onClick={() => setTab('genres')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`flex w-full text-left items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'genres'
                   ? 'bg-[#E5F0E8] dark:bg-[#20352B] text-emerald-900 dark:text-emerald-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
@@ -758,7 +760,7 @@ function CabinetContent() {
 
             <button
               onClick={() => setTab('profile')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`flex w-full text-left items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'profile'
                   ? 'bg-[#E5F0E8] dark:bg-[#20352B] text-emerald-900 dark:text-emerald-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
@@ -770,7 +772,7 @@ function CabinetContent() {
 
             <button
               onClick={() => setTab('guide')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`flex w-full text-left items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'guide'
                   ? 'bg-[#E5F0E8] dark:bg-[#20352B] text-emerald-900 dark:text-emerald-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
@@ -782,7 +784,7 @@ function CabinetContent() {
 
             <button
               onClick={() => setTab('safety')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all ${
+              className={`flex w-full text-left items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                 activeTab === 'safety'
                   ? 'bg-[#E5F0E8] dark:bg-[#20352B] text-emerald-900 dark:text-emerald-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
                   : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
@@ -793,13 +795,15 @@ function CabinetContent() {
             </button>
           </div>
 
+</section>
+            <section className="min-w-0 rounded-[28px] bg-white dark:bg-[#14211C] border border-stone-200 dark:border-[#294137] p-4 sm:p-6">
           {/* TAB 1: MENING JAVONIM */}
           {activeTab === 'my_books' && (
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-sans text-lg font-bold">Mening kitoblarim</h2>
-                  <p className="text-xs text-stone-500">Siz joylashtirgan barcha faol va yakunlangan kitoblar</p>
+                  <p className="text-sm text-stone-500">Siz joylashtirgan barcha faol va yakunlangan kitoblar</p>
                 </div>
                 <Link
                   href="/add-book"
@@ -1656,6 +1660,7 @@ function CabinetContent() {
               </div>
             </div>
           )}
+        </section></div>
         </main>
 
         {/* Footer */}
