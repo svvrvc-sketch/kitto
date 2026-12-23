@@ -16,7 +16,7 @@ export const LogoIcon: React.FC<{ size?: number; className?: string }> = ({
   return (
     <div
       style={{ width: size, height: size }}
-      className={`relative shrink-0 rounded-xl overflow-hidden border border-amber-500/25 dark:border-stone-800 shadow-xs select-none transition-transform duration-200 group-hover:scale-105 bg-[#141412] ${className}`}
+      className={`relative shrink-0 rounded-xl overflow-hidden border border-emerald-500/25 dark:border-stone-800 shadow-xs select-none transition-transform duration-200 group-hover:scale-105 bg-[#141412] ${className}`}
     >
       <img
         src="/kittologo.jpg"
@@ -44,13 +44,13 @@ export const Logo: React.FC<LogoProps> = ({
         <div className="flex flex-col">
           <div className="flex items-center gap-1">
             <span className="font-sans font-extrabold tracking-tight text-stone-900 dark:text-stone-100 text-xl leading-none">
-              Kitto
+              kitto
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-600 inline-block" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2C8966] inline-block" />
           </div>
           {showTagline && (
             <p className="text-[10px] text-stone-500 dark:text-stone-400 font-medium tracking-wide mt-0.5 leading-tight">
-              Toshkentda kitob almashish platformasi
+              O‘zbekiston bo‘ylab kitob almashish
             </p>
           )}
         </div>
