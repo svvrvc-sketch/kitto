@@ -7,7 +7,7 @@ import { ShieldCheck, Heart, Send, BookOpen, Compass, HelpCircle, FileText } fro
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="w-full bg-white dark:bg-stone-900 border-t border-stone-200/80 dark:border-stone-800 pt-8 pb-20 sm:py-12 text-xs text-stone-600 dark:text-stone-400 font-sans transition-colors">
+    <footer className="w-full bg-[#EAF1EB] dark:bg-[#14211C] border-t border-stone-200/80 dark:border-stone-800 pt-10 pb-24 sm:py-14 text-sm text-stone-600 dark:text-stone-400 font-sans transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Mobile View: Ultra-Compact & Minimalist (No endless scrolling) */}
         <div className="md:hidden space-y-5">
@@ -15,8 +15,8 @@ export const Footer: React.FC = () => {
             <Link href="/" className="inline-block">
               <Logo showTagline={false} size={24} />
             </Link>
-            <div className="inline-flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="inline-flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 " />
               <span>100% Bepul almashuv</span>
             </div>
           </div>
@@ -29,17 +29,17 @@ export const Footer: React.FC = () => {
               </span>
               <ul className="space-y-1.5 text-stone-600 dark:text-stone-400">
                 <li>
-                  <Link href="/catalog" className="hover:text-amber-600 transition-colors">
+                  <Link href="/catalog" className="hover:text-emerald-600 transition-colors">
                     Kitoblar katalogi
                   </Link>
                 </li>
                 <li>
-                  <Link href="/add-book" className="hover:text-amber-600 transition-colors">
+                  <Link href="/add-book" className="hover:text-emerald-600 transition-colors">
                     + Kitob joylash
                   </Link>
                 </li>
                 <li>
-                  <Link href="/cabinet" className="hover:text-amber-600 transition-colors">
+                  <Link href="/cabinet" className="hover:text-emerald-600 transition-colors">
                     Shaxsiy kabinet
                   </Link>
                 </li>
@@ -52,17 +52,17 @@ export const Footer: React.FC = () => {
               </span>
               <ul className="space-y-1.5 text-stone-600 dark:text-stone-400">
                 <li>
-                  <Link href="/how-it-works" className="hover:text-amber-600 transition-colors">
+                  <Link href="/how-it-works" className="hover:text-emerald-600 transition-colors">
                     Qanday ishlaydi?
                   </Link>
                 </li>
                 <li>
-                  <Link href="/safety" className="hover:text-amber-600 transition-colors">
+                  <Link href="/safety" className="hover:text-emerald-600 transition-colors">
                     Xavfsizlik qoidalari
                   </Link>
                 </li>
                 <li>
-                  <Link href="/faq" className="hover:text-amber-600 transition-colors">
+                  <Link href="/faq" className="hover:text-emerald-600 transition-colors">
                     Ko&#39;p savollar (FAQ)
                   </Link>
                 </li>
@@ -79,7 +79,7 @@ export const Footer: React.FC = () => {
               href="https://t.me/kitto_admin"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-2xs transition-all active:scale-95 shrink-0"
+              className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-[#174D3B] hover:bg-[#21664E] text-white font-bold text-[11px] shadow-2xs transition-all active:scale-95 shrink-0"
             >
               <Send className="w-3 h-3" />
               <span>Telegram yordam</span>
@@ -88,16 +88,16 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Desktop View: Full 4-Column Layout */}
-        <div className="hidden md:grid md:grid-cols-4 gap-8 mb-10">
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
           {/* 1. Brand & Info */}
           <div className="md:col-span-1 space-y-3">
             <Link href="/" className="inline-block">
               <Logo showTagline={true} />
             </Link>
-            <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed pt-1">
+            <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed pt-1">
               O‘zbekiston bo‘ylab kitobxonlar o‘rtasida o‘zaro ishonch asosidagi kitob almashish va mutolaa platformasi.
             </p>
-            <div className="flex items-center gap-2 text-[11px] text-amber-700 dark:text-amber-400 font-bold">
+            <div className="flex items-center gap-2 text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Respublika bo‘ylab 100% bepul faoliyat</span>
             </div>
@@ -105,27 +105,27 @@ export const Footer: React.FC = () => {
 
           {/* 2. Platforma Sahifalari */}
           <div>
-            <h4 className="font-bold uppercase tracking-wider text-[11px] text-stone-900 dark:text-stone-100 mb-3.5">
+            <h4 className="font-bold tracking-tight text-sm text-stone-900 dark:text-stone-100 mb-3.5">
               Platforma
             </h4>
             <ul className="space-y-2.5">
               <li>
-                <Link href="/catalog" className="hover:text-amber-600 transition-colors">
-                  Kitoblar katalogi (Do‘kon)
+                <Link href="/catalog" className="hover:text-emerald-600 transition-colors">
+                  Kitoblar katalogi
                 </Link>
               </li>
               <li>
-                <Link href="/add-book" className="hover:text-amber-600 transition-colors">
+                <Link href="/add-book" className="hover:text-emerald-600 transition-colors">
                   + Kitob e’lon qilish
                 </Link>
               </li>
               <li>
-                <Link href="/cabinet" className="hover:text-amber-600 transition-colors">
+                <Link href="/cabinet" className="hover:text-emerald-600 transition-colors">
                   Shaxsiy kabinet
                 </Link>
               </li>
               <li>
-                <Link href="/messages" className="hover:text-amber-600 transition-colors">
+                <Link href="/messages" className="hover:text-emerald-600 transition-colors">
                   Suhbatlar va xabarlar
                 </Link>
               </li>
@@ -134,27 +134,27 @@ export const Footer: React.FC = () => {
 
           {/* 3. Qo'llanma & Qoidalar */}
           <div>
-            <h4 className="font-bold uppercase tracking-wider text-[11px] text-stone-900 dark:text-stone-100 mb-3.5">
+            <h4 className="font-bold tracking-tight text-sm text-stone-900 dark:text-stone-100 mb-3.5">
               Yo‘riqnoma & Yordam
             </h4>
             <ul className="space-y-2.5">
               <li>
-                <Link href="/how-it-works" className="hover:text-amber-600 transition-colors">
+                <Link href="/how-it-works" className="hover:text-emerald-600 transition-colors">
                   Qanday ishlaydi? (4 qadam)
                 </Link>
               </li>
               <li>
-                <Link href="/safety" className="hover:text-amber-600 transition-colors">
+                <Link href="/safety" className="hover:text-emerald-600 transition-colors">
                   Xavfsizlik & Asrash qoidalari
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-amber-600 transition-colors">
+                <Link href="/faq" className="hover:text-emerald-600 transition-colors">
                   Ko‘p beriladigan savollar
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-amber-600 transition-colors">
+                <Link href="/about" className="hover:text-emerald-600 transition-colors">
                   Biz haqimizda & Missiya
                 </Link>
               </li>
@@ -163,17 +163,17 @@ export const Footer: React.FC = () => {
 
           {/* 4. Bog'lanish & Telegram */}
           <div>
-            <h4 className="font-bold uppercase tracking-wider text-[11px] text-stone-900 dark:text-stone-100 mb-3.5">
+            <h4 className="font-bold tracking-tight text-sm text-stone-900 dark:text-stone-100 mb-3.5">
               Hamjamiyat & Aloqa
             </h4>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mb-3 leading-relaxed">
+            <p className="text-sm text-stone-600 dark:text-stone-300 mb-3 leading-relaxed">
               Savollaringiz yoki takliflaringiz bo‘lsa, Telegram orqali operatorlarimizga yozing.
             </p>
             <a
               href="https://t.me/kitto_admin"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 py-2 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
+              className="inline-flex items-center gap-2 py-2 px-3.5 rounded-xl bg-[#174D3B] hover:bg-[#21664E] text-white font-bold text-xs shadow-2xs transition-all active:scale-95"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Telegramda bog‘lanish</span>
