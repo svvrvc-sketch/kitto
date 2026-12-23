@@ -246,7 +246,7 @@ function MessagesContent() {
           <h1 className="font-sans text-2xl font-extrabold text-stone-900 dark:text-stone-100 mb-2">
             Telegram uslubidagi Suhbatlar
           </h1>
-          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mb-6 leading-relaxed">
+          <p className="text-sm text-stone-600 dark:text-stone-400 mb-6 leading-relaxed">
             Kitobxonlar bilan xabarlashish, metroda uchrashuv belgilash va almashuv takliflarini yuborish uchun tizimga kiring.
           </p>
 
@@ -370,7 +370,7 @@ function MessagesContent() {
       </header>
 
       {/* 2. Main Two-Column Layout (Zero Squishing, Wide & Dignified) */}
-      <div className="flex-1 min-w-0 flex overflow-hidden">
+      <div className="flex-1 min-w-0 flex overflow-hidden md:p-4 md:gap-4">
         {/* Collapsible Sidebar for Desktop (>= 1024px) */}
         <div className="hidden lg:flex shrink-0">
           <Sidebar
@@ -382,18 +382,18 @@ function MessagesContent() {
 
         {/* Left Pane: Conversations List */}
         <div
-          className={`w-full md:w-80 lg:w-96 border-r border-stone-200/80 dark:border-stone-800 flex flex-col bg-white dark:bg-[#14211C] shrink-0 ${
+          className={`w-full md:w-80 lg:w-96 md:rounded-[24px] border border-stone-200/80 dark:border-[#294137] overflow-hidden flex flex-col bg-white dark:bg-[#14211C] shrink-0 ${
             activeThreadId ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
           {/* List Header + Search */}
-          <div className="p-3.5 border-b border-stone-100 dark:border-stone-800 space-y-2.5">
+          <div className="p-5 border-b border-stone-100 dark:border-[#294137] space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-sans text-sm font-bold text-stone-900 dark:text-stone-100">
+                <h2 className="font-sans text-lg font-semibold text-stone-900 dark:text-stone-100">
                   Suhbatlar ro&#39;yxati
                 </h2>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                <p className="text-xs text-stone-500 dark:text-stone-400">
                   Kitobxonlar bilan yozishmalar
                 </p>
               </div>
@@ -436,7 +436,7 @@ function MessagesContent() {
           </div>
 
           {/* Thread Items List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800/60">
+          <div className="flex-1 overflow-y-auto p-2 space-y-1">
             {userThreads.length > 0 ? (
               userThreads.map((thread) => {
                 const isSelected = thread.id === activeThreadId;
@@ -455,9 +455,9 @@ function MessagesContent() {
                       setActiveThreadId(thread.id);
                       markAsRead(thread.id);
                     }}
-                    className={`p-3.5 flex items-center gap-3 cursor-pointer transition-colors ${
+                    className={`p-4 rounded-2xl flex items-center gap-3 cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-emerald-500/10 dark:bg-[#20352B]/90 border-l-4 border-emerald-600'
+                        ? 'bg-emerald-500/10 dark:bg-[#20352B]/90'
                         : 'hover:bg-stone-50 dark:hover:bg-stone-800/50'
                     }`}
                   >
@@ -474,7 +474,7 @@ function MessagesContent() {
                     {/* Content */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <h3 className="font-sans text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 truncate">
+                        <h3 className="font-sans text-sm font-bold text-stone-900 dark:text-stone-100 truncate">
                           {otherPartyName || 'Kitobxon'}
                         </h3>
                         <span className="text-[10px] text-stone-400 shrink-0">
@@ -516,7 +516,7 @@ function MessagesContent() {
                 <p className="text-sm font-semibold text-stone-700 dark:text-stone-300">
                   Hozircha suhbatlar yo&#39;q
                 </p>
-                <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
+                <p className="text-xs text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
                   Yangi kitobxonga yozish uchun &ldquo;+ Yangi suhbat&rdquo; tugmasini bosing yoki Katalogdan kitob tanlang.
                 </p>
                 <div className="mt-4 flex flex-col gap-2">
@@ -540,7 +540,7 @@ function MessagesContent() {
 
         {/* Right Pane: Telegram Interactive Chat Window */}
         <div
-          className={`flex-1 min-w-0 flex flex-col bg-[#EFECE6] dark:bg-[#0D1712] relative overflow-hidden ${
+          className={`flex-1 min-w-0 flex flex-col bg-white dark:bg-[#14211C] md:rounded-[24px] md:border border-stone-200 dark:border-[#294137] relative overflow-hidden ${
             !activeThreadId ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
@@ -587,7 +587,7 @@ function MessagesContent() {
                         </span>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-stone-400 font-medium">
+                      <div className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 font-medium">
                         <span className="w-1.5 h-1.5 rounded-full bg-stone-400 dark:bg-stone-500" />
                         <span>oxirgi marta bugun</span>
                       </div>
@@ -599,7 +599,7 @@ function MessagesContent() {
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/book/${activeThread.bookId}`}
-                    className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] hover:bg-stone-100 text-[11px] font-semibold text-stone-700 dark:text-stone-200 transition-colors"
+                    className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] hover:bg-stone-100 text-xs font-semibold text-stone-700 dark:text-stone-200 transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
                     <span className="hidden sm:inline">Kitob: {activeThread.bookTitle}</span>
@@ -609,7 +609,7 @@ function MessagesContent() {
               </div>
 
               {/* Messages Body (Telegram aesthetic) */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#EFECE6] dark:bg-[#0D1712]">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F4F7F3] dark:bg-[#0D1712]">
                 {/* Day Divider */}
                 <div className="flex justify-center my-3">
                   <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-white/70 dark:bg-[#20352B]/70 text-stone-600 dark:text-stone-400 shadow-2xs backdrop-blur-xs">
@@ -645,7 +645,7 @@ function MessagesContent() {
                       className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in duration-150`}
                     >
                       <div
-                        className={`max-w-[85%] sm:max-w-md px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs relative ${
+                        className={`max-w-[85%] sm:max-w-md px-4 py-2.5 rounded-2xl text-sm leading-relaxed shadow-xs relative ${
                           isMe
                             ? 'bg-[#174D3B] text-white rounded-tr-xs'
                             : 'bg-white dark:bg-[#14211C] text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800 rounded-tl-xs'
@@ -713,7 +713,7 @@ function MessagesContent() {
                         key={station}
                         type="button"
                         onClick={() => handleSendMetroSuggestion(station)}
-                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#20352B] text-stone-800 dark:text-stone-200 border border-emerald-200/80 dark:border-stone-700 hover:border-emerald-500 text-[11px] font-semibold transition-all active:scale-95"
+                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#20352B] text-stone-800 dark:text-stone-200 border border-emerald-200/80 dark:border-stone-700 hover:border-emerald-500 text-xs font-semibold transition-all active:scale-95"
                       >
                         {station}
                       </button>
@@ -745,7 +745,7 @@ function MessagesContent() {
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Xabar yozing..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-[#20352B] text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
                 />
                 <button
                   type="submit"
@@ -836,7 +836,7 @@ function MessagesContent() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100 truncate group-hover:text-emerald-600 transition-colors">
+                        <h4 className="font-bold text-sm text-stone-900 dark:text-stone-100 truncate group-hover:text-emerald-600 transition-colors">
                           {b.ownerName || 'Kitobxon'}
                         </h4>
                         <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold truncate mt-0.5">
@@ -851,7 +851,7 @@ function MessagesContent() {
 
                     <button
                       type="button"
-                      className="px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-bold text-[11px] shadow-2xs shrink-0"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs shrink-0"
                     >
                       Yozish
                     </button>
