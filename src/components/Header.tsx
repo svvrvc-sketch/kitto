@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
@@ -29,7 +29,6 @@ interface HeaderProps {
   onToggleTheme?: () => void;
   currentTab?: AppTab;
   onSelectTab?: (tab: AppTab) => void;
-  savedCount?: number;
   myListingsCount?: number;
   unreadChatCount?: number;
   onOpenSupport?: () => void;
@@ -40,7 +39,6 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleTheme,
   currentTab = 'home',
   onSelectTab,
-  savedCount = 0,
   myListingsCount = 0,
   unreadChatCount = 0,
   onOpenSupport,
@@ -52,6 +50,27 @@ export const Header: React.FC<HeaderProps> = ({
   const { isDark: globalIsDark, toggleTheme: globalToggleTheme } = useTheme();
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showProfileMenu) return;
+    function dismiss(e: Event) {
+      if (!menu.current?.contains(e.target as Node)) setShowProfileMenu(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      setShowProfileMenu(false);
+      menu.current?.querySelector('button')?.focus();
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [showProfileMenu]);
 
   const isDark = darkMode !== undefined ? darkMode : globalIsDark;
   const toggleTheme = onToggleTheme || globalToggleTheme;
@@ -90,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* 1. Left: Brand */}
           <div className="flex items-center gap-3 sm:gap-5 shrink-0">
             <Link
-              href={isAuthenticated ? "/catalog" : "/"}
+              href="/"
               className="cursor-pointer group text-left focus:outline-none"
             >
               <Logo showTagline={false} />
@@ -119,6 +138,10 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>Katalog</span>
+            </Link>
+            <Link href="/wishlist" aria-current={pathname === '/wishlist' ? 'page' : undefined}
+              className="px-3 py-2 rounded-xl font-semibold aria-[current=page]:bg-teal-500/15">
+              Istaklar
             </Link>
             <Link
               href="/how-it-works"
@@ -172,8 +195,10 @@ export const Header: React.FC<HeaderProps> = ({
                 </Link>
 
                 {/* User Cabinet Pill & Dropdown */}
-                <div className="relative">
+                <div ref={menu} className="relative">
                   <button
+                    aria-expanded={showProfileMenu}
+                    aria-label="Profil menyusi"
                     id="user-profile-menu-btn"
                     onClick={() => setShowProfileMenu(!showProfileMenu)}
                     className="flex items-center gap-2 p-1 sm:p-1.5 sm:pr-3 rounded-xl border border-stone-200/90 dark:border-stone-800 bg-white/90 dark:bg-stone-800/90 hover:border-stone-400 dark:hover:border-stone-700 transition-all text-xs font-semibold shadow-2xs group"
@@ -198,8 +223,8 @@ export const Header: React.FC<HeaderProps> = ({
                   {/* Dropdown Menu */}
                   {showProfileMenu && (
                     <div
-                      className="absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xl p-2 z-50 animate-in fade-in duration-150"
-                      onMouseLeave={() => setShowProfileMenu(false)}
+                      className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-5rem)] max-h-[70dvh] overflow-y-auto rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xl p-2 z-50 animate-in fade-in duration-150"
+
                     >
                       <div className="p-2.5 border-b border-stone-100 dark:border-stone-800">
                         <div className="font-sans font-bold text-xs text-stone-900 dark:text-stone-100 truncate">
@@ -251,17 +276,17 @@ export const Header: React.FC<HeaderProps> = ({
                         </Link>
 
                         <Link
-                          href="/cabinet?tab=wishlist"
+                          href="/wishlist"
                           onClick={() => setShowProfileMenu(false)}
                           className="w-full text-left px-3 py-2 rounded-xl text-xs text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 font-medium flex items-center justify-between"
                         >
                           <span className="flex items-center gap-2">
                             <Bookmark className="w-3.5 h-3.5 text-stone-500" />
-                            <span>Istaklarim (Wishlist)</span>
+                            <span>Istaklar</span>
                           </span>
-                          {savedCount > 0 && (
+                          {!!user?.wishlistBooks?.length && (
                             <span className="text-[10px] font-bold px-1.5 py-0.5 bg-teal-500 text-white rounded-full">
-                              {savedCount}
+                              {user.wishlistBooks.length}
                             </span>
                           )}
                         </Link>
@@ -312,7 +337,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               onClick={toggleTheme}
               className="p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/60 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors shadow-2xs shrink-0"
-              title="Mavzuni almashtirish"
+              title={isDark ? "Yorug‘ rejim" : "Qorong‘i rejim"}
             >
               {isDark ? <Sun className="w-4 h-4 text-teal-400" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -322,6 +347,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
         <nav className="hidden sm:flex xl:hidden items-center justify-center gap-7 pb-3 text-xs font-bold" aria-label="Bo‘limlar">
           <Link href="/">Bosh sahifa</Link><Link href="/catalog">Katalog</Link>
+          <Link href="/wishlist" aria-current={pathname === '/wishlist' ? 'page' : undefined}>Istaklar</Link>
           <Link href="/how-it-works">Qo‘llanma</Link><Link href="/safety">Xavfsizlik</Link>
         </nav>
       </header>

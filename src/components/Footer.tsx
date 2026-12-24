@@ -3,7 +3,7 @@ import { ArrowUpRight, Send } from 'lucide-react';
 import { Logo } from './Logo';
 
 const links = [
-  ['/catalog', 'Katalog'], ['/add-book', 'Kitob joylash'], ['/cabinet', 'Kabinet'], ['/messages', 'Suhbatlar'],
+  ['/catalog', 'Katalog'], ['/add-book', 'Kitob joylash'], ['/cabinet', 'Kabinet'], ['/wishlist', 'Istaklar'], ['/messages', 'Suhbatlar'],
   ['/how-it-works', 'Qo‘llanma'], ['/safety', 'Xavfsizlik'], ['/faq', 'Savollar'], ['/about', 'Biz haqimizda']
 ];
 
@@ -18,7 +18,7 @@ export function Footer() {
             <Send size={16}/> Yordam <ArrowUpRight size={16}/>
           </a>
         </div>
-        <nav className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3 my-6" aria-label="Sayt bo‘limlari">
+        <nav className="grid grid-cols-2 sm:grid-cols-3 gap-3 my-6" aria-label="Sayt bo‘limlari">
           {links.map(([href,label]) => <Link key={href} href={href} className="text-sm font-semibold hover:underline">{label}</Link>)}
         </nav>
         <div className="pt-4 border-t border-slate-400/20 flex flex-wrap justify-between gap-2 text-xs">

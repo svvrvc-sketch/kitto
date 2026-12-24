@@ -411,16 +411,8 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
   .dashboard .account-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 
-/* Canva reference: Helios Regular, with a bundled fallback. */
-@font-face {
-  font-family: Helios;
-  src: url('/fonts/helios/helios.otf') format('opentype');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
 :root {
-  --book-face: Helios, 'Inter Variable', Arial, sans-serif;
+  --book-face: 'Inter Variable', Arial, sans-serif;
 }
 body :is(h1,h2,h3),body :is(h1,h2,h3).font-sans,body .kit-wordmark {
   font-family:var(--book-face);
@@ -462,8 +454,8 @@ body :is(button,a) {letter-spacing:normal}
 }
 
 .welcome-banner h1,.discover h1,.guide > div:has(> h1) h1 {
-  font-weight:400;
-  letter-spacing:-.052em;
+  font-weight:550;
+  letter-spacing:-.035em;
   line-height:1.07;
 }
 .welcome-banner h1 {font-size:clamp(2rem,4.5vw,4rem)}
@@ -474,10 +466,24 @@ body :is(a,button).text-white:is(.bg-teal-600,.bg-teal-700,.bg-amber-600,.bg-amb
   border-radius:999px;
   font-weight:550;
 }
-.kit-header .kit-wordmark,.kit-footer .kit-wordmark {font-weight:500;letter-spacing:-.055em}
+.kit-header .kit-wordmark,.kit-footer .kit-wordmark {font-weight:500;letter-spacing:-.035em}
 @media(max-width:640px) {
   .welcome-banner h1 {font-size:clamp(1.6rem,7.4vw,2.5rem)}
   .welcome-banner p {font-size:15px}
   .welcome-banner > div > div:last-child {font-size:12px}
   .kit-footer nav a {font-size:13px}
+}
+
+.catalog > .catalog-search {width:100%;margin:0 0 16px;border:1px solid var(--line);border-radius:16px}
+.dark .catalog > .catalog-search #search-input {background:var(--panel);color:var(--foreground)}
+.dark .catalog > .catalog-search #search-input::placeholder {color:var(--muted)}
+.kit-header nav a[aria-current=page] {color:var(--accent);font-weight:650}
+body button:disabled {cursor:not-allowed}
+body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+.kit-dock a {min-height:46px}
+@media(max-width:640px){
+ .kit-dock a {flex:1}
+ .kit-dock a span {font-size:10px}
+ .catalog-types button,.account-tabs :is(button,a) {min-height:44px}
+ .catalog-search #search-input,body input[type=text],body input[type=tel],body textarea {font-size:16px}
 }

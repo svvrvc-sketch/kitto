@@ -86,7 +86,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   }
 
   // 2. Saved Tab Empty State
-  if (isSavedTab) {
+  if (isSavedTab && !searchQuery?.trim()) {
     return (
       <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
         <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
@@ -94,10 +94,10 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         </div>
 
         <h3 className="font-sans text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight mb-2">
-          Saqlangan kitoblar yo&#39;q
+          Saqlangan e’lonlar yo‘q
         </h3>
         <p className="max-w-md text-sm text-stone-500 dark:text-zinc-400 font-sans leading-relaxed mb-6">
-          Yoqqan kitoblarni keyinroq topish uchun belgilab qo&#39;ying.
+          Katalogdagi kitobni saqlash uchun xatcho‘p belgisini bosing.
         </p>
 
         {onGoToFeed && (

@@ -2,44 +2,40 @@
 
 import React, { Suspense } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Compass, Bookmark, MessageSquare, Plus, User } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
 
 interface BottomNavProps {
-  savedCount?: number;
   unreadChatCount?: number;
 }
 
 const BottomNavInner: React.FC<BottomNavProps> = ({
-  savedCount: propSavedCount,
   unreadChatCount: propUnreadCount,
 }) => {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const tab = searchParams.get('tab');
   const { user, isAuthenticated } = useAuth();
   const chatContext = useChat();
 
-  const savedCount = propSavedCount ?? (user?.wishlistBooks?.length || 0);
+  const titleCount = (user?.wishlistBooks?.length || 0);
   const unreadChatCount = propUnreadCount ?? (chatContext?.totalUnreadCount || 0);
 
-  const isCatalog = pathname === '/catalog' || pathname === '/';
-  const isWishlist = (pathname === '/cabinet' && tab === 'wishlist') || (pathname === '/catalog' && tab === 'saved');
+  const isCatalog = pathname === '/catalog';
+  const isWishlist = pathname === '/wishlist';
   const isMessages = pathname === '/messages' || pathname?.startsWith('/messages');
-  const isCabinet = (pathname === '/cabinet' && tab !== 'wishlist') || (pathname?.startsWith('/cabinet') && tab !== 'wishlist');
+  const isCabinet = pathname === '/cabinet';
 
   return (
     <nav className="kit-dock fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/95 dark:bg-[#1B241D]/95 backdrop-blur-xl border-t border-black/5 dark:border-white/5 safe-bottom shadow-[0_-8px_30px_rgba(15,45,75,0.08)]">
       <div className="max-w-md mx-auto flex items-center justify-around px-2 py-2">
         {/* 1. Do'kon / Katalog */}
         <Link
-          href="/catalog"
+          href="/catalog" aria-current={isCatalog ? 'page' : undefined}
           className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all ${
-            isCatalog && !isWishlist
+            isCatalog
               ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
-              : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-300 font-medium'
+              : 'text-zinc-500 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-300 font-medium'
           }`}
         >
           <Compass className="w-5 h-5 stroke-[2]" />
@@ -48,18 +44,18 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
 
         {/* 2. Istaklar (Wishlist) */}
         <Link
-          href="/cabinet?tab=wishlist"
+          href="/wishlist" aria-current={isWishlist ? 'page' : undefined}
           className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all relative ${
             isWishlist
               ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
-              : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-300 font-medium'
+              : 'text-zinc-500 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-300 font-medium'
           }`}
         >
           <div className="relative">
             <Bookmark className="w-5 h-5 stroke-[2]" />
-            {savedCount > 0 && (
+            {titleCount > 0 && (
               <span className="absolute -top-1 -right-2 px-1 min-w-[15px] h-[15px] flex items-center justify-center rounded-full text-[8px] font-bold bg-teal-500 text-white shadow-xs">
-                {savedCount}
+                {titleCount}
               </span>
             )}
           </div>
@@ -68,7 +64,7 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
 
         {/* 3. + Joylash (Center Action Pill) */}
         <Link
-          href="/add-book"
+          href="/add-book" aria-label="Kitob joylash"
           className="flex flex-col items-center justify-center -mt-3.5 group active:scale-90 transition-transform"
         >
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-teal-600/30 border border-teal-400/30">
@@ -79,11 +75,11 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
 
         {/* 4. Xabarlar (Suhbatlar) */}
         <Link
-          href="/messages"
+          href="/messages" aria-current={isMessages ? 'page' : undefined}
           className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all relative ${
             isMessages
               ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
-              : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-300 font-medium'
+              : 'text-zinc-500 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-300 font-medium'
           }`}
         >
           <div className="relative">
@@ -99,11 +95,11 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
 
         {/* 5. Profil (Kabinet) */}
         <Link
-          href="/cabinet"
+          href="/cabinet" aria-current={isCabinet ? 'page' : undefined}
           className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all relative ${
             isCabinet
               ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
-              : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-300 font-medium'
+              : 'text-zinc-500 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-300 font-medium'
           }`}
         >
           {isAuthenticated && user?.avatar ? (

@@ -61,7 +61,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
       group: 'ASOSIY SAHIFALAR',
       items: [
         {
-          label: 'Kitoblar katalogi (Katalog)',
+          label: 'Kitoblar katalogi',
           href: '/catalog',
           icon: Compass,
           active: pathname === '/catalog' || pathname?.startsWith('/catalog'),
@@ -98,10 +98,10 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/messages'),
         },
         {
-          label: 'Istaklarim (Wishlist)',
-          href: '/cabinet?tab=wishlist',
+          label: 'Istaklar',
+          href: '/wishlist',
           icon: Bookmark,
-          active: isLinkActive('/cabinet', 'wishlist'),
+          active: isLinkActive('/wishlist'),
         },
       ],
     },
@@ -266,7 +266,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           >
             <div className="flex items-center gap-2">
               <Compass className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover:rotate-45 transition-transform" />
-              <span>Kitoblar katalogi (Katalog)</span>
+              <span>Kitoblar katalogi</span>
             </div>
             <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">&rarr;</span>
           </Link>

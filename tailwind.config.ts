@@ -24,8 +24,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ["Helios", "Inter Variable", "Arial", "sans-serif"],
-        sans: ["Helios", "Inter Variable", "Arial", "sans-serif"],
+        serif: ["Inter Variable", "Arial", "sans-serif"],
+        sans: ["Inter Variable", "Arial", "sans-serif"],
       },
       colors: {
         paper: {

@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function BookSharePage({ params }: PageProps) {
+export default async function BookSharePage({ params, searchParams }: PageProps) {
   const id = params?.id;
   const rawBook = id ? await getBook(id) : null;
 
@@ -107,5 +107,5 @@ export default async function BookSharePage({ params }: PageProps) {
     createdAt: rawBook.created_at || new Date().toISOString(),
   } : null;
 
-  return <BookClientView initialBook={book as any} bookId={id} />;
+  return <BookClientView initialBook={book as any} bookId={id} fromWishlist={searchParams?.from === 'wishlist'} />;
 }

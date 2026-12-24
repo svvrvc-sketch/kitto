@@ -62,7 +62,7 @@ function CabinetContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawTab = searchParams.get('tab') || 'my_books';
-  const activeTab = ['my_books', 'swaps', 'wishlist', 'genres', 'profile', 'guide', 'safety'].includes(rawTab)
+  const activeTab = ['my_books', 'swaps', 'genres', 'profile', 'guide', 'safety'].includes(rawTab)
     ? rawTab
     : 'my_books';
 
@@ -86,7 +86,7 @@ function CabinetContent() {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   // Wishlist state
-  const [wishlistInput, setWishlistInput] = useState('');
+
 
   // My Books Search & Filter State
   const [myBooksSearchQuery, setMyBooksSearchQuery] = useState('');
@@ -185,7 +185,7 @@ function CabinetContent() {
   }, [user?.id]);
 
   const setTab = (newTab: string) => {
-    router.replace(`/cabinet?tab=${newTab}`, { scroll: false });
+    router.push(`/cabinet?tab=${newTab}`, { scroll: false });
   };
 
   // Avatar upload
@@ -315,32 +315,6 @@ function CabinetContent() {
       ? current.filter((g) => g !== genre)
       : [...current, genre];
     updateProfile({ favoriteGenres: updated });
-  };
-
-  // Wishlist
-  const handleAddWishlistBook = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = wishlistInput.trim();
-    if (!trimmed) return;
-    const current = user?.wishlistBooks || [];
-    if (current.length >= 6) {
-      showToast("Ko'pi bilan 6 ta kitob kiritish mumkin", 'error');
-      return;
-    }
-    if (current.includes(trimmed)) {
-      showToast("Ushbu kitob allaqachon ro'yxatda bor", 'info');
-      return;
-    }
-    const updated = [...current, trimmed];
-    updateProfile({ wishlistBooks: updated });
-    setWishlistInput('');
-    showToast(`"${trimmed}" istaklar ro'yxatiga qo'shildi`, 'success');
-  };
-
-  const handleRemoveWishlistBook = (item: string) => {
-    const current = user?.wishlistBooks || [];
-    const updated = current.filter((b) => b !== item);
-    updateProfile({ wishlistBooks: updated });
   };
 
   // Delete book
@@ -708,6 +682,7 @@ function CabinetContent() {
           {/* Navigation Sub-Tabs Bar */}
           <div className="account-tabs flex items-center gap-1.5 p-1 rounded-2xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 overflow-x-auto scrollbar-none">
             <button
+              aria-pressed={activeTab === 'my_books'}
               onClick={() => setTab('my_books')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'my_books'
@@ -720,6 +695,7 @@ function CabinetContent() {
             </button>
 
             <button
+              aria-pressed={activeTab === 'swaps'}
               onClick={() => setTab('swaps')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'swaps'
@@ -731,19 +707,13 @@ function CabinetContent() {
               <span>Almashuvlar {lentBooks.length > 0 && `(${lentBooks.length})`}</span>
             </button>
 
-            <button
-              onClick={() => setTab('wishlist')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === 'wishlist'
-                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
+            <Link href="/wishlist" className="flex items-center gap-2 font-bold text-stone-600 dark:text-stone-400 rounded-xl">
               <Bookmark className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Istaklar ({user.wishlistBooks?.length || 0})</span>
-            </button>
+              Istaklar
+            </Link>
 
             <button
+              aria-pressed={activeTab === 'genres'}
               onClick={() => setTab('genres')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'genres'
@@ -756,6 +726,7 @@ function CabinetContent() {
             </button>
 
             <button
+              aria-pressed={activeTab === 'profile'}
               onClick={() => setTab('profile')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'profile'
@@ -768,6 +739,7 @@ function CabinetContent() {
             </button>
 
             <button
+              aria-pressed={activeTab === 'guide'}
               onClick={() => setTab('guide')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'guide'
@@ -780,6 +752,7 @@ function CabinetContent() {
             </button>
 
             <button
+              aria-pressed={activeTab === 'safety'}
               onClick={() => setTab('safety')}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'safety'
@@ -1105,71 +1078,6 @@ function CabinetContent() {
                   </p>
                 )}
               </div>
-            </div>
-          )}
-
-          {/* TAB 3: ISTAKLARIM (WISHLIST) */}
-          {activeTab === 'wishlist' && (
-            <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 space-y-4 animate-in fade-in duration-200">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-sans text-base font-bold flex items-center gap-2">
-                    <Bookmark className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                    <span>Qidirayotgan kitoblarim (Wishlist)</span>
-                  </h3>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    O‘qimoqchi bo‘lgan kitoblaringizni yozing.
-                  </p>
-                </div>
-                <span className="text-xs font-bold text-stone-500">
-                  {(user.wishlistBooks || []).length}/6 ta
-                </span>
-              </div>
-
-              {/* Add Input */}
-              <form onSubmit={handleAddWishlistBook} className="flex gap-2 pt-2">
-                <input
-                  type="text"
-                  value={wishlistInput}
-                  onChange={(e) => setWishlistInput(e.target.value)}
-                  placeholder="Kitob nomi va muallifini kiriting (masalan: Alkimyogar - Paolo Koelo)..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-stone-900"
-                />
-                <button
-                  type="submit"
-                  disabled={!wishlistInput.trim()}
-                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-semibold text-xs shadow-xs disabled:opacity-40"
-                >
-                  + Qo&#39;shish
-                </button>
-              </form>
-
-              {/* List */}
-              {(user.wishlistBooks || []).length > 0 ? (
-                <div className="flex flex-wrap gap-2 pt-3">
-                  {(user.wishlistBooks || []).map((item, idx) => (
-                    <span
-                      key={idx}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-300 border border-teal-200/80 dark:border-teal-900/50 shadow-2xs"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                      <span>{item}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveWishlistBook(item)}
-                        className="p-0.5 rounded-md hover:bg-teal-200/60 dark:hover:bg-teal-900 text-teal-700 dark:text-teal-400"
-                        title="O'chirish"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs text-stone-400 italic py-4 text-center">
-                  Ro‘yxat hozircha bo‘sh.
-                </p>
-              )}
             </div>
           )}
 
@@ -1669,7 +1577,7 @@ function CabinetContent() {
         <Footer />
 
         {/* Mobile Bottom Navigation */}
-        <BottomNav savedCount={user.wishlistBooks?.length || 0} />
+        <BottomNav />
       </div>
     </div>
   );

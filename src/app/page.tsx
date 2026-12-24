@@ -61,7 +61,7 @@ export default function LandingPage() {
           {[
             {icon: Compass, href:'/catalog', title:'Katalog', color:'bg-cyan-50 text-cyan-700'},
             {icon: BookPlus, href:'/add-book', title:'Joylash', color:'bg-teal-50 text-teal-700'},
-            {icon: Bookmark, href:'/cabinet?tab=wishlist', title:'Istaklar', color:'bg-indigo-50 text-indigo-600'},
+            {icon: Bookmark, href:'/wishlist', title:'Istaklar', color:'bg-indigo-50 text-indigo-600'},
             {icon: MessageCircle, href:'/messages', title:'Suhbatlar', color:'bg-blue-50 text-blue-600'},
           ].map(({icon: Icon, href, title, color}) => (
             <Link key={href} href={href} className="flex flex-col md:flex-row items-center gap-2 lg:gap-4 bg-white dark:bg-slate-900 rounded-2xl py-4 md:p-5 shadow-sm hover:shadow-md transition-shadow text-[11px] sm:text-base font-bold">

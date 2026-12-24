@@ -195,7 +195,7 @@ function AddBookContent() {
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Katalogga qaytish</span>
+              <span>Katalog</span>
             </Link>
           </div>
 

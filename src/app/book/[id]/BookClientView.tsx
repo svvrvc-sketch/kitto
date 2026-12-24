@@ -1,5 +1,7 @@
 'use client';
 
+import { useBookmarks } from '@/components/useBookmarks';
+
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -25,9 +27,10 @@ import { LogoIcon } from '@/components/Logo';
 interface BookClientViewProps {
   initialBook: Book | null;
   bookId: string;
+  fromWishlist: boolean;
 }
 
-export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, bookId }) => {
+export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, bookId, fromWishlist }) => {
   const router = useRouter();
   const { user, isAuthenticated, openAuthModal, loginWithGoogle } = useAuth();
   const { startConversation } = useChat();
@@ -35,7 +38,8 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
 
   const [book, setBook] = useState<Book | null>(initialBook);
   const [allBooks, setAllBooks] = useState<Book[]>([]);
-  const [isSaved, setIsSaved] = useState(false);
+  const { savedBookIds, save } = useBookmarks();
+  const isSaved = savedBookIds.has(bookId);
   const [isSwapModalOpen, setIsSwapModalOpen] = useState(false);
 
   // Load latest book details if not present or refreshed
@@ -46,39 +50,9 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
       if (found) setBook(found);
     });
 
-    if (typeof window !== 'undefined') {
-      try {
-        const savedRaw = localStorage.getItem('kitto_saved_books') || '[]';
-        const savedList = JSON.parse(savedRaw);
-        if (Array.isArray(savedList)) {
-          setIsSaved(savedList.includes(bookId));
-        }
-      } catch {
-        // ignore
-      }
-    }
   }, [bookId]);
 
-  const toggleSave = () => {
-    try {
-      const savedRaw = localStorage.getItem('kitto_saved_books') || '[]';
-      let savedList: string[] = JSON.parse(savedRaw);
-      if (!Array.isArray(savedList)) savedList = [];
-
-      if (savedList.includes(bookId)) {
-        savedList = savedList.filter((id) => id !== bookId);
-        setIsSaved(false);
-        showToast("Kitob xatcho'plardan o'chirildi", 'info');
-      } else {
-        savedList.push(bookId);
-        setIsSaved(true);
-        showToast("Kitob xatcho'plarga saqlandi", 'success');
-      }
-      localStorage.setItem('kitto_saved_books', JSON.stringify(savedList));
-    } catch {
-      // ignore
-    }
-  };
+  const toggleSave = () => save(bookId);
 
   const handleStartChat = () => {
     if (!book) return;
@@ -124,11 +98,11 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
             </Link>
             <span className="text-stone-300 dark:text-stone-700">/</span>
             <Link
-              href="/catalog"
+              href={fromWishlist ? '/wishlist' : '/catalog'}
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Do&#39;konga qaytish</span>
+              <span>{fromWishlist ? 'Istaklar' : 'Katalog'}</span>
             </Link>
           </div>
 
@@ -252,7 +226,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
                             ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-950/40 dark:border-amber-800'
                             : 'border-stone-200 dark:border-zinc-700 hover:bg-stone-50 text-stone-500'
                         }`}
-                        title={isSaved ? "Xatcho'plardan o'chirish" : "Xatcho'plarga saqlash"}
+                        aria-pressed={isSaved} title={isSaved ? "Saqlanganlardan chiqarish" : "Saqlash"}
                       >
                         <Bookmark className="w-4 h-4" />
                       </button>
@@ -312,11 +286,11 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
                 Ushbu kitob oʻchirilgan yoki allaqachon muvaffaqiyatli almashilgan boʻlishi mumkin.
               </p>
               <Link
-                href="/catalog"
+                href={fromWishlist ? '/wishlist' : '/catalog'}
                 className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-[#1B241D] text-white text-xs font-semibold"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Do&#39;konga qaytish</span>
+                <span>{fromWishlist ? 'Istaklar' : 'Katalog'}</span>
               </Link>
             </div>
           )}

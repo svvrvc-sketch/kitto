@@ -84,7 +84,7 @@ export const BookCard: React.FC<BookCardProps> = ({
     if (isTemporary) {
       return isTemporarilyGiven ? 'Faollashtirish' : "O'qilmoqda";
     }
-    return isSwapped ? 'Almashishga tayyor' : 'Band qilish';
+    return isSwapped ? 'Almashuv' : 'Band qilish';
   };
 
   const isInactive = isSwapped || isTemporarilyGiven;
@@ -185,7 +185,7 @@ export const BookCard: React.FC<BookCardProps> = ({
     return (
       <span className="inline-flex items-center gap-1 bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-        <span>Almashishga tayyor</span>
+        <span>Almashuv</span>
       </span>
     );
   };
@@ -259,8 +259,8 @@ export const BookCard: React.FC<BookCardProps> = ({
             <button
               id={`save-btn-${book.id}`}
               type="button"
-              onClick={(e) => onToggleSave(book.id, e)}
-              className={`pointer-events-auto p-1.5 rounded-full backdrop-blur-md transition-all active:scale-90 border ${
+              aria-pressed={isSaved} onClick={(e) => onToggleSave(book.id, e)}
+              className={`pointer-events-auto p-2.5 shrink-0 rounded-full backdrop-blur-md transition-all active:scale-90 border ${
                 isSaved
                   ? 'bg-teal-500 text-white border-teal-400 shadow-sm'
                   : 'bg-black/40 hover:bg-black/60 dark:bg-black/50 text-white border-white/10'
@@ -299,7 +299,9 @@ export const BookCard: React.FC<BookCardProps> = ({
       {/* Book Metadata */}
       <div className="flex flex-col flex-1 p-3.5">
         <h3 className="font-sans font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 line-clamp-1 group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors tracking-tight leading-snug">
-          {book.title || 'Nomsiz kitob'}
+          <button type="button" className="text-left" onClick={e => { e.stopPropagation(); onClick(book); }}>
+            {book.title || 'Nomsiz kitob'}
+          </button>
         </h3>
         <p className="text-xs text-stone-500 dark:text-zinc-400 line-clamp-1 mt-0.5">
           {book.author || 'Muallif ko‘rsatilmagan'}
