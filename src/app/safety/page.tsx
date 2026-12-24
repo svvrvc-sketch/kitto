@@ -8,7 +8,7 @@ import { BottomNav } from '@/components/BottomNav';
 
 export default function SafetyPage() {
   return (
-    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
       <Header />
 
       <main className="guide flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -19,7 +19,7 @@ export default function SafetyPage() {
             className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Do&#39;konga qaytish</span>
+            <span>Katalogga qaytish</span>
           </Link>
           <Link
             href="/cabinet?tab=safety"
@@ -35,10 +35,10 @@ export default function SafetyPage() {
             <Shield className="w-6 h-6 stroke-[2]" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-            Xavfsizlik va Maxfiylik Qoidalari
+            Xavfsizlik va maxfiylik
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-            Kitto — o‘zaro ishonch, xavfsizlik va shaxsiy maʼlumotlar daxlsizligiga qatʼiy tayanadi. Har bir aʼzomiz quyidagi asosiy tamoyillarga rioya qiladi.
+            Uchrashuv va kitob almashish uchun tavsiyalar.
           </p>
         </div>
 
@@ -54,7 +54,7 @@ export default function SafetyPage() {
                 1. Uchrashuvlarni gavjum va xavfsiz joylarda o‘tkazing
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                Shahar markazlari, ommaviy kutubxonalar, yorug‘ qahvaxonalar, xiyobonlar yoki savdo markazlari uchrashuv uchun eng ideal va xavfsiz maskanlardir. Noma’lum yoki chekka manzillarga bormang.
+                Kunduzi kutubxona yoki boshqa gavjum joyda uchrashing. Uy manzilingizni yubormang.
               </p>
             </div>
           </div>
@@ -69,7 +69,7 @@ export default function SafetyPage() {
                 2. Kitobni o‘z mulkingizdek asrab o‘qing
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                Vaqtincha olingan kitob sahifalariga qalam yoki ruchka bilan chizmang, burchaklarini buklamang (xatcho‘pdan foydalaning) va ovqatlanish vaqtida ochmang. Kitobni qanday olgan bo‘lsangiz, shunday toza holda qaytaring.
+                Sahifalarni buklamang, kitobga yozmang. Uni olgan holatingizda qaytaring.
               </p>
             </div>
           </div>
@@ -84,7 +84,7 @@ export default function SafetyPage() {
                 3. Suhbatda topshirishni tasdiqlang
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                Kitobni qo‘lga olganingizda, suhbat oynasidagi &apos;Topshirildi deb yakunlash&apos; tugmasi orqali almashuvni tasdiqlang. Bu tizimda almashuv boshlanganini rasmiylashtiradi va qaytarish muddatini xolisona nazorat qiladi.
+                Kitobni olganingizdan keyingina suhbatda tasdiqlang.
               </p>
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function SafetyPage() {
                 4. Tasdiqlangan telefon raqam
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                Kitto faqat haqiqiy foydalanuvchilar platformasidir. Barcha a’zolar telefon raqamlarini tasdiqlagan bo‘lishi lozim. Sizning telefoningiz faqat o‘zaro almashuv taklifi tasdiqlangan taqdirda ko‘rsatiladi.
+                Telefon raqamingizni yangilab turing. Tasdiqlash kodlarini boshqalarga bermang.
               </p>
             </div>
           </div>
@@ -114,7 +114,7 @@ export default function SafetyPage() {
                 5. Shaxsiy maʼlumotlar maxfiyligi (Privacy Policy)
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                Sizning elektron pochtangiz, aniq turar joy koordinatalaringiz va shaxsiy xabarlaringiz uchinchi tomonlarga berilmaydi va tijoriy maqsadlarda sotilmaydi. Maʼlumotlar faqat kitob almashish va xavfsizlikni taʼminlash uchun ishlatiladi.
+                E’londa shaxsiy ma’lumotlarni yozmang. Xaritada uy o‘rniga jamoat joyini belgilang.
               </p>
             </div>
           </div>
@@ -127,7 +127,7 @@ export default function SafetyPage() {
             <span>Qoidabuzarliklar uchun choralar</span>
           </div>
           <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-            Kitobni o‘z vaqtida qaytarmagan, kitobga ziyon yetkazgan yoki boshqa kitobxonlarga noo‘rin munosabatda bo‘lgan foydalanuvchilarning akkaunti ogohlantirishsiz butunlay bloklanadi va telefon raqami platformaning qora ro‘yxatiga (Blacklist) kiritiladi.
+            Muammo yuz bersa, yozishmalarni saqlang va yordam xizmatiga murojaat qiling.
           </p>
         </div>
       </main>

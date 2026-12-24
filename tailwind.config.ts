@@ -1,13 +1,18 @@
 import colors from 'tailwindcss/colors';
 import type { Config } from "tailwindcss";
 
-const ocean = {
-  ...colors.slate, 50:'#f2f8fc', 100:'#eaf3fb', 200:'#dce8f3', 300:'#c2d5e7',
-  400:'#a1b8cf', 500:'#62798f', 600:'#425d78', 700:'#2a4965',
-  750:'#24405e', 850:'#16344e', 800:'#1c344e', 900:'#11263e', 950:'#07172b'
+const ink = {
+  50:'#faf8f1', 100:'#f4f0e6', 200:'#e7e1d3', 300:'#d7cfbd', 400:'#bdb5a5',
+  500:'#766f62', 600:'#59584e', 700:'#46483d', 750:'#383c32', 800:'#30352d',
+  850:'#2b342b', 900:'#222820', 950:'#151a16'
 };
 const brand = {
-  ...colors.teal, 400:'#46e6dc', 500:'#00aeb1', 600:'#007f89', 700:'#006e7b', 800:'#015567'
+  50:'#eff5ec',100:'#dcebdd',200:'#bed8c3',300:'#9dccad',400:'#9ed6b6',
+  500:'#4c9676',600:'#30694f',700:'#23513e',800:'#183e32',900:'#14342b',950:'#0e291f'
+};
+const clay = {
+  ...colors.orange,50:'#fbf0e4',100:'#f7e3cc',200:'#eed0aa',300:'#e9b987',400:'#e3ad79',
+  500:'#c58650',600:'#a25b31',700:'#874320',800:'#703a21',900:'#522f1d',950:'#352015'
 };
 const config: Config = {
   darkMode: 'class',
@@ -19,8 +24,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        serif: ["var(--font-sans)", "Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
-        sans: ["var(--font-sans)", "Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        serif: ["Lora Variable", "Georgia", "serif"],
+        sans: ['"Source Sans 3 Variable"', "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
       },
       colors: {
         paper: {
@@ -37,11 +42,12 @@ const config: Config = {
           900: "#141416",
           950: "#0F0F10",
         },
-        stone: ocean,
-        zinc: ocean,
-        slate: ocean,
-        gray: ocean,
-        amber: brand,
+        stone: ink,
+        zinc: ink,
+        slate: ink,
+        gray: ink,
+        amber: clay,
+        cyan: brand, sky: brand, blue: brand, indigo: clay, violet: clay, purple: clay,
         teal: brand,
         terracotta: {
           50: "#FCF5F3",

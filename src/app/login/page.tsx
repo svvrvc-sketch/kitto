@@ -69,7 +69,7 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="access-screen min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 text-stone-900 dark:text-stone-100 flex flex-col justify-center items-center p-4">
+    <div className="access-screen min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-stone-900 dark:text-stone-100 flex flex-col justify-center items-center p-4">
       <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-3xl shadow-editorial p-7 sm:p-9 text-center space-y-6">
         {/* Logo & Headline */}
         <div>
@@ -83,7 +83,7 @@ function LoginFormContent() {
             Tizimga kirish
           </h1>
           <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1 max-w-xs mx-auto">
-            Kitob almashish tarmogʻiga xush kelibsiz
+            Javoningiz va suhbatlaringizga kirish uchun hisobingizni tanlang.
           </p>
         </div>
 
@@ -174,7 +174,7 @@ function LoginFormContent() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-[#0B2039] hover:bg-black text-white text-xs font-semibold shadow-xs"
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-[#1B241D] hover:bg-black text-white text-xs font-semibold shadow-xs"
                 >
                   Kirish
                 </button>
@@ -187,10 +187,10 @@ function LoginFormContent() {
         <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 text-left space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300">
             <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>15 kunlik xavfsiz sessiya</span>
+            <span>Hisob xavfsizligi</span>
           </div>
           <p className="text-[11px] text-stone-600 dark:text-zinc-400 leading-relaxed">
-            Xavfsizlik yuzasidan, agar siz 15 kun davomida saytga kirmasangiz, hisobingizdan avtomatik ravishda chiqiladi.
+            15 kun kirmasangiz, tizim sizni hisobdan avtomatik chiqaradi.
           </p>
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -216,7 +216,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Kirish oynasi yuklanmoqda...</div>
         </div>
       }

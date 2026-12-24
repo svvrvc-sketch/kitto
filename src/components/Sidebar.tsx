@@ -61,7 +61,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
       group: 'ASOSIY SAHIFALAR',
       items: [
         {
-          label: 'Kitoblar katalogi (Do‘kon)',
+          label: 'Kitoblar katalogi (Katalog)',
           href: '/catalog',
           icon: Compass,
           active: pathname === '/catalog' || pathname?.startsWith('/catalog'),
@@ -90,7 +90,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/cabinet', 'swaps'),
         },
         {
-          label: 'Xabarlar & Takliflar',
+          label: 'Suhbatlar',
           href: '/messages',
           icon: MessageSquare,
           badge: totalUnreadCount > 0 ? String(totalUnreadCount) : undefined,
@@ -120,7 +120,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
       group: "QO'LLANMA & XAVFSIZLIK",
       items: [
         {
-          label: 'Qanday ishlaydi?',
+          label: 'Qo‘llanma',
           href: '/how-it-works',
           icon: HelpCircle,
           active: pathname === '/how-it-works' || isLinkActive('/cabinet', 'guide'),
@@ -144,7 +144,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
   // Collapsed (Slim 64px Icon Rail) Mode
   if (isCollapsed) {
     return (
-      <aside className="h-full w-16 flex flex-col justify-between py-3.5 px-2 bg-[#EFF6FC] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200 z-30">
+      <aside className="h-full w-16 flex flex-col justify-between py-3.5 px-2 bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200 z-30">
         {/* Top: Logo & Quick Links */}
         <div className="flex flex-col items-center gap-3">
           <Link
@@ -254,7 +254,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
   // Expanded (Full 256px) Mode
   const content = (
-    <aside className="account-rail h-full w-full max-w-full flex flex-col justify-between p-4 bg-white dark:bg-[#11263E] border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200">
+    <aside className="account-rail h-full w-full max-w-full flex flex-col justify-between p-4 bg-white dark:bg-[#222820] border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200">
       <div className="space-y-4">
         {/* 1. Quick Switcher Button */}
         {pathname?.startsWith('/cabinet') ? (
@@ -266,7 +266,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           >
             <div className="flex items-center gap-2">
               <Compass className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover:rotate-45 transition-transform" />
-              <span>Kitoblar katalogi (Do&#39;kon)</span>
+              <span>Kitoblar katalogi (Katalog)</span>
             </div>
             <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">&rarr;</span>
           </Link>
@@ -463,7 +463,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
             className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
           />
-          <div className="relative w-72 max-w-[85vw] h-full bg-white dark:bg-[#11263E] shadow-2xl z-10 animate-in slide-in-from-left duration-200 overflow-y-auto">
+          <div className="relative w-72 max-w-[85vw] h-full bg-white dark:bg-[#222820] shadow-2xl z-10 animate-in slide-in-from-left duration-200 overflow-y-auto">
             {content}
           </div>
         </div>
@@ -476,7 +476,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   return (
     <Suspense
       fallback={
-        <div className={`hidden lg:block ${props.isCollapsed ? 'w-16' : 'w-64'} bg-[#EFF6FC] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800`} />
+        <div className={`hidden lg:block ${props.isCollapsed ? 'w-16' : 'w-64'} bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800`} />
       }
     >
       <SidebarInner {...props} />

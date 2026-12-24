@@ -1,56 +1,18 @@
 'use client';
 
+import { faqs } from '@/faq';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ChevronDown, HelpCircle, Sparkles, MessageCircle } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 
-interface FAQItem {
-  q: string;
-  a: string;
-}
 
 export default function FAQPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  const faqs: FAQItem[] = [
-    {
-      q: 'Kitto xizmatidan foydalanish bepulmi?',
-      a: 'Ha, Kitto platformasida ro‘yxatdan o‘tish, kitob joylash, xabarlashish va kitob almashish mutlaqo 100% BEPUL! Bizning asosiy maqsadimiz — kitobxonlik madaniyatini rivojlantirish va kitoblarning ikkinchi hayotini ta’minlashdir.',
-    },
-    {
-      q: 'Doimiy almashuv bilan Vaqtincha mutolaaning qanday farqi bor?',
-      a: 'Doimiy almashuvda kitoblar abadiy o‘rin almashadi (siz o‘z kitobingizni berasiz va boshqasini olasiz). Vaqtincha mutolaada esa kitob kelishilgan muddatga (masalan, 1 yoki 2 haftaga) o‘qishga beriladi va muddat tugagach egasiga qaytariladi.',
-    },
-    {
-      q: 'Agar kimdir kitobimni qaytarmasa nima bo‘ladi?',
-      a: 'Kitto’da har bir almashuv QR-kod va telefon raqami orqali qayd etiladi. Qaytarish muddati o‘tganda tizim eslatma yuboradi. Agar foydalanuvchi kitobni qaytarishdan bosh tortsa, uning akkaunti bloklanadi, reytingi 0 ga tushadi va telefon raqami "Ishonchsizlar qora ro‘yxati"ga tushadi.',
-    },
-    {
-      q: 'Kitto butun O‘zbekiston bo‘ylab ishlaydimi?',
-      a: 'Ha! Kitto butun O‘zbekiston bo‘ylab barcha viloyatlar va shaharlarda to‘liq faoliyat yuritadi. Har bir kitobxon o‘z hududidagi kitobxonlar bilan xolis va qulay almashishi mumkin.',
-    },
-    {
-      q: 'Kitob holatini qanday to‘g‘ri baholash kerak?',
-      a: 'Kitto’da 3 xil holat mavjud: "Yangi" — umuman o‘qilmagan yoki do‘kondan olingandek yangi; "A’lo" — o‘qilgan, lekin varaqlarida dog‘ va yirtiqlar yo‘q; "Yaxshi" — biroz eskirgan yoki xatcho‘p izlari bor, lekin barcha sahifalari to‘liq.',
-    },
-    {
-      q: 'Nega telefon raqam kiritish majburiy?',
-      a: 'Xavfsizlik va mas’uliyatni ta’minlash maqsadida har bir a’zodan haqiqiy O‘zbekiston telefon raqami so‘raladi. Bu kitob egalari bilan uchrashuv vaqtida tezkor aloqa o‘rnatishga xizmat qiladi.',
-    },
-    {
-      q: 'Uchrashuv joyini qayerda belgilash ma’qul?',
-      a: 'Biz doimo shahar metrosi bekatlari vestibyullari, gavjum qahvaxonalar yoki kutubxonalar yonida uchrashishni tavsiya qilamiz. Ikkala tomon uchun ham qulay va yorug‘ joyni tanlang.',
-    },
-    {
-      q: 'Hadya (bepul sovg‘a) qilish qanday ishlaydi?',
-      a: 'Agar kitobingizni kimgadir shunchaki yaxshilik sifatida bermoqchi bo‘lsangiz, e’lon turini "Hadya qilinadi" deb belgilang. Qiziqqan kitobxon siz bilan bog‘lanib, o‘zi kelib olib ketishi mumkin.',
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
       <Header />
 
       <main className="guide flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
@@ -71,10 +33,10 @@ export default function FAQPage() {
             <HelpCircle className="w-6 h-6 stroke-[2]" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-            Ko‘p beriladigan savollar
+            Ko‘p so‘raladigan savollar
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-            Kitto platformasi ishlashi, kitob almashish shartlari va xavfsizlik borasidagi eng muhim savollarga javoblar.
+            Kitob joylash, almashish va qaytarish haqida.
           </p>
         </div>
 
@@ -117,7 +79,7 @@ export default function FAQPage() {
             Savolingizga javob topmadingizmi?
           </h3>
           <p className="text-xs text-stone-600 dark:text-stone-400 mb-4">
-            Telegram qo‘llab-quvvatlash botimiz yoki bevosita operatorlarimiz bilan bog‘laning.
+            Telegram orqali bizga yozing.
           </p>
           <a
             href="https://t.me/kitto_admin"

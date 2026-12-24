@@ -596,7 +596,7 @@ export default function CatalogPage() {
   }, [myListings]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
       <div className="flex flex-col flex-1 min-h-screen">
         {/* Geolocation Banner / Prompt */}
         <GeolocationPrompt
@@ -696,7 +696,7 @@ export default function CatalogPage() {
                   </h1>
                   <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
                     {currentTab === 'home' &&
-                      "O‘qish, almashish yoki hadya uchun kitob toping."}
+                      "Kitobni tanlang va egasiga yozing."}
                     {currentTab === 'saved' &&
                       'Sizga yoqqan va keyinroq bogʻlanish uchun saqlangan kitoblar'}
                     {currentTab === 'my_listings' &&
@@ -716,8 +716,8 @@ export default function CatalogPage() {
                 onFocus={() => setIsSearchFocused(true)}
                 onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Kitob nomi yoki muallifni yozing..."
-                className="w-full pl-10 pr-10 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#0B2039] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
+                placeholder="Kitob yoki muallif nomi"
+                className="w-full pl-10 pr-10 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
               />
               {searchQuery && (
                 <button
@@ -735,7 +735,7 @@ export default function CatalogPage() {
                   onMouseDown={(e) => e.preventDefault()}
                 >
                   <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider text-stone-400 dark:text-zinc-500 border-b border-stone-100 dark:border-zinc-800">
-                    Jonli takliflar ({autocompleteSuggestions.length})
+                    Mos kitoblar ({autocompleteSuggestions.length})
                   </div>
                   <div className="divide-y divide-stone-100 dark:divide-zinc-800/60 max-h-72 overflow-y-auto">
                     {autocompleteSuggestions.map((suggestion) => (

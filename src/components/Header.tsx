@@ -128,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
               }`}
             >
-              Qanday ishlaydi?
+              Qo‘llanma
             </Link>
             <Link
               href="/safety"
@@ -139,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Xavfsizlik & Maxfiylik</span>
+              <span>Xavfsizlik</span>
             </Link>
           </nav>
 
@@ -161,7 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <Link
                   href="/messages"
                   className="relative p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-all shadow-2xs"
-                  title="Xabarlar"
+                  title="Suhbatlar"
                 >
                   <MessageSquare className="w-4 h-4" />
                   {unreadChatCount > 0 && (

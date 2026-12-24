@@ -43,10 +43,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             key={toast.id}
             className={`pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-2xl shadow-editorial backdrop-blur-xl border toast-animate transition-all ${
               toast.type === 'success'
-                ? 'bg-[#0B2039]/95 text-stone-100 border-amber-600/50'
+                ? 'bg-[#1B241D]/95 text-stone-100 border-amber-600/50'
                 : toast.type === 'error'
                 ? 'bg-rose-950/95 text-stone-100 border-rose-900/80'
-                : 'bg-[#0B2039]/95 text-stone-100 border-stone-800'
+                : 'bg-[#1B241D]/95 text-stone-100 border-stone-800'
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">

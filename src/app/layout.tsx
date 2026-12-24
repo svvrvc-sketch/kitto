@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import "@fontsource-variable/lora";
+import "@fontsource-variable/source-sans-3";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -8,12 +9,6 @@ import { ChatProvider } from "@/context/ChatContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthModal } from "@/components/AuthModal";
 import { PhonePromptModal } from "@/components/PhonePromptModal";
-
-const sansFont = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kitto.uz'),
@@ -52,8 +47,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#EFF6FC" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B2039" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F2E9" },
+    { media: "(prefers-color-scheme: dark)", color: "#1B241D" },
   ],
 };
 
@@ -63,7 +58,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="uz" className={`dark ${sansFont.variable}`} suppressHydrationWarning>
+    <html lang="uz" className="dark" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -88,7 +83,7 @@ export default function RootLayout({
           strategy="beforeInteractive"
         />
       </head>
-      <body className="antialiased min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 text-[#0B2039] dark:text-[#EFF6FC] font-sans selection:bg-amber-600 selection:text-white dark:selection:bg-amber-500 dark:selection:text-zinc-900 overflow-x-clip transition-colors duration-200">
+      <body className="antialiased min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-[#1B241D] dark:text-[#F6F2E9] font-sans selection:bg-amber-600 selection:text-white dark:selection:bg-amber-500 dark:selection:text-zinc-900 overflow-x-clip transition-colors duration-200">
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>

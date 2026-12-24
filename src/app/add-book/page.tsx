@@ -178,9 +178,9 @@ function AddBookContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
+    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
       {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#EFF6FC]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <header className="sticky top-0 z-30 w-full bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
@@ -223,10 +223,10 @@ function AddBookContent() {
               <span>Bosh sahifaga qaytish</span>
             </Link>
             <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight">
-              Yangi kitob eʼlonini joylashtirish
+              Kitob joylash
             </h1>
             <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
-              Oʻzingizdagi kitobni boshqa kitobxonlar bilan doimiy yoki vaqtincha almashishga qoʻying.
+              Kitob haqida yozing va almashish usulini tanlang.
             </p>
           </div>
 
@@ -240,7 +240,7 @@ function AddBookContent() {
                     <span>Kitobning haqiqiy fotosurati *</span>
                   </h2>
                   <p className="text-xs text-stone-500 mt-0.5">
-                    Kitob haqiqatdan ham sizda borligini koʻrsatish uchun uning muqovasini rasmga olib yuklang
+                    Muqova va kitobning holati aniq ko‘rinsin.
                   </p>
                 </div>
                 {coverUrl && (
@@ -276,7 +276,7 @@ function AddBookContent() {
                       {isUploading ? 'Rasm optimallashtirilmoqda...' : 'Rasm yuklash uchun bosing'}
                     </div>
                     <p className="text-xs text-stone-500 dark:text-zinc-400 mt-1">
-                      Kamera orqali rasmga oling yoki galereyadan tanlang (JPG, PNG, WEBP)
+                      Kameradan yoki galereyadan JPG, PNG yoki WEBP rasm tanlang.
                     </p>
                   </div>
                 </div>
@@ -376,7 +376,7 @@ function AddBookContent() {
 
               <div>
                 <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1.5">
-                  Qisqacha tavsif yoki izoh (ixtiyoriy)
+                  Izoh (ixtiyoriy)
                 </label>
                 <textarea
                   rows={3}
@@ -411,7 +411,7 @@ function AddBookContent() {
                   <div className="mt-4">
                     <div className="text-xs font-bold text-stone-900 dark:text-stone-100">Doimiy almashuv</div>
                     <p className="text-[11px] text-stone-500 mt-0.5 leading-snug">
-                      Kitobni boshqa bir kitobga butunlay almashing.
+                      Kitoblar yangi egalarida qoladi.
                     </p>
                   </div>
                 </div>
@@ -431,7 +431,7 @@ function AddBookContent() {
                   <div className="mt-4">
                     <div className="text-xs font-bold text-stone-900 dark:text-stone-100">Vaqtincha mutolaaga</div>
                     <p className="text-[11px] text-stone-500 mt-0.5 leading-snug">
-                      Belgilangan muddatga oʻqish uchun bering va qaytarib oling.
+                      Kitobni kelishilgan muddatga bering.
                     </p>
                   </div>
                 </div>
@@ -451,7 +451,7 @@ function AddBookContent() {
                   <div className="mt-4">
                     <div className="text-xs font-bold text-stone-900 dark:text-stone-100">Bepul hadya</div>
                     <p className="text-[11px] text-stone-500 mt-0.5 leading-snug">
-                      Kitobxonlarga xolis bepul sovgʻa qiling.
+                      Evaziga boshqa kitob olmaysiz.
                     </p>
                   </div>
                 </div>
@@ -482,7 +482,7 @@ function AddBookContent() {
 
                   <div>
                     <label className="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">
-                      Qaytarish sharti (ixtiyoriy eslatma)
+                      Qaytarish sharti (ixtiyoriy)
                     </label>
                     <input
                       type="text"
@@ -503,7 +503,7 @@ function AddBookContent() {
                 <span>Kitob joylashgan manzil (Xarita)</span>
               </h2>
               <p className="text-xs text-stone-500">
-                Boshqa kitobxonlar oʻzlariga eng yaqin kitoblarni topishlari uchun xaritada belgilang.
+                Uchrashish uchun qulay jamoat joyini belgilang.
               </p>
 
               <div>
@@ -569,7 +569,7 @@ export default function AddBookPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Yuklanmoqda...</div>
         </div>
       }

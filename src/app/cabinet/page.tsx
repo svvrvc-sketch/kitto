@@ -387,7 +387,7 @@ function CabinetContent() {
   // Unauthenticated view
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
+      <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
         <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
           <div className="w-16 h-16 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 flex items-center justify-center mx-auto mb-4 border border-stone-200 dark:border-stone-700">
             <UserIcon className="w-8 h-8 stroke-[1.6]" />
@@ -396,7 +396,7 @@ function CabinetContent() {
             Shaxsiy kabinet
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mb-6 leading-relaxed">
-            O&#39;z javoningizdagi kitoblarni boshqarish, almashuvlarni kuzatish va xabarlarni ko&#39;rish uchun tizimga kiring.
+            Kitoblaringiz va almashuvlaringizni ko‘rish uchun tizimga kiring.
           </p>
 
           <button
@@ -436,7 +436,7 @@ function CabinetContent() {
 
           <div className="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
             <ShieldCheck className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-            <span>15 kunlik xavfsiz sessiya kafolatlangan</span>
+            <span>15 kun kirmasangiz, hisobingizdan avtomatik chiqiladi.</span>
           </div>
         </div>
       </div>
@@ -444,14 +444,14 @@ function CabinetContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
+    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
       {/* Sidebar Navigation */}
       <Sidebar mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)} />
 
       {/* Main Content Pane */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Mobile Top Bar */}
-        <div className="lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#EFF6FC]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+        <div className="lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -594,7 +594,7 @@ function CabinetContent() {
 
                   <div>
                     <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
-                      Telefon raqam (majburiy) *
+                      Telefon raqami *
                     </label>
                     <div className="flex items-center rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 overflow-hidden focus-within:ring-1 focus-within:ring-stone-900 transition-all">
                       <div className="px-3 py-2 bg-stone-100 dark:bg-zinc-700/60 text-xs font-bold text-stone-600 dark:text-stone-300 border-r border-stone-200 dark:border-zinc-700 shrink-0 select-none">
@@ -616,7 +616,7 @@ function CabinetContent() {
 
                   <div>
                     <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
-                      Telegram username (ixtiyoriy)
+                      Telegram nomi (ixtiyoriy)
                     </label>
                     <input
                       type="text"
@@ -668,7 +668,7 @@ function CabinetContent() {
             <div className="stats grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-6 pt-5 border-t border-stone-100 dark:border-zinc-800">
               <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/70 dark:border-zinc-700/60">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                  Faol kitoblarim
+                  Faol e’lonlar
                 </div>
                 <div className="font-sans text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">
                   {activeCount} ta
@@ -792,7 +792,7 @@ function CabinetContent() {
             </button>
             <Link href="/messages" className="flex items-center gap-2 font-bold text-stone-600 dark:text-stone-400 rounded-xl">
               <MessageSquare className="w-4 h-4 text-teal-600 dark:text-teal-400"/>
-              Chatlar
+              Suhbatlar
             </Link>
           </div>
 
@@ -802,18 +802,21 @@ function CabinetContent() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-sans text-lg font-bold">Mening kitoblarim</h2>
-                  <p className="text-xs text-stone-500">Siz joylashtirgan barcha faol va yakunlangan kitoblar</p>
+
                 </div>
+                {myBooks.length > 0 && (
                 <Link
                   href="/add-book"
                   className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs shadow-xs transition-all active:scale-95"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Yangi kitob</span>
+                  <span>Kitob joylash</span>
                 </Link>
+                )}
               </div>
 
               {/* Search & Filter Bar */}
+              {myBooks.length > 0 && (
               <div className="library-tools flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <div className="relative flex-1 max-w-sm">
                   <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-stone-400" />
@@ -867,6 +870,7 @@ function CabinetContent() {
                   </button>
                 </div>
               </div>
+              )}
 
               {loading ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 animate-pulse">
@@ -935,14 +939,14 @@ function CabinetContent() {
                 <div className="shelf-empty p-8 sm:p-12 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 text-center">
                   <div className="shelf-art" aria-hidden="true"/>
                   <h3 className="font-sans text-base font-bold text-stone-900 dark:text-stone-100">
-                    {myBooksSearchQuery ? 'Ushbu qidiruv bo‘yicha kitob topilmadi' : 'Javoningizda hali kitoblar yoʻq'}
+                    {myBooksSearchQuery || myBooksFilterStatus !== 'all' ? 'Mos kitob topilmadi' : 'Javoningiz bo‘sh'}
                   </h3>
                   <p className="text-xs text-stone-500 max-w-sm mx-auto mt-1 mb-5">
-                    {myBooksSearchQuery
+                    {myBooksSearchQuery || myBooksFilterStatus !== 'all'
                       ? 'Boshqa kalit so‘z bilan qidiring yoki filtrlarni tozalang.'
-                      : 'Oʻzingiz oʻqib boʻlgan kitoblarni joylang va boshqa kitobxonlar bilan doimiy yoki vaqtincha almashing.'}
+                      : 'O‘qib bo‘lgan kitobingizni shu yerga joylang.'}
                   </p>
-                  {myBooksSearchQuery ? (
+                  {myBooksSearchQuery || myBooksFilterStatus !== 'all' ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -959,7 +963,7 @@ function CabinetContent() {
                       className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all"
                     >
                       <Plus className="w-4 h-4" />
-                      <span>Birinchi kitobni joylash</span>
+                      <span>Kitob joylash</span>
                     </Link>
                   )}
                 </div>
@@ -979,7 +983,7 @@ function CabinetContent() {
                       <span>Vaqtincha berilgan kitoblar (Lending Tracker)</span>
                     </h3>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      Boshqa kitobxonlarga vaqtincha mutolaaga berilgan kitoblar va ularning qaytish muddatlari
+                      Siz vaqtincha bergan kitoblar.
                     </p>
                   </div>
                   <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
@@ -1033,7 +1037,7 @@ function CabinetContent() {
                   </div>
                 ) : (
                   <p className="text-xs text-stone-400 italic py-3 text-center">
-                    Hozircha vaqtincha berilgan kitoblar mavjud emas.
+                    Hali kitob bermagansiz.
                   </p>
                 )}
               </div>
@@ -1047,14 +1051,14 @@ function CabinetContent() {
                       <span>Almashuv takliflari tarixi</span>
                     </h3>
                     <p className="text-xs text-stone-500 mt-0.5">
-                      Supabase bulutida saqlangan barcha P2P almashuv arizalari
+                      Yuborgan va olgan takliflaringiz.
                     </p>
                   </div>
                   <Link
                     href="/messages"
                     className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
                   >
-                    <span>Xabarlarga o&#39;tish</span>
+                    <span>Suhbatlar</span>
                     <ExternalLink className="w-3 h-3" />
                   </Link>
                 </div>
@@ -1068,7 +1072,7 @@ function CabinetContent() {
                       >
                         <div className="min-w-0">
                           <div className="font-semibold text-stone-900 dark:text-stone-100 truncate">
-                            Tranzaksiya #{txn.id.slice(-6)}
+                            Almashuv #{txn.id.slice(-6)}
                           </div>
                           <p className="text-[11px] text-stone-500 mt-0.5">
                             Sana: {new Date(txn.created_at || Date.now()).toLocaleDateString('uz-UZ')}
@@ -1114,7 +1118,7 @@ function CabinetContent() {
                     <span>Qidirayotgan kitoblarim (Wishlist)</span>
                   </h3>
                   <p className="text-xs text-stone-500 mt-0.5">
-                    O&#39;qishni istagan kitoblaringizni kiriting. Boshqa kitobxonlar sizning profilingizda ularni ko&#39;rib, o&#39;zaro almashishni taklif qilishadi.
+                    O‘qimoqchi bo‘lgan kitoblaringizni yozing.
                   </p>
                 </div>
                 <span className="text-xs font-bold text-stone-500">
@@ -1163,7 +1167,7 @@ function CabinetContent() {
                 </div>
               ) : (
                 <p className="text-xs text-stone-400 italic py-4 text-center">
-                  Hozircha birorta kitob qo&#39;shilmagan. Yuqoridagi maydonga yozib qo&#39;shing!
+                  Ro‘yxat hozircha bo‘sh.
                 </p>
               )}
             </div>
@@ -1178,7 +1182,7 @@ function CabinetContent() {
                   <span>Janrlarim</span>
                 </h3>
                 <p className="text-xs text-stone-500 mt-0.5">
-                  Sizga mos kitoblarni tavsiya qilishimiz uchun sevimli adabiyot yoʻnalishlaringizni tanlang.
+                  Yoqtirgan janrlaringizni tanlang.
                 </p>
               </div>
 
@@ -1214,7 +1218,7 @@ function CabinetContent() {
                   <span>Sozlamalar</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-                  Shaxsiy maʼlumotlaringiz, avataringiz va boshqa kitobxonlar bilan bogʻlanish kontaktlarini boshqaring.
+                  Ism, surat va aloqa ma’lumotlarini o‘zgartiring.
                 </p>
               </div>
 
@@ -1244,7 +1248,7 @@ function CabinetContent() {
                     Profil suratingiz
                   </h4>
                   <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed max-w-md">
-                    Suratingiz kitob almashuvlarida va suhbatlarda boshqa kitobxonlarga koʻrinadi.
+                    Bu suratni boshqa kitobxonlar ham ko‘radi.
                   </p>
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
                     <input
@@ -1340,7 +1344,7 @@ function CabinetContent() {
                   {/* Telegram */}
                   <div>
                     <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      Telegram username (bogʻlanish uchun)
+                      Telegram nomi
                     </label>
                     <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
                       <span className="pl-3.5 text-stone-400 font-bold text-xs select-none">@</span>
@@ -1391,7 +1395,7 @@ function CabinetContent() {
                   {/* Bio */}
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      Oʻzingiz haqingizda (Bio)
+                      O‘zingiz haqingizda
                     </label>
                     <textarea
                       rows={3}
@@ -1436,7 +1440,7 @@ function CabinetContent() {
                   Kitto qanday ishlaydi?
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
-                  Kitto — O‘zbekiston bo‘ylab kitobxonlarni birlashtiruvchi zamonaviy P2P kitob almashish ekotizimi. Kitoblaringiz javonda chang bosib yotmasin, boshqalar bilan baham ko‘ring!
+                  Kitob almashish uchun to‘rt qadam.
                 </p>
               </div>
 
@@ -1460,7 +1464,7 @@ function CabinetContent() {
                       Kitobingizni javonga joylang
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      O‘qib bo‘lgan yoki javoningizda turgan kitobni suratga olib, nomini, holatini va uchrashuv hududini (viloyat/shahar) belgilang. E’lon berish butunlay bepul.
+                      Muqovani suratga oling. Kitob nomi, muallifi va holatini yozing.
                     </p>
                   </div>
                   <div className="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800">
@@ -1492,7 +1496,7 @@ function CabinetContent() {
                       Kitobxonlar bilan kelishing
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Sayt ichidagi qulay xabarlar orqali boshqa kitobxon bilan bog‘laning. Qaysi kitobga almashtirish, vaqtincha mutolaa qilish muddati yoki hadya shartlarini xaritada aniqlang.
+                      Kitob egasiga yozing. Qachon va qayerda uchrashishni kelishing.
                     </p>
                   </div>
                   <div className="mt-5 pt-4 border-t border-stone-100 dark:border-stone-800">
@@ -1501,7 +1505,7 @@ function CabinetContent() {
                       className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
-                      <span>Xabarlarga o‘tish &rarr;</span>
+                      <span>Suhbatlar &rarr;</span>
                     </Link>
                   </div>
                 </div>
@@ -1514,17 +1518,17 @@ function CabinetContent() {
                         <CheckCircle className="w-6 h-6 stroke-[2]" />
                       </div>
                       <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                        O&apos;zaro Kafolat
+                        Uchrashuv
                       </span>
                     </div>
                     <div className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-1">
                       03-qadam
                     </div>
                     <h3 className="font-sans text-lg font-bold text-stone-900 dark:text-stone-100 mb-2">
-                      Uchrashing va chatda tasdiqlang
+                      Kitobni qabul qiling
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Belgilangan qulay jamoat joyida ko‘rishib kitobni topshiring. Suhbatda &apos;Topshirildi&apos; tugmasini bir marta bosish orqali almashuv yakunlanadi.
+                      Jamoat joyida uchrashing. Kitobni olgach, suhbatda tasdiqlang.
                     </p>
                   </div>
                 </div>
@@ -1544,10 +1548,10 @@ function CabinetContent() {
                       04-qadam
                     </div>
                     <h3 className="font-sans text-lg font-bold text-stone-900 dark:text-stone-100 mb-2">
-                      Mutolaa qiling va qaytaring
+                      Kitobni o‘qing
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Belgilangan muddatda kitobni toza va asrab o‘qib egasiga qaytaring yoki doimiy almashuv orqali javoningizni boyiting. Har bir muvaffaqiyatli almashuv reytingingizni oshiradi.
+                      Vaqtincha olgan kitobingizni kelishilgan kunda qaytaring. Doimiy almashgan kitobingiz sizda qoladi.
                     </p>
                   </div>
                 </div>
@@ -1561,13 +1565,13 @@ function CabinetContent() {
               <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-sm">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold uppercase tracking-wider mb-3">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Kafolatlangan xavfsizlik</span>
+                  <span>Xavfsiz almashuv</span>
                 </div>
                 <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-stone-100 mb-2">
-                  Xavfsizlik va Maxfiylik Qoidalari
+                  Xavfsizlik va maxfiylik
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
-                  Kitto — o‘zaro ishonch, hurmat va shaxsiy maʼlumotlar daxlsizligiga qatʼiy tayanadi. Har bir kitobxon quyidagi qoidalarga rioya qiladi.
+                  Uchrashuv va kitob almashish uchun tavsiyalar.
                 </p>
               </div>
 
@@ -1582,7 +1586,7 @@ function CabinetContent() {
                       1. Gavjum va xavfsiz joylarda uchrashing
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Shahar markazlari, ommaviy kutubxonalar, yorug‘ qahvaxonalar, xiyobonlar yoki savdo markazlari uchrashuv uchun eng ideal joylardir.
+                      Kunduzi kutubxona yoki boshqa gavjum joyda uchrashing. Uy manzilingizni yubormang.
                     </p>
                   </div>
                 </div>
@@ -1596,7 +1600,7 @@ function CabinetContent() {
                       2. Kitobni o‘z mulkingizdek asrab o‘qing
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Sahifalarga ruchka yoki qalam bilan chizmang, buklamang va xatcho‘pdan foydalaning. Kitobni toza va asrab qaytaring.
+                      Sahifalarni buklamang, kitobga yozmang. Uni olgan holatingizda qaytaring.
                     </p>
                   </div>
                 </div>
@@ -1610,7 +1614,7 @@ function CabinetContent() {
                       3. Suhbatda topshirishni tasdiqlang
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Kitobni qo‘lga olganingizda, chat oynasidagi &apos;Topshirildi deb yakunlash&apos; tugmasi orqali almashuvni rasmiylashtiring.
+                      Kitobni olganingizdan keyingina suhbatda tasdiqlang.
                     </p>
                   </div>
                 </div>
@@ -1624,7 +1628,7 @@ function CabinetContent() {
                       4. Tasdiqlangan telefon raqam
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Kitto faqat haqiqiy kitobxonlar tarmog‘idir. Telefon raqamingiz faqat o‘zaro taklif tasdiqlangandagina uchrashuv uchun ko‘rsatiladi.
+                      Telefon raqamingizni yangilab turing. Tasdiqlash kodlarini boshqalarga bermang.
                     </p>
                   </div>
                 </div>
@@ -1638,7 +1642,7 @@ function CabinetContent() {
                       5. Shaxsiy ma’lumotlar daxlsizligi
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Foydalanuvchilarning shaxsiy ma’lumotlari va joylashuvi uchinchi shaxslarga berilmaydi. Xavfsiz shifrlangan aloqa kafolatlangan.
+                      E’londa shaxsiy ma’lumotlarni yozmang. Xaritada uy o‘rniga jamoat joyini belgilang.
                     </p>
                   </div>
                 </div>
@@ -1652,7 +1656,7 @@ function CabinetContent() {
                       6. Qatʼiy tartib va bloklash
                     </h3>
                     <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Kitobni o‘z vaqtida qaytarmagan yoki qoidalarni buzgan a’zolar ogohlantirishsiz butunlay bloklanadi va ishonchsizlar ro‘yxatiga tushadi.
+                      Muammo yuz bersa, yozishmalarni saqlang va yordam xizmatiga murojaat qiling.
                     </p>
                   </div>
                 </div>
@@ -1675,7 +1679,7 @@ export default function CabinetPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Kabinet yuklanmoqda...</div>
         </div>
       }

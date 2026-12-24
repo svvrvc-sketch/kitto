@@ -37,14 +37,14 @@ export const Logo: React.FC<LogoProps> = ({
       {showWordmark && (
         <div className="flex flex-col">
           <div className="flex items-center gap-1">
-            <span className="font-sans font-extrabold tracking-tight text-stone-900 dark:text-stone-100 text-xl leading-none">
+            <span className="kit-wordmark font-serif font-extrabold tracking-tight text-stone-900 dark:text-stone-100 text-xl leading-none">
               Kitto
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-teal-700 inline-block" />
           </div>
           {showTagline && (
             <p className="text-[10px] text-stone-500 dark:text-stone-400 font-medium tracking-wide mt-0.5 leading-tight">
-              Toshkentda kitob almashish platformasi
+              Kitob almashish
             </p>
           )}
         </div>

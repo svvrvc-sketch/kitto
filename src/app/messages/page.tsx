@@ -238,7 +238,7 @@ function MessagesContent() {
   // If not authenticated
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
+      <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
         <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
           <div className="w-16 h-16 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center mx-auto mb-4 border border-teal-500/20">
             <MessageSquare className="w-8 h-8 stroke-[1.8]" />
@@ -247,7 +247,7 @@ function MessagesContent() {
             Suhbatlarim
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mb-6 leading-relaxed">
-            Kitobxonlar bilan xabarlashish, metroda uchrashuv belgilash va almashuv takliflarini yuborish uchun tizimga kiring.
+            Kitobxonlarga yozish uchun tizimga kiring.
           </p>
 
           <button
@@ -290,7 +290,7 @@ function MessagesContent() {
   });
 
   return (
-    <div className="inbox h-screen flex flex-col bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
+    <div className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
       {/* 1. Dedicated Full-Width Header (Clean & Uncrowded on Mobile & Desktop) */}
       <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
@@ -322,7 +322,7 @@ function MessagesContent() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <span className="font-sans text-xs sm:text-base font-bold text-stone-900 dark:text-stone-100">
-            Xabarlar
+            Suhbatlar
           </span>
         </div>
 
@@ -391,7 +391,7 @@ function MessagesContent() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-sans text-sm font-bold text-stone-900 dark:text-stone-100">
-                  Suhbatlar ro&#39;yxati
+                  Suhbatlarim
                 </h2>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400">
                   Kitobxonlar bilan yozishmalar
@@ -517,7 +517,7 @@ function MessagesContent() {
                   Hozircha suhbatlar yo&#39;q
                 </p>
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                  Yangi kitobxonga yozish uchun &ldquo;+ Yangi suhbat&rdquo; tugmasini bosing yoki Katalogdan kitob tanlang.
+                  Kitob egasiga birinchi bo‘lib yozing.
                 </p>
                 <div className="mt-4 flex flex-col gap-2">
                   <button
@@ -530,7 +530,7 @@ function MessagesContent() {
                     href="/catalog"
                     className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 font-semibold text-xs hover:bg-stone-50 transition-all text-center"
                   >
-                    Katalogdagi kitoblarni ko&#39;rish
+                    Katalogni ochish
                   </Link>
                 </div>
               </div>
@@ -540,7 +540,7 @@ function MessagesContent() {
 
         {/* Right Pane: Telegram Interactive Chat Window */}
         <div
-          className={`flex-1 min-w-0 flex flex-col bg-[#EFF6FC] dark:bg-stone-950 relative overflow-hidden ${
+          className={`flex-1 min-w-0 flex flex-col bg-[#F6F2E9] dark:bg-stone-950 relative overflow-hidden ${
             !activeThreadId ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
@@ -609,7 +609,7 @@ function MessagesContent() {
               </div>
 
               {/* Messages Body (Telegram aesthetic) */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#EFF6FC] dark:bg-stone-950">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F6F2E9] dark:bg-stone-950">
                 {/* Day Divider */}
                 <div className="flex justify-center my-3">
                   <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-white/70 dark:bg-stone-800/70 text-stone-600 dark:text-stone-400 shadow-2xs backdrop-blur-xs">
@@ -764,10 +764,10 @@ function MessagesContent() {
                 <MessageSquare size={64} strokeWidth={1.5} />
               </div>
               <h3 className="font-sans text-lg font-bold text-stone-800 dark:text-stone-200">
-                Suhbatni tanlang yoki yangisini oching
+                Suhbatni tanlang
               </h3>
               <p className="text-xs text-stone-500 max-w-sm mt-1 mb-5 leading-relaxed">
-                Chap tarafdagi ro&#39;yxatdan kitobxonni tanlang yoki yuqoridagi &ldquo;+ Yangi suhbat&rdquo; tugmasi orqali istalgan kitobxonni topib yozing.
+                Ro‘yxatdan suhbatni tanlang yoki yangi suhbat boshlang.
               </p>
               <button
                 onClick={() => setIsNewChatModalOpen(true)}
@@ -791,7 +791,7 @@ function MessagesContent() {
                   Yangi suhbat boshlash
                 </h3>
                 <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                  Toshkentdagi faol kitobxonlar va ularning kitoblari
+                  Kitobxonlar va ularning kitoblari
                 </p>
               </div>
               <button
@@ -860,7 +860,7 @@ function MessagesContent() {
                 ))
               ) : (
                 <div className="p-8 text-center text-stone-400 text-xs">
-                  Kitobxon topilmadi. Qidiruv so&#39;zini o&#39;zgartirib ko&#39;ring.
+                  Kitobxon topilmadi. Boshqa ismni sinab ko‘ring.
                 </div>
               )}
             </div>
@@ -882,7 +882,7 @@ export default function MessagesPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-sm text-stone-600 font-bold">
             Xabarlar yuklanmoqda...
           </div>

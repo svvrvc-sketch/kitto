@@ -3,7 +3,7 @@ import { ArrowUpRight, Send } from 'lucide-react';
 import { Logo } from './Logo';
 
 const links = [
-  ['/catalog', 'Katalog'], ['/add-book', 'Kitob joylash'], ['/cabinet', 'Kabinet'], ['/messages', 'Chatlar'],
+  ['/catalog', 'Katalog'], ['/add-book', 'Kitob joylash'], ['/cabinet', 'Kabinet'], ['/messages', 'Suhbatlar'],
   ['/how-it-works', 'Qo‘llanma'], ['/safety', 'Xavfsizlik'], ['/faq', 'Savollar'], ['/about', 'Biz haqimizda']
 ];
 
