@@ -413,7 +413,7 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 
 /* Reading typography */
 :root { --book-face: 'Lora Variable', Georgia, serif; }
-body :is(h1,h2,h3),body .kit-wordmark {
+body :is(h1,h2,h3),body :is(h1,h2,h3).font-sans,body .kit-wordmark {
   font-family:var(--book-face);
   font-weight:600;
   letter-spacing:-.025em;
