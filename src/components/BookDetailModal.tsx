@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useEffect, useState } from 'react';
 import { Book } from '@/types/book';
 import {
@@ -89,29 +90,14 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
     }
   }, [userCoordinates, isOpen]);
 
+  const layer = useLayer(isOpen, onClose, 'Kitob haqida');
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (isPhotoZoomed) {
-          setIsPhotoZoomed(false);
-        } else {
-          onClose();
-        }
-      }
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-      window.removeEventListener('keydown', handleKeyDown);
-      setConfirmDelete(false);
-      setIsPhotoZoomed(false);
-    };
-  }, [isOpen, onClose, isPhotoZoomed]);
+    if (!isOpen) { setConfirmDelete(false); setIsPhotoZoomed(false); setIsShareModalOpen(false); }
+  }, [isOpen]);
+  const photo = useLayer(isPhotoZoomed && isOpen, () => setIsPhotoZoomed(false), 'Kitob surati');
+  const share = useLayer(isShareModalOpen && isOpen, () => setIsShareModalOpen(false), 'Ulashish');
 
-  if (!isOpen || !book) return null;
+  if (!layer.visible || !book) return null;
 
   // Authentic physical book photo check
   const isRealPhoto = Boolean(
@@ -228,7 +214,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-md modal-backdrop-animate"
+      {...layer.props} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-md modal-backdrop-animate"
       onClick={onClose}
     >
       <div
@@ -277,7 +263,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               {formatBookCondition(book.condition)}
             </span>
           </div>
-
 
           <div className="flex items-center gap-1.5">
             <button
@@ -652,9 +637,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
       </div>
 
       {/* Fullscreen / Uncropped Inspection Lightbox */}
-      {isPhotoZoomed && isRealPhoto && !imageError && (
+      {photo.visible && isRealPhoto && !imageError && (
         <div
-          id="book-photo-lightbox"
+          {...photo.props} id="book-photo-lightbox"
           className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-stone-950/90 backdrop-blur-md animate-in fade-in duration-200"
           onClick={() => setIsPhotoZoomed(false)}
         >
@@ -698,9 +683,9 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
       )}
 
       {/* Dedicated Share Sheet / Modal */}
-      {isShareModalOpen && (
+      {share.visible && (
         <div
-          className="fixed inset-0 z-60 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/70 backdrop-blur-sm animate-in fade-in duration-150"
+          {...share.props} className="fixed inset-0 z-60 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/70 backdrop-blur-sm animate-in fade-in duration-150"
           onClick={() => setIsShareModalOpen(false)}
         >
           <div

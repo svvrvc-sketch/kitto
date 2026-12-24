@@ -98,11 +98,13 @@ export default function LandingPage() {
           <h2 className="font-bold text-2xl sm:text-3xl mb-6 tracking-tight">Ko‘p so‘raladigan savollar</h2>
           {faqs.slice(0, 3).map(({ q, a }, i) => (
             <div key={q} className="border-b border-stone-300 dark:border-stone-700">
-              <button aria-expanded={openFaqIndex === i} onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
+              <button aria-controls={`home-answer-${i}`} aria-expanded={openFaqIndex === i} onClick={() => setOpenFaqIndex(openFaqIndex === i ? null : i)}
                 className="w-full flex justify-between items-center gap-4 text-left py-5 font-semibold">
-                {q}<ChevronDown className={openFaqIndex === i ? 'rotate-180 shrink-0' : 'shrink-0'} size={20}/>
+                {q}<ChevronDown className={openFaqIndex === i ? 'transition-transform rotate-180 shrink-0' : 'transition-transform shrink-0'} size={20}/>
               </button>
-              {openFaqIndex === i && <p className="pb-5 leading-relaxed text-stone-600 dark:text-stone-300">{a}</p>}
+              <div className="faq-panel" id={`home-answer-${i}`} aria-hidden={openFaqIndex !== i}>
+                <div><p className="pb-5 leading-relaxed text-stone-600 dark:text-stone-300">{a}</p></div>
+              </div>
             </div>
           ))}
           <div className="flex justify-center gap-6 mt-10 font-semibold underline underline-offset-4">

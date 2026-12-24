@@ -10,7 +10,6 @@ import {
   Search,
   RefreshCw,
   AlertCircle,
-  Navigation,
   Check,
   X,
   Compass,
@@ -97,7 +96,12 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState<boolean>(false);
-  const [mapEngine, setMapEngine] = useState<'yandex' | 'leaflet' | 'none'>('yandex');
+  // The parent passes inline callbacks. Reading them through a ref keeps the map
+  // and its zoom level intact while text fields update.
+  const latest = useRef({coords, onCoordinatesChange, onAddressChange, addressText});
+  useEffect(() => {
+    latest.current = {coords, onCoordinatesChange, onAddressChange, addressText};
+  }, [coords, onCoordinatesChange, onAddressChange, addressText]);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -144,18 +148,18 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
               : (closest?.name ? `${closest.name} tumani` : 'O‘zbekiston');
 
           setCurrentAddress(formatted);
-          if (onAddressChange) onAddressChange(formatted);
+          latest.current.onAddressChange?.(formatted);
         } else {
           setCurrentAddress(fallbackDistrictAddress);
-          if (onAddressChange) onAddressChange(fallbackDistrictAddress);
+          latest.current.onAddressChange?.(fallbackDistrictAddress);
         }
       } catch {
         // Fallback gracefully without throwing
         setCurrentAddress(fallbackDistrictAddress);
-        if (onAddressChange) onAddressChange(fallbackDistrictAddress);
+        latest.current.onAddressChange?.(fallbackDistrictAddress);
       }
     },
-    [onAddressChange]
+    []
   );
 
   // Move map & pin to target coordinates
@@ -166,7 +170,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
         lng: Number(lng.toFixed(6)),
       };
       setCoords(rounded);
-      onCoordinatesChange(rounded);
+      latest.current.onCoordinatesChange(rounded);
       reverseGeocode(rounded.lat, rounded.lng);
 
       // Update Yandex Map
@@ -185,7 +189,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
         leafletMapRef.current.setView([lat, lng], zoomLevel, { animate: true });
       }
     },
-    [onCoordinatesChange, reverseGeocode]
+    [reverseGeocode]
   );
 
   // Native GPS geolocation handler with fast fallback
@@ -351,7 +355,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
 
     loadLeafletAssets()
       .then((L) => {
-        if (!mapContainerRef.current) return;
+        if (!mapContainerRef.current || mapInstanceRef.current) return;
 
         // Clean container if needed
         if (leafletMapRef.current) {
@@ -359,8 +363,8 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
           leafletMapRef.current = null;
         }
 
-        const currentLat = coords.lat || TASHKENT_CENTER.lat;
-        const currentLng = coords.lng || TASHKENT_CENTER.lng;
+        const currentLat = latest.current.coords.lat || TASHKENT_CENTER.lat;
+        const currentLng = latest.current.coords.lng || TASHKENT_CENTER.lng;
 
         const map = L.map(mapContainerRef.current, {
           center: [currentLat, currentLng],
@@ -392,16 +396,16 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
 
         leafletMapRef.current = map;
         leafletMarkerRef.current = marker;
-        setMapEngine('leaflet');
+        if (!latest.current.addressText && !readOnly) reverseGeocode(currentLat, currentLng);
         setIsLoading(false);
         setLoadError(null);
       })
       .catch((err) => {
         console.warn('Leaflet fallback load failed:', err);
         setIsLoading(false);
-        setMapEngine('none');
+        setLoadError('Xaritani yuklab bo‘lmadi. Internet aloqasini tekshiring.');
       });
-  }, [coords.lat, coords.lng, handleCoordinatesChange, readOnly]);
+  }, [handleCoordinatesChange, readOnly, reverseGeocode]);
 
   // Main Map initialization
   useEffect(() => {
@@ -413,7 +417,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
       if (!mapContainerRef.current || !window.ymaps) return;
 
       window.ymaps.ready(() => {
-        if (!isMounted || !mapContainerRef.current) return;
+        if (!isMounted || !mapContainerRef.current || leafletMapRef.current) return;
 
         try {
           if (mapInstanceRef.current) {
@@ -421,8 +425,8 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
             mapInstanceRef.current = null;
           }
 
-          const currentLat = coords.lat || TASHKENT_CENTER.lat;
-          const currentLng = coords.lng || TASHKENT_CENTER.lng;
+          const currentLat = latest.current.coords.lat || TASHKENT_CENTER.lat;
+          const currentLng = latest.current.coords.lng || TASHKENT_CENTER.lng;
 
           const map = new window.ymaps.Map(
             mapContainerRef.current,
@@ -497,7 +501,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
           }
 
           setIsLoading(false);
-          setMapEngine('yandex');
+          setLoadError(null);
           if (!addressText) {
             reverseGeocode(currentLat, currentLng);
           }
@@ -510,7 +514,10 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
 
     // Load Yandex SDK singleton with fallback timeout
     if (typeof window !== 'undefined') {
-      if (window.ymaps) {
+      const key = process.env.NEXT_PUBLIC_YANDEX_MAPS_API_KEY?.trim();
+      if (!key && !window.ymaps) {
+        initLeaflet();
+      } else if (window.ymaps) {
         initYandexMap();
       } else {
         const existingScript = document.getElementById('yandex-maps-sdk');
@@ -526,7 +533,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
         if (!existingScript) {
           const script = document.createElement('script');
           script.id = 'yandex-maps-sdk';
-          script.src = 'https://api-maps.yandex.ru/2.1/?lang=uz_UZ';
+          script.src = `https://api-maps.yandex.ru/2.1/?lang=uz_UZ&apikey=${encodeURIComponent(key || '')}`;
           script.type = 'text/javascript';
           script.async = true;
           script.onload = () => {

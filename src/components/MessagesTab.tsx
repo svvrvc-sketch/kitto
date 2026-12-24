@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useChat } from '@/context/ChatContext';
 import { useAuth } from '@/context/AuthContext';
@@ -47,6 +48,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
 
   const [inputText, setInputText] = useState('');
   const [isProposalModalOpen, setIsProposalModalOpen] = useState(false);
+  const layer = useLayer(isProposalModalOpen, () => setIsProposalModalOpen(false), 'Almashuv taklifi');
   const [selectedMyBookId, setSelectedMyBookId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -71,7 +73,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
   useEffect(() => {
     if (activeThreadId) {
       markAsRead(activeThreadId);
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
     }
   }, [activeThreadId, messages.length, markAsRead]);
 
@@ -420,9 +422,9 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
         </form>
 
         {/* MODAL / SHEET: PROPOSE BOOK EXCHANGE */}
-        {isProposalModalOpen && (
+        {layer.visible && (
           <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-sm animate-in fade-in duration-200"
+            {...layer.props} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-sm animate-in fade-in duration-200"
             onClick={() => setIsProposalModalOpen(false)}
           >
             <div

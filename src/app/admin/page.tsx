@@ -224,7 +224,7 @@ export default function AdminPage() {
         {/* Tab 1: Books Table */}
         {activeTab === 'books' && (
           <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Kitoblar jadvali">
               <table className="w-full text-left text-xs">
                 <thead className="bg-stone-100/70 dark:bg-zinc-800/60 border-b border-stone-200 dark:border-zinc-800 text-stone-600 dark:text-zinc-400 font-semibold uppercase tracking-wider text-[10px]">
                   <tr>

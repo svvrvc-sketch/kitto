@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import { useLayer } from '@/components/useLayer';
+import React from 'react';
 import { X, Phone, Send, MessageCircle, HelpCircle } from 'lucide-react';
 import { SUPPORT_PHONE, SUPPORT_TELEGRAM } from '@/lib/telegram-admin';
 
@@ -10,25 +11,13 @@ interface SupportModalProps {
 }
 
 export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) => {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  const layer = useLayer(isOpen, onClose, 'Yordam');
+  if (!layer.visible) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-md modal-backdrop-animate"
+      {...layer.props} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-md modal-backdrop-animate"
       onClick={onClose}
     >
       <div
@@ -56,7 +45,6 @@ export const SupportModal: React.FC<SupportModalProps> = ({ isOpen, onClose }) =
             Kitto bo&#39;yicha savol yoki takliflaringiz bo&#39;lsa, biz bilan bog&#39;laning.
           </p>
         </div>
-
 
         {/* Contact Cards */}
         <div className="mt-6 space-y-3">

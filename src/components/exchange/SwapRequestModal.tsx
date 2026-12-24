@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
@@ -51,21 +52,6 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
     }
   }, [targetBook]);
 
-  // Escape key handler
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
   const safeAllBooks = useMemo(() => (Array.isArray(allBooks) ? allBooks : []), [allBooks]);
 
   // Target owner's active books
@@ -107,7 +93,8 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
     }
   }, [isOpen, myAvailableBooks, selectedMyBookId]);
 
-  if (!isOpen || !targetBook) return null;
+  const layer = useLayer(isOpen, onClose, 'Almashuv taklifi');
+  if (!layer.visible || !targetBook) return null;
 
   const selectedMyBook = myAvailableBooks.find((b) => b.id === selectedMyBookId) || null;
 
@@ -233,7 +220,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/65 backdrop-blur-md animate-in fade-in duration-200"
+      {...layer.props} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/65 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div

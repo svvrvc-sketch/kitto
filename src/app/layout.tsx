@@ -65,7 +65,7 @@ export default function RootLayout({
               (function() {
                 try {
                   var t = localStorage.getItem('kitto_theme');
-                  if (t === 'light') {
+                  if (t === 'light' || (t !== 'dark' && !window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                     document.documentElement.classList.remove('dark');
                     document.documentElement.classList.add('light');
                   } else {

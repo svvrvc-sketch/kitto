@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useLayer } from '@/components/useLayer';
+import React, { useState, useRef } from 'react';
 import { Book, SwapType, DurationPreset, BookLocation, SwapTerm } from '@/types/book';
 import { uploadImageToStorage } from '@/utils/storage';
 import { useAuth } from '@/context/AuthContext';
@@ -78,22 +79,8 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
   const [description, setDescription] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Close on Escape key and lock body scroll
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  const layer = useLayer(isOpen, onClose, 'Kitob joylash');
+  if (!layer.visible) return null;
 
   const processFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -247,7 +234,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-md modal-backdrop-animate"
+      {...layer.props} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-md modal-backdrop-animate"
       onClick={onClose}
     >
       <div
@@ -307,7 +294,14 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
             {!coverUrl ? (
               <div
                 id="book-photo-upload-zone"
-                onClick={() => !isCompressing && fileInputRef.current?.click()}
+                role="button" tabIndex={isCompressing ? -1 : 0} aria-disabled={isCompressing}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      event.currentTarget.click();
+                    }
+                  }}
+                  onClick={() => !isCompressing && fileInputRef.current?.click()}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
@@ -499,7 +493,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                 <button
                   type="button"
                   id="swap-term-temporary-btn"
-                  onClick={() => setSwapType('temporary')}
+                  aria-pressed={swapType === 'temporary'} onClick={() => setSwapType('temporary')}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     swapType === 'temporary'
                       ? 'bg-teal-50/90 dark:bg-teal-950/40 border-teal-500 dark:border-teal-400 shadow-xs'
@@ -521,7 +515,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                 <button
                   type="button"
                   id="swap-term-permanent-btn"
-                  onClick={() => setSwapType('permanent')}
+                  aria-pressed={swapType === 'permanent'} onClick={() => setSwapType('permanent')}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     swapType === 'permanent'
                       ? 'bg-[#1B241D] text-[#F6F2E9] dark:bg-zinc-800 dark:border-stone-400 dark:text-stone-100 border-[#1B241D] shadow-xs'
@@ -543,7 +537,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                 <button
                   type="button"
                   id="swap-term-gift-btn"
-                  onClick={() => setSwapType('gift')}
+                  aria-pressed={swapType === 'gift'} onClick={() => setSwapType('gift')}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     swapType === 'gift'
                       ? 'bg-teal-50/90 dark:bg-teal-950/40 border-teal-500 dark:border-teal-400 shadow-xs'
@@ -563,7 +557,6 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
               </div>
             </div>
 
-
             {/* Conditional Duration Selector (when swapType === 'temporary') */}
             {swapType === 'temporary' && (
               <div className="pt-2 border-t border-stone-200 dark:border-zinc-800 animate-in fade-in duration-150">
@@ -577,7 +570,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                       <button
                         key={preset.id}
                         type="button"
-                        onClick={() => setDurationPreset(preset.id)}
+                        aria-pressed={durationPreset === preset.id} onClick={() => setDurationPreset(preset.id)}
                         className={`py-2 px-2.5 rounded-xl text-xs font-medium border text-center transition-all ${
                           isSelected
                             ? 'bg-teal-700 text-white border-teal-600 shadow-xs'

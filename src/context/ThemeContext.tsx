@@ -17,7 +17,6 @@ const THEME_STORAGE_KEY = 'kitto_theme';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<Theme>('dark');
-  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
     try {
@@ -34,7 +33,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       applyThemeClass('dark');
     }
-    setIsMounted(true);
   }, []);
 
   const applyThemeClass = (t: Theme) => {

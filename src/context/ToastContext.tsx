@@ -37,7 +37,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <ToastContext.Provider value={{ showToast }}>
       {children}
       {/* Toast Render Container */}
-      <div className="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-50 pointer-events-none flex flex-col gap-2">
+      <div aria-live="polite" className="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-[90] pointer-events-none flex flex-col gap-2">
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -57,10 +57,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               ) : (
                 <Info className="w-4 h-4 text-amber-400 shrink-0" />
               )}
-              <span className="text-xs font-medium font-sans truncate">{toast.message}</span>
+              <span className="text-xs font-medium font-sans break-words">{toast.message}</span>
             </div>
             <button
-              onClick={() => removeToast(toast.id)}
+              aria-label="Bildirishnomani yopish" onClick={() => removeToast(toast.id)}
               className="text-stone-400 hover:text-white p-1 rounded-lg"
             >
               <X className="w-3.5 h-3.5" />

@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   X,
@@ -330,26 +331,8 @@ export const SwapQRModal: React.FC<SwapQRModalProps> = ({
     };
   }, [activeTab, isOpen, startCamera, stopCamera]);
 
-  // Clean on unmount or close
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        stopCamera();
-        onClose();
-      }
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-      window.removeEventListener('keydown', handleKeyDown);
-      stopCamera();
-    };
-  }, [isOpen, onClose, stopCamera]);
-
-  if (!isOpen || !book) return null;
+  const layer = useLayer(isOpen, onClose, 'QR kod');
+  if (!layer.visible || !book) return null;
 
   const handleCopyCode = () => {
     navigator.clipboard?.writeText(shortCode);
@@ -362,7 +345,7 @@ export const SwapQRModal: React.FC<SwapQRModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/70 backdrop-blur-md modal-backdrop-animate"
+      {...layer.props} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/70 backdrop-blur-md modal-backdrop-animate"
       onClick={() => {
         stopCamera();
         onClose();

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, BookOpen, Heart, Users, Globe2, Sparkles, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Heart, Users, Globe2 } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 

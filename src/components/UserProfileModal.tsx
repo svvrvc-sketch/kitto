@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Book } from '@/types/book';
 import { UserProfile } from '@/types/auth';
@@ -49,20 +50,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
       setFetchedProfile(null);
     }
   }, [isOpen, userId]);
-  // Lock body scroll and close on Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
 
   // Aggregate user details and books from in-memory allBooks or localStorage
   const userBooks = useMemo(() => {
@@ -105,7 +92,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         })())
   );
 
-  if (!isOpen || !userId) return null;
+  const layer = useLayer(isOpen, onClose, 'Kitobxon profili');
+  if (!layer.visible || !userId) return null;
 
   const firstBook = userBooks[0];
 
@@ -154,7 +142,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-md modal-backdrop-animate"
+      {...layer.props} className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/60 backdrop-blur-md modal-backdrop-animate"
       onClick={onClose}
     >
       <div

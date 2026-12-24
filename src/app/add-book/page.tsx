@@ -261,6 +261,13 @@ function AddBookContent() {
 
               {!coverUrl ? (
                 <div
+                  role="button" tabIndex={isUploading ? -1 : 0} aria-disabled={isUploading}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      event.currentTarget.click();
+                    }
+                  }}
                   onClick={() => !isUploading && fileInputRef.current?.click()}
                   className="border-2 border-dashed border-stone-300 dark:border-zinc-700 hover:border-stone-900 dark:hover:border-stone-100 rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3 bg-stone-50/50 dark:bg-zinc-850/50 group"
                 >
@@ -360,7 +367,7 @@ function AddBookContent() {
                       <button
                         key={cond}
                         type="button"
-                        onClick={() => setCondition(cond)}
+                        aria-pressed={condition === cond} onClick={() => setCondition(cond)}
                         className={`py-2 px-2 text-center rounded-xl text-xs font-semibold border transition-all ${
                           condition === cond
                             ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
@@ -396,65 +403,65 @@ function AddBookContent() {
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div
-                  onClick={() => setSwapType('permanent')}
-                  className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                <button type="button"
+                  aria-pressed={swapType === 'permanent'} onClick={() => setSwapType('permanent')}
+                  className={`text-left p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
                     swapType === 'permanent'
                       ? 'border-stone-900 dark:border-stone-100 bg-stone-50 dark:bg-zinc-850 shadow-xs'
                       : 'border-stone-200 dark:border-zinc-700 hover:border-stone-400'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <span className="flex items-center justify-between">
                     <ArrowLeftRight className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                     {swapType === 'permanent' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
-                  </div>
-                  <div className="mt-4">
-                    <div className="text-xs font-bold text-stone-900 dark:text-stone-100">Doimiy almashuv</div>
-                    <p className="text-[11px] text-stone-500 mt-0.5 leading-snug">
+                  </span>
+                  <span className="mt-4">
+                    <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Doimiy almashuv</span>
+                    <span className="block text-[11px] text-stone-500 mt-0.5 leading-snug">
                       Kitoblar yangi egalarida qoladi.
-                    </p>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </button>
 
-                <div
-                  onClick={() => setSwapType('temporary')}
-                  className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                <button type="button"
+                  aria-pressed={swapType === 'temporary'} onClick={() => setSwapType('temporary')}
+                  className={`text-left p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
                     swapType === 'temporary'
                       ? 'border-stone-900 dark:border-stone-100 bg-stone-50 dark:bg-zinc-850 shadow-xs'
                       : 'border-stone-200 dark:border-zinc-700 hover:border-stone-400'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <span className="flex items-center justify-between">
                     <Clock className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                     {swapType === 'temporary' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
-                  </div>
-                  <div className="mt-4">
-                    <div className="text-xs font-bold text-stone-900 dark:text-stone-100">Vaqtincha mutolaaga</div>
-                    <p className="text-[11px] text-stone-500 mt-0.5 leading-snug">
+                  </span>
+                  <span className="mt-4">
+                    <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Vaqtincha mutolaaga</span>
+                    <span className="block text-[11px] text-stone-500 mt-0.5 leading-snug">
                       Kitobni kelishilgan muddatga bering.
-                    </p>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </button>
 
-                <div
-                  onClick={() => setSwapType('gift')}
-                  className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
+                <button type="button"
+                  aria-pressed={swapType === 'gift'} onClick={() => setSwapType('gift')}
+                  className={`text-left p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
                     swapType === 'gift'
                       ? 'border-stone-900 dark:border-stone-100 bg-stone-50 dark:bg-zinc-850 shadow-xs'
                       : 'border-stone-200 dark:border-zinc-700 hover:border-stone-400'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <span className="flex items-center justify-between">
                     <Gift className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                     {swapType === 'gift' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
-                  </div>
-                  <div className="mt-4">
-                    <div className="text-xs font-bold text-stone-900 dark:text-stone-100">Bepul hadya</div>
-                    <p className="text-[11px] text-stone-500 mt-0.5 leading-snug">
+                  </span>
+                  <span className="mt-4">
+                    <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Bepul hadya</span>
+                    <span className="block text-[11px] text-stone-500 mt-0.5 leading-snug">
                       Evaziga boshqa kitob olmaysiz.
-                    </p>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </button>
               </div>
 
               {/* Temporary duration presets */}
@@ -468,7 +475,7 @@ function AddBookContent() {
                       <button
                         key={preset.id}
                         type="button"
-                        onClick={() => setDurationPreset(preset.id)}
+                        aria-pressed={durationPreset === preset.id} onClick={() => setDurationPreset(preset.id)}
                         className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
                           durationPreset === preset.id
                             ? 'bg-teal-600 text-white border-teal-600 shadow-xs'

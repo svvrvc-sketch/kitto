@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useState } from 'react';
 import { Navigation, X, Compass, Check } from 'lucide-react';
 
@@ -16,7 +17,8 @@ export const GeolocationPrompt: React.FC<GeolocationPromptProps> = ({
 }) => {
   const [isRequesting, setIsRequesting] = useState(false);
 
-  if (!isOpen) return null;
+  const layer = useLayer(isOpen, onSkip, 'Joylashuv');
+  if (!layer.visible) return null;
 
   const handleRequestLocation = () => {
     setIsRequesting(true);
@@ -43,7 +45,7 @@ export const GeolocationPrompt: React.FC<GeolocationPromptProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-md animate-in fade-in duration-200">
+    <div {...layer.props} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-stone-950/60 backdrop-blur-md animate-in fade-in duration-200">
       <div
         className="relative w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 backdrop-blur-xl border border-stone-200/80 dark:border-zinc-800 shadow-2xl p-5 sm:p-6 transition-all transform animate-in slide-in-from-bottom-6 duration-200"
         onClick={(e) => e.stopPropagation()}

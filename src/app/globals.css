@@ -175,33 +175,28 @@ html.is-telegram-webapp header {
 }
 
 .modal-backdrop-animate {
-  animation: kittoFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: opacity;
+  animation: kittoFadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .modal-container-animate {
-  animation: kittoModalEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
+  animation: kittoModalEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .tab-content-animate {
-  animation: kittoTabEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
+  animation: kittoTabEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .toast-animate {
-  animation: kittoToastEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
+  animation: kittoToastEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 /* Subtle, luxurious card elevation & micro-interaction */
 .card-hover-lift {
   transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease;
-  will-change: transform;
 }
 
-.card-hover-lift:hover {
-  transform: translateY(-2px);
+@media (hover:hover) and (pointer:fine) { .card-hover-lift:hover {
+  transform: translateY(-2px); }
 }
 
 .card-hover-lift:active {
@@ -613,4 +608,184 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .publisher form .border-dashed {padding:18px 10px}
   .publisher form h2 {font-size:16px;line-height:1.4}
   body :is(input,textarea,select):not([type=checkbox],[type=radio],[type=file]) {font-size:16px;min-height:44px}
+}
+
+/* Focus and motion */
+html {scroll-padding-top:80px}
+@media (hover:hover) and (pointer:fine) {html {scrollbar-gutter:stable}}
+:where(button,a,input,textarea,select,[role=button]) {touch-action:manipulation}
+button:disabled {cursor:not-allowed;opacity:.58;transform:none}
+body :is(input,textarea,select,summary,[role=button]):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+body :is(button,a):focus-visible {outline-width:2px;outline-offset:2px}
+body :is(.kit-dock,.book-tile,aside,.faq-panel,.guide,.catalog-types) :is(button,a):focus-visible {outline-offset:-3px}
+body :is(.inbox > header,.identity-row,.discover,.welcome-banner) :is(button,a):focus-visible {outline:2px solid currentColor}
+body :is(a,button,[role=button]).transition-all {transition-property:color,background-color,border-color,opacity,transform,box-shadow}
+:where(button,a,[role=button]) {transition:background-color 150ms ease,color 150ms ease,opacity 150ms ease,transform 150ms ease}
+body button:enabled:active,body [role=button]:active {opacity:.82}
+:is(button,a) > svg {flex-shrink:0}
+:is(header,main,footer,aside,form,.chat-layout) :is(.flex-1,input,textarea,select) {min-width:0}
+:is(input,textarea,select) {max-width:100%}
+:where(.guide,.dashboard,.detail-page,.member,[data-layer]) :is(h1,h2,h3,p) {overflow-wrap:anywhere}
+@keyframes kitPop {from {opacity:0;transform:translateY(-4px)}}
+@keyframes kitSlide {from {transform:translateX(-100%)}}
+@keyframes kitLeave {to {opacity:0}}
+@keyframes kitHideDrawer {to {transform:translateX(-100%)}}
+#kit-profile-links,#book-suggestions,#cabinet-options:not([hidden]) {animation:kitPop 150ms ease-out;overscroll-behavior:contain}
+#kit-profile-links {max-height:min(70dvh,calc(100dvh - 94px));overflow-x:hidden}
+#kit-profile-links :is(button,a) {min-height:42px}
+.catalog-search:focus-within {z-index:25}
+.catalog-search > svg {pointer-events:none}
+.catalog .catalog-search > button {inset:50% 2px auto auto;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center}
+#book-suggestions > .overflow-y-auto {max-height:min(18rem,36dvh);overscroll-behavior:contain}
+.faq-panel {display:grid;grid-template-rows:1fr;transition:grid-template-rows 180ms ease,opacity 160ms ease}
+.faq-panel[aria-hidden=true] {grid-template-rows:0fr;opacity:0}
+.faq-panel > div {overflow:hidden;min-height:0}
+.toast-animate button {min-width:36px;min-height:36px;display:grid;place-items:center}
+.toast-animate span {overflow-wrap:anywhere}
+
+/* One scroll lock for the full stack of sheets. */
+html:has([data-layer]),body:has([data-layer]) {overflow:hidden;overscroll-behavior:none}
+[data-layer] {outline:none;overscroll-behavior:contain;animation:kittoFadeIn 160ms ease-out}
+[data-layer]:focus-visible {outline:none}
+[data-layer]:not(.drawer) > div:first-child {max-height:calc(100dvh - 32px);overscroll-behavior:contain;min-width:0;animation:kittoModalEnter 180ms ease-out}
+[data-layer]:not(.drawer) > div:first-child:not(.overflow-hidden) {overflow-y:auto}
+[data-layer] button:has(>svg:only-child):not(:has(span)) {min-width:38px;min-height:38px}
+[data-layer] button.absolute:has(>svg:only-child) {display:grid;place-items:center}
+[data-layer].drawer > div:last-child {animation:kitSlide 200ms cubic-bezier(.18,.75,.25,1)}
+[data-layer][data-state=closing] {animation:kitLeave 140ms ease-in forwards;pointer-events:none}
+[data-layer].drawer[data-state=closing] > div:last-child {animation:kitHideDrawer 140ms ease-in forwards}
+aside.h-full {overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:16px}
+aside.h-full > div {flex-shrink:0}
+.account-rail :is(button,a).w-full {padding:10px 12px;min-height:42px}
+.account-rail :is(button,a) {overflow-wrap:anywhere}
+.drawer aside {padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.cabinet-bar button {min-height:42px;min-width:42px}
+.admin-panel .overflow-x-auto {overscroll-behavior-x:contain}
+.admin-panel table {min-width:720px}
+.admin-panel :is(td,th) {vertical-align:middle}
+.admin-panel td button {min-height:38px;min-width:38px}
+.guide:not(.admin-panel),.detail-page,.member {padding-block:clamp(16px,2.1vw,30px)}
+.guide:not(.admin-panel) > div:has(>h1) {padding:clamp(18px,2.4vw,30px);margin-bottom:18px}
+.guide > div:has(>h1) h1 {font-size:clamp(23px,2.5vw,34px);margin-bottom:6px;line-height:1.2}
+.guide > div:has(>h1) p {font-size:15px;line-height:1.5}
+.guide > div.mb-6 {margin-bottom:14px}
+.guide .rounded-2xl > button.w-full {padding:15px 16px}
+.guide.publisher > form > div.rounded-3xl {margin-top:16px}
+.guide.publisher form h2 {line-height:1.4}
+.kit-footer nav {margin-block:16px;row-gap:6px}
+.kit-footer nav a {font-size:14px;min-height:34px}
+.kit-header :is(button,a[href="/messages"]) {min-width:40px;min-height:40px;justify-content:center;align-items:center}
+.kit-header > div a[href="/messages"] {display:flex}
+.kit-header button:has(>svg:only-child) {padding-inline:10px}
+.kit-dock a[href="/add-book"] {gap:4px}
+.kit-dock a[href="/add-book"] > div {margin:-5px 0}
+.kit-dock a > span {white-space:nowrap}
+
+/* Preserve the two conversation panes and give rows and actions enough room. */
+.inbox {height:100dvh}
+.inbox > header button,.chat-layout form button {min-height:42px;min-width:42px;justify-content:center}
+.inbox > header button:first-child {display:flex;align-items:center}
+.inbox .chat-title > span:last-child {font-size:18px;font-weight:600}
+.inbox .chat-search h2 {font-size:17px;font-weight:600}
+.inbox .chat-search p {font-size:13px}
+.inbox .chat-search input {font-size:16px;height:46px;padding-inline:40px}
+.inbox .chat-search .relative > svg,.inbox [data-layer] .relative > svg {top:50%;transform:translateY(-50%);width:17px;height:17px}
+.inbox .chat-search .relative > button {inset:50% 2px auto auto;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center}
+.thread-list [role=button] {padding:14px}
+.thread-list [role=button]:focus-visible {outline-offset:-3px}
+.inbox .thread-list h3 {font-size:16px;font-weight:600}
+.thread-list [role=button] .truncate.flex {font-size:13px}
+.inbox .thread-list [role=button] p {font-size:14px}
+.thread-placeholder {display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--foreground);padding:32px 18px}
+.thread-placeholder > div:first-child {width:64px;height:64px;margin-bottom:16px}
+.thread-placeholder > div:first-child svg {width:30px;height:30px}
+.inbox .thread-placeholder p:first-of-type {font-size:19px;font-weight:600;line-height:1.35}
+.inbox .thread-placeholder p:nth-of-type(2),.inbox .chat-empty p {font-size:15px;color:var(--muted);line-height:1.5}
+.thread-placeholder > div:last-child {width:min(100%,300px);margin-top:22px;gap:10px}
+.inbox .thread-placeholder :is(button,a),.inbox .chat-empty button {display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:550;min-height:46px}
+.inbox .message-body {font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.inbox .message-body + div {font-size:11px}
+.inbox .chat-layout form {padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.inbox [data-layer] input {font-size:16px}
+.inbox [data-layer] button {min-height:40px}
+@media(min-width:768px) {
+ .chat-layout {max-width:1800px;width:100%;margin-inline:auto;gap:12px;padding:12px}
+ .chat-layout > div {border-radius:18px}
+ .catalog-heading h1 {font-size:clamp(28px,2.6vw,38px)}
+ .catalog .discover {padding:clamp(22px,2.3vw,32px);margin-bottom:16px}
+ .catalog .catalog-heading p {margin-top:6px}
+ .welcome-banner > div:first-child {padding:clamp(24px,3vw,44px)}
+ .welcome-banner h1 {font-size:clamp(32px,3.5vw,52px)}
+ .welcome-banner img {max-height:330px;object-fit:contain}
+ .welcome > section:nth-of-type(2) {padding-block:32px}
+ .welcome > section:nth-of-type(2) > div > div {margin-bottom:18px}
+ .welcome > section:last-child {margin-bottom:0;padding:26px}
+ .welcome li h3 {margin-top:14px}
+ .catalog,.dashboard {padding-block:24px}
+ .dashboard .identity-row {padding:20px}
+ .dashboard .stats > div {padding:12px}
+ .dashboard .account-tabs :is(button,a) {padding:10px 6px}
+ .dashboard > div + div {margin-top:16px}
+ .dashboard .shelf-empty {padding:20px}
+ .kit-header > div:first-child {height:64px}
+}
+@media(max-width:767px) {
+ .thread-placeholder {min-height:min(82%,530px)}
+ .inbox[data-reading=true] > header {display:none}
+ .inbox .chat-layout form {padding-inline:10px;gap:6px}
+ .chat-layout h2.truncate {font-size:16px}
+ .inbox .chat-search > div:first-child > div:first-child {display:none}
+ .inbox .chat-search > div:first-child > div:last-child > span {display:none}
+ .inbox .chat-search > div:first-child:has(button) {position:absolute;right:12px;z-index:1;height:46px}
+ .inbox .chat-search > div:first-child button {width:42px;height:42px;display:grid;place-items:center}
+ .inbox .chat-search:has(> div:first-child button) {padding-right:62px}
+ .inbox .chat-search > div.relative {margin-top:0}
+ .inbox > header button:first-child svg {width:20px;height:20px}
+ .inbox > header button:first-child span {display:none}
+ .inbox .chat-title {gap:5px}
+ .inbox > header {padding-inline:12px}
+ .guide:not(.admin-panel) .rounded-3xl:is(.p-6,.p-8),.detail-page .rounded-3xl.p-6 {padding:16px;border-radius:18px}
+ .detail-page .aspect-\[3\/4\] {width:144px}
+ .detail-page .gap-6 {gap:16px}
+ .detail-page h1 {font-size:23px}
+ .guide .leading-relaxed {font-size:15px}
+ .guide .grid.gap-6 {gap:16px}
+ .guide .mb-16 {margin-bottom:24px}
+ .guide > div:has(>h1) p {font-size:14px}
+}
+@media(max-width:639px){
+ .kit-header > div a[href="/messages"] {display:none}
+ .kit-dock a[href="/add-book"] {gap:4px}
+ .feed-results [aria-hidden=true].book-tile > div:first-child > div:last-child {top:auto;bottom:6px}
+ .catalog .catalog-heading h1 {font-size:24px}
+ .dashboard .account-tabs {background:transparent}
+ .kit-footer nav {row-gap:0}
+ .kit-footer nav a {min-height:40px}
+}
+@media(min-width:640px) and (max-width:1279px) {
+ html {scroll-padding-top:114px}
+ .kit-header nav a {min-height:34px;display:inline-flex;align-items:center}
+ .kit-header > nav {padding-bottom:6px}
+}
+@media(prefers-reduced-motion: reduce) {
+ html,body,*,*::before,*::after {
+   animation:none !important;
+   transition:none !important;
+   scroll-behavior:auto !important;
+ }
+ .card-hover-lift:hover,.card-hover-lift:active,.tactile-btn:active {transform:none}
+}
+
+.publisher [role=button][aria-disabled=true] {cursor:wait;opacity:.72}
+.publisher form .grid button[aria-pressed] {min-width:0;min-height:42px;overflow-wrap:anywhere}
+.publisher form .grid-cols-4 button[aria-pressed] {font-size:13px;padding-inline:4px}
+.publisher form .grid-cols-3 button[aria-pressed] {padding-inline:6px}
+.inbox .chat-layout a[href^="/book/"] {min-height:40px}
+.inbox .chat-layout button[aria-label="Suhbatlarga qaytish"] {min-height:40px;min-width:40px}
+@media(max-width:639px) {
+  .publisher form .grid-cols-4 {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .publisher form .grid-cols-1 button[aria-pressed] {padding:14px;gap:10px}
+  .publisher form .grid-cols-1 button[aria-pressed] > span.mt-4 {margin-top:0}
+  .publisher form .grid-cols-1 button[aria-pressed] .block {font-size:13px}
+  .kit-dock a:focus-visible {outline-color:var(--accent)}
 }

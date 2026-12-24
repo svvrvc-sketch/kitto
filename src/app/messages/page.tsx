@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -18,8 +19,6 @@ import {
   Trash2,
   Sun,
   Moon,
-  ExternalLink,
-  Menu,
 } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
 import { useAuth } from '@/context/AuthContext';
@@ -27,9 +26,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { Sidebar } from '@/components/Sidebar';
 import { Logo } from '@/components/Logo';
 import { ExchangeProposalCard } from '@/components/chat/ExchangeProposalCard';
-import { booksService, chatsService } from '@/services/db';
+import { booksService } from '@/services/db';
 import { Book } from '@/types/book';
-import { ChatMessage, ChatThread } from '@/types/chat';
 import { useToast } from '@/context/ToastContext';
 import { BottomNav } from '@/components/BottomNav';
 
@@ -81,7 +79,6 @@ function MessagesContent() {
     threads,
     activeThreadId,
     setActiveThreadId,
-    getMessages,
     sendMessage,
     startConversation,
     updateProposalStatus,
@@ -93,7 +90,7 @@ function MessagesContent() {
   const [searchThreadsQuery, setSearchThreadsQuery] = useState('');
   const [showMetroPicker, setShowMetroPicker] = useState(false);
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
-  const [showSidebarDrawer, setShowSidebarDrawer] = useState(false);
+  const layer = useLayer(isNewChatModalOpen, () => setIsNewChatModalOpen(false), 'Yangi suhbat');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [newChatSearch, setNewChatSearch] = useState('');
   const [allBooks, setAllBooks] = useState<Book[]>([]);
@@ -101,11 +98,14 @@ function MessagesContent() {
   // Global theme
   const { isDark, toggleTheme } = useTheme();
 
-  // Realistic Telegram simulation states
-  const [isTyping, setIsTyping] = useState(false);
+
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const currentUserId = user?.id || '';
+  const openedLink = useRef('');
+  useEffect(() => {
+    openedLink.current = '';
+  }, [bookIdParam, threadParam, currentUserId]);
 
   // Load books
   useEffect(() => {
@@ -114,30 +114,35 @@ function MessagesContent() {
 
   // Handle bookId query parameter from book card click
   useEffect(() => {
-    if (bookIdParam && allBooks.length > 0) {
+    if (!threadParam && bookIdParam && currentUserId && allBooks.length > 0 && !openedLink.current) {
       const targetBook = allBooks.find((b) => b.id === bookIdParam);
       if (targetBook) {
+        openedLink.current = 'book';
         const tId = startConversation(targetBook);
         setActiveThreadId(tId);
       }
     }
-  }, [bookIdParam, allBooks, startConversation, setActiveThreadId]);
+  }, [threadParam, bookIdParam, currentUserId, allBooks, startConversation, setActiveThreadId]);
 
   // Sync thread from query param
   useEffect(() => {
-    if (threadParam && threads.some((t) => t.id === threadParam)) {
+    if (threadParam && openedLink.current !== 'thread' && threads.some((t) => t.id === threadParam)) {
+      openedLink.current = 'thread';
       setActiveThreadId(threadParam);
       markAsRead(threadParam);
     }
   }, [threadParam, threads, setActiveThreadId, markAsRead]);
 
-  // Filter threads for current user
-  const userThreads = useMemo(() => {
+  // Search affects only the list, not the open conversation.
+  const conversations = useMemo(() => {
     if (!currentUserId) return [];
-    let list = threads.filter(
+    return threads.filter(
       (t) => t.ownerId === currentUserId || t.initiatorId === currentUserId
     );
+  }, [threads, currentUserId]);
 
+  const userThreads = useMemo(() => {
+    let list = conversations;
     if (searchThreadsQuery.trim()) {
       const q = searchThreadsQuery.toLowerCase().trim();
       list = list.filter((t) => {
@@ -151,21 +156,20 @@ function MessagesContent() {
     }
 
     return list;
-  }, [threads, currentUserId, searchThreadsQuery]);
+  }, [conversations, currentUserId, searchThreadsQuery]);
 
   const activeThread = useMemo(() => {
-    return userThreads.find((t) => t.id === activeThreadId) || null;
-  }, [userThreads, activeThreadId]);
+    return conversations.find((t) => t.id === activeThreadId) || null;
+  }, [conversations, activeThreadId]);
 
   const messages = useMemo(() => {
-    if (!activeThreadId) return [];
-    return getMessages(activeThreadId);
-  }, [activeThreadId, getMessages]);
+    return activeThread?.messages ?? [];
+  }, [activeThread]);
 
   // Auto scroll to bottom
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isTyping]);
+    messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
+  }, [messages.length, activeThreadId]);
 
   const prevMessagesLengthRef = useRef(messages.length);
   useEffect(() => {
@@ -290,7 +294,7 @@ function MessagesContent() {
   });
 
   return (
-    <div className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
+    <div data-reading={Boolean(activeThread)} className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
       {/* 1. Dedicated Full-Width Header (Clean & Uncrowded on Mobile & Desktop) */}
       <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
@@ -319,7 +323,7 @@ function MessagesContent() {
         </div>
 
         {/* Center: Title with live pulse */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="chat-title flex items-center gap-1.5 sm:gap-2 shrink-0">
           <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <span className="font-sans text-xs sm:text-base font-bold text-stone-900 dark:text-stone-100">
             Suhbatlar
@@ -335,7 +339,7 @@ function MessagesContent() {
             title="Yangi kitobxon bilan suhbat ochish"
           >
             <UserPlus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
-            <span className="hidden sm:inline">+ Yangi suhbat</span>
+            <span className="hidden sm:inline">Yangi suhbat</span>
           </button>
 
           {/* Link to Cabinet (Desktop only) */}
@@ -383,11 +387,11 @@ function MessagesContent() {
         {/* Left Pane: Conversations List */}
         <div
           className={`w-full md:w-80 lg:w-96 border-r border-stone-200/80 dark:border-stone-800 flex flex-col bg-white dark:bg-stone-900 shrink-0 ${
-            activeThreadId ? 'max-md:hidden md:flex' : 'flex'
+            activeThread ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
           {/* List Header + Search */}
-          <div className="p-3.5 border-b border-stone-100 dark:border-stone-800 space-y-2.5">
+          <div className="chat-search p-3.5 border-b border-stone-100 dark:border-stone-800 space-y-2.5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-sans text-sm font-bold text-stone-900 dark:text-stone-100">
@@ -421,7 +425,7 @@ function MessagesContent() {
                 type="text"
                 value={searchThreadsQuery}
                 onChange={(e) => setSearchThreadsQuery(e.target.value)}
-                placeholder="Ism yoki kitob nomi..."
+                aria-label="Suhbat qidirish" placeholder="Ism yoki kitob nomi..."
                 className="w-full pl-8 pr-7 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               {searchThreadsQuery && (
@@ -436,7 +440,7 @@ function MessagesContent() {
           </div>
 
           {/* Thread Items List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800/60">
+          <div className="thread-list flex-1 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800/60">
             {userThreads.length > 0 ? (
               userThreads.map((thread) => {
                 const isSelected = thread.id === activeThreadId;
@@ -451,6 +455,13 @@ function MessagesContent() {
                 return (
                   <div
                     key={thread.id}
+                    role="button" tabIndex={0}
+                    onKeyDown={event => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        event.currentTarget.click();
+                      }
+                    }}
                     onClick={() => {
                       setActiveThreadId(thread.id);
                       markAsRead(thread.id);
@@ -509,22 +520,22 @@ function MessagesContent() {
                 );
               })
             ) : (
-              <div className="p-8 text-center text-stone-400">
+              <div className="thread-placeholder p-8 text-center text-stone-400">
                 <div className="w-12 h-12 rounded-2xl bg-teal-500/10 text-teal-600 flex items-center justify-center mx-auto mb-3">
                   <MessageSquare className="w-6 h-6 stroke-[1.8]" />
                 </div>
                 <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                  Hozircha suhbatlar yo&#39;q
+                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : 'Hozircha suhbatlar yo‘q'}
                 </p>
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                  Kitob egasiga birinchi bo‘lib yozing.
+                  {searchThreadsQuery.trim() ? 'Boshqa ism yoki kitob nomini kiriting.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
                 </p>
                 <div className="mt-4 flex flex-col gap-2">
                   <button
                     onClick={() => setIsNewChatModalOpen(true)}
                     className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95"
                   >
-                    + Yangi suhbat boshlash
+                    Yangi suhbat boshlash
                   </button>
                   <Link
                     href="/catalog"
@@ -541,7 +552,7 @@ function MessagesContent() {
         {/* Right Pane: Telegram Interactive Chat Window */}
         <div
           className={`flex-1 min-w-0 flex flex-col bg-[#F6F2E9] dark:bg-stone-950 relative overflow-hidden ${
-            !activeThreadId ? 'max-md:hidden md:flex' : 'flex'
+            !activeThread ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
           {activeThread ? (
@@ -551,7 +562,7 @@ function MessagesContent() {
                 <div className="flex items-center gap-3 min-w-0">
                   {/* Back to list on mobile */}
                   <button
-                    onClick={() => setActiveThreadId(null)}
+                    aria-label="Suhbatlarga qaytish" onClick={() => setActiveThreadId(null)}
                     className="md:hidden p-1.5 -ml-1 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 text-stone-700 dark:text-stone-200 font-bold"
                     title="Orqaga"
                   >
@@ -576,22 +587,7 @@ function MessagesContent() {
                         : activeThread.initiatorName}
                     </h2>
 
-                    {/* Live typing or online indicator */}
-                    {isTyping ? (
-                      <div className="flex items-center gap-1.5 text-xs text-teal-600 dark:text-teal-400 font-semibold animate-pulse">
-                        <span>yozmoqda</span>
-                        <span className="inline-flex gap-0.5">
-                          <span className="w-1 h-1 rounded-full bg-teal-600 animate-bounce" />
-                          <span className="w-1 h-1 rounded-full bg-teal-600 animate-bounce delay-100" />
-                          <span className="w-1 h-1 rounded-full bg-teal-600 animate-bounce delay-200" />
-                        </span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 text-[11px] text-stone-500 dark:text-stone-400 font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-stone-400 dark:bg-stone-500" />
-                        <span>oxirgi marta bugun</span>
-                      </div>
-                    )}
+                    <p className="md:hidden truncate text-sm">{activeThread.bookTitle}</p>
                   </div>
                 </div>
 
@@ -602,21 +598,14 @@ function MessagesContent() {
                     className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 dark:text-stone-200 transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-teal-600" />
-                    <span className="hidden sm:inline">Kitob: {activeThread.bookTitle}</span>
-                    <span className="sm:hidden">Kitob</span>
+                    <span className="hidden md:inline truncate max-w-[18ch]">Kitob: {activeThread.bookTitle}</span>
+                    <span className="md:hidden">Kitob</span>
                   </Link>
                 </div>
               </div>
 
               {/* Messages Body (Telegram aesthetic) */}
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F6F2E9] dark:bg-stone-950">
-                {/* Day Divider */}
-                <div className="flex justify-center my-3">
-                  <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-white/70 dark:bg-stone-800/70 text-stone-600 dark:text-stone-400 shadow-2xs backdrop-blur-xs">
-                    Bugun
-                  </span>
-                </div>
-
                 {messages.map((msg) => {
                   const isMe = msg.senderId === currentUserId;
 
@@ -651,7 +640,7 @@ function MessagesContent() {
                             : 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800 rounded-tl-xs'
                         }`}
                       >
-                        <p className="whitespace-pre-wrap select-text">{msg.text}</p>
+                        <p className="message-body whitespace-pre-wrap select-text">{msg.text}</p>
                         <div
                           className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
                             isMe ? 'text-teal-100/90' : 'text-stone-400'
@@ -659,7 +648,8 @@ function MessagesContent() {
                         >
                           <span>
                             {msg.createdAt
-                              ? new Date(msg.createdAt).toLocaleTimeString('uz-UZ', {
+                              ? new Date(msg.createdAt).toLocaleString('uz-UZ', {
+                                  day: 'numeric', month: 'short',
                                   hour: '2-digit',
                                   minute: '2-digit',
                                 })
@@ -676,17 +666,6 @@ function MessagesContent() {
                     </div>
                   );
                 })}
-
-                {/* Typing animation bubble */}
-                {isTyping && (
-                  <div className="flex justify-start animate-in fade-in duration-150">
-                    <div className="px-4 py-3 rounded-2xl rounded-tl-xs bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-xs flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-teal-600 animate-bounce" />
-                      <span className="w-2 h-2 rounded-full bg-teal-600 animate-bounce delay-100" />
-                      <span className="w-2 h-2 rounded-full bg-teal-600 animate-bounce delay-200" />
-                    </div>
-                  </div>
-                )}
 
                 <div ref={messagesEndRef} />
               </div>
@@ -745,7 +724,7 @@ function MessagesContent() {
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Xabar yozing..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
+                  className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                 />
                 <button
                   type="submit"
@@ -774,7 +753,7 @@ function MessagesContent() {
                 className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center gap-2"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>+ Yangi suhbat boshlash</span>
+                <span>Yangi suhbat boshlash</span>
               </button>
             </div>
           )}
@@ -782,8 +761,8 @@ function MessagesContent() {
       </div>
 
       {/* New Chat Search Modal */}
-      {isNewChatModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+      {layer.visible && (
+        <div {...layer.props} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
           <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="p-4 sm:p-5 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between">
               <div>
@@ -795,7 +774,7 @@ function MessagesContent() {
                 </p>
               </div>
               <button
-                onClick={() => setIsNewChatModalOpen(false)}
+                aria-label="Yopish" onClick={() => setIsNewChatModalOpen(false)}
                 className="p-1.5 rounded-lg text-stone-400 hover:text-stone-600"
               >
                 <X className="w-5 h-5" />
@@ -810,7 +789,7 @@ function MessagesContent() {
                   type="text"
                   value={newChatSearch}
                   onChange={(e) => setNewChatSearch(e.target.value)}
-                  placeholder="Kitobxon ismi yoki kitob nomini qidiring..."
+                  aria-label="Kitobxon yoki kitob qidirish" placeholder="Ism yoki kitob nomi"
                   className="w-full pl-9 pr-4 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
                   autoFocus
                 />
@@ -869,7 +848,7 @@ function MessagesContent() {
       )}
 
       {/* Mobile App Bottom Nav (visible on mobile when browsing chat list) */}
-      {!activeThreadId && (
+      {!activeThread && (
         <div className="sm:hidden">
           <BottomNav />
         </div>

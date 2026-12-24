@@ -4,7 +4,7 @@ import React from 'react';
 
 export const BookCardSkeleton: React.FC = () => {
   return (
-    <div className="flex flex-col bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-book animate-pulse">
+    <div aria-hidden="true" className="book-tile flex flex-col bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-book animate-pulse">
       {/* Cover Skeleton */}
       <div className="relative aspect-[3/4] w-full bg-stone-200/80 dark:bg-zinc-800">
         {/* Top badge placeholder */}
@@ -40,7 +40,7 @@ export const BookCardSkeleton: React.FC = () => {
 
 export const BookGridSkeleton: React.FC<{ count?: number }> = ({ count = 8 }) => {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div role="status" aria-label="Kitoblar yuklanmoqda" className="feed-results grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
       {Array.from({ length: count }).map((_, index) => (
         <BookCardSkeleton key={index} />
       ))}

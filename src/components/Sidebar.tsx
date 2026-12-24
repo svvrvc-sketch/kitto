@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -42,6 +43,15 @@ const SidebarInner: React.FC<SidebarProps> = ({
   onToggleCollapse,
   standalone = false,
 }) => {
+  const drawer = useLayer(mobileOpen, onCloseMobile, 'Menyu');
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const hide = () => { if (desktop.matches) onCloseMobile?.(); };
+    hide();
+    desktop.addEventListener('change', hide);
+    return () => desktop.removeEventListener('change', hide);
+  }, [mobileOpen, onCloseMobile]);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get('tab') || 'my_books';
@@ -457,8 +467,8 @@ const SidebarInner: React.FC<SidebarProps> = ({
       </div>
 
       {/* Mobile Drawer Backdrop & Slide-over */}
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
+      {drawer.visible && (
+        <div {...drawer.props} className="drawer lg:hidden fixed inset-0 z-50 flex">
           <div
             className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}

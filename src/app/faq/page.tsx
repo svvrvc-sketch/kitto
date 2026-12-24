@@ -3,7 +3,7 @@
 import { faqs } from '@/faq';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ChevronDown, HelpCircle, Sparkles, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ChevronDown, HelpCircle, MessageCircle } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 
@@ -51,6 +51,8 @@ export default function FAQPage() {
               >
                 <button
                   type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-answer-${idx}`}
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
                 >
@@ -62,11 +64,11 @@ export default function FAQPage() {
                   />
                 </button>
 
-                {isOpen && (
-                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed border-t border-stone-100 dark:border-stone-800/60 pt-3">
+                <div className="faq-panel" aria-hidden={!isOpen} id={`faq-answer-${idx}`}>
+                  <div><div className="px-4 pb-4 sm:px-5 sm:pb-5 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed border-t border-stone-100 dark:border-stone-800/60 pt-3">
                     {faq.a}
-                  </div>
-                )}
+                  </div></div>
+                </div>
               </div>
             );
           })}

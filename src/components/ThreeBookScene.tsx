@@ -34,7 +34,7 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
     let currentCameraDist = 7.2;
     let targetCameraDist = 7.2;
     let currentCameraY = 0.2;
-    let targetCameraY = 0.2;
+
 
     // 2. Renderer
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -637,19 +637,21 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
 
     // 8. Animation Loop
     let animId = 0;
-    let clock = new THREE.Clock();
+    const clock = new THREE.Clock();
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
+      const elapsed = motion.matches ? 0 : clock.getElapsedTime();
+      const damping = motion.matches ? 1 : 0.08;
 
       // Smooth cover opening (~175.5 degrees so both pages lay flat)
       targetCoverAngle = isOpenRef.current ? -3.06 : 0;
-      currentCoverAngle += (targetCoverAngle - currentCoverAngle) * 0.07;
+      currentCoverAngle += (targetCoverAngle - currentCoverAngle) * damping;
       frontCoverPivot.rotation.y = currentCoverAngle;
 
       // Adjust camera distance: when open, zoom in automatically so text is big & legible!
-      const defaultDist = isOpenRef.current ? 4.8 : 7.2;
+
       const defaultY = isOpenRef.current ? 0.0 : 0.2;
       
       // If user hasn't explicitly scrolled to another distance, guide to default
@@ -661,14 +663,14 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
         }
       }
 
-      currentCameraDist += (targetCameraDist - currentCameraDist) * 0.08;
-      currentCameraY += (defaultY - currentCameraY) * 0.08;
+      currentCameraDist += (targetCameraDist - currentCameraDist) * damping;
+      currentCameraY += (defaultY - currentCameraY) * damping;
       camera.position.z = currentCameraDist;
       camera.position.y = currentCameraY;
 
       // Center the two pages in the viewport when opened
       const targetPosX = isOpenRef.current ? 1.18 : 0;
-      bookGroup.position.x += (targetPosX - bookGroup.position.x) * 0.07;
+      bookGroup.position.x += (targetPosX - bookGroup.position.x) * damping;
 
       // Gentle floating levitation
       bookGroup.position.y = -0.05 + Math.sin(elapsed * 1.5) * 0.05;
@@ -685,8 +687,8 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
         }
       }
 
-      currentRotY += (targetRotY - currentRotY) * 0.08;
-      currentRotX += (targetRotX - currentRotX) * 0.08;
+      currentRotY += (targetRotY - currentRotY) * damping;
+      currentRotX += (targetRotX - currentRotX) * damping;
       bookGroup.rotation.y = currentRotY;
       bookGroup.rotation.x = currentRotX;
 
@@ -704,7 +706,11 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
       renderer.render(scene, camera);
     };
 
-    animate();
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(animId);
+      if (entry.isIntersecting) animate();
+    });
+    observer.observe(container);
 
     // 9. Resize handler
     const handleResize = () => {
@@ -719,6 +725,7 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
     window.addEventListener('resize', handleResize);
 
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
       dom.removeEventListener('mousedown', onMouseDown);

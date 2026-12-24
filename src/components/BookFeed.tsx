@@ -26,12 +26,11 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useChat } from '@/context/ChatContext';
 import { useTheme } from '@/context/ThemeContext';
-import { calculateDistanceKm, isLocationOutsideTashkent } from '@/lib/geo-utils';
-import { isRegionTashkent } from '@/lib/regions';
+import { calculateDistanceKm } from '@/lib/geo-utils';
 import { initTelegramApp } from '@/lib/telegram';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, MapPinOff, BookOpen } from 'lucide-react';
+import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -144,10 +143,9 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
           setBooks(fetchedBooks);
           setIsLoadingBooks(false);
 
-          // Deep-link handler: open book detail modal if ?book={id} or verify modal if ?verify_swap={id}
+          // Deep-link handler: open book detail modal if ?book={id}
           const urlParams = new URLSearchParams(window.location.search);
           const bookParam = urlParams.get('book');
-          const verifySwapParam = urlParams.get('verify_swap');
 
           if (bookParam && fetchedBooks.length > 0) {
             const found = fetchedBooks.find((b) => b.id === bookParam);
@@ -553,7 +551,18 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
         if (!e.currentTarget.contains(e.relatedTarget)) setIsSearchFocused(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setIsSearchFocused(false);
+        const field = e.currentTarget.querySelector('input');
+        if (e.key === 'Escape') {
+          field?.focus({preventScroll:true});
+          setIsSearchFocused(false);
+        }
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const choices = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('#book-suggestions button'));
+        if (!choices.length) return;
+        e.preventDefault();
+        const current = choices.findIndex(item => item === e.target);
+        const next = current + (e.key === 'ArrowDown' ? 1 : -1);
+        (choices[next] || field)?.focus();
       }}
     >
       <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-stone-400 dark:text-zinc-400" />
@@ -576,7 +585,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       {searchQuery && (
         <button
           aria-label="Qidiruvni tozalash"
-          onClick={() => setSearchQuery('')}
+          onClick={e => { setSearchQuery(''); e.currentTarget.parentElement?.querySelector('input')?.focus(); }}
           className="absolute right-3.5 top-3.5 p-0.5 rounded-full text-stone-400 hover:text-stone-600 dark:text-zinc-400 dark:hover:text-stone-200"
         >
           <X className="w-4 h-4" />
@@ -586,7 +595,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       {/* Instant Live Autocomplete Dropdown */}
       {isSearchFocused && searchQuery.trim().length > 0 && autocompleteSuggestions.length > 0 && (
         <div
-          className="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-2xl shadow-2xl p-2 z-40 animate-in fade-in duration-150 overflow-hidden"
+          id="book-suggestions" className="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-2xl shadow-2xl p-2 z-40 animate-in fade-in duration-150 overflow-hidden"
           onMouseDown={(e) => e.preventDefault()}
         >
           <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider text-stone-400 dark:text-zinc-500 border-b border-stone-100 dark:border-zinc-800">

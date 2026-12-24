@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -25,23 +26,12 @@ export const AuthModal: React.FC = () => {
   const [agreedToTerms, setAgreedToTerms] = useState(true);
   const [error, setError] = useState('');
 
+  const layer = useLayer(isAuthModalOpen, closeAuthModal, 'Kirish');
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeAuthModal();
-    };
-    if (isAuthModalOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-      window.removeEventListener('keydown', handleKeyDown);
-      setError('');
-      setShowPhoneLogin(false);
-    };
-  }, [isAuthModalOpen, closeAuthModal]);
+    if (!isAuthModalOpen) { setError(''); setShowPhoneLogin(false); }
+  }, [isAuthModalOpen]);
 
-  if (!isAuthModalOpen) return null;
+  if (!layer.visible) return null;
 
   const handleGoogleLogin = async () => {
     if (!agreedToTerms) {
@@ -87,7 +77,7 @@ export const AuthModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-md animate-in fade-in duration-200"
+      {...layer.props} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-md animate-in fade-in duration-200"
       onClick={closeAuthModal}
     >
       <div

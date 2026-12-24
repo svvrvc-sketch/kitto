@@ -1,5 +1,6 @@
 'use client';
 
+import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -48,7 +49,8 @@ export const PhonePromptModal: React.FC = () => {
     setError('');
   }, [user, isPhonePromptOpen]);
 
-  if (!isPhonePromptOpen || !isAuthenticated || !user) return null;
+  const layer = useLayer(isPhonePromptOpen, closePhonePrompt, 'Profil ma’lumotlari');
+  if (!layer.visible || !isAuthenticated || !user) return null;
 
   const rawDigits = extractUzbek9Digits(phoneInput);
   const operator = getUzbekOperator(phoneInput);
@@ -118,7 +120,7 @@ export const PhonePromptModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in duration-200">
+    <div {...layer.props} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/70 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className="relative w-full max-w-md rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-2xl p-6 sm:p-7 text-stone-900 dark:text-stone-100"
         onClick={(e) => e.stopPropagation()}

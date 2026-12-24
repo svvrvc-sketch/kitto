@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { X, MapPin, Check, Sparkles, Navigation, Compass, Crosshair } from 'lucide-react';
+import { useLayer } from '@/components/useLayer';
+import React, { useState } from 'react';
+import { X, MapPin, Check, Sparkles, Compass, Crosshair } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
 
@@ -45,24 +46,8 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
   const { user, updateProfile } = useAuth();
   const { showToast } = useToast();
   const [isLocating, setIsLocating] = useState<boolean>(false);
-  const [detectedDistrict, setDetectedDistrict] = useState<string | null>(null);
 
   const currentActiveCity = selectedCity || user?.city || 'O‘zbekiston';
-
-  // Close on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'auto';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
 
   const handleAutoDetectGPS = () => {
     if (typeof window === 'undefined' || !navigator.geolocation) {
@@ -107,11 +92,12 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
     onClose();
   };
 
-  if (!isOpen) return null;
+  const layer = useLayer(isOpen, onClose, 'Hududni tanlash');
+  if (!layer.visible) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/70 backdrop-blur-md animate-in fade-in duration-200"
+      {...layer.props} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-stone-950/70 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div

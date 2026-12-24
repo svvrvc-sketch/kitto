@@ -14,7 +14,6 @@ import {
   MessageSquare,
   Bookmark,
   Plus,
-  HelpCircle,
   ArrowLeftRight,
   ShieldCheck,
 } from 'lucide-react';
@@ -37,11 +36,8 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   darkMode,
   onToggleTheme,
-  currentTab = 'home',
-  onSelectTab,
   myListingsCount = 0,
   unreadChatCount = 0,
-  onOpenSupport,
 }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -198,6 +194,13 @@ export const Header: React.FC<HeaderProps> = ({
                 <div ref={menu} className="relative">
                   <button
                     aria-expanded={showProfileMenu}
+                    aria-controls={showProfileMenu ? 'kit-profile-links' : undefined}
+                    onKeyDown={e => {
+                      if (e.key !== 'ArrowDown') return;
+                      e.preventDefault();
+                      setShowProfileMenu(true);
+                      requestAnimationFrame(() => menu.current?.querySelector<HTMLElement>('#kit-profile-links a')?.focus());
+                    }}
                     aria-label="Profil menyusi"
                     id="user-profile-menu-btn"
                     onClick={() => setShowProfileMenu(!showProfileMenu)}
@@ -223,7 +226,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {/* Dropdown Menu */}
                   {showProfileMenu && (
                     <div
-                      className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-5rem)] max-h-[70dvh] overflow-y-auto rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xl p-2 z-50 animate-in fade-in duration-150"
+                      id="kit-profile-links" className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-5rem)] max-h-[70dvh] overflow-y-auto rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xl p-2 z-50 animate-in fade-in duration-150"
 
                     >
                       <div className="p-2.5 border-b border-stone-100 dark:border-stone-800">
