@@ -94,6 +94,14 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
   }, [isOpen, myAvailableBooks, selectedMyBookId]);
 
   const layer = useLayer(isOpen, onClose, 'Almashuv taklifi');
+  // Reset after exit, not while the closing panel is still visible.
+  useEffect(() => {
+    if (!layer.visible) {
+      setSelectedTargetBook(targetBook);
+      setSelectedMyBookId(null);
+      setSwapAgreementType('permanent');
+    }
+  }, [layer.visible, targetBook]);
   if (!layer.visible || !targetBook) return null;
 
   const selectedMyBook = myAvailableBooks.find((b) => b.id === selectedMyBookId) || null;

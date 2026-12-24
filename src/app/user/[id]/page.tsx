@@ -333,7 +333,7 @@ function UserProfileContent() {
       </div>
 
       {/* Swap Request Modal */}
-      {isSwapModalOpen && selectedTargetBook && (
+      {selectedTargetBook && (
         <SwapRequestModal
           isOpen={isSwapModalOpen}
           targetBook={selectedTargetBook}

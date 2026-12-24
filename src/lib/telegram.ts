@@ -27,6 +27,11 @@ export function initTelegramApp(onThemeDetected?: (isDark: boolean) => void): bo
       if (typeof tg.expand === 'function') {
         tg.expand();
       }
+      // Telegram 7.7+ permits normal app scrolling without minimizing the Mini App.
+      if (typeof tg.disableVerticalSwipes === 'function' &&
+          (typeof tg.isVersionAtLeast !== 'function' || tg.isVersionAtLeast('7.7'))) {
+        tg.disableVerticalSwipes();
+      }
       if (typeof tg.enableClosingConfirmation === 'function') {
         tg.enableClosingConfirmation();
       }

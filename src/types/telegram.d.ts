@@ -12,6 +12,8 @@ export interface TelegramWebApp {
   expand: () => void;
   close: () => void;
   enableClosingConfirmation?: () => void;
+  isVersionAtLeast?: (version: string) => boolean;
+  disableVerticalSwipes?: () => void;
   initData: string;
   colorScheme: 'light' | 'dark';
   themeParams: {

@@ -8,6 +8,7 @@ import { ChatProvider } from "@/context/ChatContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { AuthModal } from "@/components/AuthModal";
 import { PhonePromptModal } from "@/components/PhonePromptModal";
+import { TelegramAppInit } from "@/components/TelegramAppInit";
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kitto.uz'),
@@ -83,6 +84,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-[#1B241D] dark:text-[#F6F2E9] font-sans selection:bg-amber-600 selection:text-white dark:selection:bg-amber-500 dark:selection:text-zinc-900 overflow-x-clip transition-colors duration-200">
+        <TelegramAppInit />
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>

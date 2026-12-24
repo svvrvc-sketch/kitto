@@ -6,6 +6,9 @@
   --background: #F6F2E9;
   --foreground: #151a16;
   --surface: #FFFFFF;
+  --motion-enter: 220ms;
+  --motion-exit: 180ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .dark {
@@ -46,14 +49,22 @@ body {
   background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
 }
 
-/* Natural smooth scrolling and viewport */
+/* Keep browser overscroll / pull-to-refresh separate from app scrolling.
+   Nested horizontal scrollers and pinch zoom remain available. */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+  overscroll-behavior: none;
+  overflow-x: clip;
 }
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior: none;
+  overflow-x: clip;
 }
+
+:where(.overflow-x-auto,.overflow-x-scroll) { overscroll-behavior-x: contain; }
 
 /* Telegram WebApp Adaptive Layout & Safe-Area Inset */
 html.is-telegram-webapp body {
@@ -144,7 +155,7 @@ html.is-telegram-webapp header {
 @keyframes kittoModalEnter {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.975);
+    transform: translateY(8px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -629,6 +640,7 @@ body button:enabled:active,body [role=button]:active {opacity:.82}
 @keyframes kitPop {from {opacity:0;transform:translateY(-4px)}}
 @keyframes kitSlide {from {transform:translateX(-100%)}}
 @keyframes kitLeave {to {opacity:0}}
+@keyframes kittoModalExit {to {opacity:0;transform:translateY(6px) scale(.99)}}
 @keyframes kitHideDrawer {to {transform:translateX(-100%)}}
 #kit-profile-links,#book-suggestions,#cabinet-options:not([hidden]) {animation:kitPop 150ms ease-out;overscroll-behavior:contain}
 #kit-profile-links {max-height:min(70dvh,calc(100dvh - 94px));overflow-x:hidden}
@@ -643,17 +655,23 @@ body button:enabled:active,body [role=button]:active {opacity:.82}
 .toast-animate button {min-width:36px;min-height:36px;display:grid;place-items:center}
 .toast-animate span {overflow-wrap:anywhere}
 
-/* One scroll lock for the full stack of sheets. */
+/* A stationary viewport and a single motion system for every dialog.
+   Only content scrolls; the backdrop and panel never follow a finger. */
 html:has([data-layer]),body:has([data-layer]) {overflow:hidden;overscroll-behavior:none}
-[data-layer] {outline:none;overscroll-behavior:contain;animation:kittoFadeIn 160ms ease-out}
+[data-layer] {outline:none;overflow:hidden;overscroll-behavior:none;animation:kittoFadeIn var(--motion-enter) var(--motion-ease) backwards}
 [data-layer]:focus-visible {outline:none}
-[data-layer]:not(.drawer) > div:first-child {max-height:calc(100dvh - 32px);overscroll-behavior:contain;min-width:0;animation:kittoModalEnter 180ms ease-out}
+[data-layer]:not(.drawer) > div:first-child {max-height:calc(100dvh - 32px);overscroll-behavior:none;overflow-x:clip;min-width:0;animation:kittoModalEnter var(--motion-enter) var(--motion-ease) backwards}
 [data-layer]:not(.drawer) > div:first-child:not(.overflow-hidden) {overflow-y:auto}
+[data-layer] :is(.overflow-y-auto,.overflow-y-scroll) {overscroll-behavior-y:none}
 [data-layer] button:has(>svg:only-child):not(:has(span)) {min-width:38px;min-height:38px}
 [data-layer] button.absolute:has(>svg:only-child) {display:grid;place-items:center}
-[data-layer].drawer > div:last-child {animation:kitSlide 200ms cubic-bezier(.18,.75,.25,1)}
-[data-layer][data-state=closing] {animation:kitLeave 140ms ease-in forwards;pointer-events:none}
-[data-layer].drawer[data-state=closing] > div:last-child {animation:kitHideDrawer 140ms ease-in forwards}
+[data-layer].drawer > div:last-child {overscroll-behavior:none;overflow-x:clip;animation:kitSlide var(--motion-enter) var(--motion-ease) backwards}
+[data-layer][data-state=closing] {animation:kitLeave var(--motion-exit) ease-in forwards;pointer-events:none}
+[data-layer][data-state=closing] * {pointer-events:none !important}
+[data-layer]:not(.drawer)[data-state=closing] > div:first-child {animation:kittoModalExit var(--motion-exit) ease-in forwards}
+[data-layer].drawer[data-state=closing] > div:last-child {animation:kitHideDrawer var(--motion-exit) ease-in forwards}
+/* Keep navigation motion opacity-only: never animate layout or a fixed header. */
+main {animation:kittoFadeIn 160ms ease-out backwards}
 aside.h-full {overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:16px}
 aside.h-full > div {flex-shrink:0}
 .account-rail :is(button,a).w-full {padding:10px 12px;min-height:42px}

@@ -298,7 +298,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
       </div>
 
       {/* Swap Request Modal */}
-      {isSwapModalOpen && book && (
+      {book && (
         <SwapRequestModal
           isOpen={isSwapModalOpen}
           targetBook={book}

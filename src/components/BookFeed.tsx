@@ -27,7 +27,6 @@ import { useToast } from '@/context/ToastContext';
 import { useChat } from '@/context/ChatContext';
 import { useTheme } from '@/context/ThemeContext';
 import { calculateDistanceKm } from '@/lib/geo-utils';
-import { initTelegramApp } from '@/lib/telegram';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
 import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen } from 'lucide-react';
@@ -260,11 +259,6 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       console.error('Failed to persist books:', e);
     }
   };
-
-  // Strictly guarded Telegram WebApp SDK initialization
-  useEffect(() => {
-    initTelegramApp();
-  }, []);
 
   const handleToggleSave = useCallback(
     (bookId: string, e?: React.MouseEvent) => {
@@ -911,10 +905,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       <BookDetailModal
         book={selectedBook}
         isOpen={isDetailModalOpen}
-        onClose={() => {
-          setIsDetailModalOpen(false);
-          setSelectedBook(null);
-        }}
+        onClose={() => setIsDetailModalOpen(false)}
         onToggleSave={handleToggleSave}
         onDeleteBook={handleDeleteBook}
         onToggleComplete={handleToggleStatus}
@@ -930,10 +921,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       <UserProfileModal
         userId={selectedProfileUserId}
         isOpen={isProfileModalOpen}
-        onClose={() => {
-          setIsProfileModalOpen(false);
-          setSelectedProfileUserId(null);
-        }}
+        onClose={() => setIsProfileModalOpen(false)}
         onSelectBook={handleOpenDetail}
         currentUser={user}
         allBooks={books}
@@ -967,10 +955,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       {/* Dual-Catalog Peer-to-Peer Swap Request Modal */}
       <SwapRequestModal
         isOpen={isSwapModalOpen}
-        onClose={() => {
-          setIsSwapModalOpen(false);
-          setSwapModalTargetBook(null);
-        }}
+        onClose={() => setIsSwapModalOpen(false)}
         targetBook={swapModalTargetBook}
         allBooks={books}
         onOpenAddModal={() => {
