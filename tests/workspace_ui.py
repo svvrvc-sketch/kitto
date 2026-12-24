@@ -72,7 +72,7 @@ with sync_playwright() as p:
  assert single.locator('#catalog-filters-toggle').count()==0
  assert single.locator('.kit-results-row p').inner_text().startswith('1 ')
  assert single.evaluate('document.documentElement.scrollWidth<=innerWidth')
- assert single.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(56, 65, 52)'
+ assert single.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(48, 53, 45)'
  single.screenshot(path=str(out/'single-book-catalog.png'))
  print('PASS single-book catalog without meaningless filters',flush=True)
  b.close()
