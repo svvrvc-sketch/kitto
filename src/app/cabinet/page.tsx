@@ -22,6 +22,7 @@ import {
   Check,
   X,
   Menu,
+  Settings,
   Search,
   LogOut,
   ExternalLink,
@@ -69,6 +70,7 @@ function CabinetContent() {
   const { user, isAuthenticated, updateProfile, logout, openAuthModal, loginWithGoogle } = useAuth();
   const { showToast } = useToast();
 
+  const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [myBooks, setMyBooks] = useState<Book[]>([]);
   const [allExchangeTransactions, setAllExchangeTransactions] = useState<any[]>([]);
@@ -185,6 +187,7 @@ function CabinetContent() {
   }, [user?.id]);
 
   const setTab = (newTab: string) => {
+    setAccountOpen(false);
     router.push(`/cabinet?tab=${newTab}`, { scroll: false });
   };
 
@@ -425,7 +428,7 @@ function CabinetContent() {
       {/* Main Content Pane */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
         {/* Mobile Top Bar */}
-        <div className="lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+        <div className="cabinet-bar lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -436,7 +439,10 @@ function CabinetContent() {
             </button>
             <div className="font-sans text-lg font-bold">Shaxsiy kabinet</div>
           </div>
-          <div className="flex items-center gap-2">
+          <button type="button" className="sm:hidden grid place-items-center w-11 h-11" aria-label="Kabinet menyusi" aria-controls="cabinet-options" aria-expanded={accountOpen} onClick={() => { if (!accountOpen) window.scrollTo(0, 0); setAccountOpen(!accountOpen); }}>
+            {accountOpen ? <X size={20}/> : <Settings size={20}/>}
+          </button>
+          <div className="hidden sm:flex items-center gap-2">
             <Link
               href="/catalog"
               className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300"
@@ -456,9 +462,15 @@ function CabinetContent() {
 
         {/* Hero Section */}
         <main className="dashboard flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+          <nav id="cabinet-options" hidden={!accountOpen} aria-label="Kabinet menyusi" className="sm:hidden">
+            <button onClick={() => setTab('profile')}><UserIcon/>Sozlamalar</button>
+            <button onClick={() => setTab('guide')}><HelpCircle/>Qo‘llanma</button>
+            <button onClick={() => setTab('safety')}><ShieldCheck/>Xavfsizlik</button>
+            <button onClick={() => logout()}><LogOut/>Chiqish</button>
+          </nav>
           {/* Identity Header Card */}
           <div className="identity p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial relative overflow-hidden">
-            <div className="identity-row flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div data-editing={isEditingProfile} className="identity-row flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
                 {/* Avatar with live upload button */}
                 <input
@@ -511,7 +523,7 @@ function CabinetContent() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
+                  <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
                     <span className="font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5 text-stone-400" />
                       <span>{user.contact || 'Telefon kiritilmagan'}</span>
@@ -533,7 +545,7 @@ function CabinetContent() {
               {/* Action buttons */}
               <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                 <button
-                  onClick={() => setIsEditingProfile(!isEditingProfile)}
+                  aria-label={isEditingProfile ? "Yopish" : "Tahrirlash"} aria-expanded={isEditingProfile} onClick={() => setIsEditingProfile(!isEditingProfile)}
                   className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl border border-stone-200 dark:border-zinc-700 text-stone-800 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-zinc-800 text-xs font-semibold transition-all active:scale-95 shadow-2xs"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
@@ -691,7 +703,7 @@ function CabinetContent() {
               }`}
             >
               <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Javon ({myBooks.length})</span>
+              <span>Javon<span className="hidden sm:inline"> ({myBooks.length})</span></span>
             </button>
 
             <button
@@ -704,7 +716,7 @@ function CabinetContent() {
               }`}
             >
               <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Almashuvlar {lentBooks.length > 0 && `(${lentBooks.length})`}</span>
+              <span>Almashuvlar<span className="hidden sm:inline"> {lentBooks.length > 0 && `(${lentBooks.length})`}</span></span>
             </button>
 
             <Link href="/wishlist" className="flex items-center gap-2 font-bold text-stone-600 dark:text-stone-400 rounded-xl">
@@ -771,7 +783,7 @@ function CabinetContent() {
 
           {/* TAB 1: MENING JAVONIM */}
           {activeTab === 'my_books' && (
-            <div className="library space-y-4 animate-in fade-in duration-200">
+            <div data-empty={myBooks.length === 0} className="library space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-sans text-lg font-bold">Mening kitoblarim</h2>
