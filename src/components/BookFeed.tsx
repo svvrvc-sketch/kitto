@@ -40,9 +40,7 @@ type CatalogSort = 'recommended' | 'latest' | 'oldest' | 'title' | 'title-desc';
 const categoryOf = (b: Book) => normalizeBookCategory(b.category || b.genre);
 const cityOf = bookRegion;
 const conditionOf = (b: Book) => b.condition ? formatBookCondition(b.condition) : '';
-const availabilityOf = (b: Book) => b.status === 'temporarily_given' || b.status === 'borrowed' ? 'reading' : b.status === 'reserved' ? 'reserved' : 'available';
 const CONDITIONS = ['Yangi', "A'lo holatda", "O'qilgan (yaxshi)", "O'rtacha"];
-const AVAILABILITY = [{value:'available', label:'Mavjud'}, {value:'reserved', label:'Band qilingan'}, {value:'reading', label:'Mutolaada'}];
 const isPublicBook = (b: Book) => b.status !== 'swapped' && !b.isCompleted && (b as { is_available?: boolean }).is_available !== false && (b as { isAvailable?: boolean }).isAvailable !== false;
 
 export function BookFeed({ saved = false }: { saved?: boolean }) {
@@ -71,13 +69,12 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [cityFilter, setCityFilter] = useState('');
   const [conditionFilter, setConditionFilter] = useState('');
-  const [availabilityFilter, setAvailabilityFilter] = useState('');
   const [distanceFilter, setDistanceFilter] = useState('');
   const [catalogSort, setCatalogSort] = useState<CatalogSort>('recommended');
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const resetFilters = () => {
     setSearchQuery(''); setFeedFilter('all'); setCategoryFilter(''); setCityFilter('');
-    setConditionFilter(''); setAvailabilityFilter(''); setDistanceFilter(''); setCatalogSort('recommended');
+    setConditionFilter(''); setDistanceFilter(''); setCatalogSort('recommended');
   };
   const options = useMemo(() => {
     const active = books.filter(b => b && isPublicBook(b));
@@ -94,14 +91,13 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   const effectiveCategory = hasAdvanced ? categoryFilter : '';
   const effectiveCity = hasAdvanced ? cityFilter : '';
   const effectiveCondition = hasAdvanced ? conditionFilter : '';
-  const effectiveAvailability = hasAdvanced ? availabilityFilter : '';
   const effectiveDistance = hasAdvanced && showDistance ? distanceFilter : '';
   const effectiveSort = hasAdvanced ? catalogSort : 'recommended';
-  const advancedCount = [effectiveCategory,effectiveCity,effectiveCondition,effectiveAvailability,effectiveDistance].filter(Boolean).length;
+  const advancedCount = [effectiveCategory,effectiveCity,effectiveCondition,effectiveDistance].filter(Boolean).length;
   useEffect(()=>{
     if (!hasAdvanced) {
       setAdvancedOpen(false);setCategoryFilter('');setCityFilter('');setConditionFilter('');
-      setAvailabilityFilter('');setDistanceFilter('');setCatalogSort('recommended');
+      setDistanceFilter('');setCatalogSort('recommended');
     }
     if (!showDistance) setDistanceFilter('');
   },[hasAdvanced,showDistance]);
@@ -551,7 +547,6 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       if (effectiveCategory) list = list.filter(b => categoryOf(b) === effectiveCategory);
       if (effectiveCity) list = list.filter(b => cityOf(b) === effectiveCity);
       if (effectiveCondition) list = list.filter(b => conditionOf(b) === effectiveCondition);
-      if (effectiveAvailability) list = list.filter(b => availabilityOf(b) === effectiveAvailability);
       const distance = (b: Book) => {
         const coords = bookCoordinates(b);
         return coords && userCoordinates
@@ -572,7 +567,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     }
 
     return list;
-  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, effectiveCategory, effectiveCity, effectiveCondition, effectiveAvailability, effectiveDistance, effectiveSort, showDistance, userCoordinates]);
+  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, effectiveCategory, effectiveCity, effectiveCondition, effectiveDistance, effectiveSort, showDistance, userCoordinates]);
 
   // Counts
   const autocompleteSuggestions = searchQuery.trim() ? filteredBooks.slice(0, 6) : [];
@@ -884,7 +879,6 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                       <label><span>Janr</span><select id="catalog-category" value={effectiveCategory} onChange={e=>setCategoryFilter(e.target.value)}><option value="">Barcha janrlar</option>{options.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
                       <label><span>Hudud</span><select id="catalog-city" value={effectiveCity} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{UZBEKISTAN_REGIONS.map(r=><option key={r.id} value={r.name}>{r.name}</option>)}</select></label>
                       <label><span>Kitob holati</span><select id="catalog-condition" value={effectiveCondition} onChange={e=>setConditionFilter(e.target.value)}><option value="">Barcha holatlar</option>{options.conditions.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
-                      <label><span>Mavjudligi</span><select id="catalog-availability" value={effectiveAvailability} onChange={e=>setAvailabilityFilter(e.target.value)}><option value="">Barchasi</option>{AVAILABILITY.map(a=><option key={a.value} value={a.value}>{a.label}</option>)}</select></label>
                       {showDistance && <label><span>Masofa</span><select id="catalog-distance" value={effectiveDistance} onChange={e=>setDistanceFilter(e.target.value)}><option value="">Istalgan masofa</option>{[5,25,100].map(km=><option key={km} value={km}>{km} km gacha</option>)}</select></label>}
                       <label><span>Tartiblash</span><select id="catalog-sort" value={effectiveSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{showDistance?'Eng yaqin':'Eng yangi'}</option>{showDistance && <option value="latest">Eng yangi</option>}<option value="oldest">Eng eski</option><option value="title">Nomi bo‘yicha A–Z</option><option value="title-desc">Nomi bo‘yicha Z–A</option></select></label>
                     </div>

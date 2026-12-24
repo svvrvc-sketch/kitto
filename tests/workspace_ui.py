@@ -50,8 +50,7 @@ with sync_playwright() as p:
  m.locator('#catalog-city').select_option('')
  m.locator('#catalog-condition').select_option('Yangi');assert m.locator('.book-tile').count()==1
  m.locator('#catalog-condition').select_option('')
- m.locator('#catalog-availability').select_option('reading');assert m.locator('.book-tile').count()==1
- m.locator('#catalog-availability').select_option('')
+ assert m.locator('#catalog-availability').count()==0
  m.locator('#catalog-distance').select_option('5');assert m.locator('.book-tile').count()==1
  m.locator('#catalog-distance').select_option('')
  m.locator('#catalog-category').select_option('Badiiy adabiyot');assert m.locator('.book-tile').count()==1
