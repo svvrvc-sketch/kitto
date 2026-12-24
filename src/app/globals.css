@@ -930,13 +930,13 @@ aside.h-full > div {flex-shrink:0}
   border-color:var(--control-line);
 }
 /* Segmented controls have individual silhouettes; selection remains green. */
-:where(html:not(.dark)) :is(.account-tabs,.kit-thread-tabs) :is(button,a) {
+:where(html:not(.dark)) .kit-thread-tabs :is(button,a) {
   border:1px solid var(--line);
 }
-:where(html:not(.dark)) :is(.account-tabs,.kit-thread-tabs) button[aria-pressed=true] {
+:where(html:not(.dark)) .kit-thread-tabs button[aria-pressed=true] {
   border-color:var(--accent);
 }
-:where(html:not(.dark)) :is(.account-tabs,.kit-thread-tabs) :is(button,a):not([aria-pressed=true]):hover,
+:where(html:not(.dark)) .kit-thread-tabs :is(button,a):not([aria-pressed=true]):hover,
 :where(html:not(.dark)) .kit-secondary-button:hover {
   border-color:var(--accent);
 }
@@ -947,3 +947,13 @@ aside.h-full > div {flex-shrink:0}
 .catalog .catalog-types button {border:0;box-shadow:none}
 .catalog .catalog-types button:not([aria-pressed=true]) {background:transparent}
 .catalog .catalog-types button:not([aria-pressed=true]):hover {background:var(--wash);color:var(--accent)}
+
+
+/* Cabinet sections use one rounded segmented frame, not square touching tabs. */
+.dashboard .account-tabs {background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:5px;gap:5px;box-shadow:none}
+.dashboard .account-tabs :is(button,a) {border:0;border-radius:11px;background:transparent;box-shadow:none;color:var(--muted);min-height:44px}
+.dashboard .account-tabs button[aria-pressed=true] {background:var(--wash);color:var(--accent);border:0;border-radius:11px}
+.dashboard .account-tabs :is(button,a):hover {background:var(--wash);color:var(--accent)}
+@media(max-width:639px) {
+  .dashboard .account-tabs button[aria-pressed] {border:0;border-radius:11px}
+}
