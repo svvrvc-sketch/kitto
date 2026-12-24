@@ -78,3 +78,30 @@ await update({text:'/start '+payload});
 assert(replies.at(-1).text.includes('<code>'));
 console.log('PASS website → Telegram own contact → OTP → Auth adapter, browser binding and repeat Start');
 await db.close();
+
+// Exercise production-only registration without contacting Telegram.
+const {ensureTelegramWebhook}=await import('../src/lib/telegram-webhook-setup.ts');
+process.env.VERCEL_ENV='production';
+let endpoint='https://other.invalid/webhook';
+let registrations=0;
+global.fetch=async(url,init)=>{
+ const method=new URL(url).pathname.split('/').pop();
+ if(method==='getMe')return Response.json({ok:true,result:{username:'kittouzbot'}});
+ if(method==='getWebhookInfo')return Response.json({ok:true,result:{url:endpoint}});
+ assert.equal(method,'setWebhook');
+ const payload=JSON.parse(init.body);
+ assert.equal(payload.secret_token,process.env.TELEGRAM_WEBHOOK_SECRET);
+ assert.equal(payload.drop_pending_updates,false);
+ registrations++;
+ endpoint=payload.url;
+ return Response.json({ok:true,result:true});
+};
+const prod=new Request('https://kitto-fakv.vercel.app/api/auth/send-telegram-code');
+await ensureTelegramWebhook(new Request('https://preview.invalid'));
+await assert.rejects(ensureTelegramWebhook(prod));
+assert.equal(registrations,0);
+endpoint='';
+await Promise.all([ensureTelegramWebhook(prod),ensureTelegramWebhook(prod)]);
+assert.equal(registrations,1);
+assert.equal(endpoint,'https://kitto-fakv.vercel.app/api/telegram-webhook?login=v1');
+console.log('PASS production registration, existing-webhook protection, concurrent requests');

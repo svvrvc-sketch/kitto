@@ -1,3 +1,4 @@
+import { ensureTelegramWebhook } from '@/lib/telegram-webhook-setup';
 import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
 import { challengeFor,cookieName,loginDB } from '@/lib/telegram-login';
@@ -7,6 +8,7 @@ export async function POST(req:NextRequest) {
   if (req.headers.get('x-kitto-login') !== '1') return new NextResponse(null,{status:403});
   try {
     loginDB();
+    await ensureTelegramWebhook(req);
     const nonce = req.cookies.get(cookieName)?.value || randomBytes(32).toString('base64url');
     const response = NextResponse.json({link:'https://t.me/'+TELEGRAM_BOT_USERNAME+'?start=login_'+challengeFor(nonce)},
       {headers:{'Cache-Control':'no-store'}});
