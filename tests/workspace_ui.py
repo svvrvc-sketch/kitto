@@ -30,9 +30,13 @@ with sync_playwright() as p:
  assert m.locator('.kit-quick-actions a:visible').count()==4
  assert m.locator('.kit-footer nav a').count()==4
  assert m.locator('.kit-footer nav a[href="/catalog"],.kit-footer nav a[href="/cabinet"],.kit-footer nav a[href="/add-book"],.kit-footer nav a[href="/messages"],.kit-footer nav a[href="/wishlist"]').count()==0
+ assert m.locator('.kit-action-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(200, 192, 175)'
  snap('mobile-home')
  m.locator('.kit-quick-actions a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('.book-tile h3 button').first.wait_for()
  assert m.locator('.book-tile').first.bounding_box()['y']<740
+ assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(200, 192, 175)'
+ assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
+ assert m.locator('.catalog-types button[aria-pressed=false]').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='1px'
  snap('mobile-catalog')
  m.locator('#catalog-filters-toggle').click()
  m.locator('#catalog-category').select_option('Badiiy adabiyot');assert m.locator('.book-tile').count()==1
@@ -40,6 +44,7 @@ with sync_playwright() as p:
  m.locator('#catalog-city').select_option('Toshkent shahri');m.locator('#empty-reset-filters-btn').wait_for()
  m.locator('#empty-reset-filters-btn').click();m.locator('.book-tile').first.wait_for();assert m.locator('.book-tile').count()>=4
  m.locator('#catalog-sort').select_option('title');assert m.locator('.book-tile h3').first.inner_text()=='Alifbo'
+ assert m.locator('#catalog-category').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
  snap('mobile-filters');m.locator('#catalog-filters-toggle').click()
  print('PASS mobile home, catalog category/location/sort and reset',flush=True)
  go('/cabinet');m.locator('.account-tabs').wait_for();m.locator('.library').wait_for();assert m.locator('.kit-cabinet-metrics').count()==0;assert m.locator('.kit-cabinet-actions').count()==0
@@ -67,6 +72,7 @@ with sync_playwright() as p:
  assert single.locator('#catalog-filters-toggle').count()==0
  assert single.locator('.kit-results-row p').inner_text().startswith('1 ')
  assert single.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ assert single.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(56, 65, 52)'
  single.screenshot(path=str(out/'single-book-catalog.png'))
  print('PASS single-book catalog without meaningless filters',flush=True)
  b.close()

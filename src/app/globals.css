@@ -247,7 +247,9 @@ html.is-telegram-webapp header {
 /* Kitto app surfaces */
 :root {
   --panel: #fffdf8;
-  --line: #e6decd;
+  --line: #c8c0af;
+  --control-line: #b5ad9b;
+  --divider-line: #d6cebd;
   --muted: #615e52;
   --wash: #e8eee2;
   --accent: #24573f;
@@ -906,3 +908,34 @@ aside.h-full > div {flex-shrink:0}
 @media(min-width:640px) and (max-width:1279px) {
  .kit-header .kit-primary-nav a {flex:0 0 auto;min-height:40px;padding:0 10px;font-size:13px}
 }
+
+/* Light-mode separation: keep warm paper surfaces distinct without heavy outlines.
+   Scope the neutral utility overrides to light mode so dark and semantic states stay intact. */
+:where(html:not(.dark)) :is(.border-stone-100,.border-stone-200\/60,.border-stone-200\/70) {
+  border-color:var(--divider-line);
+}
+:where(html:not(.dark)) :is(.border-stone-200,.border-stone-200\/80,.border-stone-200\/90,.border-stone-300\/50,.border-stone-300\/60,.border-\[\#E5E7EB\]\/80) {
+  border-color:var(--line);
+}
+:where(html:not(.dark)) .divide-stone-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color:var(--divider-line);
+}
+:where(html:not(.dark)) :is(button,a,[role=button],input,textarea,select):is(.border-stone-100,.border-stone-200,.border-stone-200\/60,.border-stone-200\/70,.border-stone-200\/80,.border-stone-200\/90,.border-stone-300,.border-\[\#E5E7EB\]\/80) {
+  border-color:var(--control-line);
+}
+:where(html:not(.dark)) body :is(input:not([type]),input:is([type=text],[type=tel],[type=email],[type=search],[type=password]),textarea,select):not(.sr-only),
+:where(html:not(.dark)) :is(.kit-secondary-button,.kit-filter-panel select,.catalog .discover .catalog-search) {
+  border-color:var(--control-line);
+}
+/* Segmented controls have individual silhouettes; selection remains green. */
+:where(html:not(.dark)) :is(.catalog .catalog-types,.account-tabs,.kit-thread-tabs) :is(button,a) {
+  border:1px solid var(--line);
+}
+:where(html:not(.dark)) :is(.catalog .catalog-types,.account-tabs,.kit-thread-tabs) button[aria-pressed=true] {
+  border-color:var(--accent);
+}
+:where(html:not(.dark)) :is(.catalog .catalog-types,.account-tabs,.kit-thread-tabs) :is(button,a):not([aria-pressed=true]):hover,
+:where(html:not(.dark)) .kit-secondary-button:hover {
+  border-color:var(--accent);
+}
+:where(html:not(.dark)) .kit-dock {border-top-color:var(--line)}
