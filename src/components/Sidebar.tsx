@@ -55,7 +55,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get('tab') || 'my_books';
-  const { user, isAuthenticated, logout, loginWithGoogle } = useAuth();
+  const { user, isAuthenticated, logout, openAuthModal } = useAuth();
   const { totalUnreadCount } = useChat();
   const { isDark, toggleTheme } = useTheme();
 
@@ -232,9 +232,9 @@ const SidebarInner: React.FC<SidebarProps> = ({
             </Link>
           ) : (
             <button
-              onClick={() => loginWithGoogle()}
+              onClick={() => openAuthModal()}
               className="p-2 rounded-xl text-amber-600 hover:bg-amber-500/10 transition-colors"
-              title="Google orqali kirish"
+              title="Kirish"
             >
               <UserIcon className="w-4 h-4" />
             </button>
@@ -437,10 +437,10 @@ const SidebarInner: React.FC<SidebarProps> = ({
         ) : (
           <div className="flex items-center gap-2">
             <button
-              onClick={() => loginWithGoogle()}
+              onClick={() => openAuthModal()}
               className="flex-1 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
             >
-              <span>Google orqali kirish</span>
+              <span>Kirish</span>
             </button>
             <button
               onClick={toggleTheme}

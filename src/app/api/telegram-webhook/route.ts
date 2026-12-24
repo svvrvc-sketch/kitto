@@ -1,8 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { authenticWebhook, telegramLogin } from '@/lib/telegram-login';
 import { NextResponse } from 'next/server';
 import {
   TELEGRAM_BOT_TOKEN,
-  getCodeRecord,
+
   registerUserChatId,
   normalizeUsername,
   normalizePhone,
@@ -17,6 +18,9 @@ import {
 } from '@/lib/telegram-admin';
 
 export async function POST(req: Request) {
+  if (!authenticWebhook(req.headers.get('x-telegram-bot-api-secret-token'))) {
+    return new NextResponse(null,{status:403});
+  }
   try {
     const update = await req.json();
 
@@ -30,6 +34,8 @@ export async function POST(req: Request) {
     const text: string = (message.text || '').trim();
 
     if (!chatId) return NextResponse.json({ ok: true });
+
+    if (await telegramLogin(message,sendMessage)) return NextResponse.json({ok:true});
 
     const rawUsername = fromUser?.username ? normalizeUsername(fromUser.username) : '';
     const rawContactPhone = message.contact?.phone_number ? normalizePhone(message.contact.phone_number) : '';
@@ -90,54 +96,8 @@ export async function POST(req: Request) {
 
     // 4. Handle /start command
     if (text.startsWith('/start')) {
-      const parts = text.split(' ');
-      const payload = parts[1]?.trim(); // e.g. /start 482915 or /start code_482915
-
-      // Admin Welcome
-      if (isAdmin) {
-        const adminGreeting =
-          `<b>Assalomu alaykum, Admin (@${ADMIN_USERNAME})!</b>\n\n` +
-          `Siz Kitto.uz platformasi boshqaruvchisiz.\n` +
-          `Sizning chat identifikatoringiz tizimga ulandi.\n\n` +
-          `Har bir yangi roʻyxatdan oʻtgan foydalanuvchi haqidagi xabarnomalar toʻgʻridan-toʻgʻri shu yerga yuboriladi!\n\n` +
-          `Sayt statistikasini koʻrish uchun pastdagi <b>Sayt statistikasi</b> tugmasini bosing.`;
-
-        await sendMessage(chatId, adminGreeting, getAdminKeyboard());
-        return NextResponse.json({ ok: true });
-      }
-
-      // Regular User Welcome / Verification Code
-      let codeToSend: string | null = null;
-
-      if (payload && /^\d{6}$/.test(payload)) {
-        codeToSend = payload;
-      } else if (payload && payload.startsWith('code_')) {
-        codeToSend = payload.replace('code_', '');
-      } else if (rawUsername) {
-        const pending = getCodeRecord(`user_${rawUsername}`);
-        if (pending && pending.expiresAt > Date.now()) {
-          codeToSend = pending.code;
-        }
-      }
-
-      let responseText = '';
-      if (codeToSend) {
-        responseText =
-          `<b>Kitto.uz — Tasdiqlash kodi</b>\n\n` +
-          `Assalomu alaykum, <b>${escapeHtml(fromUser?.first_name || 'kitobxon')}</b>!\n\n` +
-          `Sizning saytga kirish tasdiqlash kodingiz:\n\n` +
-          `<b><code>${codeToSend}</code></b>\n\n` +
-          `<i>Ushbu 6 xonali kodni Kitto saytidagi oynaga kiriting va hisobingizga kiring.</i>`;
-      } else {
-        responseText =
-          `<b>Kitto.uz platformasi botiga xush kelibsiz!</b>\n\n` +
-          `Saytda roʻyxatdan oʻtayotganingizda tasdiqlash kodi shu yerga keladi.\n\n` +
-          `<b>Sayt:</b> https://kitto-fakv.vercel.app\n` +
-          `<b>Support:</b> @${SUPPORT_TELEGRAM}`;
-      }
-
-      await sendMessage(chatId, responseText);
-      return NextResponse.json({ ok: true });
+      await sendMessage(chatId,'Kirish uchun Kitto saytida «Telegram botga o‘tish» tugmasini bosing.\nhttps://kitto-fakv.vercel.app/login',isAdmin ? getAdminKeyboard() : undefined);
+      return NextResponse.json({ok:true});
     }
 
     // Default reply for admin
@@ -151,9 +111,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error('[Telegram Webhook Error]:', error);
-    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ok:false},{status:503});
   }
 }
 
@@ -169,8 +128,7 @@ function getAdminKeyboard() {
 }
 
 async function sendMessage(chatId: number | string, text: string, replyMarkup?: any) {
-  try {
-    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+  const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -180,14 +138,5 @@ async function sendMessage(chatId: number | string, text: string, replyMarkup?: 
         reply_markup: replyMarkup,
       }),
     });
-  } catch (e) {
-    console.warn('[Telegram Send Message Warning]:', e);
-  }
-}
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  if (!response.ok) throw Error('Telegram unavailable');
 }

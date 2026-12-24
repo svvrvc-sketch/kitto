@@ -33,7 +33,7 @@ interface BookClientViewProps {
 
 export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, bookId, fromWishlist }) => {
   const router = useRouter();
-  const { user, isAuthenticated, openAuthModal, loginWithGoogle } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const { startConversation } = useChat();
   const { showToast } = useToast();
 
@@ -117,7 +117,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
               </Link>
             ) : (
               <button
-                onClick={() => loginWithGoogle()}
+                onClick={() => openAuthModal()}
                 className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-semibold"
               >
                 Kirish

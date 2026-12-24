@@ -70,7 +70,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const syncSupabaseUser = useCallback(async (authUser: { id: string; email?: string; phone?: string; user_metadata?: Record<string, any> }) => {
+  const syncSupabaseUser = useCallback(async (authUser: { id: string; email?: string; phone?: string; app_metadata?: Record<string, unknown>; user_metadata?: Record<string, any> }) => {
     try {
       const existing = await profilesService.getProfile(authUser.id);
       const fullName =
@@ -90,8 +90,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(fullName)}&backgroundColor=141413,27272a,3f3f46`;
 
       // Clean contact: NEVER set email as phone number!
+      const metadata = authUser.app_metadata;
+      const fromBot = Boolean(metadata?.kitto_telegram) && typeof metadata?.kitto_phone === 'string';
       let contactVal = '';
-      if (existing?.contact && !existing.contact.includes('@') && isValidUzbekPhone(existing.contact)) {
+      if (fromBot) {
+        contactVal = String(metadata?.kitto_phone);
+        setIsPhonePromptOpen(false);
+      } else if (existing?.contact && !existing.contact.includes('@') && isValidUzbekPhone(existing.contact)) {
         contactVal = existing.contact;
       } else if (authUser.phone && isValidUzbekPhone(authUser.phone)) {
         contactVal = authUser.phone;
@@ -101,7 +106,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id: authUser.id,
         name: fullName,
         contact: contactVal,
-        email: authUser.email || existing?.email,
+        email: fromBot ? existing?.email : authUser.email || existing?.email,
         city: existing?.city || 'O‘zbekiston',
         favoriteGenres: existing?.favoriteGenres || [],
         wishlistBooks: existing?.wishlistBooks || [],
@@ -110,9 +115,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         google_avatar_url: googlePic,
         age: existing?.age,
         bio: existing?.bio,
-        telegramUsername: existing?.telegramUsername,
+        telegramUsername: fromBot && typeof metadata?.kitto_username === 'string' ? metadata.kitto_username : existing?.telegramUsername,
         role: existing?.role || 'user',
-        provider: 'google',
+        provider: fromBot ? 'telegram' : 'google',
         createdAt: existing?.createdAt || new Date().toISOString(),
       };
 
@@ -125,7 +130,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // If user has no valid phone after Google OAuth, automatically prompt them!
-      if (!contactVal || !isValidUzbekPhone(contactVal)) {
+      if (!fromBot && (!contactVal || !isValidUzbekPhone(contactVal))) {
         setIsPhonePromptOpen(true);
         setPhonePromptReason('Google orqali kirdingiz. Kitob almashish va eʼlon berish uchun telefon raqamingizni kiritish majburiy.');
       }
@@ -482,7 +487,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthModalReason(null);
   };
 
-  const hasValidPhone = Boolean(user && isValidUzbekPhone(user.contact));
+  const hasValidPhone = Boolean(user && (isValidUzbekPhone(user.contact) ||
+    (user.provider === 'telegram' && /^\+[1-9]\d{7,14}$/.test(user.contact))));
 
   const openPhonePrompt = useCallback((reason?: string) => {
     setPhonePromptReason(reason || null);
@@ -506,11 +512,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Prompt for phone if user is authenticated but has no valid phone (e.g. from Google login)
   useEffect(() => {
-    if (isHydrated && user && (!user.contact || !isValidUzbekPhone(user.contact))) {
+    if (isHydrated && user && !hasValidPhone) {
       setIsPhonePromptOpen(true);
       setPhonePromptReason('Kitto platformasida kitob almashish va eʼlon berish uchun telefon raqam kiritish majburiy.');
     }
-  }, [isHydrated, user]);
+  }, [isHydrated, user, hasValidPhone]);
 
   const isAdmin = user?.role === 'admin';
 

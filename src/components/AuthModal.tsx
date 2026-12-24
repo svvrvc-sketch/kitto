@@ -3,6 +3,7 @@
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { TelegramLogin } from '@/components/TelegramLogin';
 import { useAuth } from '@/context/AuthContext';
 import {
   X,
@@ -15,20 +16,16 @@ export const AuthModal: React.FC = () => {
     isAuthModalOpen,
     authModalReason,
     closeAuthModal,
-    loginWithProfile,
     loginWithGoogle,
   } = useAuth();
 
   const [loadingGoogle, setLoadingGoogle] = useState(false);
-  const [showPhoneLogin, setShowPhoneLogin] = useState(false);
-  const [phoneName, setPhoneName] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(true);
   const [error, setError] = useState('');
 
   const layer = useLayer(isAuthModalOpen, closeAuthModal, 'Kirish');
   useEffect(() => {
-    if (!isAuthModalOpen) { setError(''); setShowPhoneLogin(false); }
+    if (!isAuthModalOpen) { setError(''); }
   }, [isAuthModalOpen]);
 
   if (!layer.visible) return null;
@@ -48,32 +45,6 @@ export const AuthModal: React.FC = () => {
     }
   };
 
-  const handleDirectPhoneLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanName = phoneName.trim();
-    const cleanPhone = phoneNumber.trim();
-
-    if (!cleanName) {
-      setError('Iltimos, ismingizni kiriting');
-      return;
-    }
-    if (!cleanPhone || cleanPhone.length < 9) {
-      setError('Iltimos, toʻgʻri telefon raqamingizni kiriting (+998...)');
-      return;
-    }
-
-    try {
-      await loginWithProfile({
-        name: cleanName,
-        contact: cleanPhone,
-        city: 'O‘zbekiston',
-        provider: 'direct',
-      });
-      closeAuthModal();
-    } catch {
-      setError('Kirishda xatolik yuz berdi');
-    }
-  };
 
   return (
     <div
@@ -141,6 +112,7 @@ export const AuthModal: React.FC = () => {
             </label>
           </div>
 
+          <TelegramLogin disabled={!agreedToTerms} onSuccess={closeAuthModal} />
           <button
             onClick={handleGoogleLogin}
             disabled={loadingGoogle || !agreedToTerms}
@@ -171,62 +143,7 @@ export const AuthModal: React.FC = () => {
             <span>Google orqali davom etish</span>
           </button>
 
-          {/* Quick Direct Phone fallback */}
-          {!showPhoneLogin ? (
-            <button
-              type="button"
-              onClick={() => setShowPhoneLogin(true)}
-              className="text-xs text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 underline"
-            >
-              yoki telefon raqam orqali kirish
-            </button>
-          ) : (
-            <form onSubmit={handleDirectPhoneLogin} className="space-y-2.5 pt-2 text-left border-t border-stone-100 dark:border-zinc-800">
-              <div>
-                <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
-                  Ismingiz
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={phoneName}
-                  onChange={(e) => setPhoneName(e.target.value)}
-                  placeholder="Ism va familiya"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100"
-                />
-              </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">
-                  Telefon raqamingiz (+998...)
-                </label>
-                <input
-                  type="tel"
-                  required
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="+998 90 123 45 67"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowPhoneLogin(false)}
-                  className="flex-1 py-2 px-3 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50"
-                >
-                  Bekor qilish
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2 px-3 rounded-xl bg-[#1B241D] hover:bg-black text-white text-xs font-semibold shadow-xs"
-                >
-                  Kirish
-                </button>
-              </div>
-            </form>
-          )}
         </div>
 
         {/* 15-Day Inactivity Security Info */}

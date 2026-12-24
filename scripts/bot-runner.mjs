@@ -2,7 +2,9 @@
 // Kitto.uz — Telegram Bot Runner (Terminal Polling Service)
 // ==============================================================================
 
-const BOT_TOKEN = '8890224721:AAGaspC6qK7ferPtSJ9Bm2HSe5osfGHrsQM';
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const hookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+if (!BOT_TOKEN || !hookSecret) throw Error('Bot configuration missing');
 const ADMIN_CHAT_ID = 5111794979;
 const ADMIN_USERNAME = 'svrvc';
 const ADMIN_PHONE = '+998337533373';
@@ -123,12 +125,16 @@ async function processUpdate(update) {
   const from = message.from;
   const text = (message.text || '').trim();
   const username = from?.username ? from.username.toLowerCase() : '';
-  const firstName = from?.first_name || 'Kitobxon';
-
-  console.log(`[Update] from: @${username || from?.id} (${chatId}): "${text}"`);
+  if (message.contact || text.startsWith('/start')) {
+    const response = await fetch(SITE_URL+'/api/telegram-webhook',{
+      method:'POST', headers:{'Content-Type':'application/json','X-Telegram-Bot-Api-Secret-Token':hookSecret},
+      body:JSON.stringify(update),redirect:'error'
+    });
+    if (!response.ok) throw Error('Login webhook failed');
+    return;
+  }
 
   const isAdmin = chatId === ADMIN_CHAT_ID || username === ADMIN_USERNAME.toLowerCase();
-
   // 1. Stats Request
   if (text === '/stats' || text.includes('Statistika') || text.includes('statistika')) {
     const statsText = await getLiveStats();
@@ -158,48 +164,6 @@ async function processUpdate(update) {
     await sendMessage(chatId, siteText, {
       inline_keyboard: [[{ text: 'Saytga oʻtish', url: SITE_URL }]],
     });
-    return;
-  }
-
-  // 4. /start Command
-  if (text.startsWith('/start')) {
-    const parts = text.split(' ');
-    const payload = parts[1]?.trim();
-
-    // Verification code sent via deeplink
-    if (payload && (/^\d{6}$/.test(payload) || payload.startsWith('code_'))) {
-      const code = payload.replace('code_', '');
-      const codeText =
-        `<b>Kitto.uz — Tasdiqlash kodi</b>\n\n` +
-        `Assalomu alaykum, <b>${escapeHtml(firstName)}</b>!\n\n` +
-        `Sizning saytga kirish tasdiqlash kodingiz:\n\n` +
-        `<b><code>${code}</code></b>\n\n` +
-        `<i>Ushbu 6 xonali kodni Kitto saytidagi oynaga kiriting va hisobingizga kiring.</i>`;
-      await sendMessage(chatId, codeText);
-      return;
-    }
-
-    if (isAdmin) {
-      const adminGreeting =
-        `<b>Assalomu alaykum, Admin Parviz (@${ADMIN_USERNAME})!</b>\n\n` +
-        `Siz Kitto.uz platformasi boshqaruvchisiz.\n` +
-        `Terminal boti faol ishlamoqda va Telegramingizga ulandi.\n\n` +
-        `Yangi foydalanuvchilar va sayt statistikasi toʻgʻridan-toʻgʻri shu yerda aks etadi.\n\n` +
-        `Statistikani koʻrish uchun pastdagi <b>Sayt statistikasi</b> tugmasini bosing:`;
-
-      await sendMessage(chatId, adminGreeting, ADMIN_KEYBOARD);
-      return;
-    }
-
-    // Normal User Welcome
-    const welcome =
-      `<b>Kitto.uz platformasi botiga xush kelibsiz!</b>\n\n` +
-      `Assalomu alaykum, <b>${escapeHtml(firstName)}</b>!\n\n` +
-      `Ushbu bot orqali saytga kirish tasdiqlash kodlari va kitoblaringizga kelgan yangi takliflar haqida bildirishnomalar olasiz.\n\n` +
-      `<b>Sayt:</b> ${SITE_URL}\n` +
-      `<b>Support:</b> @${SUPPORT_TELEGRAM}`;
-
-    await sendMessage(chatId, welcome);
     return;
   }
 

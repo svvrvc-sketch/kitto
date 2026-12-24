@@ -33,7 +33,8 @@ with sync_playwright() as pw:
  print('PASS location dialog, lock and focus',flush=True)
  trigger=t.locator('.empty-panel button').first
  trigger.click()
- t.get_by_text('yoki telefon raqam orqali kirish').click()
+ assert not t.locator('[role=dialog] input[type=tel]').count()
+ t.locator('[role=dialog] form').first.wait_for()
  t.set_viewport_size({'width':360,'height':490})
  snap('phone')
  assert t.locator('[role=dialog] > div').first.evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight')
@@ -42,7 +43,7 @@ with sync_playwright() as pw:
   assert t.evaluate("Boolean(document.activeElement.closest('[role=dialog]'))")
  escape()
  assert trigger.evaluate('e=>document.activeElement===e')
- print('PASS short phone form, tab cycle, Escape and restore',flush=True)
+ print('PASS short login form, tab cycle, Escape and restore',flush=True)
  t.emulate_media(reduced_motion='reduce')
  trigger.click()
  assert t.locator('[data-layer]').evaluate("e=>getComputedStyle(e).animationName")=='none'

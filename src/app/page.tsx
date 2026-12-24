@@ -13,19 +13,15 @@ import { useAuth } from '@/context/AuthContext';
 
 export default function LandingPage() {
   const router = useRouter();
-  const { isAuthenticated, loginWithGoogle, openAuthModal } = useAuth();
+  const { isAuthenticated, openAuthModal } = useAuth();
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const handleGoogleAction = async () => {
+  const handleLogin = async () => {
     if (isAuthenticated) {
       router.push('/cabinet');
     } else {
-      try {
-        await loginWithGoogle();
-      } catch {
-        openAuthModal('Google orqali kirishda xatolik yuz berdi');
-      }
+      openAuthModal();
     }
   };
 
@@ -50,7 +46,7 @@ export default function LandingPage() {
               <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-2xl px-4 py-4 bg-white text-[#204632] hover:bg-cyan-50">
                 Katalogga o‘tish <ArrowRight size={17}/>
               </Link>
-              <button id="landing-hero-google-btn" onClick={handleGoogleAction} className="rounded-2xl px-4 py-4 bg-[#142c23]/40 hover:bg-[#142c23]/60">
+              <button id="landing-hero-google-btn" onClick={handleLogin} className="rounded-2xl px-4 py-4 bg-[#142c23]/40 hover:bg-[#142c23]/60">
                 {isAuthenticated ? 'Kabinetim' : 'Kirish'}
               </button>
             </div>
