@@ -855,7 +855,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
               ) : isLoadingBooks ? (
                 <BookGridSkeleton count={8} />
               ) : filteredBooks.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="feed-results grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                   {filteredBooks.map((book) => (
                     <BookCard
                       key={book.id}

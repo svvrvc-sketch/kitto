@@ -210,7 +210,7 @@ export const BookCard: React.FC<BookCardProps> = ({
           />
         ) : (
           /* Editorial Typographic Book Cover (Legacy fallback — never stock coffee photos) */
-          <div className="flex h-full w-full flex-col justify-between bg-stone-100 dark:bg-zinc-850 dark:bg-zinc-900 p-4 border-l-2 border-stone-300 dark:border-zinc-700 select-none">
+          <div className="cover-placeholder flex h-full w-full flex-col justify-between bg-stone-100 dark:bg-zinc-850 dark:bg-zinc-900 p-4 border-l-2 border-stone-300 dark:border-zinc-700 select-none">
             <div className="flex items-center justify-between opacity-60">
               <span className="text-[10px] uppercase font-bold tracking-widest text-stone-700 dark:text-stone-300">
                 Kitto
@@ -251,7 +251,7 @@ export const BookCard: React.FC<BookCardProps> = ({
 
 
         {/* Top Badges Overlay */}
-        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none z-20">
+        <div className="cover-actions absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none z-20">
           {renderSwapBadge()}
 
           {/* Bookmark Button */}
@@ -274,7 +274,7 @@ export const BookCard: React.FC<BookCardProps> = ({
 
         {/* Proximity Distance Badge */}
         {distanceKm !== null && (
-          <div className="absolute bottom-2.5 left-2.5 z-20 pointer-events-none">
+          <div className="cover-distance absolute bottom-2.5 left-2.5 z-20 pointer-events-none">
             <span className="inline-flex items-center gap-1 border border-black/20 dark:border-white/10 bg-[#1B241D]/85 text-[#F6F2E9] dark:bg-zinc-800/90 dark:text-stone-100 text-[9px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
               <MapPin className="w-2.5 h-2.5 text-teal-500 shrink-0" />
               <span>{formatDistance(distanceKm)} uzoqlikda</span>
@@ -283,7 +283,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         )}
 
         {/* Condition & Authentic Photo Micro-indicator */}
-        <div className="absolute bottom-2.5 right-2.5 z-20 pointer-events-none flex items-center gap-1">
+        <div className="cover-condition absolute bottom-2.5 right-2.5 z-20 pointer-events-none flex items-center gap-1">
           {isRealPhoto && !imageError && (
             <span className="inline-flex items-center gap-1 border border-stone-200/60 dark:border-zinc-700 bg-white/90 dark:bg-zinc-800/90 text-stone-800 dark:text-stone-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
               <Camera className="w-2.5 h-2.5 text-teal-600 dark:text-teal-400" />
@@ -308,7 +308,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         </p>
 
         {/* Human-readable Address Text & Distance */}
-        <div className="mt-2.5 flex items-center justify-between text-[11px] text-stone-500 dark:text-zinc-400">
+        <div className="book-location mt-2.5 flex items-center justify-between text-[11px] text-stone-500 dark:text-zinc-400">
           <div className="flex items-center gap-1 min-w-0 flex-1 mr-2 text-stone-600 dark:text-stone-300 font-medium">
             <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
             <span className="truncate">
@@ -346,7 +346,7 @@ export const BookCard: React.FC<BookCardProps> = ({
 
         {/* Action Controls for Non-My Listing Cards (Feed View) */}
         {!isMyListing && onOpenSwapModal && (
-          <div className="mt-3 pt-2.5 border-t border-stone-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
+          <div className="book-exchange mt-3 pt-2.5 border-t border-stone-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
             <span className="text-[10px] sm:text-[11px] font-semibold text-teal-800 dark:text-teal-300 truncate">
               {book.swapTerm?.durationLabel || 'Almashuv'}
             </span>

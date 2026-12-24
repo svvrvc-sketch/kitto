@@ -34,7 +34,7 @@ export function WishlistTitles() {
   return (
     <section className="rounded-3xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 sm:p-7">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl sm:text-2xl">O‘qimoqchi bo‘lganlarim</h2>
+        <h2 className="text-xl sm:text-2xl">O‘qish ro‘yxatim</h2>
         {user && <span className="text-sm shrink-0">{titles.length} / 6</span>}
       </div>
       {user ? (
