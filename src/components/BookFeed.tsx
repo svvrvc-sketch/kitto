@@ -27,6 +27,7 @@ import { useToast } from '@/context/ToastContext';
 import { useChat } from '@/context/ChatContext';
 import { useTheme } from '@/context/ThemeContext';
 import { calculateDistanceKm } from '@/lib/geo-utils';
+import { UZBEKISTAN_REGIONS, normalizeRegionName } from '@/lib/regions';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
 import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
@@ -36,7 +37,14 @@ const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
 
 type CatalogSort = 'recommended' | 'latest' | 'title';
 const categoryOf = (b: Book) => (b.category || b.genre || '').trim();
-const cityOf = (b: Book) => (b.city || b.ownerCity || '').trim();
+const cityOf = (b: Book) => {
+  // A country-wide/default label is not a region filter. Use only recognized regions.
+  for (const value of [b.city, b.ownerCity]) {
+    const region = normalizeRegionName(value);
+    if (UZBEKISTAN_REGIONS.some(r=>r.name===region)) return region;
+  }
+  return '';
+};
 const isPublicBook = (b: Book) => b.status !== 'swapped' && !b.isCompleted && (b as { is_available?: boolean }).is_available !== false && (b as { isAvailable?: boolean }).isAvailable !== false;
 
 export function BookFeed({ saved = false }: { saved?: boolean }) {
@@ -66,15 +74,28 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   const [cityFilter, setCityFilter] = useState('');
   const [catalogSort, setCatalogSort] = useState<CatalogSort>('recommended');
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const advancedCount = Number(Boolean(categoryFilter)) + Number(Boolean(cityFilter));
   const resetFilters = () => {
     setSearchQuery(''); setFeedFilter('all'); setCategoryFilter(''); setCityFilter(''); setCatalogSort('recommended');
   };
   const options = useMemo(() => {
     const active = books.filter(b => b && isPublicBook(b));
     const unique = (list: string[]) => Array.from(new Set(list.filter(Boolean))).sort((a,b)=>a.localeCompare(b,'uz'));
-    return {categories:unique(active.map(categoryOf)),cities:unique(active.map(cityOf))};
+    return {categories:unique(active.map(categoryOf)),cities:unique(active.map(cityOf)),count:active.length};
   }, [books]);
+  const showCategory = options.categories.length > 1;
+  const showCity = options.cities.length > 1;
+  const showSort = options.count > 1;
+  const effectiveCategory = showCategory && options.categories.includes(categoryFilter) ? categoryFilter : '';
+  const effectiveCity = showCity && options.cities.includes(cityFilter) ? cityFilter : '';
+  const effectiveSort = showSort && (catalogSort !== 'latest' || userCoordinates) ? catalogSort : 'recommended';
+  const advancedCount = Number(Boolean(effectiveCategory)) + Number(Boolean(effectiveCity));
+  const hasAdvanced = showCategory || showCity || showSort;
+  useEffect(()=>{
+    if (categoryFilter !== effectiveCategory) setCategoryFilter(effectiveCategory);
+    if (cityFilter !== effectiveCity) setCityFilter(effectiveCity);
+    if (catalogSort !== effectiveSort) setCatalogSort(effectiveSort);
+    if (!hasAdvanced) setAdvancedOpen(false);
+  },[categoryFilter,effectiveCategory,cityFilter,effectiveCity,catalogSort,effectiveSort,hasAdvanced]);
 
   // Modals state
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
@@ -518,11 +539,11 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     }
 
     if (currentTab === 'home') {
-      if (categoryFilter) list = list.filter(b => categoryOf(b) === categoryFilter);
-      if (cityFilter) list = list.filter(b => cityOf(b) === cityFilter);
-      if (catalogSort === 'title') {
+      if (effectiveCategory) list = list.filter(b => categoryOf(b) === effectiveCategory);
+      if (effectiveCity) list = list.filter(b => cityOf(b) === effectiveCity);
+      if (effectiveSort === 'title') {
         list.sort((a,b) => (a.title || '').localeCompare(b.title || '', 'uz'));
-      } else if (catalogSort === 'latest' || !userCoordinates) {
+      } else if (effectiveSort === 'latest' || !userCoordinates) {
         list.sort((a,b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
       } else {
         const distance = (b: Book) => {
@@ -536,7 +557,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     }
 
     return list;
-  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, categoryFilter, cityFilter, catalogSort, userCoordinates]);
+  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, effectiveCategory, effectiveCity, effectiveSort, userCoordinates]);
 
   // Counts
   const autocompleteSuggestions = searchQuery.trim() ? filteredBooks.slice(0, 6) : [];
@@ -833,21 +854,21 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                   <div className="kit-results-row">
                     <p aria-live="polite"><strong>{filteredBooks.length}</strong> ta kitob {searchQuery || feedFilter !== 'all' || advancedCount ? 'topildi' : 'mavjud'}</p>
                     <div className="kit-results-actions">
-                      {(searchQuery || feedFilter !== 'all' || advancedCount > 0 || catalogSort !== 'recommended') && (
+                      {(searchQuery || feedFilter !== 'all' || advancedCount > 0 || effectiveSort !== 'recommended') && (
                         <button type="button" onClick={resetFilters} className="kit-clear-filters">Tozalash</button>
                       )}
-                      {currentTab === 'home' && (
+                      {currentTab === 'home' && hasAdvanced && (
                         <button id="catalog-filters-toggle" type="button" aria-expanded={advancedOpen} aria-controls="catalog-advanced-filters" onClick={()=>setAdvancedOpen(!advancedOpen)} className="kit-secondary-button">
-                          <SlidersHorizontal size={17}/> Filtrlar{advancedCount > 0 && <b className="kit-filter-count">{advancedCount}</b>} <ChevronDown size={16} className={advancedOpen?'rotate-180':''}/>
+                          <SlidersHorizontal size={17}/> {showCategory || showCity ? 'Filtrlar' : 'Saralash'}{advancedCount > 0 && <b className="kit-filter-count">{advancedCount}</b>} <ChevronDown size={16} className={advancedOpen?'rotate-180':''}/>
                         </button>
                       )}
                     </div>
                   </div>
-                  {currentTab === 'home' && advancedOpen && (
+                  {currentTab === 'home' && hasAdvanced && advancedOpen && (
                     <div id="catalog-advanced-filters" className="kit-filter-panel">
-                      <label><span>Janr</span><select id="catalog-category" value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="">Barcha janrlar</option>{options.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
-                      <label><span>Hudud</span><select id="catalog-city" value={cityFilter} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{options.cities.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
-                      <label><span>Tartiblash</span><select id="catalog-sort" value={catalogSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{userCoordinates?'Eng yaqin':'Tavsiya etilgan'}</option><option value="latest">Eng yangi</option><option value="title">Nomi bo‘yicha A–Z</option></select></label>
+                      {showCategory && <label><span>Janr</span><select id="catalog-category" value={effectiveCategory} onChange={e=>setCategoryFilter(e.target.value)}><option value="">Barcha janrlar</option>{options.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>}
+                      {showCity && <label><span>Hudud</span><select id="catalog-city" value={effectiveCity} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{options.cities.map(c=><option key={c} value={c}>{c}</option>)}</select></label>}
+                      {showSort && <label><span>Tartiblash</span><select id="catalog-sort" value={effectiveSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{userCoordinates?'Eng yaqin':'Eng yangi'}</option>{userCoordinates && <option value="latest">Eng yangi</option>}<option value="title">Nomi bo‘yicha A–Z</option></select></label>}
                     </div>
                   )}
                 </section>

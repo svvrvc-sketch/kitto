@@ -72,9 +72,17 @@ export const Header: React.FC<HeaderProps> = ({
   const toggleTheme = onToggleTheme || globalToggleTheme;
 
   const isHomeActive = pathname === '/';
-  const isCatalogActive = pathname === '/catalog' || pathname?.startsWith('/catalog');
+  const isCatalogActive = pathname === '/catalog' || pathname?.startsWith('/catalog') || pathname?.startsWith('/book/');
   const isHowItWorksActive = pathname === '/how-it-works';
   const isSafetyActive = pathname === '/safety';
+  const primaryLinks = [
+    { href:'/', label:'Bosh sahifa', active:isHomeActive },
+    { href:'/catalog', label:'Katalog', active:isCatalogActive },
+    { href:'/wishlist', label:'Istaklar', active:pathname==='/wishlist' },
+    { href:'/how-it-works', label:'Qo‘llanma', active:isHowItWorksActive },
+    { href:'/safety', label:'Xavfsizlik', active:isSafetyActive },
+  ];
+  const primaryItems = primaryLinks.map(({href,label,active})=><Link key={href} href={href} aria-current={active?'page':undefined}>{label}</Link>);
 
   const handleLogout = () => {
     logout();
@@ -112,55 +120,8 @@ export const Header: React.FC<HeaderProps> = ({
             </Link>
           </div>
 
-          {/* 2. Center: Store Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-1.5 text-xs font-semibold">
-            <Link
-              href="/"
-              className={`px-3.5 py-2 rounded-xl transition-all ${
-                isHomeActive
-                  ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 font-bold border border-teal-500/30'
-                  : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
-              }`}
-            >
-              Bosh sahifa
-            </Link>
-            <Link
-              href="/catalog"
-              className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
-                isCatalogActive
-                  ? 'bg-teal-700 text-white font-bold shadow-xs'
-                  : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Katalog</span>
-            </Link>
-            <Link href="/wishlist" aria-current={pathname === '/wishlist' ? 'page' : undefined}
-              className="px-3 py-2 rounded-xl font-semibold aria-[current=page]:bg-teal-500/15">
-              Istaklar
-            </Link>
-            <Link
-              href="/how-it-works"
-              className={`px-3.5 py-2 rounded-xl transition-all ${
-                isHowItWorksActive
-                  ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 font-bold border border-teal-500/30'
-                  : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
-              }`}
-            >
-              Qo‘llanma
-            </Link>
-            <Link
-              href="/safety"
-              className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 ${
-                isSafetyActive
-                  ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400 font-bold border border-teal-500/30'
-                  : 'text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/60 font-medium'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Xavfsizlik</span>
-            </Link>
-          </nav>
+          {/* Primary navigation: the same text, weight and active state at all widths. */}
+          <nav className="kit-primary-nav hidden xl:flex" aria-label="Asosiy navigatsiya">{primaryItems}</nav>
 
           {/* 3. Right: Actions & User Account */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -348,11 +309,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           </div>
         </div>
-        <nav className="hidden sm:flex xl:hidden items-center justify-center gap-7 pb-3 text-xs font-bold" aria-label="Bo‘limlar">
-          <Link href="/">Bosh sahifa</Link><Link href="/catalog">Katalog</Link>
-          <Link href="/wishlist" aria-current={pathname === '/wishlist' ? 'page' : undefined}>Istaklar</Link>
-          <Link href="/how-it-works">Qo‘llanma</Link><Link href="/safety">Xavfsizlik</Link>
-        </nav>
+        <nav className="kit-primary-nav kit-primary-nav-tablet hidden sm:flex xl:hidden" aria-label="Asosiy navigatsiya">{primaryItems}</nav>
       </header>
     </>
   );

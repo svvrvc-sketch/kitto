@@ -849,10 +849,6 @@ aside.h-full > div {flex-shrink:0}
 .kit-book-category span {display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;border-radius:6px;background:var(--wash);color:var(--accent);padding:3px 6px}
 .feed-results .book-tile h3 {font-size:17px;font-weight:650;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .feed-results .book-tile .book-exchange button {min-height:44px;font-size:13px;justify-content:center}
-.kit-cabinet-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:14px}
-.kit-cabinet-actions :is(a,button) {display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:54px;padding:9px 7px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;color:var(--foreground)}
-.kit-cabinet-actions :is(a,button):hover {background:var(--wash);color:var(--accent)}
-.kit-cabinet-actions svg {flex:none;color:var(--accent)}
 .kit-thread-tabs {flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
 .kit-thread-tabs button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:10px;font-size:13px;font-weight:600;color:var(--muted)}
 .kit-thread-tabs button[aria-pressed=true] {background:var(--wash);color:var(--accent)}
@@ -874,9 +870,6 @@ aside.h-full > div {flex-shrink:0}
   .kit-secondary-button {padding:0 9px;font-size:13px;gap:4px}
   .kit-filter-panel {grid-template-columns:1fr 1fr;padding:10px;gap:8px}
   .kit-filter-panel label:last-child {grid-column:1/-1}
-  .kit-cabinet-actions {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-block:10px}
-  .kit-cabinet-actions :is(a,button) {flex-direction:column;gap:5px;min-height:65px;font-size:11px;padding:6px 2px;line-height:1.25;text-align:center}
-  .kit-cabinet-actions svg {width:19px;height:19px}
   .kit-dock > div > a {min-height:56px}
   .kit-dock a > span {font-size:11px;line-height:14px}
 }
@@ -891,4 +884,25 @@ aside.h-full > div {flex-shrink:0}
   .catalog .discover:has(.catalog-search) .catalog-heading > div:first-child {margin-bottom:6px}
   .feed-results .book-tile > div:first-child {aspect-ratio:1/1;max-height:260px}
   .feed-results .book-tile .book-exchange {margin-top:auto}
+}
+
+/* Keep compact controls readable on narrow phones, even in dark mode. */
+.kit-results-row {flex-wrap:wrap}
+.kit-results-row p {white-space:nowrap;flex:none}
+.kit-results-actions {margin-left:auto}
+.kit-filter-panel {grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+@media (max-width:360px) {
+  .kit-filter-panel {grid-template-columns:minmax(0,1fr)}
+  .kit-filter-panel label:last-child {grid-column:auto}
+}
+
+/* Understated primary navigation, with an explicit active-page indicator. */
+.kit-header .kit-primary-nav {align-items:center;justify-content:center;gap:3px;min-width:0}
+.kit-header .kit-primary-nav a {position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:0;box-shadow:none;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;font-weight:450;line-height:1.25;letter-spacing:0;transition:background-color 160ms ease,color 160ms ease}
+.kit-header .kit-primary-nav a:hover {color:var(--foreground);background:var(--wash)}
+.kit-header .kit-primary-nav a[aria-current=page] {color:var(--accent);font-weight:450;background:var(--wash)}
+.kit-header .kit-primary-nav a[aria-current=page]::after {content:"";position:absolute;bottom:4px;left:12px;right:12px;height:2px;border-radius:2px;background:var(--accent);opacity:.75}
+.kit-header .kit-primary-nav-tablet {padding:2px 12px 7px;overflow-x:auto;overscroll-behavior-x:contain;gap:4px}
+@media(min-width:640px) and (max-width:1279px) {
+ .kit-header .kit-primary-nav a {flex:0 0 auto;min-height:40px;padding:0 10px;font-size:13px}
 }

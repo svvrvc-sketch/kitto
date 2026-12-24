@@ -28,22 +28,24 @@ with sync_playwright() as p:
   m.screenshot(path=str(out/(name+'.png')))
  go('/')
  assert m.locator('.kit-quick-actions a:visible').count()==4
+ assert m.locator('.kit-footer nav a').count()==4
+ assert m.locator('.kit-footer nav a[href="/catalog"],.kit-footer nav a[href="/cabinet"],.kit-footer nav a[href="/add-book"],.kit-footer nav a[href="/messages"],.kit-footer nav a[href="/wishlist"]').count()==0
  snap('mobile-home')
- m.locator('.kit-quick-actions a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('.book-tile').first.wait_for()
+ m.locator('.kit-quick-actions a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('.book-tile h3 button').first.wait_for()
  assert m.locator('.book-tile').first.bounding_box()['y']<740
  snap('mobile-catalog')
  m.locator('#catalog-filters-toggle').click()
  m.locator('#catalog-category').select_option('Badiiy adabiyot');assert m.locator('.book-tile').count()==1
  assert m.locator('.book-tile h3').first.inner_text()=='Alifbo'
- m.locator('#catalog-city').select_option('Toshkent');m.locator('#empty-reset-filters-btn').wait_for()
+ m.locator('#catalog-city').select_option('Toshkent shahri');m.locator('#empty-reset-filters-btn').wait_for()
  m.locator('#empty-reset-filters-btn').click();m.locator('.book-tile').first.wait_for();assert m.locator('.book-tile').count()>=4
  m.locator('#catalog-sort').select_option('title');assert m.locator('.book-tile h3').first.inner_text()=='Alifbo'
  snap('mobile-filters');m.locator('#catalog-filters-toggle').click()
  print('PASS mobile home, catalog category/location/sort and reset',flush=True)
- go('/cabinet');m.locator('.kit-cabinet-actions').wait_for();assert m.locator('.kit-cabinet-metrics').count()==0;assert m.locator('.kit-cabinet-actions :is(button,a):visible').count()==4
+ go('/cabinet');m.locator('.account-tabs').wait_for();m.locator('.library').wait_for();assert m.locator('.kit-cabinet-metrics').count()==0;assert m.locator('.kit-cabinet-actions').count()==0
  m.locator('.library').get_by_role('button',name='Faol (1)').click();m.locator('.library').wait_for();assert m.get_by_text('Javon faol',exact=True).is_visible();assert not m.get_by_text('Javon almashilgan',exact=True).is_visible()
  snap('mobile-cabinet')
- print('PASS compact cabinet and functional shortcuts',flush=True)
+ print('PASS compact cabinet without duplicated shortcuts',flush=True)
  go('/messages');m.locator('.thread-list [role="button"]').first.wait_for();assert m.locator('.thread-list [role="button"]').count()==2
  m.locator('.kit-thread-tabs button').nth(1).click();assert m.locator('.thread-list [role="button"]').count()==1
  assert m.locator('.thread-list').get_by_text('Ziyo').is_visible();snap('mobile-messages')
@@ -51,7 +53,20 @@ with sync_playwright() as p:
  desktop=b.new_page(viewport={'width':1280,'height':800});desktop.add_init_script(fixture);desktop.route('https://**/*',lambda route:route.abort())
  desktop.goto(base+'/catalog',wait_until='domcontentloaded'); desktop.locator('.book-tile h3 button').first.wait_for(timeout=50000)
  assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth');assert desktop.locator('.book-tile').first.bounding_box()['y']<550
+ nav=desktop.locator('.kit-primary-nav:visible');assert nav.locator('a').count()==5;assert nav.locator('[aria-current=page]').inner_text()=='Katalog'
+ assert float(nav.locator('a').first.evaluate('e=>getComputedStyle(e).fontWeight'))<=500
  desktop.screenshot(path=str(out/'desktop-catalog.png'))
  desktop.goto(base+'/',wait_until='domcontentloaded');desktop.locator('.kit-action-tile').first.wait_for();desktop.screenshot(path=str(out/'desktop-home.png'))
+ desktop.set_viewport_size({'width':768,'height':800});desktop.locator('.kit-primary-nav:visible').wait_for();assert desktop.locator('.kit-primary-nav:visible [aria-current=page]').inner_text()=='Bosh sahifa'
+ assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ desktop.screenshot(path=str(out/'tablet-navigation.png'))
  print('PASS desktop home and catalog layouts',flush=True)
+ single=b.new_page(viewport={'width':320,'height':640},is_mobile=True,has_touch=True);single.route('https://**/*',lambda route:route.abort())
+ single.add_init_script("localStorage.setItem('kitto_geo_prompt_dismissed','true');localStorage.setItem('kitto_theme','dark');localStorage.setItem('kitto_books',JSON.stringify([{id:'one',title:'Nomus',author:'Test',category:'Detektiv',city:'O‘zbekiston',status:'active',condition:'yaxshi',ownerId:'other'}]));")
+ single.goto(base+'/catalog',wait_until='domcontentloaded');single.locator('.book-tile h3 button').first.wait_for(timeout=50000)
+ assert single.locator('#catalog-filters-toggle').count()==0
+ assert single.locator('.kit-results-row p').inner_text().startswith('1 ')
+ assert single.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ single.screenshot(path=str(out/'single-book-catalog.png'))
+ print('PASS single-book catalog without meaningless filters',flush=True)
  b.close()
