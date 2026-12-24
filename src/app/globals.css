@@ -414,7 +414,7 @@ body :is(input,textarea,select):focus {outline:2px solid #637bb9;outline-offset:
 /* Canva reference: Helios Regular, with a bundled fallback. */
 @font-face {
   font-family: Helios;
-  src: local('Helios Regular'), local('Helios-Regular'), local('Helios');
+  src: url('/fonts/helios/helios.otf') format('opentype');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
