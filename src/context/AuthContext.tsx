@@ -132,7 +132,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // If user has no valid phone after Google OAuth, automatically prompt them!
       if (!fromBot && (!contactVal || !isValidUzbekPhone(contactVal))) {
         setIsPhonePromptOpen(true);
-        setPhonePromptReason('Google orqali kirdingiz. Kitob almashish va eʼlon berish uchun telefon raqamingizni kiritish majburiy.');
+        setPhonePromptReason('Kitob almashish va eʼlon berish uchun telefon raqamingizni kiritish majburiy.');
       }
 
       // Async upsert to ensure cloud profile is up to date
@@ -385,44 +385,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }, []);
 
-  const loginWithGoogle = async (customEmail?: string, customName?: string) => {
-    if (isSupabaseConfigured && typeof window !== 'undefined') {
-      try {
-        const redirectTo = `${window.location.origin}/auth/callback`;
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo,
-            queryParams: {
-              access_type: 'offline',
-              prompt: 'consent',
-            },
-          },
-        });
-        if (error) {
-          console.warn('Supabase signInWithOAuth error, using direct profile:', error.message);
-        } else {
-          // Browser is redirecting to Google OAuth
-          return;
-        }
-      } catch (e) {
-        console.warn('Google OAuth initiation failed:', e);
-      }
-    }
-
-    // Direct fallback if offline/mock
-    const name = customName?.trim() || 'Google Foydalanuvchisi';
-    const email = customEmail?.trim() || 'user@gmail.com';
-    loginWithProfile({
-      name,
-      contact: '',
-      email,
-      provider: 'google',
-    });
-    setIsPhonePromptOpen(true);
-    setPhonePromptReason('Google orqali kirdingiz. Kitob almashish va eʼlon berish uchun telefon raqamingizni kiritish majburiy.');
-  };
-
   const loginWithTelegram = (customUsername?: string, customName?: string) => {
     let username = customUsername ? customUsername.replace(/^@/, '') : '';
     let name = customName || '';
@@ -528,7 +490,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAdmin,
         loginWithProfile,
         updateProfile,
-        loginWithGoogle,
         loginWithTelegram,
         loginAsGuest,
         logout,

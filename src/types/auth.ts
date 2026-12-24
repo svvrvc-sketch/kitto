@@ -38,7 +38,6 @@ export interface AuthContextType {
     telegramUsername?: string;
   }) => Promise<void> | void;
   updateProfile: (profile: Partial<UserProfile>) => void;
-  loginWithGoogle: (email?: string, name?: string) => Promise<void>;
   loginWithTelegram: (username?: string, name?: string) => void;
   loginAsGuest: (name: string, contact?: string, email?: string) => void;
   logout: () => void;

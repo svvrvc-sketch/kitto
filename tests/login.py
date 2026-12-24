@@ -17,6 +17,7 @@ with sync_playwright() as pw:
   field=page.locator('#telegram-code')
   field.wait_for()
   page.wait_for_timeout(400)
+  assert 'google' not in page.locator('body').inner_text().lower()
   assert not page.locator('input[type=tel]').count()
   assert page.locator('a[href*="t.me/kittouzbot"]').is_visible()
   page.screenshot(path=str(dest/f'login-{w}.png'))

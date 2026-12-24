@@ -39,7 +39,7 @@ if (!isSupabaseConfigured && typeof window !== 'undefined') {
 
 /**
  * Production-ready Supabase Client with graceful fallback.
- * Uses PKCE auth flow for secure browser OAuth (Google etc.) and automatic session persistence.
+ * TelegramLogin verifies the OTP explicitly. Keep existing sessions without processing OAuth URLs.
  */
 function createSupabaseClient(): SupabaseClient {
   if (isSupabaseConfigured) {
@@ -47,7 +47,7 @@ function createSupabaseClient(): SupabaseClient {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true,
+        detectSessionInUrl: false,
         flowType: 'pkce',
       },
       realtime: {
