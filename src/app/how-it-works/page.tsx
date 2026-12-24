@@ -39,7 +39,7 @@ export default function HowItWorksPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
       <Header />
 
       <main className="guide flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">

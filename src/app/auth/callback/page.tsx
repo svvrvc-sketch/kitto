@@ -103,7 +103,7 @@ function CallbackContent() {
         </p>
       </div>
       <div className="w-full bg-stone-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-        <div className="bg-[#101116] dark:bg-stone-200 h-full w-2/3 animate-[pulse_1s_ease-in-out_infinite]" />
+        <div className="bg-[#1B241D] dark:bg-stone-200 h-full w-2/3 animate-[pulse_1s_ease-in-out_infinite]" />
       </div>
     </div>
   );
@@ -111,7 +111,7 @@ function CallbackContent() {
 
 export default function AuthCallbackPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#F7F8FC] dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#F6F2E9] dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
       <Suspense
         fallback={
           <div className="p-4 text-xs text-stone-400 font-medium">

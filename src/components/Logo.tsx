@@ -17,7 +17,7 @@ export const LogoIcon: React.FC<{ size?: number; className?: string }> = ({
   return (
     <div
       style={{ width: size, height: size }}
-      className={`relative shrink-0 rounded-xl overflow-hidden border border-teal-500/25 dark:border-stone-800 shadow-xs select-none transition-transform duration-200 group-hover:scale-105 grid place-items-center bg-gradient-to-br from-[#323445] to-[#101116] ${className}`}
+      className={`relative shrink-0 rounded-xl overflow-hidden border border-teal-500/25 dark:border-stone-800 shadow-xs select-none transition-transform duration-200 group-hover:scale-105 grid place-items-center bg-gradient-to-br from-cyan-500 to-teal-700 ${className}`}
     >
       <BookOpen size={size * .65} color="white" aria-label="Kitto" />
     </div>

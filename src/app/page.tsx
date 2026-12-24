@@ -30,7 +30,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC] dark:bg-stone-950 text-slate-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-slate-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
       {/* 1. Global Uniform Header */}
       <Header />
 
@@ -47,10 +47,10 @@ export default function LandingPage() {
               Kitobingizni almashtiring, vaqtincha o‘qishga bering yoki hadya qiling.
             </p>
             <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
-              <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-2xl px-4 py-4 bg-white text-[#101116] hover:bg-cyan-50">
+              <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-2xl px-4 py-4 bg-white text-[#204632] hover:bg-cyan-50">
                 Katalogga o‘tish <ArrowRight size={17}/>
               </Link>
-              <button id="landing-hero-google-btn" onClick={handleGoogleAction} className="rounded-2xl px-4 py-4 bg-[#13151C]/40 hover:bg-[#13151C]/60">
+              <button id="landing-hero-google-btn" onClick={handleGoogleAction} className="rounded-2xl px-4 py-4 bg-[#142c23]/40 hover:bg-[#142c23]/60">
                 {isAuthenticated ? 'Kabinetim' : 'Kirish'}
               </button>
             </div>

@@ -238,7 +238,7 @@ function MessagesContent() {
   // If not authenticated
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#F7F8FC] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
+      <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
         <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
           <div className="w-16 h-16 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center mx-auto mb-4 border border-teal-500/20">
             <MessageSquare className="w-8 h-8 stroke-[1.8]" />
@@ -290,7 +290,7 @@ function MessagesContent() {
   });
 
   return (
-    <div className="inbox h-screen flex flex-col bg-[#F7F8FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
+    <div className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
       {/* 1. Dedicated Full-Width Header (Clean & Uncrowded on Mobile & Desktop) */}
       <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
@@ -540,7 +540,7 @@ function MessagesContent() {
 
         {/* Right Pane: Telegram Interactive Chat Window */}
         <div
-          className={`flex-1 min-w-0 flex flex-col bg-[#F7F8FC] dark:bg-stone-950 relative overflow-hidden ${
+          className={`flex-1 min-w-0 flex flex-col bg-[#F6F2E9] dark:bg-stone-950 relative overflow-hidden ${
             !activeThreadId ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
@@ -609,7 +609,7 @@ function MessagesContent() {
               </div>
 
               {/* Messages Body (Telegram aesthetic) */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F7F8FC] dark:bg-stone-950">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F6F2E9] dark:bg-stone-950">
                 {/* Day Divider */}
                 <div className="flex justify-center my-3">
                   <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-white/70 dark:bg-stone-800/70 text-stone-600 dark:text-stone-400 shadow-2xs backdrop-blur-xs">
@@ -882,7 +882,7 @@ export default function MessagesPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F7F8FC] dark:bg-stone-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-sm text-stone-600 font-bold">
             Xabarlar yuklanmoqda...
           </div>

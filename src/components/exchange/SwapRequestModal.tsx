@@ -237,7 +237,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl max-h-[92vh] overflow-hidden rounded-t-3xl sm:rounded-3xl bg-[#F7F8FC] dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-2xl flex flex-col"
+        className="relative w-full max-w-xl max-h-[92vh] overflow-hidden rounded-t-3xl sm:rounded-3xl bg-[#F6F2E9] dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
@@ -368,7 +368,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
                       onClose();
                       onOpenAddModal();
                     }}
-                    className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#101116] hover:bg-black text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
+                    className="mt-3.5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1B241D] hover:bg-black text-white text-xs font-semibold shadow-xs transition-all active:scale-95"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>+ Kitob joylash</span>

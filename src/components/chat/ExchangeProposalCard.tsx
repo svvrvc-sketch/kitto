@@ -105,7 +105,7 @@ export const ExchangeProposalCard: React.FC<ExchangeProposalCardProps> = ({
   return (
     <div
       id={`exchange-proposal-card-${proposal.proposal_id}`}
-      className="w-full max-w-sm sm:max-w-md bg-[#F7F8FC] dark:bg-zinc-900 border border-[#E5E7EB] dark:border-zinc-800 rounded-2xl p-4 shadow-tactile transition-all select-none"
+      className="w-full max-w-sm sm:max-w-md bg-[#F6F2E9] dark:bg-zinc-900 border border-[#E5E7EB] dark:border-zinc-800 rounded-2xl p-4 shadow-tactile transition-all select-none"
     >
       {/* Card Header: Amber accent tag «ALMASHISH TAKLIFI» with book icon */}
       <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]/80 dark:border-zinc-800 gap-2">

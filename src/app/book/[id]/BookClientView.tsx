@@ -111,9 +111,9 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
   const isOwner = user?.id && book?.ownerId && user.id === book.ownerId;
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
+    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
       {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#F7F8FC]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <header className="sticky top-0 z-30 w-full bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
@@ -313,7 +313,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
               </p>
               <Link
                 href="/catalog"
-                className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-[#101116] text-white text-xs font-semibold"
+                className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-[#1B241D] text-white text-xs font-semibold"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Do&#39;konga qaytish</span>

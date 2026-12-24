@@ -313,10 +313,10 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                 onDrop={handleDrop}
                 className={`relative group border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 ${
                   isDragging
-                    ? 'border-[#101116] dark:border-stone-100 bg-teal-50/40 dark:bg-zinc-800/80 scale-[1.01]'
+                    ? 'border-[#1B241D] dark:border-stone-100 bg-teal-50/40 dark:bg-zinc-800/80 scale-[1.01]'
                     : errors.cover
                     ? 'border-red-400 bg-red-50/30 dark:bg-red-950/20'
-                    : 'border-stone-300 dark:border-zinc-700 hover:border-[#101116] dark:hover:border-stone-400 bg-stone-50/50 dark:bg-zinc-900/50'
+                    : 'border-stone-300 dark:border-zinc-700 hover:border-[#1B241D] dark:hover:border-stone-400 bg-stone-50/50 dark:bg-zinc-900/50'
                 }`}
               >
                 {isCompressing ? (
@@ -331,7 +331,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   </div>
                 ) : (
                   <>
-                    <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-zinc-800 text-[#101116] dark:text-stone-100 flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+                    <div className="w-12 h-12 rounded-2xl bg-stone-100 dark:bg-zinc-800 text-[#1B241D] dark:text-stone-100 flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
                       <Camera className="w-6 h-6 stroke-[1.8]" />
                     </div>
                     <div>
@@ -359,7 +359,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                     className="w-full h-full object-cover"
                   />
                   {/* Corner Badge */}
-                  <span className="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#101116]/90 text-[#F7F8FC] backdrop-blur-md shadow-xs border border-white/10 flex items-center gap-1">
+                  <span className="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#1B241D]/90 text-[#F6F2E9] backdrop-blur-md shadow-xs border border-white/10 flex items-center gap-1">
                     <Check className="w-3 h-3 text-emerald-400 stroke-[2.5]" />
                     <span>Haqiqiy rasm yuklandi</span>
                   </span>
@@ -424,7 +424,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
                 }}
                 placeholder="masalan: Atom Odatlar"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
               />
               {errors.title && (
                 <p className="text-[11px] text-red-600 dark:text-red-400 mt-1">{errors.title}</p>
@@ -445,7 +445,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   if (errors.author) setErrors((prev) => ({ ...prev, author: '' }));
                 }}
                 placeholder="masalan: Jeyms Klir"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-sm bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
               />
               {errors.author && (
                 <p className="text-[11px] text-red-600 dark:text-red-400 mt-1">{errors.author}</p>
@@ -461,7 +461,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat} className="bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100">
@@ -478,7 +478,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                 <select
                   value={condition}
                   onChange={(e) => setCondition(e.target.value as 'yangi' | 'yaxshi' | 'oʻqilgan')}
-                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400"
+                  className="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400"
                 >
                   <option value="yangi" className="bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100">Yangi</option>
                   <option value="yaxshi" className="bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100">A&apos;lo holatda</option>
@@ -524,12 +524,12 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   onClick={() => setSwapType('permanent')}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     swapType === 'permanent'
-                      ? 'bg-[#101116] text-[#F7F8FC] dark:bg-zinc-800 dark:border-stone-400 dark:text-stone-100 border-[#101116] shadow-xs'
+                      ? 'bg-[#1B241D] text-[#F6F2E9] dark:bg-zinc-800 dark:border-stone-400 dark:text-stone-100 border-[#1B241D] shadow-xs'
                       : 'bg-white dark:bg-zinc-900/70 border-stone-200 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <ArrowLeftRight className={`w-4 h-4 ${swapType === 'permanent' ? 'text-[#F7F8FC] dark:text-stone-100' : 'text-stone-400 dark:text-zinc-500'}`} />
+                    <ArrowLeftRight className={`w-4 h-4 ${swapType === 'permanent' ? 'text-[#F6F2E9] dark:text-stone-100' : 'text-stone-400 dark:text-zinc-500'}`} />
                     <span className="font-semibold text-xs text-stone-900 dark:text-stone-100">
                       Doimiy almashish
                     </span>
@@ -602,7 +602,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                 value={returnConditionNote}
                 onChange={(e) => setReturnConditionNote(e.target.value)}
                 placeholder="masalan: Varag'iga qalam bilan yozmaslik so'raladi"
-                className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400"
+                className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400"
               />
             </div>
           </div>
@@ -626,7 +626,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Kitobning qaysi tomoni sizga yoqqani yoki qisqacha tavsif..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all resize-none"
             />
           </div>
 

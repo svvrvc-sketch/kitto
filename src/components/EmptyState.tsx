@@ -34,7 +34,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       return (
         <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
           <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
-            <BookMarked className="w-9 h-9 text-[#101116] dark:text-stone-200 stroke-[1.25]" />
+            <BookMarked className="w-9 h-9 text-[#1B241D] dark:text-stone-200 stroke-[1.25]" />
           </div>
 
           <h3 className="font-sans text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight mb-2">
@@ -60,7 +60,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     return (
       <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
         <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
-          <BookMarked className="w-9 h-9 text-[#101116] dark:text-stone-200 stroke-[1.25]" />
+          <BookMarked className="w-9 h-9 text-[#1B241D] dark:text-stone-200 stroke-[1.25]" />
           <div className="absolute -bottom-1 -right-1 p-1.5 rounded-lg bg-amber-500 text-white shadow-sm">
             <PlusCircle className="w-3.5 h-3.5 stroke-[2]" />
           </div>
