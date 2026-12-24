@@ -25,6 +25,7 @@ with sync_playwright() as p:
  def go(path): m.goto(base+path,wait_until='domcontentloaded'); m.wait_for_timeout(400)
  def snap(name):
   assert m.evaluate('document.documentElement.scrollWidth<=innerWidth'), name
+  assert m.evaluate("""()=>Array.from(document.querySelectorAll('body *')).filter(e=>e.getClientRects().length && Array.from(e.childNodes).some(n=>n.nodeType===3 && n.textContent.trim()) && Number(getComputedStyle(e).fontWeight)>450).map(e=>e.textContent.trim().slice(0,40))""")==[], name
   m.screenshot(path=str(out/(name+'.png')))
  go('/')
  assert m.locator('.kit-quick-actions a:visible').count()==4
@@ -60,6 +61,8 @@ with sync_playwright() as p:
  assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth');assert desktop.locator('.book-tile').first.bounding_box()['y']<550
  nav=desktop.locator('.kit-primary-nav:visible');assert nav.locator('a').count()==5;assert nav.locator('[aria-current=page]').inner_text()=='Katalog'
  assert float(nav.locator('a').first.evaluate('e=>getComputedStyle(e).fontWeight'))<=500
+ assert nav.locator('[aria-current=page]').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
+ assert nav.locator('[aria-current=page]').evaluate("e=>getComputedStyle(e,'::after').height")=='2px'
  desktop.screenshot(path=str(out/'desktop-catalog.png'))
  desktop.goto(base+'/',wait_until='domcontentloaded');desktop.locator('.kit-action-tile').first.wait_for();desktop.screenshot(path=str(out/'desktop-home.png'))
  desktop.set_viewport_size({'width':768,'height':800});desktop.locator('.kit-primary-nav:visible').wait_for();assert desktop.locator('.kit-primary-nav:visible [aria-current=page]').inner_text()=='Bosh sahifa'

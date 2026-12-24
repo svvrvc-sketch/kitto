@@ -23,6 +23,14 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // A restrained typographic scale, shared by every view.
+      fontWeight: {
+        medium: '450',
+        semibold: '450',
+        bold: '450',
+        extrabold: '450',
+        black: '450',
+      },
       fontFamily: {
         serif: ["Inter Variable", "Arial", "sans-serif"],
         sans: ["Inter Variable", "Arial", "sans-serif"],
