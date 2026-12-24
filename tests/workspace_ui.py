@@ -1,4 +1,4 @@
-"""Offline UI checks for catalog filters, mobile shortcuts and cabinet metrics."""
+"""Offline UI checks for catalog filters, mobile shortcuts and a compact cabinet."""
 import os,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -40,10 +40,10 @@ with sync_playwright() as p:
  m.locator('#catalog-sort').select_option('title');assert m.locator('.book-tile h3').first.inner_text()=='Alifbo'
  snap('mobile-filters');m.locator('#catalog-filters-toggle').click()
  print('PASS mobile home, catalog category/location/sort and reset',flush=True)
- go('/cabinet');m.locator('.kit-cabinet-metrics button').first.wait_for();assert m.locator('.kit-cabinet-actions :is(button,a):visible').count()==4
- m.locator('.kit-cabinet-metrics button').first.click();m.locator('.library').wait_for();assert m.get_by_text('Javon faol',exact=True).is_visible();assert not m.get_by_text('Javon almashilgan',exact=True).is_visible()
+ go('/cabinet');m.locator('.kit-cabinet-actions').wait_for();assert m.locator('.kit-cabinet-metrics').count()==0;assert m.locator('.kit-cabinet-actions :is(button,a):visible').count()==4
+ m.locator('.library').get_by_role('button',name='Faol (1)').click();m.locator('.library').wait_for();assert m.get_by_text('Javon faol',exact=True).is_visible();assert not m.get_by_text('Javon almashilgan',exact=True).is_visible()
  snap('mobile-cabinet')
- print('PASS cabinet metrics and functional shortcuts',flush=True)
+ print('PASS compact cabinet and functional shortcuts',flush=True)
  go('/messages');m.locator('.thread-list [role="button"]').first.wait_for();assert m.locator('.thread-list [role="button"]').count()==2
  m.locator('.kit-thread-tabs button').nth(1).click();assert m.locator('.thread-list [role="button"]').count()==1
  assert m.locator('.thread-list').get_by_text('Ziyo').is_visible();snap('mobile-messages')

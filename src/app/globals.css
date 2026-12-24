@@ -849,12 +849,6 @@ aside.h-full > div {flex-shrink:0}
 .kit-book-category span {display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;border-radius:6px;background:var(--wash);color:var(--accent);padding:3px 6px}
 .feed-results .book-tile h3 {font-size:17px;font-weight:650;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .feed-results .book-tile .book-exchange button {min-height:44px;font-size:13px;justify-content:center}
-.kit-cabinet-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;background:var(--panel);color:var(--foreground)}
-.kit-cabinet-metrics button {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;text-align:left;gap:5px;padding:12px;min-height:80px;border:1px solid var(--line);border-radius:12px;background:var(--background);color:var(--foreground);min-width:0}
-.kit-cabinet-metrics button:hover {border-color:var(--accent);background:var(--wash)}
-.kit-cabinet-metrics button span {grid-column:1/-1;font-size:12px;font-weight:550;color:var(--muted);overflow-wrap:anywhere}
-.kit-cabinet-metrics button strong {font-size:24px;line-height:1.1;font-weight:680}
-.kit-cabinet-metrics button svg {color:var(--accent);flex:none}
 .kit-cabinet-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:14px}
 .kit-cabinet-actions :is(a,button) {display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:54px;padding:9px 7px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;color:var(--foreground)}
 .kit-cabinet-actions :is(a,button):hover {background:var(--wash);color:var(--accent)}
@@ -880,8 +874,6 @@ aside.h-full > div {flex-shrink:0}
   .kit-secondary-button {padding:0 9px;font-size:13px;gap:4px}
   .kit-filter-panel {grid-template-columns:1fr 1fr;padding:10px;gap:8px}
   .kit-filter-panel label:last-child {grid-column:1/-1}
-  .kit-cabinet-metrics {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:7px}
-  .kit-cabinet-metrics button {padding:8px;min-height:65px;gap:3px}.kit-cabinet-metrics button strong{font-size:21px}
   .kit-cabinet-actions {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-block:10px}
   .kit-cabinet-actions :is(a,button) {flex-direction:column;gap:5px;min-height:65px;font-size:11px;padding:6px 2px;line-height:1.25;text-align:center}
   .kit-cabinet-actions svg {width:19px;height:19px}

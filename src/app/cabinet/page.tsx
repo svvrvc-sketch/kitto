@@ -650,13 +650,6 @@ function CabinetContent() {
               </form>
             )}
 
-            {/* Live account summary: counts also open the corresponding view. */}
-            <div className="kit-cabinet-metrics" aria-label="Javon statistikasi">
-              <button type="button" onClick={()=>{setMyBooksFilterStatus('active');setTab('my_books');}}><span>Faol kitoblar</span><strong>{loading?'—':activeCount}</strong><BookOpen size={19}/></button>
-              <button type="button" onClick={()=>{setMyBooksFilterStatus('swapped');setTab('my_books');}}><span>Almashilgan</span><strong>{loading?'—':swappedCount}</strong><ArrowLeftRight size={19}/></button>
-              <button type="button" onClick={()=>setTab('swaps')}><span>Mutolaada</span><strong>{loading?'—':lentBooks.length}</strong><Clock size={19}/></button>
-              <button type="button" onClick={()=>setTab('profile')}><span>Ishonch balli</span><strong>{user.trustScore ?? '—'}</strong><ShieldCheck size={19}/></button>
-            </div>
           </div>
 
           <nav className="kit-cabinet-actions" aria-label="Kabinet tezkor amallari">
