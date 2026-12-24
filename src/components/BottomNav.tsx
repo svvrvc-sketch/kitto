@@ -31,7 +31,7 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
   const isCabinet = (pathname === '/cabinet' && tab !== 'wishlist') || (pathname?.startsWith('/cabinet') && tab !== 'wishlist');
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/95 dark:bg-[#0e1110]/95 backdrop-blur-xl border-t border-black/5 dark:border-white/5 safe-bottom shadow-[0_-8px_30px_rgba(15,45,75,0.08)]">
+    <nav className="kit-dock fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/95 dark:bg-[#0B2039]/95 backdrop-blur-xl border-t border-black/5 dark:border-white/5 safe-bottom shadow-[0_-8px_30px_rgba(15,45,75,0.08)]">
       <div className="max-w-md mx-auto flex items-center justify-around px-2 py-2">
         {/* 1. Do'kon / Katalog */}
         <Link

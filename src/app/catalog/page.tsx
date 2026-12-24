@@ -596,7 +596,7 @@ export default function CatalogPage() {
   }, [myListings]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F1F5F9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors duration-200">
       <div className="flex flex-col flex-1 min-h-screen">
         {/* Geolocation Banner / Prompt */}
         <GeolocationPrompt
@@ -640,7 +640,7 @@ export default function CatalogPage() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 sm:pb-16">
+      <main className="catalog flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 sm:pb-16">
 
         {/* Profile Tab View (Shaxsiy Kabinet) */}
         {currentTab === 'profile' ? (
@@ -672,7 +672,8 @@ export default function CatalogPage() {
           /* Feed, Saved, or My Listings Tab */
           <>
             {/* Editorial Tab Header */}
-            <div className="mb-5">
+            <section className="discover">
+            <div className="catalog-heading mb-5">
               {/* Breadcrumb Navigation */}
               <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-stone-500">
                 <Link
@@ -683,7 +684,7 @@ export default function CatalogPage() {
                   <span>Bosh sahifa</span>
                 </Link>
                 <span className="text-stone-300 dark:text-stone-700">/</span>
-                <span className="text-teal-600 dark:text-teal-400 font-bold">Katalog (Do&#39;kon)</span>
+                <span className="text-teal-600 dark:text-teal-400 font-bold">Katalog</span>
               </div>
 
               <div className="flex items-center justify-between">
@@ -695,7 +696,7 @@ export default function CatalogPage() {
                   </h1>
                   <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
                     {currentTab === 'home' &&
-                      "Oʻzbekiston boʻylab kitobxonlar bilan bevosita mutolaaga oling yoki almashtiring"}
+                      "O‘qish, almashish yoki hadya uchun kitob toping."}
                     {currentTab === 'saved' &&
                       'Sizga yoqqan va keyinroq bogʻlanish uchun saqlangan kitoblar'}
                     {currentTab === 'my_listings' &&
@@ -706,17 +707,17 @@ export default function CatalogPage() {
             </div>
 
             {/* Search Input Bar with Autocomplete Dropdown */}
-            <div className="relative mb-4">
+            <div className="catalog-search relative mb-4">
               <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-stone-400 dark:text-zinc-400" />
               <input
-                id="search-input"
+                aria-label="Kitob yoki muallifni qidirish" id="search-input"
                 type="text"
                 value={searchQuery}
                 onFocus={() => setIsSearchFocused(true)}
                 onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Kitob nomi yoki muallifni yozing..."
-                className="w-full pl-10 pr-10 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#141413] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
+                className="w-full pl-10 pr-10 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#0B2039] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
               />
               {searchQuery && (
                 <button
@@ -782,9 +783,10 @@ export default function CatalogPage() {
               )}
             </div>
 
+            </section>
             {/* Horizontal Filter Pills (Only on Home Feed) */}
             {currentTab === 'home' && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4 scrollbar-none">
+              <div className="catalog-types flex items-center gap-1.5 overflow-x-auto pb-2 mb-4 scrollbar-none">
                 <button
                   id="filter-all"
                   onClick={() => setFeedFilter('all')}

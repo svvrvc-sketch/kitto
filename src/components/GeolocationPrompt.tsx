@@ -56,7 +56,7 @@ export const GeolocationPrompt: React.FC<GeolocationPromptProps> = ({
           <X className="w-4 h-4" />
         </button>
 
-        <div className="relative w-14 h-14 rounded-2xl bg-[#141413] text-[#F8F7F4] dark:bg-stone-100 dark:text-[#141413] flex items-center justify-center mx-auto mb-3.5 shadow-tactile">
+        <div className="relative w-14 h-14 rounded-2xl bg-[#0B2039] text-[#EFF6FC] dark:bg-stone-100 dark:text-[#0B2039] flex items-center justify-center mx-auto mb-3.5 shadow-tactile">
           <Navigation className="w-6 h-6 text-amber-500" />
           <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 border-2 border-white dark:border-zinc-900" />
         </div>

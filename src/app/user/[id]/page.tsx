@@ -85,7 +85,7 @@ function UserProfileContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8F7F4] dark:bg-zinc-950 flex items-center justify-center">
+      <div className="min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 flex items-center justify-center">
         <div className="animate-pulse font-sans text-lg text-stone-600">Foydalanuvchi profili yuklanmoqda...</div>
       </div>
     );
@@ -98,9 +98,9 @@ function UserProfileContent() {
   const genres = profile?.favoriteGenres || userBooks[0]?.ownerFavoriteGenres || [];
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
+    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
       {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#FAF9F5]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <header className="sticky top-0 z-30 w-full bg-[#EFF6FC]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
@@ -141,7 +141,7 @@ function UserProfileContent() {
 
       <div className="flex flex-col flex-1 min-h-screen">
         {/* Content Pane */}
-        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <main className="guide member flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
           {/* User Hero Banner */}
           <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
@@ -354,7 +354,7 @@ export default function UserProfilePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8F7F4] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Yuklanmoqda...</div>
         </div>
       }

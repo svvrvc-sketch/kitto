@@ -50,10 +50,10 @@ export default function FAQPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
       <Header />
 
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <main className="guide flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Breadcrumb */}
         <div className="mb-6">
           <Link

@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     "O'zbekiston bo'ylab kitobxonlar bilan bepul kitob almashing. Istalgan viloyatdan qulay mutolaa va xolis kitob almashish ekotizimi.",
   keywords: ['kitto', 'kitto.uz', 'kitob almashish', 'kitob ulashish', 'bepul kitoblar', 'mutolaa', 'O\'zbekiston kitobxonlari'],
   icons: {
-    icon: '/kittologo.jpg',
-    shortcut: '/kittologo.jpg',
-    apple: '/kittologo.jpg',
+    icon: '/kitto.svg',
+    shortcut: '/kitto.svg',
+    apple: '/kitto.svg',
   },
   openGraph: {
     title: "Kitto — O'zbekistonda bepul kitob almashish platformasi",
@@ -50,12 +50,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F7F4" },
-    { media: "(prefers-color-scheme: dark)", color: "#141413" },
+    { media: "(prefers-color-scheme: light)", color: "#EFF6FC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B2039" },
   ],
 };
 
@@ -90,7 +88,7 @@ export default function RootLayout({
           strategy="beforeInteractive"
         />
       </head>
-      <body className="antialiased min-h-screen bg-[#F8F7F4] dark:bg-zinc-950 text-[#141413] dark:text-[#F8F7F4] font-sans selection:bg-amber-600 selection:text-white dark:selection:bg-amber-500 dark:selection:text-zinc-900 overflow-x-clip transition-colors duration-200">
+      <body className="antialiased min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 text-[#0B2039] dark:text-[#EFF6FC] font-sans selection:bg-amber-600 selection:text-white dark:selection:bg-amber-500 dark:selection:text-zinc-900 overflow-x-clip transition-colors duration-200">
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>

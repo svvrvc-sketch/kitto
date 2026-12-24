@@ -178,9 +178,9 @@ function AddBookContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
+    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
       {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#F1F5F9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <header className="sticky top-0 z-30 w-full bg-[#EFF6FC]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
@@ -195,7 +195,7 @@ function AddBookContent() {
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Do&#39;konga qaytish</span>
+              <span>Katalogga qaytish</span>
             </Link>
           </div>
 
@@ -212,7 +212,7 @@ function AddBookContent() {
 
       <div className="flex flex-col flex-1 min-h-screen">
         {/* Content Body */}
-        <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <main className="guide publisher flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
           {/* Header */}
           <div className="mb-8">
             <Link
@@ -569,7 +569,7 @@ export default function AddBookPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F1F5F9] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#EFF6FC] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Yuklanmoqda...</div>
         </div>
       }

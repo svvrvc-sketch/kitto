@@ -194,7 +194,7 @@ export const BookCard: React.FC<BookCardProps> = ({
   return (
     <article
       onClick={() => onClick(book)}
-      className={`group relative flex flex-col bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-book hover:shadow-book-hover card-hover-lift cursor-pointer ${
+      className={`book-tile group relative flex flex-col bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-book hover:shadow-book-hover card-hover-lift cursor-pointer ${
         isInactive ? 'opacity-85' : ''
       }`}
     >
@@ -275,7 +275,7 @@ export const BookCard: React.FC<BookCardProps> = ({
         {/* Proximity Distance Badge */}
         {distanceKm !== null && (
           <div className="absolute bottom-2.5 left-2.5 z-20 pointer-events-none">
-            <span className="inline-flex items-center gap-1 border border-black/20 dark:border-white/10 bg-[#141413]/85 text-[#F1F5F9] dark:bg-zinc-800/90 dark:text-stone-100 text-[9px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
+            <span className="inline-flex items-center gap-1 border border-black/20 dark:border-white/10 bg-[#0B2039]/85 text-[#EFF6FC] dark:bg-zinc-800/90 dark:text-stone-100 text-[9px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
               <MapPin className="w-2.5 h-2.5 text-teal-500 shrink-0" />
               <span>{formatDistance(distanceKm)} uzoqlikda</span>
             </span>

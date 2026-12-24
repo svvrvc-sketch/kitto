@@ -8,10 +8,10 @@ import { BottomNav } from '@/components/BottomNav';
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col font-sans">
       <Header />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <main className="guide flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Breadcrumb */}
         <div className="mb-6">
           <Link
@@ -25,8 +25,8 @@ export default function AboutPage() {
 
         {/* Hero */}
         <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-          <div className="w-16 h-16 rounded-3xl overflow-hidden border border-amber-500/30 mx-auto mb-4 shadow-sm bg-[#141412]">
-            <img src="/kittologo.jpg" alt="Kitto" className="w-full h-full object-cover" />
+          <div className="w-16 h-16 rounded-3xl overflow-hidden border border-amber-500/30 mx-auto mb-4 shadow-sm bg-[#0B2039]">
+            <img src="/kitto.svg" alt="Kitto" className="w-full h-full object-cover" />
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
             Kitto — O‘zbekiston Kitobxonlari Hamjamiyati

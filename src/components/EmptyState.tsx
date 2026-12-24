@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { BookOpen, PlusCircle, Search, Bookmark, BookMarked, Sparkles, RotateCcw } from 'lucide-react';
+import { BookOpen, PlusCircle, Search, Bookmark, BookMarked, RotateCcw } from 'lucide-react';
 import { AppTab } from '@/types/book';
 
 interface EmptyStateProps {
@@ -32,9 +32,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   if (isMyListingsTab) {
     if (!isAuthenticated) {
       return (
-        <div className="flex flex-col items-center justify-center py-16 sm:py-20 px-4 text-center animate-in fade-in duration-200">
+        <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
           <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
-            <BookMarked className="w-9 h-9 text-[#141413] dark:text-stone-200 stroke-[1.25]" />
+            <BookMarked className="w-9 h-9 text-[#0B2039] dark:text-stone-200 stroke-[1.25]" />
           </div>
 
           <h3 className="font-sans text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight mb-2">
@@ -58,9 +58,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     }
 
     return (
-      <div className="flex flex-col items-center justify-center py-16 sm:py-20 px-4 text-center animate-in fade-in duration-200">
+      <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
         <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
-          <BookMarked className="w-9 h-9 text-[#141413] dark:text-stone-200 stroke-[1.25]" />
+          <BookMarked className="w-9 h-9 text-[#0B2039] dark:text-stone-200 stroke-[1.25]" />
           <div className="absolute -bottom-1 -right-1 p-1.5 rounded-lg bg-amber-500 text-white shadow-sm">
             <PlusCircle className="w-3.5 h-3.5 stroke-[2]" />
           </div>
@@ -79,7 +79,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-95"
         >
           <PlusCircle className="w-4 h-4" />
-          <span>+ Kitob joylash</span>
+          <span>Kitob joylash</span>
         </button>
       </div>
     );
@@ -88,7 +88,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   // 2. Saved Tab Empty State
   if (isSavedTab) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 sm:py-20 px-4 text-center animate-in fade-in duration-200">
+      <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
         <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
           <Bookmark className="w-9 h-9 text-amber-600 dark:text-amber-400 stroke-[1.25]" />
         </div>
@@ -117,16 +117,13 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   // 3. Platform Day-1 Main Feed Empty State (Bazada umuman kitob bo'lmaganda)
   if (isTotalEmpty) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 sm:py-20 px-4 text-center animate-in fade-in duration-200">
-        <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
-          <Sparkles className="w-9 h-9 text-amber-600 dark:text-amber-400 stroke-[1.25]" />
-        </div>
-
+      <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
+        <div className="shelf-art" aria-hidden="true"/>
         <h3 className="font-sans text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight mb-2">
-          Hozircha e&#39;lonlar yo&#39;q, birinchi bo&#39;lib qo&#39;shing
+          Katalog hozircha bo‘sh
         </h3>
         <p className="max-w-md text-sm text-stone-500 dark:text-zinc-400 font-sans leading-relaxed mb-6">
-          O&#39;zbekiston bo&#39;ylab birinchi bo&#39;lib o&#39;z kitobingizni joylang va boshqa kitobxonlar bilan ulashing.
+          Javoningizdagi kitobni joylang. Uni izlayotgan kitobxon sizga yozishi mumkin.
         </p>
 
         {isAuthenticated ? (
@@ -137,7 +134,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
               className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-95"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>+ Kitob joylash</span>
+              <span>Kitob joylash</span>
             </button>
           </div>
         ) : onOpenAuthModal ? (
@@ -156,7 +153,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
   // 4. Search / Filter Empty State (Filtr yoki qidiruv bo'yicha hech narsa topilmaganda)
   return (
-    <div className="flex flex-col items-center justify-center py-16 sm:py-20 px-4 text-center animate-in fade-in duration-200">
+    <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
       <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
         <BookOpen className="w-9 h-9 text-stone-800 dark:text-stone-200 stroke-[1.25]" />
         <div className="absolute -bottom-1 -right-1 p-1.5 rounded-lg bg-amber-500 text-white shadow-sm">
@@ -198,7 +195,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-95"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>+ Kitob joylash</span>
+            <span>Kitob joylash</span>
           </button>
         )}
       </div>

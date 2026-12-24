@@ -56,12 +56,12 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f1f5f9] dark:bg-stone-950 text-slate-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-slate-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
       {/* 1. Global Uniform Header */}
       <Header />
 
-      <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-7 flex-1">
-        <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#005f94] via-[#007e95] to-[#06cfb4] text-white grid md:grid-cols-[1.25fr_1fr] items-center">
+      <main className="welcome w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-7 flex-1">
+        <section className="relative overflow-hidden rounded-[28px] welcome-banner text-white grid md:grid-cols-[1.25fr_1fr] items-center">
           <div className="p-5 md:p-9 lg:p-14 z-10">
             <div className="inline-flex gap-2 items-center text-xs font-bold bg-white/15 rounded-full py-2 px-3">
               <ArrowLeftRight size={16}/> Bepul kitob almashish

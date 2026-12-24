@@ -111,9 +111,9 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
   const isOwner = user?.id && book?.ownerId && user.id === book.ownerId;
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
+    <div className="min-h-screen bg-[#EFF6FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
       {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#FAF9F5]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <header className="sticky top-0 z-30 w-full bg-[#EFF6FC]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
@@ -154,7 +154,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
 
       <div className="flex flex-col flex-1 min-h-screen">
         {/* Book Details Container */}
-        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <main className="detail-page flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
 
           {book ? (
             <div className="space-y-8">
@@ -162,7 +162,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
               <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial">
                 <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
                   {/* Book Cover */}
-                  <div className="relative aspect-[3/4] w-48 sm:w-60 rounded-2xl overflow-hidden shadow-book border border-stone-200 dark:border-zinc-700 bg-stone-100 shrink-0 mx-auto sm:mx-0">
+                  <div className="relative mx-auto aspect-[3/4] w-48 sm:w-60 rounded-2xl overflow-hidden shadow-book border border-stone-200 dark:border-zinc-700 bg-stone-100 shrink-0 mx-auto sm:mx-0">
                     {book.coverUrl ? (
                       <img src={book.coverUrl} alt={book.title} className="w-full h-full object-cover" />
                     ) : (
@@ -313,7 +313,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
               </p>
               <Link
                 href="/catalog"
-                className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-[#141413] text-white text-xs font-semibold"
+                className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-[#0B2039] text-white text-xs font-semibold"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Do&#39;konga qaytish</span>

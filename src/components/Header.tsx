@@ -85,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full bg-[#FFFFFF]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 transition-colors">
+      <header className="kit-header sticky top-0 z-30 w-full bg-[#FFFFFF]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* 1. Left: Brand */}
           <div className="flex items-center gap-3 sm:gap-5 shrink-0">
@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* 2. Center: Store Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+          <nav className="hidden xl:flex items-center gap-1.5 text-xs font-semibold">
             <Link
               href="/"
               className={`px-3.5 py-2 rounded-xl transition-all ${
@@ -320,6 +320,10 @@ export const Header: React.FC<HeaderProps> = ({
 
           </div>
         </div>
+        <nav className="hidden sm:flex xl:hidden items-center justify-center gap-7 pb-3 text-xs font-bold" aria-label="Bo‘limlar">
+          <Link href="/">Bosh sahifa</Link><Link href="/catalog">Katalog</Link>
+          <Link href="/how-it-works">Qo‘llanma</Link><Link href="/safety">Xavfsizlik</Link>
+        </nav>
       </header>
     </>
   );

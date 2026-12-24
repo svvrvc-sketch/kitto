@@ -1,5 +1,14 @@
+import colors from 'tailwindcss/colors';
 import type { Config } from "tailwindcss";
 
+const ocean = {
+  ...colors.slate, 50:'#f2f8fc', 100:'#eaf3fb', 200:'#dce8f3', 300:'#c2d5e7',
+  400:'#a1b8cf', 500:'#62798f', 600:'#425d78', 700:'#2a4965',
+  750:'#24405e', 850:'#16344e', 800:'#1c344e', 900:'#11263e', 950:'#07172b'
+};
+const brand = {
+  ...colors.teal, 400:'#46e6dc', 500:'#00aeb1', 600:'#007f89', 700:'#006e7b', 800:'#015567'
+};
 const config: Config = {
   darkMode: 'class',
   content: [
@@ -28,19 +37,12 @@ const config: Config = {
           900: "#141416",
           950: "#0F0F10",
         },
-        amber: {
-          50: "#FFFBEB",
-          100: "#FEF3C7",
-          200: "#FDE68A",
-          300: "#FCD34D",
-          400: "#FBBF24",
-          500: "#F59E0B",
-          600: "#D97706",
-          700: "#B45309",
-          850: "#78350F",
-          900: "#78350F",
-          950: "#451A03",
-        },
+        stone: ocean,
+        zinc: ocean,
+        slate: ocean,
+        gray: ocean,
+        amber: brand,
+        teal: brand,
         terracotta: {
           50: "#FCF5F3",
           100: "#F8E5DF",
