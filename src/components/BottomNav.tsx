@@ -21,7 +21,7 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
   const titleCount = (user?.wishlistBooks?.length || 0);
   const unreadChatCount = propUnreadCount ?? (chatContext?.totalUnreadCount || 0);
 
-  const isCatalog = pathname === '/catalog';
+  const isCatalog = pathname === '/catalog' || pathname?.startsWith('/book/');
   const isWishlist = pathname === '/wishlist';
   const isMessages = pathname === '/messages' || pathname?.startsWith('/messages');
   const isCabinet = pathname === '/cabinet';
@@ -111,7 +111,7 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
           ) : (
             <User className="w-5 h-5 stroke-[2]" />
           )}
-          <span className="text-[10px] tracking-tight mt-0.5">Profil</span>
+          <span className="text-[10px] tracking-tight mt-0.5">Kabinet</span>
         </Link>
       </div>
     </nav>

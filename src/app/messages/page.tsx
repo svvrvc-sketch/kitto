@@ -88,6 +88,7 @@ function MessagesContent() {
 
   const [inputText, setInputText] = useState('');
   const [searchThreadsQuery, setSearchThreadsQuery] = useState('');
+  const [threadFilter, setThreadFilter] = useState<'all'|'unread'>('all');
   const [showMetroPicker, setShowMetroPicker] = useState(false);
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
   const layer = useLayer(isNewChatModalOpen, () => setIsNewChatModalOpen(false), 'Yangi suhbat');
@@ -142,7 +143,7 @@ function MessagesContent() {
   }, [threads, currentUserId]);
 
   const userThreads = useMemo(() => {
-    let list = conversations;
+    let list = threadFilter === 'unread' ? conversations.filter(t => t.messages?.some(m => !m.isRead && m.senderId !== currentUserId)) : conversations;
     if (searchThreadsQuery.trim()) {
       const q = searchThreadsQuery.toLowerCase().trim();
       list = list.filter((t) => {
@@ -156,7 +157,7 @@ function MessagesContent() {
     }
 
     return list;
-  }, [conversations, currentUserId, searchThreadsQuery]);
+  }, [conversations, currentUserId, searchThreadsQuery, threadFilter]);
 
   const activeThread = useMemo(() => {
     return conversations.find((t) => t.id === activeThreadId) || null;
@@ -439,6 +440,11 @@ function MessagesContent() {
             </div>
           </div>
 
+          <div className="kit-thread-tabs" role="group" aria-label="Suhbat filtrlari">
+            <button type="button" aria-pressed={threadFilter==='all'} onClick={()=>setThreadFilter('all')}>Barchasi <span>{conversations.length}</span></button>
+            <button type="button" aria-pressed={threadFilter==='unread'} onClick={()=>setThreadFilter('unread')}>O‘qilmagan <span>{conversations.filter(t=>t.messages?.some(m=>!m.isRead && m.senderId!==currentUserId)).length}</span></button>
+          </div>
+
           {/* Thread Items List */}
           <div className="thread-list flex-1 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800/60">
             {userThreads.length > 0 ? (
@@ -446,7 +452,7 @@ function MessagesContent() {
                 const isSelected = thread.id === activeThreadId;
                 const otherPartyName =
                   thread.initiatorId === currentUserId ? thread.ownerName : thread.initiatorName;
-                const isUnread = (thread.unreadCount || 0) > 0;
+                const isUnread = Boolean(thread.messages?.some(m => !m.isRead && m.senderId !== currentUserId));
                 const lastMsg =
                   thread.messages && thread.messages.length > 0
                     ? thread.messages[thread.messages.length - 1]
@@ -525,10 +531,10 @@ function MessagesContent() {
                   <MessageSquare className="w-6 h-6 stroke-[1.8]" />
                 </div>
                 <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : 'Hozircha suhbatlar yo‘q'}
+                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : threadFilter==='unread' ? 'O‘qilmagan suhbatlar yo‘q' : 'Hozircha suhbatlar yo‘q'}
                 </p>
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                  {searchThreadsQuery.trim() ? 'Boshqa ism yoki kitob nomini kiriting.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
+                  {searchThreadsQuery.trim() ? 'Boshqa ism yoki kitob nomini kiriting.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
                 </p>
                 <div className="mt-4 flex flex-col gap-2">
                   <button

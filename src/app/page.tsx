@@ -57,20 +57,27 @@ export default function LandingPage() {
           </div>
           <Image src="/mutolaa.svg" width={600} height={470} priority alt="" className="w-[64%] max-w-[240px] md:max-w-[500px] md:w-full mx-auto mb-3 md:mb-0"/>
         </section>
-        <nav aria-label="Tezkor amallar" className="hidden sm:grid grid-cols-4 gap-2 sm:gap-4 mt-4">
-          {[
-            {icon: Compass, href:'/catalog', title:'Katalog', color:'bg-cyan-50 text-cyan-700'},
-            {icon: BookPlus, href:'/add-book', title:'Joylash', color:'bg-teal-50 text-teal-700'},
-            {icon: Bookmark, href:'/wishlist', title:'Istaklar', color:'bg-indigo-50 text-indigo-600'},
-            {icon: MessageCircle, href:'/messages', title:'Suhbatlar', color:'bg-blue-50 text-blue-600'},
-          ].map(({icon: Icon, href, title, color}) => (
-            <Link key={href} href={href} className="flex flex-col md:flex-row items-center gap-2 lg:gap-4 bg-white dark:bg-slate-900 rounded-2xl py-4 md:p-5 shadow-sm hover:shadow-md transition-shadow text-[11px] sm:text-base font-bold">
-              <span className={'p-2.5 sm:p-3 rounded-2xl '+color}><Icon size={23}/></span>
-              {title}<ArrowRight size={18} className="hidden lg:block ml-auto text-slate-400"/>
-            </Link>
-          ))}
-        </nav>
-        <section className="py-10 lg:py-14">
+        <section className="kit-actions-section" aria-labelledby="home-actions-title">
+          <div className="kit-section-heading">
+            <div><p className="kit-eyebrow">Kutubxonangiz</p><h2 id="home-actions-title">Nima qilamiz?</h2></div>
+            <Link href="/cabinet" className="kit-text-link">Kabinet <ArrowRight size={16}/></Link>
+          </div>
+          <nav aria-label="Tezkor amallar" className="kit-quick-actions">
+            {[
+              {icon: Compass, href:'/catalog', title:'Kitob topish', detail:'Katalogni ko‘rish'},
+              {icon: BookPlus, href:'/add-book', title:'Kitob joylash', detail:'Yangi e’lon berish'},
+              {icon: Bookmark, href:'/wishlist', title:'Istaklarim', detail:'Saqlangan kitoblar'},
+              {icon: MessageCircle, href:'/messages', title:'Suhbatlar', detail:'Kelishuv va xabarlar'},
+            ].map(({icon: Icon, href, title, detail}) => (
+              <Link key={href} href={href} className="kit-action-tile">
+                <span className="kit-action-icon"><Icon size={22}/></span>
+                <span className="kit-action-copy"><strong>{title}</strong><small>{detail}</small></span>
+                <ArrowRight size={17} className="kit-action-arrow"/>
+              </Link>
+            ))}
+          </nav>
+        </section>
+        <section className="kit-how py-10 lg:py-14">
           <div>
             <div className="flex flex-wrap gap-3 items-center justify-between mb-8">
               <h2 className="font-bold text-2xl sm:text-3xl tracking-tight">Kitto qanday ishlaydi?</h2>

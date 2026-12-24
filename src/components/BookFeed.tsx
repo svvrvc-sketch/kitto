@@ -29,12 +29,15 @@ import { useTheme } from '@/context/ThemeContext';
 import { calculateDistanceKm } from '@/lib/geo-utils';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen } from 'lucide-react';
+import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
 
-const TASHKENT_CENTER = { lat: 41.311081, lng: 69.240562 };
+type CatalogSort = 'recommended' | 'latest' | 'title';
+const categoryOf = (b: Book) => (b.category || b.genre || '').trim();
+const cityOf = (b: Book) => (b.city || b.ownerCity || '').trim();
+const isPublicBook = (b: Book) => b.status !== 'swapped' && !b.isCompleted && (b as { is_available?: boolean }).is_available !== false && (b as { isAvailable?: boolean }).isAvailable !== false;
 
 export function BookFeed({ saved = false }: { saved?: boolean }) {
   const router = useRouter();
@@ -59,6 +62,19 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [feedFilter, setFeedFilter] = useState<FeedFilterType>('all');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [cityFilter, setCityFilter] = useState('');
+  const [catalogSort, setCatalogSort] = useState<CatalogSort>('recommended');
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const advancedCount = Number(Boolean(categoryFilter)) + Number(Boolean(cityFilter));
+  const resetFilters = () => {
+    setSearchQuery(''); setFeedFilter('all'); setCategoryFilter(''); setCityFilter(''); setCatalogSort('recommended');
+  };
+  const options = useMemo(() => {
+    const active = books.filter(b => b && isPublicBook(b));
+    const unique = (list: string[]) => Array.from(new Set(list.filter(Boolean))).sort((a,b)=>a.localeCompare(b,'uz'));
+    return {categories:unique(active.map(categoryOf)),cities:unique(active.map(cityOf))};
+  }, [books]);
 
   // Modals state
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
@@ -462,8 +478,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     } catch {
       // ignore
     }
-    // Default gracefully to Tashkent center
-    setUserCoordinates(TASHKENT_CENTER);
+    // No fabricated distance when the reader declines location access.
   };
 
   // Filtered books based on currentTab, search, feedFilter
@@ -477,14 +492,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       list = list.filter((b) => b && user && b.ownerId === user.id);
     } else if (currentTab === 'home') {
       // Swapped / completed books MUST NOT appear in public catalog
-      list = list.filter(
-        (b) =>
-          b &&
-          b.status !== 'swapped' &&
-          !b.isCompleted &&
-          (b as { is_available?: boolean }).is_available !== false &&
-          (b as { isAvailable?: boolean }).isAvailable !== false,
-      );
+      list = list.filter(isPublicBook);
     }
 
     // Filter by search query
@@ -509,23 +517,26 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       });
     }
 
-    // Sort by proximity if user coordinates available
-    if (userCoordinates) {
-      list.sort((a, b) => {
-        if (!a || !b) return 0;
-        const aLat = a.location?.lat ?? a.coordinates?.lat ?? TASHKENT_CENTER.lat;
-        const aLng = a.location?.lng ?? a.coordinates?.lng ?? TASHKENT_CENTER.lng;
-        const bLat = b.location?.lat ?? b.coordinates?.lat ?? TASHKENT_CENTER.lat;
-        const bLng = b.location?.lng ?? b.coordinates?.lng ?? TASHKENT_CENTER.lng;
-
-        const distA = calculateDistanceKm(userCoordinates.lat, userCoordinates.lng, aLat, aLng);
-        const distB = calculateDistanceKm(userCoordinates.lat, userCoordinates.lng, bLat, bLng);
-        return distA - distB;
-      });
+    if (currentTab === 'home') {
+      if (categoryFilter) list = list.filter(b => categoryOf(b) === categoryFilter);
+      if (cityFilter) list = list.filter(b => cityOf(b) === cityFilter);
+      if (catalogSort === 'title') {
+        list.sort((a,b) => (a.title || '').localeCompare(b.title || '', 'uz'));
+      } else if (catalogSort === 'latest' || !userCoordinates) {
+        list.sort((a,b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
+      } else {
+        const distance = (b: Book) => {
+          const lat = b.location?.lat ?? b.coordinates?.lat;
+          const lng = b.location?.lng ?? b.coordinates?.lng;
+          return typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)
+            ? calculateDistanceKm(userCoordinates.lat,userCoordinates.lng,lat,lng) : Infinity;
+        };
+        list.sort((a,b) => (distance(a) - distance(b)) || 0);
+      }
     }
 
     return list;
-  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, userCoordinates]);
+  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, categoryFilter, cityFilter, catalogSort, userCoordinates]);
 
   // Counts
   const autocompleteSuggestions = searchQuery.trim() ? filteredBooks.slice(0, 6) : [];
@@ -816,33 +827,31 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                 </div>
               )}
 
-              {/* Results count & clear filters info */}
-              <div
-                aria-live="polite"
-                className={
-                  isLoadingBooks || loadFailed || (saved && !filteredBooks.length)
-                    ? 'hidden'
-                    : 'flex items-center justify-between text-xs text-stone-500 dark:text-zinc-400 mb-3 font-sans'
-                }
-              >
-                <div className="flex items-center gap-2">
-                  <span>
-                    Topilgan kitoblar:{' '}
-                    <strong className="text-stone-900 dark:text-stone-100">{filteredBooks.length}</strong> ta
-                  </span>
-                  {(searchQuery || (currentTab === 'home' && feedFilter !== 'all')) && (
-                    <button
-                      onClick={() => {
-                        setSearchQuery('');
-                        setFeedFilter('all');
-                      }}
-                      className="text-teal-700 dark:text-teal-400 hover:underline font-medium ml-1"
-                    >
-                      Filtrni tozalash
-                    </button>
+              {/* Compact controls stay above results; advanced options expand on demand. */}
+              {!isLoadingBooks && !loadFailed && !(saved && !filteredBooks.length) && (
+                <section className="kit-results-tools" aria-label="Katalog boshqaruvlari">
+                  <div className="kit-results-row">
+                    <p aria-live="polite"><strong>{filteredBooks.length}</strong> ta kitob {searchQuery || feedFilter !== 'all' || advancedCount ? 'topildi' : 'mavjud'}</p>
+                    <div className="kit-results-actions">
+                      {(searchQuery || feedFilter !== 'all' || advancedCount > 0 || catalogSort !== 'recommended') && (
+                        <button type="button" onClick={resetFilters} className="kit-clear-filters">Tozalash</button>
+                      )}
+                      {currentTab === 'home' && (
+                        <button id="catalog-filters-toggle" type="button" aria-expanded={advancedOpen} aria-controls="catalog-advanced-filters" onClick={()=>setAdvancedOpen(!advancedOpen)} className="kit-secondary-button">
+                          <SlidersHorizontal size={17}/> Filtrlar{advancedCount > 0 && <b className="kit-filter-count">{advancedCount}</b>} <ChevronDown size={16} className={advancedOpen?'rotate-180':''}/>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {currentTab === 'home' && advancedOpen && (
+                    <div id="catalog-advanced-filters" className="kit-filter-panel">
+                      <label><span>Janr</span><select id="catalog-category" value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="">Barcha janrlar</option>{options.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+                      <label><span>Hudud</span><select id="catalog-city" value={cityFilter} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{options.cities.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+                      <label><span>Tartiblash</span><select id="catalog-sort" value={catalogSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{userCoordinates?'Eng yaqin':'Tavsiya etilgan'}</option><option value="latest">Eng yangi</option><option value="title">Nomi bo‘yicha A–Z</option></select></label>
+                    </div>
                   )}
-                </div>
-              </div>
+                </section>
+              )}
 
               {/* Book Grid, Skeleton, or Clean Production Empty State */}
               {loadFailed ? (
@@ -879,10 +888,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                 <EmptyState
                   tab={currentTab}
                   isTotalEmpty={!searchQuery && books.length === 0 && currentTab === 'home'}
-                  onResetFilters={() => {
-                    setSearchQuery('');
-                    setFeedFilter('all');
-                  }}
+                  onResetFilters={resetFilters}
                   onOpenAddModal={handleOpenAddBookModal}
                   onGoToFeed={() => router.push('/catalog')}
                   onOpenAuthModal={() => openAuthModal('Kitob joylash uchun tizimga kiring')}

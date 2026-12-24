@@ -98,9 +98,9 @@ function CabinetContent() {
   const filteredMyBooks = useMemo(() => {
     let list = myBooks;
     if (myBooksFilterStatus === 'active') {
-      list = list.filter((b) => b.status === 'active');
+      list = list.filter((b) => b.status === 'active' || (b.status as string) === 'available');
     } else if (myBooksFilterStatus === 'swapped') {
-      list = list.filter((b) => b.status === 'swapped');
+      list = list.filter((b) => b.status === 'swapped' || Boolean(b.isCompleted));
     } else if (myBooksFilterStatus === 'temporarily_given') {
       list = list.filter((b) => b.status === 'temporarily_given');
     }
@@ -650,52 +650,27 @@ function CabinetContent() {
               </form>
             )}
 
-            {/* Quick Metrics Strip */}
-            <div className="stats grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-6 pt-5 border-t border-stone-100 dark:border-zinc-800">
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/70 dark:border-zinc-700/60">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                  Faol e’lonlar
-                </div>
-                <div className="font-sans text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-                  {activeCount} ta
-                </div>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/70 dark:border-zinc-700/60">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                  Almashilgan
-                </div>
-                <div className="font-sans text-xl font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-                  {swappedCount} ta
-                </div>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/70 dark:border-zinc-700/60">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                  Mutolaada
-                </div>
-                <div className="font-sans text-xl font-bold text-teal-700 dark:text-teal-400 mt-0.5">
-                  {lentBooks.length} ta
-                </div>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/70 dark:border-zinc-700/60">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                  Ishonch nishoni
-                </div>
-                <div className="font-sans text-xs font-bold text-emerald-700 dark:text-emerald-400 mt-1 flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Ishonchli kitobxon</span>
-                </div>
-              </div>
+            {/* Live account summary: counts also open the corresponding view. */}
+            <div className="kit-cabinet-metrics" aria-label="Javon statistikasi">
+              <button type="button" onClick={()=>{setMyBooksFilterStatus('active');setTab('my_books');}}><span>Faol kitoblar</span><strong>{loading?'—':activeCount}</strong><BookOpen size={19}/></button>
+              <button type="button" onClick={()=>{setMyBooksFilterStatus('swapped');setTab('my_books');}}><span>Almashilgan</span><strong>{loading?'—':swappedCount}</strong><ArrowLeftRight size={19}/></button>
+              <button type="button" onClick={()=>setTab('swaps')}><span>Mutolaada</span><strong>{loading?'—':lentBooks.length}</strong><Clock size={19}/></button>
+              <button type="button" onClick={()=>setTab('profile')}><span>Ishonch balli</span><strong>{user.trustScore ?? '—'}</strong><ShieldCheck size={19}/></button>
             </div>
           </div>
+
+          <nav className="kit-cabinet-actions" aria-label="Kabinet tezkor amallari">
+            <Link href="/add-book"><Plus size={21}/><span>Kitob joylash</span></Link>
+            <Link href="/wishlist"><Bookmark size={21}/><span>Istaklar</span></Link>
+            <Link href="/messages"><MessageSquare size={21}/><span>Suhbatlar</span></Link>
+            <button type="button" onClick={()=>setTab('profile')}><Settings size={21}/><span>Sozlamalar</span></button>
+          </nav>
 
           {/* Navigation Sub-Tabs Bar */}
           <div className="account-tabs flex items-center gap-1.5 p-1 rounded-2xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 overflow-x-auto scrollbar-none">
             <button
               aria-pressed={activeTab === 'my_books'}
-              onClick={() => setTab('my_books')}
+              onClick={() => {setMyBooksFilterStatus('all');setTab('my_books');}}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 activeTab === 'my_books'
                   ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'

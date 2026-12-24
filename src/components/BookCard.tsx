@@ -307,6 +307,8 @@ export const BookCard: React.FC<BookCardProps> = ({
           {book.author || 'Muallif ko‘rsatilmagan'}
         </p>
 
+        {(book.category || book.genre) && <p className="kit-book-category"><span>{book.category || book.genre}</span></p>}
+
         {/* Human-readable Address Text & Distance */}
         <div className="book-location mt-2.5 flex items-center justify-between text-[11px] text-stone-500 dark:text-zinc-400">
           <div className="flex items-center gap-1 min-w-0 flex-1 mr-2 text-stone-600 dark:text-stone-300 font-medium">
