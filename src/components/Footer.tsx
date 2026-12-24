@@ -23,6 +23,7 @@ export function Footer() {
         <div className="pt-4 border-t border-slate-400/20 flex flex-wrap justify-between gap-2 text-xs">
           <span>© {new Date().getFullYear()} Kitto</span><span>O‘zbekiston bo‘ylab bepul kitob almashish</span>
         </div>
+        <p className="mt-2 text-xs opacity-80">Hudud chegaralari: <a className="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>, <a className="underline underline-offset-2" href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer">geoBoundaries</a> (ODbL).</p>
       </div>
     </footer>
   );

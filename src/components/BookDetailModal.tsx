@@ -28,7 +28,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { YandexMapPicker } from './YandexMapPicker';
-import { calculateDistanceKm, formatDistance } from '@/lib/geo-utils';
+import { calculateDistanceKm, formatDistance, bookAddress, bookCoordinates } from '@/lib/geo-utils';
 import { formatBookCondition } from '@/lib/book-constants';
 
 interface BookDetailModalProps {
@@ -108,19 +108,15 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
   const isOwner = Boolean(user && book.ownerId && user.id === book.ownerId);
 
-  const bookLat = book.location?.lat ?? book.coordinates?.lat ?? 41.311081;
-  const bookLng = book.location?.lng ?? book.coordinates?.lng ?? 69.240562;
-  const addressText = book.location?.addressText || book.exactLocation || book.city || 'O‘zbekiston';
+  const coords = bookCoordinates(book);
+  const addressText = bookAddress(book);
   const isSwapped = book.status === 'swapped' || Boolean(book.isCompleted);
-
-  const distanceKm =
-    effectiveUserCoords && bookLat !== undefined && bookLng !== undefined
-      ? calculateDistanceKm(effectiveUserCoords.lat, effectiveUserCoords.lng, bookLat, bookLng)
-      : null;
-
-  const yandexRouteUrl = effectiveUserCoords
-    ? `https://yandex.uz/maps/?rtext=${effectiveUserCoords.lat},${effectiveUserCoords.lng}~${bookLat},${bookLng}&rtt=auto`
-    : `https://yandex.uz/maps/?pt=${bookLng},${bookLat}&z=16&l=map`;
+  const distanceKm = effectiveUserCoords && coords
+    ? calculateDistanceKm(effectiveUserCoords.lat, effectiveUserCoords.lng, coords.lat, coords.lng)
+    : null;
+  const yandexRouteUrl = coords ? (effectiveUserCoords
+    ? `https://yandex.uz/maps/?rtext=${effectiveUserCoords.lat},${effectiveUserCoords.lng}~${coords.lat},${coords.lng}&rtt=auto`
+    : `https://yandex.uz/maps/?pt=${coords.lng},${coords.lat}&z=16&l=map`) : null;
 
   const termType = book.swapTerm?.type || (book.type === 'gift' ? 'gift' : 'permanent');
   const durationLabel =
@@ -397,7 +393,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     )}
                   </div>
                   <div className="text-[11px] text-stone-500 dark:text-zinc-400">
-                    {!book.ownerContact || book.ownerContact.includes('@') ? (book.city || 'O‘zbekiston') : book.ownerContact}
+                    {!book.ownerContact || book.ownerContact.includes('@') ? addressText : book.ownerContact}
                   </div>
                 </div>
               </div>
@@ -427,23 +423,24 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           </div>
 
           {/* Interactive Mini Yandex Map (height: 180px) */}
-          <div className="rounded-xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-xs">
+          {coords && <div className="rounded-xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-xs">
             <YandexMapPicker
-              initialCoordinates={{ lat: bookLat, lng: bookLng }}
+              initialCoordinates={coords}
+              addressText={addressText}
               onCoordinatesChange={() => {}}
               readOnly={true}
               height="180px"
               showSearchAndDistricts={false}
               userCoordinates={effectiveUserCoords}
             />
-          </div>
+          </div>}
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-0.5">
             <p className="text-[11px] text-stone-500 dark:text-zinc-400">
               Uchrashuv joyida kitobni koʻrib, oʻzaro kelishib olishingiz mumkin.
             </p>
 
-            <a
+            {yandexRouteUrl && <a
               id="modal-yandex-route-btn"
               href={yandexRouteUrl}
               target="_blank"
@@ -453,7 +450,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               <Navigation className="w-3.5 h-3.5 text-teal-400 dark:text-teal-600" />
               <span>Yandex Xaritada yo&#39;nalish</span>
               <ExternalLink className="w-3 h-3 opacity-60 ml-0.5" />
-            </a>
+            </a>}
           </div>
         </div>
 

@@ -38,3 +38,29 @@ export function isRegionTashkent(regionName?: string | null): boolean {
   const lower = regionName.toLowerCase();
   return lower.includes('toshkent');
 }
+
+
+// Country-only placeholders are not a book location. Preserve any specific
+// address or stored region without guessing where a reader lives.
+export function specificLocation(value?: string | null): string {
+  const text = (value || '').trim();
+  const normalized = text.toLowerCase().replace(/['’‘ʻʼ`]/g,'').replace(/[^a-zа-яёқғўҳ]/g,'');
+  return !text || ['ozbekiston','uzbekistan','узбекистан','uz','ozbekistonrespublikasi','joylashuvkorsatilmagan'].includes(normalized) ? '' : text;
+}
+
+export function regionFromLocation(value?: string | null): string {
+  const text = specificLocation(value);
+  if (!text) return '';
+  const normalized = normalizeRegionName(text);
+  if (UZBEKISTAN_REGIONS.some(r => r.name === normalized)) return normalized;
+  // Match explicit region/city components, not arbitrary street-name substrings.
+  const words = text.split(/[,;]/).map(part=>part.trim());
+  for (const part of words) {
+    const candidate = normalizeRegionName(part);
+    if (UZBEKISTAN_REGIONS.some(r=>r.name===candidate)) return candidate;
+    const stripped = part.replace(/ shahri$/i,'');
+    const city = normalizeRegionName(stripped);
+    if (UZBEKISTAN_REGIONS.some(r=>r.name===city)) return city;
+  }
+  return '';
+}

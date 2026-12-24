@@ -5,11 +5,11 @@ from playwright.sync_api import sync_playwright
 base=f'http://localhost:{int(sys.argv[1])}'
 out=Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
 fixture="""
-localStorage.setItem('kitto_geo_prompt_dismissed','true');localStorage.setItem('kitto_theme','light');
+localStorage.setItem('kitto_geo_prompt_dismissed','true');localStorage.setItem('kitto_theme','light');sessionStorage.setItem('kitto_user_coords',JSON.stringify({lat:41.30,lng:69.23}));
 localStorage.setItem('kitto_user',JSON.stringify({id:'local-workspace',name:'Sinov Kitobxon',contact:'+998900000000',provider:'guest',wishlistBooks:[],trustScore:4}));
 localStorage.setItem('kitto_books',JSON.stringify([
-{id:'w1',title:'Ziyo',author:'Test',ownerId:'other',ownerName:'Sinov',category:'Tarix',city:'Toshkent',status:'active',condition:'yangi',createdAt:'2025-01-01'},
-{id:'w2',title:'Alifbo',author:'Test',ownerId:'other',ownerName:'Sinov',category:'Badiiy adabiyot',city:'Samarqand',status:'active',condition:'yaxshi',createdAt:'2025-02-01'},
+{id:'w1',title:'Ziyo',author:'Test',ownerId:'other',ownerName:'Sinov',category:'Tarix',city:'Toshkent',location:{lat:41.31,lng:69.21,addressText:'O‘zbekiston',coordinatesConfirmed:true},status:'active',condition:'yangi',createdAt:'2025-01-01'},
+{id:'w2',title:'Alifbo',author:'Test',ownerId:'other',ownerName:'Sinov',category:'Badiiy adabiyot',city:'O‘zbekiston',location:{lat:40.998,lng:71.672,addressText:'O‘zbekiston',coordinatesConfirmed:true},status:'active',condition:'yaxshi',createdAt:'2025-02-01'},
 {id:'w3',title:'Oydin',author:'Test',ownerId:'other',ownerName:'Sinov',category:'Tarix',city:'Samarqand',status:'active',condition:'yaxshi',createdAt:'2025-03-01'},
 {id:'mine1',title:'Javon faol',author:'Test',ownerId:'local-workspace',ownerName:'Sinov Kitobxon',category:'Tarix',city:'Toshkent',status:'active',condition:'yaxshi',createdAt:'2025-04-01'},
 {id:'mine2',title:'Javon almashilgan',author:'Test',ownerId:'local-workspace',ownerName:'Sinov Kitobxon',category:'Tarix',city:'Toshkent',status:'swapped',condition:'yaxshi',createdAt:'2025-01-01'},
@@ -37,9 +37,23 @@ with sync_playwright() as p:
  assert m.locator('.book-tile').first.bounding_box()['y']<740
  assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(200, 192, 175)'
  assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
- assert m.locator('.catalog-types button[aria-pressed=false]').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='1px'
+ assert m.locator('.catalog-types').evaluate('e=>getComputedStyle(e).borderTopWidth')=='1px'
+ assert m.locator('.catalog-types button[aria-pressed=false]').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
+ assert 'Toshkent' in m.locator('.book-tile').filter(has_text='Ziyo').locator('.book-location').inner_text()
+ assert 'O‘zbekiston' not in m.locator('.book-tile').filter(has_text='Ziyo').locator('.book-location').inner_text()
+ assert 'Namangan viloyati' in m.locator('.book-tile').filter(has_text='Alifbo').locator('.book-location').inner_text()
  snap('mobile-catalog')
  m.locator('#catalog-filters-toggle').click()
+ assert m.locator('#catalog-category option').count()>=13
+ assert m.locator('#catalog-city option').count()==15
+ m.locator('#catalog-city').select_option('Namangan viloyati');assert m.locator('.book-tile').count()==1
+ m.locator('#catalog-city').select_option('')
+ m.locator('#catalog-condition').select_option('Yangi');assert m.locator('.book-tile').count()==1
+ m.locator('#catalog-condition').select_option('')
+ m.locator('#catalog-availability').select_option('reading');assert m.locator('.book-tile').count()==1
+ m.locator('#catalog-availability').select_option('')
+ m.locator('#catalog-distance').select_option('5');assert m.locator('.book-tile').count()==1
+ m.locator('#catalog-distance').select_option('')
  m.locator('#catalog-category').select_option('Badiiy adabiyot');assert m.locator('.book-tile').count()==1
  assert m.locator('.book-tile h3').first.inner_text()=='Alifbo'
  m.locator('#catalog-city').select_option('Toshkent shahri');m.locator('#empty-reset-filters-btn').wait_for()
@@ -56,6 +70,10 @@ with sync_playwright() as p:
  m.locator('.kit-thread-tabs button').nth(1).click();assert m.locator('.thread-list [role="button"]').count()==1
  assert m.locator('.thread-list').get_by_text('Ziyo').is_visible();snap('mobile-messages')
  print('PASS unread chat filter',flush=True)
+ go('/add-book');m.locator('#book-region').wait_for();assert m.locator('#book-region option').count()==15
+ assert m.locator('#book-region').input_value()==''
+ m.locator('#book-region').select_option('Namangan viloyati');assert m.locator('#book-region').input_value()=='Namangan viloyati'
+ print('PASS book publication requires a specific region',flush=True)
  desktop=b.new_page(viewport={'width':1280,'height':800});desktop.add_init_script(fixture);desktop.route('https://**/*',lambda route:route.abort())
  desktop.goto(base+'/catalog',wait_until='domcontentloaded'); desktop.locator('.book-tile h3 button').first.wait_for(timeout=50000)
  assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth');assert desktop.locator('.book-tile').first.bounding_box()['y']<550
@@ -73,6 +91,8 @@ with sync_playwright() as p:
  single.add_init_script("localStorage.setItem('kitto_geo_prompt_dismissed','true');localStorage.setItem('kitto_theme','dark');localStorage.setItem('kitto_books',JSON.stringify([{id:'one',title:'Nomus',author:'Test',category:'Detektiv',city:'O‘zbekiston',status:'active',condition:'yaxshi',ownerId:'other'}]));")
  single.goto(base+'/catalog',wait_until='domcontentloaded');single.locator('.book-tile h3 button').first.wait_for(timeout=50000)
  assert single.locator('#catalog-filters-toggle').count()==0
+ assert 'Hudud ko‘rsatilmagan' in single.locator('.book-location').inner_text()
+ assert 'Sizdan' not in single.locator('.book-location').inner_text()
  assert single.locator('.kit-results-row p').inner_text().startswith('1 ')
  assert single.evaluate('document.documentElement.scrollWidth<=innerWidth')
  assert single.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(48, 53, 45)'

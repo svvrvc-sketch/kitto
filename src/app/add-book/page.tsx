@@ -24,20 +24,9 @@ import { booksService } from '@/services/db';
 import { uploadImageToStorage } from '@/utils/storage';
 import { YandexMapPicker, Coordinates } from '@/components/YandexMapPicker';
 import { LogoIcon } from '@/components/Logo';
-
-const BOOK_CATEGORIES = [
-  'Badiiy adabiyot',
-  'Jahon adabiyoti',
-  'Biznes va moliya',
-  'Shaxsiy rivojlanish',
-  'Psixologiya',
-  'IT va dasturlash',
-  'Tarix va falsafa',
-  'Bolalar adabiyoti',
-  'Ilmiy-ommabop',
-  'Detektiv va triller',
-  'Boshqa',
-];
+import { BOOK_CATEGORIES } from '@/lib/book-constants';
+import { UZBEKISTAN_REGIONS, regionFromLocation, specificLocation } from '@/lib/regions';
+import { regionForCoordinates } from '@/lib/geo-utils';
 
 const DURATION_PRESETS: { id: DurationPreset; label: string; text: string }[] = [
   { id: '1_week', label: '1 hafta', text: "1 haftaga o'qishga" },
@@ -64,7 +53,9 @@ function AddBookContent() {
   const [returnConditionNote, setReturnConditionNote] = useState('');
 
   // Geolocation
-  const [addressText, setAddressText] = useState(user?.city || 'O‘zbekiston');
+  const [addressText, setAddressText] = useState('');
+  const [region, setRegion] = useState(regionFromLocation(user?.city));
+  const [coordinatesConfirmed, setCoordinatesConfirmed] = useState(false);
   const [coordinates, setCoordinates] = useState<Coordinates>({
     lat: 41.311081,
     lng: 69.240562,
@@ -119,6 +110,11 @@ function AddBookContent() {
       return;
     }
 
+    if (!region) {
+      showToast('Kitob joylashgan hududni tanlang', 'error');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       let durationLabel = 'Doimiy almashuv';
@@ -139,7 +135,8 @@ function AddBookContent() {
       const location: BookLocation = {
         lat: coordinates.lat,
         lng: coordinates.lng,
-        addressText: addressText || 'O‘zbekiston',
+        addressText: specificLocation(addressText) || region,
+        coordinatesConfirmed,
       };
 
       const newBook: Book = {
@@ -153,7 +150,7 @@ function AddBookContent() {
         ownerId: user.id,
         ownerName: user.name || 'Kitobxon',
         ownerContact: user.contact,
-        city: user.city || 'O‘zbekiston',
+        city: region,
         location,
         swapTerm,
         status: 'active',
@@ -513,6 +510,12 @@ function AddBookContent() {
                 Uchrashish uchun qulay jamoat joyini belgilang.
               </p>
 
+              <label className="block space-y-1.5"><span className="text-xs text-stone-700 dark:text-stone-300">Kitob joylashgan hudud</span>
+                <select id="book-region" required value={region} onChange={e=>{setRegion(e.target.value);setCoordinatesConfirmed(false);setAddressText('');}} className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm">
+                  <option value="">Hududni tanlang</option>
+                  {UZBEKISTAN_REGIONS.map(r=><option key={r.id} value={r.name}>{r.name}</option>)}
+                </select>
+              </label>
               <div>
                 <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1.5">
                   Moʻljal yoki manzil matni
@@ -529,12 +532,8 @@ function AddBookContent() {
               <div className="w-full">
                 <YandexMapPicker
                   initialCoordinates={coordinates}
-                  onCoordinatesChange={(coords) => setCoordinates(coords)}
-                  onAddressChange={(addr) => {
-                    if (!addressText) {
-                      setAddressText(addr);
-                    }
-                  }}
+                  onCoordinatesChange={(coords) => {setCoordinates(coords);const detected=regionForCoordinates(coords.lat,coords.lng);setCoordinatesConfirmed(Boolean(detected));if(detected)setRegion(detected);setAddressText('');}}
+                  onAddressChange={(addr) => {const detected = regionFromLocation(addr); if (detected) setRegion(detected); if (specificLocation(addr)) setAddressText(addr);}}
                   addressText={addressText}
                   height="300px"
                 />

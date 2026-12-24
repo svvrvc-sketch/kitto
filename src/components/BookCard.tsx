@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Book } from '@/types/book';
 import { Bookmark, CheckCircle2, Trash2, RefreshCw, MapPin, BookOpen, Camera, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
-import { calculateDistanceKm, formatDistance } from '@/lib/geo-utils';
+import { calculateDistanceKm, formatDistance, bookAddress, bookCoordinates } from '@/lib/geo-utils';
 import { formatBookCondition } from '@/lib/book-constants';
 
 interface BookCardProps {
@@ -62,15 +62,11 @@ export const BookCard: React.FC<BookCardProps> = ({
     }
   }, [userCoordinates]);
 
-  const bookLat = book.location?.lat ?? book.coordinates?.lat;
-  const bookLng = book.location?.lng ?? book.coordinates?.lng;
-
-  const distanceKm =
-    effectiveCoords && bookLat !== undefined && bookLng !== undefined
-      ? calculateDistanceKm(effectiveCoords.lat, effectiveCoords.lng, bookLat, bookLng)
-      : null;
-
-  const address = book.location?.addressText || book.exactLocation || book.city || 'O‘zbekiston';
+  const coords = bookCoordinates(book);
+  const distanceKm = effectiveCoords && coords
+    ? calculateDistanceKm(effectiveCoords.lat, effectiveCoords.lng, coords.lat, coords.lng)
+    : null;
+  const address = bookAddress(book);
   const isSwapped = book.status === 'swapped' || Boolean(book.isCompleted);
 
   const isTemporary = book.swapTerm?.type === 'temporary';

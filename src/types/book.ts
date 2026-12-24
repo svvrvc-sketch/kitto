@@ -15,7 +15,8 @@ export interface SwapTerm {
 export interface BookLocation {
   lat: number;
   lng: number;
-  addressText: string;             // Reverse-geocoded street/district in Tashkent
+  addressText: string;             // Selected public meeting area
+  coordinatesConfirmed?: boolean; // False when a map pin was not selected
 }
 
 export type BookCondition = 'yangi' | 'yaxshi' | 'oʻqilgan' | string;

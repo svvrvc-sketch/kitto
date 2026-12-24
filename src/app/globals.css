@@ -930,14 +930,20 @@ aside.h-full > div {flex-shrink:0}
   border-color:var(--control-line);
 }
 /* Segmented controls have individual silhouettes; selection remains green. */
-:where(html:not(.dark)) :is(.catalog .catalog-types,.account-tabs,.kit-thread-tabs) :is(button,a) {
+:where(html:not(.dark)) :is(.account-tabs,.kit-thread-tabs) :is(button,a) {
   border:1px solid var(--line);
 }
-:where(html:not(.dark)) :is(.catalog .catalog-types,.account-tabs,.kit-thread-tabs) button[aria-pressed=true] {
+:where(html:not(.dark)) :is(.account-tabs,.kit-thread-tabs) button[aria-pressed=true] {
   border-color:var(--accent);
 }
-:where(html:not(.dark)) :is(.catalog .catalog-types,.account-tabs,.kit-thread-tabs) :is(button,a):not([aria-pressed=true]):hover,
+:where(html:not(.dark)) :is(.account-tabs,.kit-thread-tabs) :is(button,a):not([aria-pressed=true]):hover,
 :where(html:not(.dark)) .kit-secondary-button:hover {
   border-color:var(--accent);
 }
 :where(html:not(.dark)) .kit-dock {border-top-color:var(--line)}
+
+
+/* One continuous catalog outline; segmented options do not need separate borders. */
+.catalog .catalog-types button {border:0;box-shadow:none}
+.catalog .catalog-types button:not([aria-pressed=true]) {background:transparent}
+.catalog .catalog-types button:not([aria-pressed=true]):hover {background:var(--wash);color:var(--accent)}

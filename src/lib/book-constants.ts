@@ -4,15 +4,16 @@
  */
 
 export const BOOK_CATEGORIES = [
-  'Badiiy adabiyot',
-  'Shaxsiy rivojlanish',
-  'Biznes & Moliya',
-  'IT & Dasturlash',
-  'Tarix & Falsafa',
-  'Psixologiya',
-  'Chet tillari',
-  'Boshqa',
+  'Badiiy adabiyot', 'Jahon adabiyoti', 'Biznes va moliya',
+  'Shaxsiy rivojlanish', 'Psixologiya', 'IT va dasturlash',
+  'Tarix va falsafa', 'Bolalar adabiyoti', 'Ilmiy-ommabop',
+  'Detektiv va triller', 'Chet tillari', 'Boshqa',
 ] as const;
+
+export const normalizeBookCategory = (category?: string) => {
+  const name = (category || '').trim();
+  return ({'Biznes & Moliya':'Biznes va moliya','IT & Dasturlash':'IT va dasturlash','Tarix & Falsafa':'Tarix va falsafa'} as Record<string,string>)[name] || name;
+};
 
 export const BOOK_CONDITIONS = [
   { id: 'yangi', label: 'Yangi' },

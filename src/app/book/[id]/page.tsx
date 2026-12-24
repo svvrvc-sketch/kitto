@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { supabaseUrl, supabaseAnonKey } from '@/lib/supabase';
 import { createClient } from '@supabase/supabase-js';
+import { mapRowToBook } from '@/services/db';
 import { BookClientView } from './BookClientView';
 
 interface PageProps {
@@ -82,30 +83,7 @@ export default async function BookSharePage({ params, searchParams }: PageProps)
   const id = params?.id;
   const rawBook = id ? await getBook(id) : null;
 
-  const book = rawBook ? {
-    id: String(rawBook.id),
-    title: String(rawBook.title),
-    author: String(rawBook.author),
-    category: String(rawBook.category || 'Badiiy adabiyot'),
-    condition: rawBook.condition || 'Yaxshi',
-    description: rawBook.description || undefined,
-    coverUrl: rawBook.cover_url || '',
-    ownerId: String(rawBook.owner_id || ''),
-    ownerName: String(rawBook.owner_name || 'Kitobxon'),
-    ownerContact: String(rawBook.owner_contact || ''),
-    city: String(rawBook.city || 'O‘zbekiston'),
-    location: {
-      lat: rawBook.lat || 41.311081,
-      lng: rawBook.lng || 69.240562,
-      addressText: rawBook.address_text || rawBook.city || 'O‘zbekiston',
-    },
-    swapTerm: rawBook.swap_term || {
-      type: rawBook.type === 'gift' ? 'gift' : 'permanent',
-      durationLabel: rawBook.type === 'gift' ? "Bepul sovg'a" : "Doimiy almashuv",
-    },
-    status: rawBook.status || 'active',
-    createdAt: rawBook.created_at || new Date().toISOString(),
-  } : null;
+  const book = rawBook ? mapRowToBook(rawBook) : null;
 
-  return <BookClientView initialBook={book as any} bookId={id} fromWishlist={searchParams?.from === 'wishlist'} />;
+  return <BookClientView initialBook={book} bookId={id} fromWishlist={searchParams?.from === 'wishlist'} />;
 }

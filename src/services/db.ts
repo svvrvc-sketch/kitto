@@ -17,6 +17,7 @@ const UZBEKISTAN_DEFAULT_LOCATION = {
   lat: 41.311081,
   lng: 69.240562,
   addressText: 'O‘zbekiston',
+  coordinatesConfirmed: false,
 };
 
 // ==============================================================================
@@ -58,9 +59,12 @@ export function mapRowToBook(row: any): Book {
 
 
   const rawLoc = typeof row.location === 'object' && row.location !== null ? row.location : {};
+  const rawLat = rawLoc.lat ?? row.coordinates?.lat ?? row.lat;
+  const rawLng = rawLoc.lng ?? row.coordinates?.lng ?? row.lng;
   const location = {
-    lat: typeof rawLoc.lat === 'number' ? rawLoc.lat : (row.coordinates?.lat ?? UZBEKISTAN_DEFAULT_LOCATION.lat),
-    lng: typeof rawLoc.lng === 'number' ? rawLoc.lng : (row.coordinates?.lng ?? UZBEKISTAN_DEFAULT_LOCATION.lng),
+    coordinatesConfirmed: typeof rawLoc.coordinatesConfirmed === 'boolean' ? rawLoc.coordinatesConfirmed : (typeof rawLat === 'number' && typeof rawLng === 'number' ? undefined : false),
+    lat: typeof rawLat === 'number' ? rawLat : UZBEKISTAN_DEFAULT_LOCATION.lat,
+    lng: typeof rawLng === 'number' ? rawLng : UZBEKISTAN_DEFAULT_LOCATION.lng,
     addressText:
       rawLoc.addressText ||
       (typeof row.location === 'string' ? row.location : undefined) ||
@@ -88,7 +92,8 @@ export function mapRowToBook(row: any): Book {
         : row.ownerContact && !String(row.ownerContact).includes('@')
         ? String(row.ownerContact)
         : '',
-    city: String(row.city || 'O‘zbekiston'),
+    city: String(row.city || row.owner_city || row.ownerCity || 'O‘zbekiston'),
+    ownerCity: row.owner_city || row.ownerCity,
     location,
     swapTerm: {
       type: swapTermType,

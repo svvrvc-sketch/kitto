@@ -26,8 +26,9 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useChat } from '@/context/ChatContext';
 import { useTheme } from '@/context/ThemeContext';
-import { calculateDistanceKm } from '@/lib/geo-utils';
-import { UZBEKISTAN_REGIONS, normalizeRegionName } from '@/lib/regions';
+import { calculateDistanceKm, bookAddress, bookCoordinates, bookRegion } from '@/lib/geo-utils';
+import { UZBEKISTAN_REGIONS } from '@/lib/regions';
+import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
 import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
@@ -35,16 +36,13 @@ import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen, SlidersHor
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
 
-type CatalogSort = 'recommended' | 'latest' | 'title';
-const categoryOf = (b: Book) => (b.category || b.genre || '').trim();
-const cityOf = (b: Book) => {
-  // A country-wide/default label is not a region filter. Use only recognized regions.
-  for (const value of [b.city, b.ownerCity]) {
-    const region = normalizeRegionName(value);
-    if (UZBEKISTAN_REGIONS.some(r=>r.name===region)) return region;
-  }
-  return '';
-};
+type CatalogSort = 'recommended' | 'latest' | 'oldest' | 'title' | 'title-desc';
+const categoryOf = (b: Book) => normalizeBookCategory(b.category || b.genre);
+const cityOf = bookRegion;
+const conditionOf = (b: Book) => b.condition ? formatBookCondition(b.condition) : '';
+const availabilityOf = (b: Book) => b.status === 'temporarily_given' || b.status === 'borrowed' ? 'reading' : b.status === 'reserved' ? 'reserved' : 'available';
+const CONDITIONS = ['Yangi', "A'lo holatda", "O'qilgan (yaxshi)", "O'rtacha"];
+const AVAILABILITY = [{value:'available', label:'Mavjud'}, {value:'reserved', label:'Band qilingan'}, {value:'reading', label:'Mutolaada'}];
 const isPublicBook = (b: Book) => b.status !== 'swapped' && !b.isCompleted && (b as { is_available?: boolean }).is_available !== false && (b as { isAvailable?: boolean }).isAvailable !== false;
 
 export function BookFeed({ saved = false }: { saved?: boolean }) {
@@ -72,30 +70,41 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   const [feedFilter, setFeedFilter] = useState<FeedFilterType>('all');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [cityFilter, setCityFilter] = useState('');
+  const [conditionFilter, setConditionFilter] = useState('');
+  const [availabilityFilter, setAvailabilityFilter] = useState('');
+  const [distanceFilter, setDistanceFilter] = useState('');
   const [catalogSort, setCatalogSort] = useState<CatalogSort>('recommended');
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const resetFilters = () => {
-    setSearchQuery(''); setFeedFilter('all'); setCategoryFilter(''); setCityFilter(''); setCatalogSort('recommended');
+    setSearchQuery(''); setFeedFilter('all'); setCategoryFilter(''); setCityFilter('');
+    setConditionFilter(''); setAvailabilityFilter(''); setDistanceFilter(''); setCatalogSort('recommended');
   };
   const options = useMemo(() => {
     const active = books.filter(b => b && isPublicBook(b));
     const unique = (list: string[]) => Array.from(new Set(list.filter(Boolean))).sort((a,b)=>a.localeCompare(b,'uz'));
-    return {categories:unique(active.map(categoryOf)),cities:unique(active.map(cityOf)),count:active.length};
+    return {
+      categories:unique([...BOOK_CATEGORIES,...active.map(categoryOf)]),
+      conditions:unique([...CONDITIONS,...active.map(conditionOf)]),
+      count:active.length,
+      hasCoordinates:active.some(b=>Boolean(bookCoordinates(b))),
+    };
   }, [books]);
-  const showCategory = options.categories.length > 1;
-  const showCity = options.cities.length > 1;
-  const showSort = options.count > 1;
-  const effectiveCategory = showCategory && options.categories.includes(categoryFilter) ? categoryFilter : '';
-  const effectiveCity = showCity && options.cities.includes(cityFilter) ? cityFilter : '';
-  const effectiveSort = showSort && (catalogSort !== 'latest' || userCoordinates) ? catalogSort : 'recommended';
-  const advancedCount = Number(Boolean(effectiveCategory)) + Number(Boolean(effectiveCity));
-  const hasAdvanced = showCategory || showCity || showSort;
+  const hasAdvanced = options.count > 1;
+  const showDistance = Boolean(userCoordinates && options.hasCoordinates);
+  const effectiveCategory = hasAdvanced ? categoryFilter : '';
+  const effectiveCity = hasAdvanced ? cityFilter : '';
+  const effectiveCondition = hasAdvanced ? conditionFilter : '';
+  const effectiveAvailability = hasAdvanced ? availabilityFilter : '';
+  const effectiveDistance = hasAdvanced && showDistance ? distanceFilter : '';
+  const effectiveSort = hasAdvanced ? catalogSort : 'recommended';
+  const advancedCount = [effectiveCategory,effectiveCity,effectiveCondition,effectiveAvailability,effectiveDistance].filter(Boolean).length;
   useEffect(()=>{
-    if (categoryFilter !== effectiveCategory) setCategoryFilter(effectiveCategory);
-    if (cityFilter !== effectiveCity) setCityFilter(effectiveCity);
-    if (catalogSort !== effectiveSort) setCatalogSort(effectiveSort);
-    if (!hasAdvanced) setAdvancedOpen(false);
-  },[categoryFilter,effectiveCategory,cityFilter,effectiveCity,catalogSort,effectiveSort,hasAdvanced]);
+    if (!hasAdvanced) {
+      setAdvancedOpen(false);setCategoryFilter('');setCityFilter('');setConditionFilter('');
+      setAvailabilityFilter('');setDistanceFilter('');setCatalogSort('recommended');
+    }
+    if (!showDistance) setDistanceFilter('');
+  },[hasAdvanced,showDistance]);
 
   // Modals state
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
@@ -525,7 +534,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
           ((b.title && b.title.toLowerCase().includes(q)) ||
             (b.author && b.author.toLowerCase().includes(q)) ||
             (b.category && b.category.toLowerCase().includes(q)) ||
-            (b.location?.addressText && b.location.addressText.toLowerCase().includes(q))),
+            bookAddress(b).toLowerCase().includes(q)),
       );
     }
 
@@ -541,23 +550,29 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     if (currentTab === 'home') {
       if (effectiveCategory) list = list.filter(b => categoryOf(b) === effectiveCategory);
       if (effectiveCity) list = list.filter(b => cityOf(b) === effectiveCity);
-      if (effectiveSort === 'title') {
-        list.sort((a,b) => (a.title || '').localeCompare(b.title || '', 'uz'));
-      } else if (effectiveSort === 'latest' || !userCoordinates) {
-        list.sort((a,b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0));
+      if (effectiveCondition) list = list.filter(b => conditionOf(b) === effectiveCondition);
+      if (effectiveAvailability) list = list.filter(b => availabilityOf(b) === effectiveAvailability);
+      const distance = (b: Book) => {
+        const coords = bookCoordinates(b);
+        return coords && userCoordinates
+          ? calculateDistanceKm(userCoordinates.lat,userCoordinates.lng,coords.lat,coords.lng) : Infinity;
+      };
+      if (effectiveDistance) list = list.filter(b=>distance(b)<=Number(effectiveDistance));
+      const created = (b:Book) => Date.parse(b.createdAt || '') || 0;
+      if (effectiveSort === 'title' || effectiveSort === 'title-desc') {
+        const direction = effectiveSort === 'title' ? 1 : -1;
+        list.sort((a,b) => direction * (a.title || '').localeCompare(b.title || '', 'uz'));
+      } else if (effectiveSort === 'oldest') {
+        list.sort((a,b) => created(a)-created(b));
+      } else if (effectiveSort === 'latest' || !showDistance) {
+        list.sort((a,b) => created(b)-created(a));
       } else {
-        const distance = (b: Book) => {
-          const lat = b.location?.lat ?? b.coordinates?.lat;
-          const lng = b.location?.lng ?? b.coordinates?.lng;
-          return typeof lat === 'number' && typeof lng === 'number' && Number.isFinite(lat) && Number.isFinite(lng)
-            ? calculateDistanceKm(userCoordinates.lat,userCoordinates.lng,lat,lng) : Infinity;
-        };
-        list.sort((a,b) => (distance(a) - distance(b)) || 0);
+        list.sort((a,b) => (distance(a)-distance(b)) || created(b)-created(a));
       }
     }
 
     return list;
-  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, effectiveCategory, effectiveCity, effectiveSort, userCoordinates]);
+  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, effectiveCategory, effectiveCity, effectiveCondition, effectiveAvailability, effectiveDistance, effectiveSort, showDistance, userCoordinates]);
 
   // Counts
   const autocompleteSuggestions = searchQuery.trim() ? filteredBooks.slice(0, 6) : [];
@@ -859,16 +874,19 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                       )}
                       {currentTab === 'home' && hasAdvanced && (
                         <button id="catalog-filters-toggle" type="button" aria-expanded={advancedOpen} aria-controls="catalog-advanced-filters" onClick={()=>setAdvancedOpen(!advancedOpen)} className="kit-secondary-button">
-                          <SlidersHorizontal size={17}/> {showCategory || showCity ? 'Filtrlar' : 'Saralash'}{advancedCount > 0 && <b className="kit-filter-count">{advancedCount}</b>} <ChevronDown size={16} className={advancedOpen?'rotate-180':''}/>
+                          <SlidersHorizontal size={17}/> Filtrlar{advancedCount > 0 && <b className="kit-filter-count">{advancedCount}</b>} <ChevronDown size={16} className={advancedOpen?'rotate-180':''}/>
                         </button>
                       )}
                     </div>
                   </div>
                   {currentTab === 'home' && hasAdvanced && advancedOpen && (
                     <div id="catalog-advanced-filters" className="kit-filter-panel">
-                      {showCategory && <label><span>Janr</span><select id="catalog-category" value={effectiveCategory} onChange={e=>setCategoryFilter(e.target.value)}><option value="">Barcha janrlar</option>{options.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>}
-                      {showCity && <label><span>Hudud</span><select id="catalog-city" value={effectiveCity} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{options.cities.map(c=><option key={c} value={c}>{c}</option>)}</select></label>}
-                      {showSort && <label><span>Tartiblash</span><select id="catalog-sort" value={effectiveSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{userCoordinates?'Eng yaqin':'Eng yangi'}</option>{userCoordinates && <option value="latest">Eng yangi</option>}<option value="title">Nomi bo‘yicha A–Z</option></select></label>}
+                      <label><span>Janr</span><select id="catalog-category" value={effectiveCategory} onChange={e=>setCategoryFilter(e.target.value)}><option value="">Barcha janrlar</option>{options.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+                      <label><span>Hudud</span><select id="catalog-city" value={effectiveCity} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{UZBEKISTAN_REGIONS.map(r=><option key={r.id} value={r.name}>{r.name}</option>)}</select></label>
+                      <label><span>Kitob holati</span><select id="catalog-condition" value={effectiveCondition} onChange={e=>setConditionFilter(e.target.value)}><option value="">Barcha holatlar</option>{options.conditions.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+                      <label><span>Mavjudligi</span><select id="catalog-availability" value={effectiveAvailability} onChange={e=>setAvailabilityFilter(e.target.value)}><option value="">Barchasi</option>{AVAILABILITY.map(a=><option key={a.value} value={a.value}>{a.label}</option>)}</select></label>
+                      {showDistance && <label><span>Masofa</span><select id="catalog-distance" value={effectiveDistance} onChange={e=>setDistanceFilter(e.target.value)}><option value="">Istalgan masofa</option>{[5,25,100].map(km=><option key={km} value={km}>{km} km gacha</option>)}</select></label>}
+                      <label><span>Tartiblash</span><select id="catalog-sort" value={effectiveSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{showDistance?'Eng yaqin':'Eng yangi'}</option>{showDistance && <option value="latest">Eng yangi</option>}<option value="oldest">Eng eski</option><option value="title">Nomi bo‘yicha A–Z</option><option value="title-desc">Nomi bo‘yicha Z–A</option></select></label>
                     </div>
                   )}
                 </section>

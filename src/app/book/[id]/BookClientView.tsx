@@ -19,6 +19,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
 import { useToast } from '@/context/ToastContext';
 import { Book } from '@/types/book';
+import { bookAddress } from '@/lib/geo-utils';
 import { booksService } from '@/services/db';
 import { SwapRequestModal } from '@/components/exchange/SwapRequestModal';
 import { BottomNav } from '@/components/BottomNav';
@@ -172,7 +173,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
 
                     <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-zinc-400">
                       <MapPin className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>{book.location?.addressText || book.city || 'O‘zbekiston'}</span>
+                      <span>{bookAddress(book)}</span>
                     </div>
 
                     {book.description && (

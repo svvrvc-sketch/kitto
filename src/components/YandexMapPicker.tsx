@@ -92,7 +92,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
   const userPlacemarkRef = useRef<any>(null);
 
   const [coords, setCoords] = useState<Coordinates>(initialCoordinates);
-  const [currentAddress, setCurrentAddress] = useState<string>(addressText || 'O‘zbekiston');
+  const [currentAddress, setCurrentAddress] = useState<string>(addressText);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState<boolean>(false);
@@ -111,56 +111,33 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
   >([]);
   const [showSearchResults, setShowSearchResults] = useState<boolean>(false);
 
-  // Fast reverse geocode with guaranteed district fallback
-  const reverseGeocode = useCallback(
-    async (lat: number, lng: number) => {
-      const closest = getClosestTashkentDistrict(lat, lng);
-      const fallbackDistrictAddress = closest?.name ? `${closest.name} tumani` : 'O‘zbekiston';
-
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2000);
-
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=uz`,
-          { signal: controller.signal }
-        );
-        clearTimeout(timeoutId);
-
-        if (!response.ok) throw new Error('Geocoding response not ok');
-        const data = await response.json();
-
-        if (data && data.address) {
-          const addr = data.address;
-          const district =
-            addr.county ||
-            addr.suburb ||
-            addr.city_district ||
-            addr.district ||
-            closest.name + ' tumani';
-          const road = addr.road || addr.pedestrian || addr.street;
-          const houseNumber = addr.house_number;
-
-          const parts = [district, road, houseNumber].filter(Boolean);
-          const formatted =
-            parts.length > 0
-              ? parts.join(', ')
-              : (closest?.name ? `${closest.name} tumani` : 'O‘zbekiston');
-
-          setCurrentAddress(formatted);
-          latest.current.onAddressChange?.(formatted);
-        } else {
-          setCurrentAddress(fallbackDistrictAddress);
-          latest.current.onAddressChange?.(fallbackDistrictAddress);
-        }
-      } catch {
-        // Fallback gracefully without throwing
-        setCurrentAddress(fallbackDistrictAddress);
-        latest.current.onAddressChange?.(fallbackDistrictAddress);
+  // Keep the actual city/region returned by the geocoder. A failed request
+  // must never guess a Tashkent district for a pin elsewhere in Uzbekistan.
+  const geocodeSequence = useRef(0);
+  const reverseGeocode = useCallback(async (lat:number,lng:number) => {
+    const request = ++geocodeSequence.current;
+    setCurrentAddress('');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(()=>controller.abort(),4000);
+    let address = '';
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=uz`,
+        {signal:controller.signal}
+      );
+      if (!response.ok) throw new Error('Geocoding response not ok');
+      const data = await response.json();
+      const a = data?.address;
+      if (a) {
+        const parts = [a.city_district || a.suburb || a.district || a.county, a.city || a.town || a.village || a.municipality, a.state || a.region].filter(Boolean);
+        address = Array.from(new Set(parts)).join(', ');
       }
-    },
-    []
-  );
+    } catch { /* The owner can choose a region or enter a landmark manually. */ }
+    finally { clearTimeout(timeoutId); }
+    if (request !== geocodeSequence.current) return;
+    setCurrentAddress(address);
+    latest.current.onAddressChange?.(address);
+  },[]);
 
   // Move map & pin to target coordinates
   const handleCoordinatesChange = useCallback(
@@ -209,8 +186,6 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
     const onGeoSuccess = (pos: GeolocationPosition) => {
       const lat = pos.coords.latitude;
       const lng = pos.coords.longitude;
-      const closest = getClosestTashkentDistrict(lat, lng);
-
       handleCoordinatesChange(lat, lng, true, 16);
 
       try {
@@ -228,7 +203,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
       }
 
       setIsLocating(false);
-      showToast(`Joylashuvingiz aniqlandi: ${closest.name} tumani!`, 'success');
+      showToast('Joylashuvingiz aniqlandi. Hudud va mo‘ljalni tekshiring.', 'success');
     };
 
     const onGeoError = () => {
@@ -396,7 +371,6 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
 
         leafletMapRef.current = map;
         leafletMarkerRef.current = marker;
-        if (!latest.current.addressText && !readOnly) reverseGeocode(currentLat, currentLng);
         setIsLoading(false);
         setLoadError(null);
       })
@@ -502,9 +476,6 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
 
           setIsLoading(false);
           setLoadError(null);
-          if (!addressText) {
-            reverseGeocode(currentLat, currentLng);
-          }
         } catch (err) {
           console.warn('Yandex Maps init failed, switching to Leaflet:', err);
           initLeaflet();
@@ -597,7 +568,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
                 Hozirgi joylashuvimni aniqlash
               </p>
               <p className="text-[11px] text-stone-600 dark:text-stone-400">
-                {currentAddress || 'O‘zbekiston'}
+                {currentAddress || 'Xaritada joyni belgilang'}
               </p>
             </div>
           </div>

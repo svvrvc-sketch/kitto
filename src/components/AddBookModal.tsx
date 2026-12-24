@@ -23,23 +23,15 @@ import {
   ImageIcon,
 } from 'lucide-react';
 import { YandexMapPicker, Coordinates } from './YandexMapPicker';
+import { BOOK_CATEGORIES as CATEGORIES } from '@/lib/book-constants';
+import { UZBEKISTAN_REGIONS, regionFromLocation, specificLocation } from '@/lib/regions';
+import { regionForCoordinates } from '@/lib/geo-utils';
 
 const DURATION_PRESETS: { id: DurationPreset; label: string; text: string }[] = [
   { id: '1_week', label: '1 hafta', text: "1 haftaga o'qishga" },
   { id: '2_weeks', label: '2 hafta', text: "2 haftaga o'qishga" },
   { id: '1_month', label: '1 oy', text: "1 oyga o'qishga" },
   { id: 'until_finished', label: "O'qib bo'lguncha", text: "O'qib bo'lguncha" },
-];
-
-const CATEGORIES = [
-  'Badiiy adabiyot',
-  'Shaxsiy rivojlanish',
-  'Biznes & Moliya',
-  'IT & Dasturlash',
-  'Tarix & Falsafa',
-  'Psixologiya',
-  'Chet tillari',
-  'Boshqa',
 ];
 
 interface AddBookModalProps {
@@ -57,7 +49,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
   const { showToast } = useToast();
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [condition, setCondition] = useState<'yangi' | 'yaxshi' | 'oʻqilgan'>('yaxshi');
 
   // Real Photo Upload State
@@ -72,7 +64,9 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
   const [returnConditionNote, setReturnConditionNote] = useState('');
 
   // Location Engine
-  const [addressText, setAddressText] = useState(user?.city || 'O‘zbekiston');
+  const [addressText, setAddressText] = useState('');
+  const [region, setRegion] = useState(regionFromLocation(user?.city));
+  const [coordinatesConfirmed, setCoordinatesConfirmed] = useState(false);
   const [coordinates, setCoordinates] = useState<Coordinates>({ lat: 41.311081, lng: 69.240562 });
 
   // Description
@@ -167,6 +161,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     if (!title.trim()) newErrors.title = 'Kitob nomini kiriting';
     if (!author.trim()) newErrors.author = 'Muallif nomini kiriting';
 
+    if (!region) { newErrors.region = 'Kitob joylashgan hududni tanlang'; showToast(newErrors.region,'error'); }
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -190,7 +185,8 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     const location: BookLocation = {
       lat: coordinates.lat,
       lng: coordinates.lng,
-      addressText: addressText || 'O‘zbekiston',
+      addressText: specificLocation(addressText) || region,
+        coordinatesConfirmed,
     };
 
     const newBook: Book = {
@@ -204,7 +200,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
       ownerId: user.id,
       ownerName: user.name || 'Kitobxon',
       ownerContact: user.contact,
-      city: user?.city || 'O‘zbekiston',
+      city: region,
       location,
       swapTerm,
       status: 'active',
@@ -222,6 +218,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     onClose();
 
     // Reset form state
+    setRegion(regionFromLocation(user?.city));setAddressText('');setCoordinatesConfirmed(false);
     setTitle('');
     setAuthor('');
     setCoverUrl('');
@@ -602,10 +599,18 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
 
           {/* Map Location Section */}
           <div className="p-4 rounded-2xl bg-stone-50/60 dark:bg-zinc-900/90 border border-stone-200/90 dark:border-zinc-800">
+            <label className="block space-y-1.5"><span className="text-xs text-stone-700 dark:text-stone-300">Kitob joylashgan hudud</span>
+                <select id="book-region" required value={region} onChange={e=>{setRegion(e.target.value);setCoordinatesConfirmed(false);setAddressText('');}} className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm">
+                  <option value="">Hududni tanlang</option>
+                  {UZBEKISTAN_REGIONS.map(r=><option key={r.id} value={r.name}>{r.name}</option>)}
+                </select>
+              </label>
+            <input aria-label="Mo‘ljal yoki manzil" value={addressText} onChange={e=>setAddressText(e.target.value)} className="w-full my-2 px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800" placeholder="Mo‘ljal yoki manzil (ixtiyoriy)"/>
             <YandexMapPicker
               initialCoordinates={coordinates}
-              onCoordinatesChange={setCoordinates}
-              onAddressChange={setAddressText}
+              onCoordinatesChange={(coords)=>{setCoordinates(coords);const detected=regionForCoordinates(coords.lat,coords.lng);setCoordinatesConfirmed(Boolean(detected));if(detected)setRegion(detected);setAddressText('');}}
+              onAddressChange={(addr)=>{const detected=regionFromLocation(addr);if(detected)setRegion(detected);if(specificLocation(addr))setAddressText(addr);}}
+              addressText={addressText}
             />
           </div>
 
