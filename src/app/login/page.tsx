@@ -69,7 +69,7 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="access-screen min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-stone-900 dark:text-stone-100 flex flex-col justify-center items-center p-4">
+    <div className="access-screen min-h-screen bg-[#F7F8FC] dark:bg-zinc-950 text-stone-900 dark:text-stone-100 flex flex-col justify-center items-center p-4">
       <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-3xl shadow-editorial p-7 sm:p-9 text-center space-y-6">
         {/* Logo & Headline */}
         <div>
@@ -174,7 +174,7 @@ function LoginFormContent() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 px-3 rounded-xl bg-[#1B241D] hover:bg-black text-white text-xs font-semibold shadow-xs"
+                  className="flex-1 py-2.5 px-3 rounded-xl bg-[#101116] hover:bg-black text-white text-xs font-semibold shadow-xs"
                 >
                   Kirish
                 </button>
@@ -216,7 +216,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F7F8FC] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Kirish oynasi yuklanmoqda...</div>
         </div>
       }

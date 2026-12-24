@@ -230,7 +230,7 @@ export const AuthModal: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 px-3 rounded-xl bg-[#1B241D] hover:bg-black text-white text-xs font-semibold shadow-xs"
+                  className="flex-1 py-2 px-3 rounded-xl bg-[#101116] hover:bg-black text-white text-xs font-semibold shadow-xs"
                 >
                   Kirish
                 </button>

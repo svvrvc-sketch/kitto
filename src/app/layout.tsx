@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import "@fontsource-variable/lora";
-import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/inter";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -47,8 +46,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F2E9" },
-    { media: "(prefers-color-scheme: dark)", color: "#1B241D" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F8FC" },
+    { media: "(prefers-color-scheme: dark)", color: "#101116" },
   ],
 };
 
@@ -83,7 +82,7 @@ export default function RootLayout({
           strategy="beforeInteractive"
         />
       </head>
-      <body className="antialiased min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-[#1B241D] dark:text-[#F6F2E9] font-sans selection:bg-amber-600 selection:text-white dark:selection:bg-amber-500 dark:selection:text-zinc-900 overflow-x-clip transition-colors duration-200">
+      <body className="antialiased min-h-screen bg-[#F7F8FC] dark:bg-zinc-950 text-[#101116] dark:text-[#F7F8FC] font-sans selection:bg-amber-600 selection:text-white dark:selection:bg-amber-500 dark:selection:text-zinc-900 overflow-x-clip transition-colors duration-200">
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>

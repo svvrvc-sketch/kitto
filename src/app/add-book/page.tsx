@@ -178,9 +178,9 @@ function AddBookContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
+    <div className="min-h-screen bg-[#F7F8FC] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
       {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <header className="sticky top-0 z-30 w-full bg-[#F7F8FC]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
@@ -569,7 +569,7 @@ export default function AddBookPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F7F8FC] dark:bg-zinc-950 flex items-center justify-center">
           <div className="animate-pulse font-sans text-lg text-stone-600">Yuklanmoqda...</div>
         </div>
       }

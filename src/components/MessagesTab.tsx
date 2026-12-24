@@ -205,7 +205,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
               className="flex items-center gap-2.5 min-w-0 cursor-pointer group hover:opacity-90 transition-opacity"
               title="Foydalanuvchi profilini ko'rish"
             >
-              <div className="w-9 h-9 rounded-full bg-[#1B241D] text-[#F6F2E9] dark:bg-stone-100 dark:text-[#1B241D] flex items-center justify-center font-bold text-xs shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 rounded-full bg-[#101116] text-[#F7F8FC] dark:bg-stone-100 dark:text-[#101116] flex items-center justify-center font-bold text-xs shrink-0 shadow-sm group-hover:scale-105 transition-transform">
                 {(otherPersonName || 'K').charAt(0).toUpperCase()}
               </div>
 
@@ -335,7 +335,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
                   <div
                     className={`max-w-[85%] sm:max-w-[70%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed shadow-xs ${
                       isMine
-                        ? 'bg-[#1B241D] text-[#F6F2E9] dark:bg-zinc-800 dark:text-stone-100 rounded-tr-xs'
+                        ? 'bg-[#101116] text-[#F7F8FC] dark:bg-zinc-800 dark:text-stone-100 rounded-tr-xs'
                         : 'bg-stone-100 dark:bg-zinc-850 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 border border-stone-200/80 dark:border-zinc-800 rounded-tl-xs'
                     }`}
                   >
@@ -405,7 +405,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Xabaringizni yozing..."
-            className="flex-1 px-4 py-2.5 rounded-2xl bg-stone-100/70 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 transition-all"
+            className="flex-1 px-4 py-2.5 rounded-2xl bg-stone-100/70 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 transition-all"
           />
 
           <button
@@ -455,7 +455,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
               </div>
 
               {/* Target Book Info */}
-              <div className="mt-3 p-3 rounded-2xl bg-[#F6F2E9] dark:bg-zinc-800/60 border border-stone-200/80 dark:border-zinc-700/80 flex items-center gap-3">
+              <div className="mt-3 p-3 rounded-2xl bg-[#F7F8FC] dark:bg-zinc-800/60 border border-stone-200/80 dark:border-zinc-700/80 flex items-center gap-3">
                 {activeThread.bookCover && (
                   <img
                     src={activeThread.bookCover}
@@ -495,7 +495,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
                           setIsProposalModalOpen(false);
                           onOpenAddModal();
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1B241D] hover:bg-black text-white text-xs font-medium shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#101116] hover:bg-black text-white text-xs font-medium shadow-xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>+ Kitob joylash</span>
@@ -652,7 +652,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
                       : 'hover:bg-stone-50 dark:hover:bg-zinc-800/60'
                   }`}
                 >
-                  <div className="w-10 h-10 rounded-full bg-[#1B241D] text-[#F6F2E9] dark:bg-stone-100 dark:text-[#1B241D] flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-full bg-[#101116] text-[#F7F8FC] dark:bg-stone-100 dark:text-[#101116] flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
                     {(otherPerson || 'K').charAt(0).toUpperCase()}
                   </div>
 

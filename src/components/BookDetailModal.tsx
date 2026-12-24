@@ -269,7 +269,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <span>Hadya qilinadi</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 bg-[#1B241D] text-[#F6F2E9] dark:bg-zinc-800 dark:text-stone-100 border border-black/10 dark:border-zinc-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1 bg-[#101116] text-[#F7F8FC] dark:bg-zinc-800 dark:text-stone-100 border border-black/10 dark:border-zinc-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-sm">
                 <span>Doimiy almashish</span>
               </span>
             )}
@@ -330,13 +330,13 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   className="w-full h-full object-cover transition-transform duration-300 group-hover/cover:scale-105"
                 />
                 {/* Micro-badge for authentic photo */}
-                <span className="absolute top-2 left-2 z-20 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#1B241D]/85 text-[#F6F2E9] backdrop-blur-xs shadow-xs border border-white/10 pointer-events-none flex items-center gap-1">
+                <span className="absolute top-2 left-2 z-20 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#101116]/85 text-[#F7F8FC] backdrop-blur-xs shadow-xs border border-white/10 pointer-events-none flex items-center gap-1">
                   <Camera className="w-2.5 h-2.5 text-teal-400" />
                   <span>Haqiqiy rasm</span>
                 </span>
                 {/* Hover zoom hint */}
                 <div className="absolute inset-0 bg-stone-950/0 group-hover/cover:bg-stone-950/30 transition-colors flex items-center justify-center pointer-events-none z-20">
-                  <span className="opacity-0 group-hover/cover:opacity-100 transition-opacity px-2 py-1 rounded-md bg-[#1B241D]/90 text-[#F6F2E9] text-[10px] font-medium backdrop-blur-sm flex items-center gap-1 shadow-md">
+                  <span className="opacity-0 group-hover/cover:opacity-100 transition-opacity px-2 py-1 rounded-md bg-[#101116]/90 text-[#F7F8FC] text-[10px] font-medium backdrop-blur-sm flex items-center gap-1 shadow-md">
                     <ZoomIn className="w-3 h-3 text-teal-400" />
                     <span>Kattalashtirish</span>
                   </span>

@@ -33,7 +33,7 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F6F2E9] dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#F7F8FC] dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
       <div className="max-w-md w-full p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200 dark:border-zinc-800 shadow-editorial text-center space-y-5">
         <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-400 flex items-center justify-center mx-auto">
           <BookOpen className="w-7 h-7 stroke-[1.8]" />

@@ -256,7 +256,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               {favoriteGenres.map((genre) => (
                 <span
                   key={genre}
-                  className="px-2.5 py-1 rounded-xl text-xs font-medium bg-[#1B241D] text-[#F6F2E9] dark:bg-zinc-800 dark:text-stone-100 border border-black/10 dark:border-zinc-700 shadow-2xs"
+                  className="px-2.5 py-1 rounded-xl text-xs font-medium bg-[#101116] text-[#F7F8FC] dark:bg-zinc-800 dark:text-stone-100 border border-black/10 dark:border-zinc-700 shadow-2xs"
                 >
                   {genre}
                 </span>

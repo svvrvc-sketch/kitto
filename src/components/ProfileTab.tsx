@@ -266,7 +266,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     className="w-16 h-16 rounded-full object-cover border-2 border-stone-200 dark:border-zinc-700 shadow-sm"
                   />
                 ) : (
-                  <div className="w-16 h-16 rounded-full bg-[#1B241D] dark:bg-stone-100 text-white dark:text-[#1B241D] font-sans font-bold text-2xl flex items-center justify-center shadow-sm">
+                  <div className="w-16 h-16 rounded-full bg-[#101116] dark:bg-stone-100 text-white dark:text-[#101116] font-sans font-bold text-2xl flex items-center justify-center shadow-sm">
                     {(user.name || 'K').charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -434,7 +434,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400"
+                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400"
                 />
               </div>
 
@@ -443,7 +443,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   <label className="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">
                     Telefon raqam (majburiy) *
                   </label>
-                  <div className="flex items-center rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-900 overflow-hidden focus-within:ring-1 focus-within:ring-[#1B241D] dark:focus-within:ring-stone-400 transition-all">
+                  <div className="flex items-center rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-900 overflow-hidden focus-within:ring-1 focus-within:ring-[#101116] dark:focus-within:ring-stone-400 transition-all">
                     <div className="px-3 py-2 bg-stone-100 dark:bg-zinc-800 text-xs font-bold text-stone-600 dark:text-stone-300 border-r border-stone-200 dark:border-zinc-800 shrink-0 select-none">
                       +998
                     </div>
@@ -468,7 +468,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     value={editTelegram}
                     onChange={(e) => setEditTelegram(e.target.value)}
                     placeholder="@username"
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400"
+                    className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400"
                   />
                 </div>
               </div>
@@ -481,7 +481,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   id="profile-city-select"
                   value={editCity}
                   onChange={(e) => setEditCity(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400"
+                  className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400"
                 >
                   {UZBEKISTAN_REGIONS.map((r) => (
                     <option key={r.id} value={r.name}>
@@ -539,7 +539,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 onClick={() => handleToggleGenre(genre)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all border active:scale-95 ${
                   isSelected
-                    ? 'bg-[#1B241D] text-[#F6F2E9] dark:bg-stone-200 dark:text-stone-900 border-[#1B241D] dark:border-stone-200 shadow-xs font-semibold'
+                    ? 'bg-[#101116] text-[#F7F8FC] dark:bg-stone-200 dark:text-stone-900 border-[#101116] dark:border-stone-200 shadow-xs font-semibold'
                     : 'bg-stone-50 dark:bg-zinc-800/80 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-zinc-700 hover:border-stone-400 dark:hover:border-zinc-500'
                 }`}
               >
@@ -576,7 +576,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             value={wishlistInput}
             onChange={(e) => setWishlistInput(e.target.value)}
             placeholder="Kitob nomi va muallifi..."
-            className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
+            className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-stone-50 dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400 dark:focus:border-stone-400 transition-all"
           />
           <button
             type="submit"
@@ -765,7 +765,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           className="p-4 sm:p-5 rounded-2xl bg-stone-50/50 dark:bg-zinc-900/50 border border-stone-200 dark:border-zinc-800 shadow-sm hover:border-stone-400 dark:hover:border-zinc-600 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center text-[#1B241D] dark:text-stone-100 border border-stone-200/60 dark:border-zinc-700/60">
+            <div className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center text-[#101116] dark:text-stone-100 border border-stone-200/60 dark:border-zinc-700/60">
               <BookMarked className="w-4 h-4 stroke-[1.8]" />
             </div>
             <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:translate-x-1 transition-transform" />
@@ -787,7 +787,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           className="p-4 sm:p-5 rounded-2xl bg-stone-50/50 dark:bg-zinc-900/50 border border-stone-200 dark:border-zinc-800 shadow-sm hover:border-stone-400 dark:hover:border-zinc-600 transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between">
-            <div className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center text-[#1B241D] dark:text-stone-100 border border-stone-200/60 dark:border-zinc-700/60">
+            <div className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-zinc-800 flex items-center justify-center text-[#101116] dark:text-stone-100 border border-stone-200/60 dark:border-zinc-700/60">
               <RefreshCw className="w-4 h-4 stroke-[1.8]" />
             </div>
             <ArrowRight className="w-3.5 h-3.5 text-stone-400 group-hover:translate-x-1 transition-transform" />

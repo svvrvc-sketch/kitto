@@ -89,7 +89,7 @@ export default function AdminPage() {
   // RBAC Client Guard
   if (!isAuthenticated || !user || user.role !== 'admin') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F6F2E9] dark:bg-zinc-950 text-center">
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-[#F7F8FC] dark:bg-zinc-950 text-center">
         <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/60 border border-red-200 dark:border-red-900 flex items-center justify-center mb-4 text-red-600 dark:text-red-400">
           <ShieldAlert className="w-8 h-8" />
         </div>
@@ -111,7 +111,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
+    <div className="min-h-screen bg-[#F7F8FC] dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
       {/* Admin Header */}
       <header className="sticky top-0 z-20 editorial-glass border-b border-stone-200/80 dark:border-zinc-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -215,7 +215,7 @@ export default function AdminPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Kitob yoki muallif qidirish..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-[#1B241D] dark:focus:ring-stone-400"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-[#101116] dark:focus:ring-stone-400"
               />
             </div>
           )}
@@ -319,7 +319,7 @@ export default function AdminPage() {
               {users.map((u) => (
                 <div key={u.id} className="flex items-center justify-between p-3.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-850">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#1B241D] text-[#F6F2E9] flex items-center justify-center font-bold text-xs">
+                    <div className="w-8 h-8 rounded-full bg-[#101116] text-[#F7F8FC] flex items-center justify-center font-bold text-xs">
                       {(u.name || 'U').charAt(0).toUpperCase()}
                     </div>
                     <div>
