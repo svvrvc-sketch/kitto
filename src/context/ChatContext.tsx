@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import { useBlocks } from '@/components/Trust';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Book } from '@/types/book';
 import { ChatThread, ChatMessage, BookMiniMeta } from '@/types/chat';
@@ -40,6 +41,7 @@ const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
 export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
+  const blocked = useBlocks();
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -142,10 +144,12 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [user?.id]
   );
 
+  const justCreated = React.useRef<ChatThread | null>(null);
   const startConversation = (book: Book, initialMessage?: string): string => {
     const currentUserId = user?.id || 'guest_user';
     const currentUserName = user?.name || 'Mehmon kitobxon';
     const ownerId = book.ownerId || `owner_${book.ownerName.toLowerCase().replace(/\s+/g, '_')}`;
+    if(blocked.includes(ownerId)) return '';
     const ownerName = book.ownerName;
 
     // Deterministic thread key: `chat_${bookId}_${initiatorId}`
@@ -177,34 +181,23 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ownerName,
       initiatorId: currentUserId,
       initiatorName: currentUserName,
-      messages: [],
+      messages: initialMessage?.trim() ? [{id:'msg_'+crypto.randomUUID(),senderId:currentUserId,text:initialMessage.trim(),createdAt:new Date().toISOString(),isRead:false}] : [],
       updatedAt: new Date().toISOString(),
       exactLocation: book.location?.addressText || book.exactLocation || 'O‘zbekiston',
     };
 
+    justCreated.current=newThread;
     const updated = [newThread, ...threads];
     persistThreads(updated);
-    chatsService.saveChat(newThread).catch((err) => {
+    // A proposal dispatched synchronously includes the new thread in its own write.
+    queueMicrotask(()=>{
+      if(justCreated.current!==newThread)return;
+      justCreated.current=null;
+      chatsService.saveChat(newThread).catch((err) => {
       console.warn('Failed to sync new chat thread to cloud:', err);
+      });
     });
 
-    // Instant Telegram Bot Push Notification to Book Owner
-    try {
-      fetch('/api/telegram-chat-notify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          recipientId: ownerId,
-          recipientName: ownerName,
-          senderName: currentUserName,
-          bookTitle: book.title,
-          messageSnippet: initialMessage || 'Almashish taklifini yubordi',
-          threadId,
-        }),
-      }).catch(() => {});
-    } catch {
-      // background non-blocking
-    }
 
     setActiveThreadId(threadId);
     return threadId;
@@ -240,27 +233,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.warn('Failed to sync message to cloud:', err);
     });
 
-    // Telegram Push Notification to other participant
-    try {
-      const isOwnerSender = currentUserId === targetThread.ownerId;
-      const recipientId = isOwnerSender ? targetThread.initiatorId : targetThread.ownerId;
-      const recipientName = isOwnerSender ? targetThread.initiatorName : targetThread.ownerName;
-
-      fetch('/api/telegram-chat-notify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          recipientId,
-          recipientName,
-          senderName: user?.name || 'Foydalanuvchi',
-          bookTitle: targetThread.bookTitle,
-          messageSnippet: text.trim(),
-          threadId,
-        }),
-      }).catch(() => {});
-    } catch {
-      // ignore
-    }
   };
 
   const sendExchangeProposal = (
@@ -293,7 +265,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       },
     };
 
-    const targetThread = threads.find((t) => t.id === threadId);
+    const targetThread = threads.find((t) => t.id === threadId) ||
+      (justCreated.current?.id===threadId?justCreated.current:null);
+    if(justCreated.current?.id===threadId)justCreated.current=null;
     if (!targetThread) return;
 
     const updatedTarget: ChatThread = {
@@ -310,27 +284,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.warn('Failed to sync proposal message to cloud:', err);
     });
 
-    // Telegram Push Notification to other participant
-    try {
-      const isOwnerSender = currentUserId === targetThread.ownerId;
-      const recipientId = isOwnerSender ? targetThread.initiatorId : targetThread.ownerId;
-      const recipientName = isOwnerSender ? targetThread.initiatorName : targetThread.ownerName;
-
-      fetch('/api/telegram-chat-notify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          recipientId,
-          recipientName,
-          senderName: user?.name || 'Foydalanuvchi',
-          bookTitle: targetThread.bookTitle,
-          messageSnippet: `Almashish taklifi: "${offeredBook.title}" ⇄ "${requestedBook.title}"`,
-          threadId,
-        }),
-      }).catch(() => {});
-    } catch {
-      // ignore
-    }
   };
 
   const updateProposalStatus = async (
@@ -360,7 +313,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     // 1. Synchronize to exchange_transactions table in Supabase & local cache
-    exchangeTransactionsService.updateTransactionStatus(proposalId, status).catch((err) => {
+    await exchangeTransactionsService.updateTransactionStatus(proposalId, status).catch((err) => {
       console.warn('Failed to update exchange_transactions status:', err);
     });
 
@@ -415,31 +368,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.warn('Failed to sync updated proposal status to cloud:', err);
     });
 
-    // Telegram Notification
-    try {
-      const currentUserId = user?.id || 'guest_user';
-      const isOwnerSender = currentUserId === targetThread.ownerId;
-      const recipientId = isOwnerSender ? targetThread.initiatorId : targetThread.ownerId;
-      const recipientName = isOwnerSender ? targetThread.initiatorName : targetThread.ownerName;
-
-      fetch('/api/telegram-chat-notify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          recipientId,
-          recipientName,
-          senderName: user?.name || 'Foydalanuvchi',
-          bookTitle: targetThread.bookTitle,
-          messageSnippet:
-            status === 'accepted'
-              ? 'Almashish taklifingiz qabul qilindi! QR-kod orqali topshirishingiz mumkin.'
-              : 'Almashish taklifingiz rad etildi.',
-          threadId,
-        }),
-      }).catch(() => {});
-    } catch {
-      // ignore
-    }
   };
 
   const clearAllChats = useCallback(() => {
@@ -459,7 +387,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }, [threads]);
 
-  const totalUnreadCount = threads.reduce((acc, t) => {
+  const visible = threads.filter(t=>!blocked.includes(t.ownerId)&&!blocked.includes(t.initiatorId));
+  const totalUnreadCount = visible.reduce((acc, t) => {
     const unread = t.messages.filter((m) => !m.isRead && m.senderId !== user?.id).length;
     return acc + unread;
   }, 0);
@@ -467,8 +396,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   return (
     <ChatContext.Provider
       value={{
-        threads,
-        conversations: threads,
+        threads: visible,
+        conversations: visible,
         activeThreadId,
         activeConversationId: activeThreadId,
         isLoading,

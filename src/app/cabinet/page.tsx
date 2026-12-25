@@ -1,4 +1,5 @@
 'use client';
+import { Review } from '@/components/Trust';
 import { TelegramContact } from '@/components/TelegramContact';
 
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
@@ -985,11 +986,12 @@ function CabinetContent() {
                       >
                         <div className="min-w-0">
                           <div className="font-semibold text-stone-900 dark:text-stone-100 truncate">
-                            Almashuv #{txn.id.slice(-6)}
+                            {txn.target_book_title || 'Almashuv #'+txn.id.slice(-6)}
                           </div>
                           <p className="text-[11px] text-stone-500 mt-0.5">
                             Sana: {new Date(txn.created_at || Date.now()).toLocaleDateString('uz-UZ')}
                           </p>
+                          {txn.status==='completed'&&<Review exchange={txn.id} target={txn.owner_id===user.id?txn.borrower_id:txn.owner_id}/>}
                         </div>
 
                         <span

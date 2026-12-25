@@ -1,5 +1,6 @@
 'use client';
 
+import { Isbn } from '@/components/Isbn';
 import React, { useState, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -309,7 +310,8 @@ function AddBookContent() {
                 <span>Kitob maʼlumotlari</span>
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <Isbn fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1.5">
                     Kitob nomi *

@@ -1,5 +1,6 @@
 'use client';
 
+import { ReadingStatus } from '@/components/Reader';
 import { useBookmarks } from '@/components/useBookmarks';
 
 import React, { useState, useEffect } from 'react';
@@ -19,7 +20,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
 import { useToast } from '@/context/ToastContext';
 import { Book } from '@/types/book';
-import { bookAddress } from '@/lib/geo-utils';
+import { bookAddress, bookCoordinates } from '@/lib/geo-utils';
 import { booksService } from '@/services/db';
 import { SwapRequestModal } from '@/components/exchange/SwapRequestModal';
 import { BottomNav } from '@/components/BottomNav';
@@ -83,6 +84,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
     }
   };
 
+  const pin = book && bookCoordinates(book);
   const isOwner = user?.id && book?.ownerId && user.id === book.ownerId;
 
   return (
@@ -166,6 +168,8 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
                       <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
                         {book.title}
                       </h1>
+                      <ReadingStatus book={book} />
+                      <a className="text-sm underline" target="_blank" rel="noopener noreferrer" href={`https://t.me/share/url?url=${encodeURIComponent('https://kitto-fakv.vercel.app'+'/book/'+encodeURIComponent(book.id))}&text=${encodeURIComponent(book.title)}`}>Telegram’da ulashish</a>
                       <p className="text-sm sm:text-base font-medium text-stone-500 dark:text-zinc-400 mt-1">
                         {book.author}
                       </p>
@@ -174,6 +178,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
                     <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-zinc-400">
                       <MapPin className="w-4 h-4 text-amber-600 shrink-0" />
                       <span>{bookAddress(book)}</span>
+                      {pin && <a className="underline" target="_blank" rel="noopener noreferrer" href={`https://yandex.uz/maps/?pt=${pin.lng},${pin.lat}&z=16&l=map`}>Xaritada</a>}
                     </div>
 
                     {book.description && (

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { authenticWebhook, telegramLogin } from '@/lib/telegram-login';
+import { deliver,telegramRequest } from '@/lib/notices';
+import { authenticWebhook, telegramLogin,loginDB } from '@/lib/telegram-login';
 import { NextResponse } from 'next/server';
 import {
   TELEGRAM_BOT_TOKEN,
@@ -24,6 +25,22 @@ export async function POST(req: Request) {
   try {
     const update = await req.json();
 
+    const callback = update.callback_query;
+    if (callback) {
+      const id = /^accept:([0-9]{1,18})$/.exec(callback.data || '')?.[1];
+      if (!id || callback.message?.chat.type !== 'private' || callback.message.chat.id !== callback.from?.id) {
+        return NextResponse.json({ok:true});
+      }
+      const db=loginDB();
+      const {data,error}=await db.rpc('kitto_bot_accept',{notice_id:id,telegram:String(callback.from.id)});
+      await telegramRequest('answerCallbackQuery',{callback_query_id:callback.id,show_alert:true,
+        text:error?'Tasdiqlanmadi. Saytda tekshiring.':data?'Almashuv tasdiqlandi.':'Taklif endi mavjud emas.'});
+      if(data){
+        const {data:notice}=await db.from('reader_notices').select('recipient').eq('id',id).single();
+        if(notice)await deliver(notice.recipient);
+      }
+      return NextResponse.json({ok:true});
+    }
     const message = update.message;
     if (!message) {
       return NextResponse.json({ ok: true });

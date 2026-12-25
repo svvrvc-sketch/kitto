@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import { Library,useReader } from './Reader';
+import { useBlocks } from './Trust';
+import { score } from '@/lib/reader';
+import { supabase as readerDb,isSupabaseConfigured as connected } from '@/lib/supabase';
 import { WishlistTitles } from '@/components/WishlistTitles';
 import { useBookmarks } from '@/components/useBookmarks';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -36,7 +40,7 @@ import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen, SlidersHor
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
 
-type CatalogSort = 'recommended' | 'latest' | 'oldest' | 'title' | 'title-desc';
+type CatalogSort = 'popular' | 'personal' | 'recommended' | 'latest' | 'oldest' | 'title' | 'title-desc';
 const categoryOf = (b: Book) => normalizeBookCategory(b.category || b.genre);
 const cityOf = bookRegion;
 const conditionOf = (b: Book) => b.condition ? formatBookCondition(b.condition) : '';
@@ -45,6 +49,9 @@ const isPublicBook = (b: Book) => b.status !== 'swapped' && !b.isCompleted && (b
 
 export function BookFeed({ saved = false }: { saved?: boolean }) {
   const router = useRouter();
+  const blocked=useBlocks();
+  const {data:history,change,search}=useReader();
+  const [counts,setCounts]=useState<Record<string,number>>({});
   const { user, openAuthModal, openPhonePrompt, hasValidPhone } = useAuth();
   const { showToast } = useToast();
   const { startConversation, totalUnreadCount } = useChat();
@@ -103,6 +110,18 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   },[hasAdvanced,showDistance]);
 
   // Modals state
+  useEffect(()=>{
+    if(effectiveSort!=='popular'||!connected)return;
+    let active=true;
+    const load=async()=>{
+      const {data,error}=await readerDb.rpc('kitto_popular');
+      if(!active)return;
+      if(error){setCatalogSort('recommended');showToast('Saqlashlar sonini yuklab bo‘lmadi','error');return}
+      setCounts(Object.fromEntries((data||[]).map((r:{book:string,total:number})=>[r.book,r.total])));
+    };
+    void load();window.addEventListener('kitto:popular',load);
+    return ()=>{active=false;window.removeEventListener('kitto:popular',load)};
+  },[effectiveSort,showToast]);
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -509,7 +528,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
 
   // Filtered books based on currentTab, search, feedFilter
   const filteredBooks = useMemo(() => {
-    let list = Array.isArray(books) ? books.filter(Boolean) : [];
+    let list = Array.isArray(books) ? books.filter(b=>b&&!blocked.includes(b.ownerId)) : [];
 
     // Filter by tab
     if (currentTab === 'saved') {
@@ -554,7 +573,11 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       };
       if (effectiveDistance) list = list.filter(b=>distance(b)<=Number(effectiveDistance));
       const created = (b:Book) => Date.parse(b.createdAt || '') || 0;
-      if (effectiveSort === 'title' || effectiveSort === 'title-desc') {
+      if(effectiveSort==='popular'){
+        list.sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0)||created(b)-created(a));
+      }else if(effectiveSort==='personal'){
+        list.sort((a,b)=>score(b,user)-score(a,user)||created(b)-created(a));
+      }else if (effectiveSort === 'title' || effectiveSort === 'title-desc') {
         const direction = effectiveSort === 'title' ? 1 : -1;
         list.sort((a,b) => direction * (a.title || '').localeCompare(b.title || '', 'uz'));
       } else if (effectiveSort === 'oldest') {
@@ -567,7 +590,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     }
 
     return list;
-  }, [books, currentTab, savedBookIds, user, searchQuery, feedFilter, effectiveCategory, effectiveCity, effectiveCondition, effectiveDistance, effectiveSort, showDistance, userCoordinates]);
+  }, [books, counts, blocked, currentTab, savedBookIds, user, searchQuery, feedFilter, effectiveCategory, effectiveCity, effectiveCondition, effectiveDistance, effectiveSort, showDistance, userCoordinates]);
 
   // Counts
   const autocompleteSuggestions = searchQuery.trim() ? filteredBooks.slice(0, 6) : [];
@@ -608,6 +631,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
         type="text"
         value={searchQuery}
         onKeyDown={(e) => {
+          if(e.key==='Enter')search(e.currentTarget.value);
           if (e.key === 'Escape' || e.key === 'Enter') setIsSearchFocused(false);
         }}
         onFocus={() => setIsSearchFocused(true)}
@@ -643,7 +667,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                 type="button"
                 key={suggestion.id}
                 onClick={() => {
-                  setSearchQuery(suggestion.title);
+                  search(suggestion.title);setSearchQuery(suggestion.title);
                   setIsSearchFocused(false);
                   handleOpenDetail(suggestion);
                 }}
@@ -788,10 +812,16 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                 </div>
 
                 {!saved && searchBar}
+                {!saved && !searchQuery && history.queries.length>0 && <details className="reader">
+                  <summary>Qidiruv tarixi</summary>
+                  {history.queries.map(q=><button key={q} onClick={()=>setSearchQuery(q)}>{q}</button>)}
+                  <button onClick={()=>change(d=>({...d,queries:[]}))}>Tozalash</button>
+                </details>}
               </section>
               {saved && (
                 <>
                   <WishlistTitles />
+                  <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/>
                   <h2 className="text-2xl mt-7 mb-1">Saqlangan e’lonlar</h2>
                   <p className="text-sm text-stone-500 mb-4">Xatcho‘plar shu brauzerda saqlanadi.</p>
                 </>
@@ -880,7 +910,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                       <label><span>Hudud</span><select id="catalog-city" value={effectiveCity} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{UZBEKISTAN_REGIONS.map(r=><option key={r.id} value={r.name}>{r.name}</option>)}</select></label>
                       <label><span>Kitob holati</span><select id="catalog-condition" value={effectiveCondition} onChange={e=>setConditionFilter(e.target.value)}><option value="">Barcha holatlar</option>{options.conditions.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
                       {showDistance && <label><span>Masofa</span><select id="catalog-distance" value={effectiveDistance} onChange={e=>setDistanceFilter(e.target.value)}><option value="">Istalgan masofa</option>{[5,25,100].map(km=><option key={km} value={km}>{km} km gacha</option>)}</select></label>}
-                      <label><span>Tartiblash</span><select id="catalog-sort" value={effectiveSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{showDistance?'Eng yaqin':'Eng yangi'}</option>{showDistance && <option value="latest">Eng yangi</option>}<option value="oldest">Eng eski</option><option value="title">Nomi bo‘yicha A–Z</option><option value="title-desc">Nomi bo‘yicha Z–A</option></select></label>
+                      <label><span>Tartiblash</span><select id="catalog-sort" value={effectiveSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{showDistance?'Eng yaqin':'Eng yangi'}</option>{showDistance && <option value="latest">Eng yangi</option>}{connected&&<option value="popular">Eng ko‘p saqlangan</option>}{user&&<option value="personal">Siz uchun</option>}<option value="oldest">Eng eski</option><option value="title">Nomi bo‘yicha A–Z</option><option value="title-desc">Nomi bo‘yicha Z–A</option></select></label>
                     </div>
                   )}
                 </section>

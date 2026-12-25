@@ -154,6 +154,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
 
       // 2. Start or retrieve chat conversation with the target book
       const threadId = startConversation(selectedTargetBook);
+      if (!threadId) throw Error('Suhbat mavjud emas');
 
       // 3. Dispatch rich exchange_proposal card payload directly into the chat thread
       const offeredBookMeta = {
@@ -180,24 +181,6 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
         transactionId,
         swapAgreementType
       );
-
-      // 4. Dispatch Telegram Notification to the owner with both book titles explicitly stated
-      try {
-        fetch('/api/telegram-chat-notify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            recipientId: selectedTargetBook.ownerId,
-            recipientName: selectedTargetBook.ownerName,
-            senderName: user.name || 'Kitobxon',
-            bookTitle: selectedTargetBook.title,
-            messageSnippet: `Yangi almashish taklifi: "${selectedMyBook.title}" ⇄ "${selectedTargetBook.title}"`,
-            threadId,
-          }),
-        }).catch(() => {});
-      } catch {
-        // background non-blocking
-      }
 
       showToast(
         `"${selectedTargetBook.title}" uchun almashish taklifingiz yuborildi!`,

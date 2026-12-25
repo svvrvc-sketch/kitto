@@ -1,5 +1,7 @@
 'use client';
 
+import { useAuth } from '@/context/AuthContext';
+import { supabase,isSupabaseConfigured } from '@/lib/supabase';
 import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '@/context/ToastContext';
 import { STORAGE_SAVED_KEY } from '@/services/db';
@@ -32,6 +34,7 @@ function load() {
 
 export function useBookmarks() {
   const [savedBookIds, setIds] = useState<Set<string>>(() => new Set());
+  const {user}=useAuth();
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -63,6 +66,13 @@ export function useBookmarks() {
         else next.add(id);
         localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(Array.from(next)));
         window.dispatchEvent(new Event(changed));
+        if(user && isSupabaseConfigured) {
+          const table=supabase.from('reader_saves');
+          void (removing?table.delete().eq('book',id):table.insert({book:id})).then(({error})=>{
+            if(error && error.code!=='23505')showToast('Saqlashlar soni yangilanmadi','info');
+            window.dispatchEvent(new Event('kitto:popular'));
+          });
+        }
         if (!removeOnly) {
           showToast(
             removing ? 'E’lon saqlanganlardan olib tashlandi' : 'E’lon Istaklarga saqlandi',
@@ -73,7 +83,7 @@ export function useBookmarks() {
         showToast('Bu brauzerda xatcho‘pni saqlab bo‘lmadi', 'error');
       }
     },
-    [showToast],
+    [showToast,user],
   );
 
   return { savedBookIds, save };

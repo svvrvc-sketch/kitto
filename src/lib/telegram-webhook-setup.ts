@@ -19,10 +19,10 @@ async function register() {
   if (bot.username?.toLowerCase() !== TELEGRAM_BOT_USERNAME) throw Error('Wrong bot');
   // Mark this configuration revision without putting the secret into the URL.
   const url = target + '?login=v1';
-  if (info.url === url) return;
-  if (info.url && info.url !== target) throw Error('Another webhook is active');
+  if (info.url === url && info.allowed_updates?.includes('callback_query')) return;
+  if (info.url && info.url !== target && info.url !== url) throw Error('Another webhook is active');
   await call('setWebhook', {url, secret_token: process.env.TELEGRAM_WEBHOOK_SECRET,
-    allowed_updates:['message'], drop_pending_updates:false});
+    allowed_updates:['message','callback_query'], drop_pending_updates:false});
   if ((await call('getWebhookInfo')).url !== url) throw Error('Webhook not registered');
 }
 

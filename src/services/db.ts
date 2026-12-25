@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import {flushNotices} from '@/lib/flushNotices';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Book, BookStatus, BookLoanInfo } from '@/types/book';
 import { UserProfile } from '@/types/auth';
@@ -402,6 +403,7 @@ export const booksService = {
       }
     }
 
+    if(isSupabaseConfigured)void flushNotices();
     return book;
   },
 
@@ -800,7 +802,7 @@ export const chatsService = {
           .upsert(row, { onConflict: 'id' });
         if (error) {
           console.error('Supabase saveChat error:', error.message);
-        }
+        } else if(chat.messages.length)void flushNotices();
       } catch (err) {
         console.error('Network error saving chat to Supabase:', err);
       }

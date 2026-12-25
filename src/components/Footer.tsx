@@ -1,3 +1,4 @@
+import { Install } from './Install';
 import Link from 'next/link';
 import { ArrowUpRight, Send } from 'lucide-react';
 import { Logo } from './Logo';
@@ -20,6 +21,7 @@ export function Footer() {
         <nav className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6" aria-label="Yordam va ma’lumot">
           {links.map(([href,label]) => <Link key={href} href={href} className="text-sm font-semibold hover:underline">{label}</Link>)}
         </nav>
+        <Install />
         <div className="pt-4 border-t border-slate-400/20 flex flex-wrap justify-between gap-2 text-xs">
           <span>© {new Date().getFullYear()} Kitto</span><span>O‘zbekiston bo‘ylab bepul kitob almashish</span>
         </div>

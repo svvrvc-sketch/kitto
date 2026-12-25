@@ -1,5 +1,6 @@
 'use client';
 
+import { Isbn } from '@/components/Isbn';
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useRef } from 'react';
 import { Book, SwapType, DurationPreset, BookLocation, SwapTerm } from '@/types/book';
@@ -399,7 +400,8 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
             )}
           </div>
 
-          {/* Title & Author */}
+          <Isbn fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
+            {/* Title & Author */}
           <div className="space-y-3">
             <div>
               <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">

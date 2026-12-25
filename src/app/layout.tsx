@@ -11,6 +11,7 @@ import { PhonePromptModal } from "@/components/PhonePromptModal";
 import { TelegramAppInit } from "@/components/TelegramAppInit";
 
 export const metadata: Metadata = {
+  manifest: '/manifest.webmanifest',
   metadataBase: new URL('https://kitto.uz'),
   title: {
     default: "Kitto — O'zbekistonda bepul kitob almashish platformasi",

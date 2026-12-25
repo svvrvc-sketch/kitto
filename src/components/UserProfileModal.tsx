@@ -1,5 +1,6 @@
 'use client';
 
+import { Trust } from './Trust';
 import { useLayer } from '@/components/useLayer';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Book } from '@/types/book';
@@ -194,6 +195,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </span>
                 )}
               </div>
+              <Trust target={userId} />
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-stone-600 dark:text-stone-300">
                 <span className="inline-flex items-center gap-1 font-semibold text-stone-800 dark:text-stone-200">

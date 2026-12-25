@@ -1,5 +1,6 @@
 'use client';
 
+import { ReadingStatus } from '@/components/Reader';
 import { useLayer } from '@/components/useLayer';
 import React, { useEffect, useState } from 'react';
 import { Book } from '@/types/book';
@@ -363,6 +364,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             </div>
 
             {/* Owner Snapshot */}
+              <ReadingStatus book={book} />
             <div className="mt-3 pt-3 border-t border-stone-100 dark:border-zinc-800 flex items-center justify-between">
               <div
                 id="book-detail-owner-profile-trigger"

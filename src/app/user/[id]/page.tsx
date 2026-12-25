@@ -1,5 +1,6 @@
 'use client';
 
+import { Trust } from '@/components/Trust';
 import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -196,7 +197,7 @@ function UserProfileContent() {
               )}
             </div>
 
-            {/* Quick Metrics */}
+            <Trust target={userId} />
             <div className="grid grid-cols-3 gap-3 pt-4 border-t border-stone-100 dark:border-zinc-800 text-center">
               <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60">
                 <div className="text-[10px] font-bold uppercase text-stone-500">Faol kitoblari</div>

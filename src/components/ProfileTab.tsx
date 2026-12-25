@@ -1,6 +1,8 @@
 'use client';
 import { TelegramContact } from '@/components/TelegramContact';
 
+import {supabase} from '@/lib/supabase';
+import {flushNotices} from '@/lib/flushNotices';
 import React, { useState, useRef } from 'react';
 import { Book } from '@/types/book';
 import { useAuth } from '@/context/AuthContext';
@@ -713,20 +715,11 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => {
-                        // Trigger reminder notification
-                        showToast('Telegram bot orqali kitobxon eslatildi', 'info');
-                        fetch('/api/telegram-chat-notify', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({
-                            recipientId: book.ownerId,
-                            recipientName: book.ownerName,
-                            senderName: 'Kitto Eslatma Tizimi',
-                            bookTitle: book.title,
-                            messageSnippet: `Diqqat: "${book.title}" kitobining qaytish muddatiga ${daysLeft} kun qoldi. Iltimos oʻz vaqtida qaytaring.`,
-                          }),
-                        }).catch(() => {});
+                      onClick={async () => {
+                        const {data,error}=await supabase.rpc('kitto_remind',{book_id:book.id});
+                        if(error||!data)return showToast('Eslatma mavjud emas yoki bugun yuborilgan','info');
+                        void flushNotices();
+                        showToast('Eslatma navbatga qo‘shildi','info');
                       }}
                       className="p-1.5 rounded-xl border border-stone-200 dark:border-zinc-700 hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-600 dark:text-stone-300 transition-colors"
                       title="Telegram orqali qaytarish eslatmasini yuborish"
