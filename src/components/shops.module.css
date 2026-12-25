@@ -1,0 +1,102 @@
+.main {
+  width: min(960px, calc(100% - 32px));
+  margin: 20px auto;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.main h1 {
+  font-size: clamp(23px, 4vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.main h2 {
+  font-size: 18px;
+}
+.main p {
+  color: var(--muted);
+}
+.row,
+.row a,
+.primary,
+.link,
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.main button,
+.row a,
+.link {
+  min-height: 40px;
+}
+.main .primary {
+  background: var(--accent, #245840);
+  color: var(--panel, white);
+  padding: 9px 14px;
+  border-radius: 12px;
+  justify-content: center;
+}
+.panel,
+.item {
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.panel {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.main form {
+  max-width: 560px;
+  width: 100%;
+  margin: auto;
+  gap: 16px;
+}
+.main input:not([type="checkbox"]),
+.main textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  gap: 12px;
+}
+.item {
+  gap: 14px;
+}
+.item img {
+  object-fit: cover;
+  width: 60px;
+  height: 84px;
+  border-radius: 7px;
+}
+.item div {
+  min-width: 0;
+}
+.item strong,
+.link {
+  color: var(--accent);
+}
+.main a:hover,
+.main button:hover {
+  text-decoration: underline;
+}

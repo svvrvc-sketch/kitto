@@ -175,7 +175,7 @@ function AddBookContent() {
 
       await booksService.addBook(newBook);
       showToast('Kitob muvaffaqiyatli joylashtirildi!', 'success');
-      router.push('/cabinet?tab=my_books');
+      router.push(swapType==='sale' && new URLSearchParams(window.location.search).get('from')==='seller'?'/seller':'/cabinet?tab=my_books');
     } catch (err) {
       console.error('Book add error:', err);
       showToast('Kitob joylashda xatolik yuz berdi', 'error');

@@ -861,6 +861,7 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
               {!saved && <Sections selected={feedFilter} choose={setFeedFilter} />}
               {kind&&<div className="flex items-center flex-wrap gap-3 my-3 text-sm">
                 <button className="bg-teal-700 text-white px-4 py-2 rounded-xl" onClick={handleOpenAddBookModal}>{sections[kind][2]}</button>
+                {kind==="sale"&&<><Link href="/shops">Kitob do‘konlari</Link><Link href="/seller">Sotuvchi kabineti</Link></>}
                 {kind==='permanent'?<Link href="/messages">Almashuv takliflari</Link>:user&&<Requests key={user.id} uid={user.id} kind={kind}/>}
               </div>}
               {/* Compact controls stay above results; advanced options expand on demand. */}

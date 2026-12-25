@@ -111,7 +111,15 @@ export function RequestBook({ book }: { book: Book }) {
     </form>
   );
 }
-export function Requests({ uid, kind }: { uid: string; kind?: SwapType }) {
+export function Requests({
+  uid,
+  kind,
+  incoming,
+}: {
+  uid: string;
+  kind?: SwapType;
+  incoming?: boolean;
+}) {
   const [names, setNames] = useState<Record<string, string>>({});
   const [rows, setRows] = useState<Ticket[]>([]);
   const [busy, setBusy] = useState(false);
@@ -122,6 +130,7 @@ export function Requests({ uid, kind }: { uid: string; kind?: SwapType }) {
       .select("*")
       .order("created_at", { ascending: false });
     if (kind) q = q.eq("kind", kind);
+    if (incoming) q = q.eq("owner_id", uid);
     const { data, error } = await q;
     if (error) {
       setError("So‘rovlar yuklanmadi.");
@@ -141,7 +150,7 @@ export function Requests({ uid, kind }: { uid: string; kind?: SwapType }) {
         .in("id", ids);
       setNames(Object.fromEntries((people || []).map((p) => [p.id, p.name])));
     }
-  }, [kind, uid]);
+  }, [kind, uid, incoming]);
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     void load();
@@ -182,7 +191,7 @@ export function Requests({ uid, kind }: { uid: string; kind?: SwapType }) {
       }
     >
       <summary className="cursor-pointer">
-        So‘rovlarim (
+        {incoming ? "Xarid so‘rovlari" : "So‘rovlarim"} (
         {
           rows.filter((r) =>
             ["pending", "reserved", "reading"].includes(r.state),
