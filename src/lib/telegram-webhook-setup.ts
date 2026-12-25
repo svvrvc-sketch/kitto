@@ -3,7 +3,7 @@ import { TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME } from './telegram-auth';
 
 const host = 'kitto-fakv.vercel.app';
 const target = 'https://' + host + '/api/telegram-webhook';
-let setup: Promise<boolean> | undefined;
+let setup: Promise<string> | undefined;
 
 async function register() {
   async function call(method: string, body: Record<string, unknown> = {}) {
@@ -32,16 +32,18 @@ async function register() {
   try {
     const matches = (button: {type:string;text?:string;web_app?:{url:string}}) =>
       button.type === 'web_app' && button.text === miniApp.text && button.web_app?.url === miniApp.web_app.url;
-    if (matches(await call('getChatMenuButton'))) return true;
+    if (matches(await call('getChatMenuButton'))) return 'ready';
     await call('setChatMenuButton', {menu_button:{type:'web_app',...miniApp}});
-    return matches(await call('getChatMenuButton'));
-  } catch { return false; }
+    const result = await call('getChatMenuButton');
+    return matches(result) ? 'ready' : result.type === 'web_app' && result.web_app?.url === miniApp.web_app.url ? 'ready' : 'pending';
+  } catch { return 'unavailable'; }
 }
 
 export async function ensureTelegramWebhook(request: Request) {
-  if (process.env.VERCEL_ENV !== 'production' || new URL(request.url).hostname !== host) return;
+  if (process.env.VERCEL_ENV !== 'production') return 'inactive';
+  if (new URL(request.url).hostname !== host && request.headers.get('host') !== host) return 'other-host';
   setup ??= register().catch(error => { setup = undefined; throw error; });
   const ready = await setup;
-  if (!ready) setup = undefined;
+  if (ready !== 'ready') setup = undefined;
   return ready;
 }
