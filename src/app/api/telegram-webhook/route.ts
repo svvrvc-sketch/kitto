@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { appKeyboard, miniApp } from '@/lib/miniapp';
 import { authenticWebhook, telegramLogin } from '@/lib/telegram-login';
 import { NextResponse } from 'next/server';
 import {
@@ -83,20 +84,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    // 3. Handle Website Link: "Saytni ochish" or "/site"
-    if (text.includes('Saytni ochish') || text === '/site' || text.toLowerCase() === 'sayt') {
-      const siteText =
-        `<b>Kitto.uz Rasmiy Sayti:</b>\n\n` +
-        `Kitob almashish va mutolaa maydoni:\n` +
-        `https://kitto-fakv.vercel.app\n\n` +
-        `<i>Kitoblar dunyosiga xush kelibsiz!</i>`;
-      await sendMessage(chatId, siteText, isAdmin ? getAdminKeyboard() : undefined);
-      return NextResponse.json({ ok: true });
-    }
-
-    // 4. Handle /start command
-    if (text.startsWith('/start')) {
-      await sendMessage(chatId,'Kirish uchun Kitto saytida «Telegram botga o‘tish» tugmasini bosing.\nhttps://kitto-fakv.vercel.app/login',isAdmin ? getAdminKeyboard() : undefined);
+    if (text.startsWith('/start') || text.includes('Saytni ochish') || text === '/site' || text.toLowerCase() === 'sayt') {
+      if (message.chat.type === 'private') {
+        await sendMessage(chatId, '<b>Kitto</b>\nKitoblarni toping, saqlang va almashing.', isAdmin ? getAdminKeyboard() : appKeyboard);
+      } else {
+        await sendMessage(chatId, 'https://t.me/kittouzbot?start=app');
+      }
       return NextResponse.json({ok:true});
     }
 
@@ -119,8 +112,9 @@ export async function POST(req: Request) {
 function getAdminKeyboard() {
   return {
     keyboard: [
+      [miniApp],
       [{ text: 'Sayt statistikasi' }],
-      [{ text: 'Support maʼlumotlari' }, { text: 'Saytni ochish' }],
+      [{ text: 'Support maʼlumotlari' }],
     ],
     resize_keyboard: true,
     persistent: true,
