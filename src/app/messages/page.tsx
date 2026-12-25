@@ -445,7 +445,7 @@ function MessagesContent() {
                   >
                     {/* User Avatar */}
                     <div className="relative shrink-0">
-                      <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-teal-600 to-teal-500 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                      <div className="w-11 h-11 rounded-full bg-[#24573f] text-white font-bold text-sm flex items-center justify-center shadow-xs">
                         {(otherPartyName || 'K').charAt(0).toUpperCase()}
                       </div>
                       {isUnread && (
@@ -528,7 +528,7 @@ function MessagesContent() {
 
                   {/* Partner Avatar */}
                   <div className="relative shrink-0">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-teal-600 to-teal-500 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                    <div className="w-10 h-10 rounded-full bg-[#24573f] text-white font-bold text-xs flex items-center justify-center shadow-xs">
                       {((activeThread.initiatorId === currentUserId
                         ? activeThread.ownerName
                         : activeThread.initiatorName) || 'K').charAt(0).toUpperCase()}

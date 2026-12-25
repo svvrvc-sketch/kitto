@@ -74,39 +74,6 @@ html.is-telegram-webapp header {
   border-top: none;
 }
 
-/* Tactile physical book spine shadow effect */
-.book-spine-effect {
-  position: relative;
-  box-shadow: 
-    0 4px 6px -1px rgba(0, 0, 0, 0.05), 
-    0 10px 25px -3px rgba(0, 0, 0, 0.08), 
-    inset -2px 0 4px rgba(0, 0, 0, 0.04);
-}
-
-.book-spine-effect::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 6px;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.12) 65%, transparent 100%);
-  z-index: 10;
-  pointer-events: none;
-}
-
-.book-spine-effect::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 6px;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.12);
-  z-index: 10;
-  pointer-events: none;
-}
-
 /* High-diffusion tactile editorial glassmorphism */
 .editorial-glass {
   background: rgba(250, 249, 245, 0.88);
@@ -207,7 +174,7 @@ html.is-telegram-webapp header {
 }
 
 @media (hover:hover) and (pointer:fine) { .card-hover-lift:hover {
-  transform: translateY(-2px); }
+  border-color: var(--accent); }
 }
 
 .card-hover-lift:active {
@@ -253,7 +220,7 @@ html.is-telegram-webapp header {
   --muted: #615e52;
   --wash: #e8eee2;
   --accent: #24573f;
-  --lift: 0 8px 28px #1646760b;
+  --lift: none;
 }
 .dark {
   --panel: #222820;
@@ -261,14 +228,14 @@ html.is-telegram-webapp header {
   --muted: #c6c1b0;
   --wash: #304234;
   --accent: #a6d6b1;
-  --lift: 0 10px 32px #020d2126;
+  --lift: none;
 }
 body {background-image:none}
 body :focus-visible {outline:3px solid #779968;outline-offset:3px}
 .dark :is(.text-stone-500,.text-zinc-500,.text-slate-500) {color:var(--muted)}
 body :is(button,a).text-white:is(.bg-teal-600,.bg-teal-700,.bg-amber-600,.bg-amber-700,.bg-teal-500,.bg-amber-500) {
-  background:linear-gradient(115deg,#244e3d,#2f6049);
-  box-shadow:0 4px 14px #29432f25;
+  background:#24573f;
+  box-shadow:none;
   border-radius:15px;
 }
 body :is(button,a).text-white:hover {filter:brightness(1.08)}
@@ -286,10 +253,10 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 }
 .kit-footer {padding:clamp(18px,3vw,34px);color:var(--muted)}
 .kit-footer nav a {padding-block:6px}
-.kit-dock {border-radius:25px 25px 0 0;box-shadow:0 -6px 28px #00192c18}
+.kit-dock {border-radius:25px 25px 0 0;box-shadow:none}
 .kit-dock > div {padding-block:10px}
 .discover,.identity,.guide > div:has(> h1),.access-screen,.inbox > header {
-  background:linear-gradient(112deg,#193c31,#345640);
+  background:#244e3d;
   color:#fff;border:none;
 }
 .discover,.guide > div:has(> h1) {border-radius:28px;padding:clamp(22px,4vw,48px);margin-bottom:22px}
@@ -347,7 +314,7 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .chat-layout > :is(div,aside,section) {border-radius:24px;border:1px solid var(--line);box-shadow:var(--lift)}
 .chat-layout .overflow-y-auto.space-y-3 {background:radial-gradient(ellipse at top,var(--wash),transparent),var(--background)}
 .access-screen > div:first-child,.fixed.inset-0 :is(.rounded-3xl,.rounded-t-3xl).bg-white,.min-h-screen > .max-w-md.bg-white {
-  border:1px solid var(--line);box-shadow:inset 0 5px #b77b49,0 24px 80px #02193138;border-radius:28px;
+  border:1px solid var(--line);box-shadow:none;border-radius:28px;
 }
 .access-screen > div {color:var(--foreground)}
 @media(max-width:767px) {
@@ -370,19 +337,19 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 }
 
 .welcome-banner {
-  background:linear-gradient(112deg,#193c31,#345640);
+  background:#244e3d;
 }
 .welcome nav a,.welcome li {box-shadow:var(--lift);border:1px solid var(--line);border-radius:21px}
 .welcome nav a:hover {border-color:#74956c}
 .welcome li {position:relative;padding-top:24px}
 .welcome li > div svg {background:var(--wash);color:var(--accent);width:48px;height:48px;padding:11px;border-radius:14px}
-.account-rail {background:linear-gradient(160deg,var(--wash),var(--panel) 43%);border-color:var(--line)}
+.account-rail {background:var(--panel);border-color:var(--line)}
 .account-rail :is(a,button).w-full {padding:13px;border-radius:15px}
 .detail-page .rounded-3xl,.member > .rounded-3xl:first-child,.admin-panel > .grid:first-child > div {
-  background:linear-gradient(135deg,var(--wash),var(--panel) 75%);border-color:var(--line);box-shadow:var(--lift)
+  background:var(--panel);border-color:var(--line);box-shadow:var(--lift)
 }
 .detail-page h1 {font-size:clamp(26px,4vw,40px);line-height:1.12;overflow-wrap:anywhere}
-.detail-page .aspect-\[3\/4\] {border-radius:22px;box-shadow:0 18px 34px #041f4130}
+.detail-page .aspect-\[3\/4\] {border-radius:22px;box-shadow:none}
 .admin-panel > .grid:first-child > div {border-radius:20px;padding:20px}
 .member > .rounded-3xl:first-child {border-top:5px solid #b77b49}
 .guide > div:has(> h1) :is(svg, span) {color:white}
@@ -504,11 +471,10 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .kit-header > div:first-child {height:56px}
   .kit-header a[href="/messages"] {display:none}
   .kit-header button {min-width:40px;min-height:40px}
-  .kit-dock {background:var(--panel);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -3px 18px #162e2110}
+  .kit-dock {background:var(--panel);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:none}
   .kit-dock > div {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px}
   .kit-dock > div > a {height:54px;margin:0;padding:0;gap:4px;border-radius:13px}
   .kit-dock a > span {margin:0;font-size:11px;line-height:14px}
-  .kit-dock a[href="/add-book"] > div {width:30px;height:30px;border-radius:10px;box-shadow:none;margin-top:-5px;margin-bottom:-5px}
   .kit-dock a[href="/add-book"] {gap:9px}
   .kit-dock a[aria-current] {background:var(--wash);color:var(--accent)}
   .inbox {height:100dvh}
@@ -699,7 +665,8 @@ aside.h-full > div {flex-shrink:0}
 .kit-header > div a[href="/messages"] {display:flex}
 .kit-header button:has(>svg:only-child) {padding-inline:10px}
 .kit-dock a[href="/add-book"] {gap:4px}
-.kit-dock a[href="/add-book"] > div {margin:-5px 0}
+.kit-dock .publish-icon {width:28px;height:28px;margin:-2px 0;border-radius:5px;background:#24573f;color:white}
+.dark .kit-dock .publish-icon {background:#357652}
 .kit-dock a > span {white-space:nowrap}
 
 /* Preserve the two conversation panes and give rows and actions enough room. */
@@ -933,4 +900,10 @@ aside.h-full > div {flex-shrink:0}
 .dashboard .account-tabs :is(button,a):hover {background:var(--wash);color:var(--accent)}
 @media(max-width:639px) {
   .dashboard .account-tabs button[aria-pressed] {border:0;border-radius:11px}
+}
+
+/* Keep keyboard rings while removing decorative elevation. */
+body :where(button,a,article,section,aside,div,span,img) {
+  --tw-shadow: 0 0 #0000;
+  --tw-inset-shadow: 0 0 #0000;
 }

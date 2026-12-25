@@ -297,7 +297,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 setIsPhotoZoomed(true);
               }
             }}
-            className={`w-28 sm:w-36 aspect-[3/4] shrink-0 rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-950 shadow-book book-spine-effect relative before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1.5 before:bg-gradient-to-r before:from-black/25 before:to-transparent before:z-10 before:pointer-events-none ${
+            className={`w-28 sm:w-36 aspect-[3/4] shrink-0 rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-950 relative ${
               isRealPhoto && !imageError ? 'cursor-zoom-in group/cover' : ''
             }`}
             title={isRealPhoto && !imageError ? "Haqiqiy fotosuratni to'liq o'lchamda ko'rish uchun bosing" : undefined}

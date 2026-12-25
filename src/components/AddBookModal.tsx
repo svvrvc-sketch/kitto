@@ -343,7 +343,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
             ) : (
               /* Live Preview State */
               <div className="relative rounded-2xl overflow-hidden border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950 p-3 flex flex-col sm:flex-row items-center gap-4">
-                <div className="relative h-48 sm:h-52 aspect-[3/4] rounded-xl overflow-hidden shadow-book book-spine-effect border border-black/10 shrink-0 bg-stone-200 dark:bg-zinc-900">
+                <div className="relative h-48 sm:h-52 aspect-[3/4] rounded-xl overflow-hidden border border-black/10 shrink-0 bg-stone-200 dark:bg-zinc-900">
                   <img
                     src={coverUrl}
                     alt="Kitob rasmi"

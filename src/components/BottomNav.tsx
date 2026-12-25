@@ -79,12 +79,12 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
           <span className="text-[10px] tracking-tight mt-0.5">Istaklar</span>
         </Link>
 
-        {/* 3. + Joylash (Center Action Pill) */}
+        {/* 3. + Joylash */}
         <Link
           href="/add-book" aria-label="Kitob joylash"
-          className="flex flex-col items-center justify-center -mt-3.5 group active:scale-90 transition-transform"
+          className="flex flex-col items-center justify-center active:opacity-80 transition-opacity"
         >
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-600 to-teal-500 text-white flex items-center justify-center shadow-lg shadow-teal-600/30 border border-teal-400/30">
+          <div className="publish-icon flex items-center justify-center">
             <NavIcon name="add" />
           </div>
           <span className="text-[10px] font-bold text-teal-600 dark:text-teal-400 mt-0.5">Joylash</span>

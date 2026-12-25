@@ -195,7 +195,7 @@ export const BookCard: React.FC<BookCardProps> = ({
       }`}
     >
       {/* Cover Image Container */}
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100 dark:bg-zinc-950 book-spine-effect before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1.5 before:bg-gradient-to-r before:from-black/25 before:to-transparent before:z-10 before:pointer-events-none">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100 dark:bg-zinc-950">
         {isRealPhoto && !imageError ? (
           <img
             src={book.coverUrl}

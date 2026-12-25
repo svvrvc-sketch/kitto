@@ -134,7 +134,7 @@ export const CitySelectorModal: React.FC<CitySelectorModalProps> = ({
             type="button"
             onClick={handleAutoDetectGPS}
             disabled={isLocating}
-            className="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-60"
+            className="w-full flex items-center justify-between p-3 rounded-2xl bg-amber-600 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-60"
           >
             <div className="flex items-center gap-2.5">
               <div className="w-7 h-7 rounded-xl bg-white/20 flex items-center justify-center">

@@ -67,7 +67,7 @@ export const HeroExchangeShowcase: React.FC<{ className?: string }> = ({ classNa
         {/* CTA link */}
         <Link
           href="/catalog"
-          className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-95 transition-all"
+          className="w-full py-3 px-4 rounded-2xl bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-95 transition-all"
         >
           <BookOpen className="w-4 h-4" />
           <span>Katalogni ochish</span>

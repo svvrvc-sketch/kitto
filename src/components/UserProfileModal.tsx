@@ -321,7 +321,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     className="flex items-center gap-3 p-2.5 rounded-xl border border-stone-200/80 dark:border-zinc-800 bg-stone-50/50 dark:bg-zinc-950/50 hover:bg-white dark:hover:bg-zinc-800/80 hover:border-stone-400 dark:hover:border-zinc-600 transition-all cursor-pointer group shadow-2xs"
                   >
                     {/* Thumbnail */}
-                    <div className="w-12 h-16 shrink-0 rounded-lg overflow-hidden bg-stone-200 dark:bg-zinc-800 book-spine-effect relative border border-black/5">
+                    <div className="w-12 h-16 shrink-0 rounded-lg overflow-hidden bg-stone-200 dark:bg-zinc-800 relative border border-black/5">
                       {book.coverUrl && !book.coverUrl.includes('unsplash.com') ? (
                         <img
                           src={book.coverUrl}
