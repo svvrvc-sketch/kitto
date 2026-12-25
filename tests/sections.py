@@ -1,5 +1,5 @@
 """Run against a local build without production credentials."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import sys
 import json
 
@@ -25,19 +25,19 @@ with sync_playwright() as pw:
     for section in types:
         if section!='sale':
             page.locator('#filter-'+section).click()
-        assert cards.count()==1,(section,cards.count())
+        expect(cards).to_have_count(1)
         assert cards.first.locator('h3').inner_text()=='Kitob '+str(types.index(section))
         assert page.url.endswith('section='+section), page.url
         if section in ['sale','rent']:
             assert '12 000 so‘m' in cards.first.inner_text()
             assert not page.locator('[id^=book-swap-btn-]').count()
     page.locator('#filter-all').click()
-    assert cards.count()==5
+    expect(cards).to_have_count(5)
     page.get_by_role('navigation',name='Kitob bo‘limlari').get_by_text('Kerakli kitoblar').click()
     page.wait_for_url('**/wishlist')
     for kind in ['sale','rent']:
         go('/book/'+kind)
-        assert '12 000 so‘m' in page.locator('main').inner_text()
+        expect(page.locator("main")).to_contain_text("12 000 so‘m", timeout=15000)
         assert not page.get_by_text('Almashuvni taklif qilish').count()
         go('/add-book?section='+kind)
         page.locator('#swap-term-'+kind+'-btn[aria-pressed=true]').wait_for()
