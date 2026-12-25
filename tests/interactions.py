@@ -114,7 +114,9 @@ with sync_playwright() as pw:
  print('PASS book modal, sidebar Escape, restore and desktop resize',flush=True)
  t.set_viewport_size({'width':360,'height':740})
  go('/messages')
- t.locator('.thread-placeholder button').first.click()
+ new_chat=t.get_by_role('button',name='Yangi suhbat',exact=True)
+ assert new_chat.count()==1
+ new_chat.click()
  t.locator('[role=dialog] input').fill('Author')
  snap('new-chat')
  escape()

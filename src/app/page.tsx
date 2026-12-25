@@ -3,27 +3,17 @@
 import { faqs } from '@/faq';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowRight, BookPlus, Bookmark, MessageCircle, Compass, Search, MessagesSquare, ArrowLeftRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, Search, MessagesSquare, ArrowLeftRight, ChevronDown } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { BottomNav } from '@/components/BottomNav';
 import { useAuth } from '@/context/AuthContext';
 
 export default function LandingPage() {
-  const router = useRouter();
-  const { isAuthenticated, openAuthModal } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  const handleLogin = async () => {
-    if (isAuthenticated) {
-      router.push('/cabinet');
-    } else {
-      openAuthModal();
-    }
-  };
 
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-slate-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
@@ -46,32 +36,15 @@ export default function LandingPage() {
               <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-2xl px-4 py-4 bg-white text-[#204632] hover:bg-cyan-50">
                 Katalogga o‘tish <ArrowRight size={17}/>
               </Link>
-              <button id="landing-hero-google-btn" onClick={handleLogin} className="rounded-2xl px-4 py-4 bg-[#142c23]/40 hover:bg-[#142c23]/60">
-                {isAuthenticated ? 'Kabinetim' : 'Kirish'}
-              </button>
+              {!isAuthenticated && (
+                <div className="hidden sm:flex gap-4 px-2">
+                  <Link href="/cabinet" className="py-3">Kabinet</Link>
+                  <Link href="/messages" className="py-3">Suhbatlar</Link>
+                </div>
+              )}
             </div>
           </div>
           <Image src="/mutolaa.svg" width={600} height={470} priority alt="" className="w-[64%] max-w-[240px] md:max-w-[500px] md:w-full mx-auto mb-3 md:mb-0"/>
-        </section>
-        <section className="kit-actions-section" aria-labelledby="home-actions-title">
-          <div className="kit-section-heading">
-            <div><p className="kit-eyebrow">Kutubxonangiz</p><h2 id="home-actions-title">Nima qilamiz?</h2></div>
-            <Link href="/cabinet" className="kit-text-link">Kabinet <ArrowRight size={16}/></Link>
-          </div>
-          <nav aria-label="Tezkor amallar" className="kit-quick-actions">
-            {[
-              {icon: Compass, href:'/catalog', title:'Kitob topish', detail:'Katalogni ko‘rish'},
-              {icon: BookPlus, href:'/add-book', title:'Kitob joylash', detail:'Yangi e’lon berish'},
-              {icon: Bookmark, href:'/wishlist', title:'Istaklarim', detail:'Saqlangan kitoblar'},
-              {icon: MessageCircle, href:'/messages', title:'Suhbatlar', detail:'Kelishuv va xabarlar'},
-            ].map(({icon: Icon, href, title, detail}) => (
-              <Link key={href} href={href} className="kit-action-tile">
-                <span className="kit-action-icon"><Icon size={22}/></span>
-                <span className="kit-action-copy"><strong>{title}</strong><small>{detail}</small></span>
-                <ArrowRight size={17} className="kit-action-arrow"/>
-              </Link>
-            ))}
-          </nav>
         </section>
         <section className="kit-how py-10 lg:py-14">
           <div>

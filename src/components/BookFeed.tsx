@@ -864,7 +864,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                   <div className="kit-results-row">
                     <p aria-live="polite"><strong>{filteredBooks.length}</strong> ta kitob {searchQuery || feedFilter !== 'all' || advancedCount ? 'topildi' : 'mavjud'}</p>
                     <div className="kit-results-actions">
-                      {(searchQuery || feedFilter !== 'all' || advancedCount > 0 || effectiveSort !== 'recommended') && (
+                      {filteredBooks.length > 0 && (feedFilter !== 'all' || advancedCount > 0 || effectiveSort !== 'recommended') && (
                         <button type="button" onClick={resetFilters} className="kit-clear-filters">Tozalash</button>
                       )}
                       {currentTab === 'home' && hasAdvanced && (

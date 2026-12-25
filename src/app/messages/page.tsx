@@ -293,24 +293,15 @@ function MessagesContent() {
       {/* 1. Dedicated Full-Width Header (Clean & Uncrowded on Mobile & Desktop) */}
       <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-          {/* Mobile Back Button to Catalog */}
-          <Link
-            href="/catalog"
-            className="p-1.5 -ml-1 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex sm:hidden items-center justify-center shrink-0"
-            title="Katalogga qaytish"
-          >
-            <ArrowLeft className="w-5 h-5 text-stone-700 dark:text-stone-200" />
-          </Link>
-
-          <Link href="/catalog" className="flex items-center gap-2 group focus:outline-none shrink-0" title="Kitto">
+          <Link href="/" className="flex lg:hidden items-center gap-2 group focus:outline-none shrink-0" title="Kitto">
             <Logo showTagline={false} size={26} />
           </Link>
 
-          <span className="hidden sm:inline text-stone-300 dark:text-stone-700">|</span>
+          <span className="hidden sm:inline lg:hidden text-stone-300 dark:text-stone-700">|</span>
 
           <Link
             href="/catalog"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors shrink-0"
+            className="hidden sm:inline-flex lg:hidden items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors shrink-0"
           >
             <Compass className="w-3.5 h-3.5" />
             <span>Katalog</span>
@@ -331,36 +322,16 @@ function MessagesContent() {
           <button
             onClick={() => setIsNewChatModalOpen(true)}
             className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1.5"
-            title="Yangi kitobxon bilan suhbat ochish"
+            aria-label="Yangi suhbat" title="Yangi kitobxon bilan suhbat ochish"
           >
             <UserPlus className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             <span className="hidden sm:inline">Yangi suhbat</span>
           </button>
 
-          {/* Link to Cabinet (Desktop only) */}
-          <Link
-            href="/cabinet"
-            className="hidden lg:flex px-3 py-1.5 rounded-xl border border-stone-200/90 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-xs font-semibold shadow-2xs transition-all items-center gap-1.5"
-            title="Kabinetga o'tish"
-          >
-            <span>Kabinetim</span>
-          </Link>
-
-          {/* Clear Chats Button (Desktop only on top bar; mobile has it inside chat list header) */}
-          {userThreads.length > 0 && (
-            <button
-              onClick={handleClearAllChatsConfirm}
-              className="hidden sm:flex p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 hover:bg-red-50 dark:hover:bg-red-950/40 text-stone-500 hover:text-red-600 transition-colors shadow-2xs"
-              title="Suhbatlar tarixini tozalash"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          )}
-
-          {/* Theme Toggle (Desktop only on top bar; mobile in drawer) */}
+          {/* Tablet theme control. Desktop uses the sidebar. */}
           <button
             onClick={toggleTheme}
-            className="hidden sm:flex p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 hover:bg-stone-100 transition-colors shadow-2xs"
+            className="hidden sm:flex lg:hidden p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 hover:bg-stone-100 transition-colors shadow-2xs"
             title="Mavzuni almashtirish"
           >
             {isDark ? <Sun className="w-4 h-4 text-teal-400" /> : <Moon className="w-4 h-4" />}
@@ -530,20 +501,6 @@ function MessagesContent() {
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
                   {searchThreadsQuery.trim() ? 'Boshqa ism yoki kitob nomini kiriting.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
                 </p>
-                <div className="mt-4 flex flex-col gap-2">
-                  <button
-                    onClick={() => setIsNewChatModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95"
-                  >
-                    Yangi suhbat boshlash
-                  </button>
-                  <Link
-                    href="/catalog"
-                    className="px-4 py-2 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 font-semibold text-xs hover:bg-stone-50 transition-all text-center"
-                  >
-                    Katalogni ochish
-                  </Link>
-                </div>
               </div>
             )}
           </div>
@@ -743,18 +700,11 @@ function MessagesContent() {
                 <MessageSquare size={64} strokeWidth={1.5} />
               </div>
               <h3 className="font-sans text-lg font-bold text-stone-800 dark:text-stone-200">
-                Suhbatni tanlang
+                {userThreads.length ? 'Suhbatni tanlang' : 'Yangi suhbat'}
               </h3>
               <p className="text-xs text-stone-500 max-w-sm mt-1 mb-5 leading-relaxed">
-                Ro‘yxatdan suhbatni tanlang yoki yangi suhbat boshlang.
+                {userThreads.length ? 'Ro‘yxatdan suhbatni tanlang yoki yangi suhbat boshlang.' : 'Kitobxonni topish uchun yuqoridagi «Yangi suhbat» tugmasini bosing.'}
               </p>
-              <button
-                onClick={() => setIsNewChatModalOpen(true)}
-                className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center gap-2"
-              >
-                <UserPlus className="w-4 h-4" />
-                <span>Yangi suhbat boshlash</span>
-              </button>
             </div>
           )}
         </div>

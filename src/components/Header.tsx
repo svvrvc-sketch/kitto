@@ -10,7 +10,6 @@ import {
   LogOut,
   ChevronDown,
   Shield,
-  BookOpen,
   MessageSquare,
   Bookmark,
   Plus,
@@ -200,18 +199,6 @@ export const Header: React.FC<HeaderProps> = ({
                           <span className="flex items-center gap-2">
                             <UserIcon className="w-3.5 h-3.5 text-teal-600" />
                             <span>Shaxsiy kabinetim</span>
-                          </span>
-                          <span className="text-[10px] text-stone-400">&rarr;</span>
-                        </Link>
-
-                        <Link
-                          href="/cabinet?tab=my_books"
-                          onClick={() => setShowProfileMenu(false)}
-                          className="w-full text-left px-3 py-2 rounded-xl text-xs text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 font-medium flex items-center justify-between"
-                        >
-                          <span className="flex items-center gap-2">
-                            <BookOpen className="w-3.5 h-3.5 text-stone-500" />
-                            <span>Mening javonim</span>
                           </span>
                           {myListingsCount > 0 && (
                             <span className="text-[10px] font-bold px-1.5 py-0.5 bg-stone-100 dark:bg-stone-800 rounded-full">

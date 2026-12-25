@@ -5,7 +5,6 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
-  ArrowLeft,
   BookOpen,
   ArrowLeftRight,
   MessageSquare,
@@ -66,7 +65,18 @@ const SidebarInner: React.FC<SidebarProps> = ({
     return pathname === path;
   };
 
-  const navItems = [
+  const navItems: Array<{
+    group: string;
+    inCabinetTabs?: boolean;
+    items: Array<{
+      label: string;
+      href: string;
+      icon: typeof BookOpen;
+      active: boolean;
+      badge?: string;
+      badgeColor?: string;
+    }>;
+  }> = [
     {
       group: 'ASOSIY SAHIFALAR',
       items: [
@@ -86,6 +96,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
     },
     {
       group: 'SHAXSIY JAVON',
+      inCabinetTabs: true,
       items: [
         {
           label: 'Mening javonim',
@@ -117,6 +128,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
     },
     {
       group: 'SOZLAMALAR',
+      inCabinetTabs: true,
       items: [
         {
           label: 'Profil sozlamalari',
@@ -166,14 +178,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
           </Link>
 
           <Link
-            href="/catalog"
-            className="p-2 rounded-xl text-stone-600 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
-            title="Asosiy katalogga o‘tish"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-
-          <Link
             href="/add-book"
             className="p-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 border border-amber-500/30 transition-colors"
             title="Kitob qo‘shish"
@@ -185,7 +189,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
           {/* Navigation Icon List */}
           <nav className="flex flex-col items-center gap-1.5 w-full">
-            {navItems.flatMap((sec) => sec.items).map((item, idx) => {
+            {navItems.flatMap((sec) => sec.items).filter(item => item.href !== '/' && item.href !== '/cabinet?tab=my_books').map((item, idx) => {
               const Icon = item.icon;
               const active = item.active;
 
@@ -266,35 +270,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
   const content = (
     <aside className="account-rail h-full w-full max-w-full flex flex-col justify-between p-4 bg-white dark:bg-[#222820] border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200">
       <div className="space-y-4">
-        {/* 1. Quick Switcher Button */}
-        {pathname?.startsWith('/cabinet') ? (
-          <Link
-            href="/catalog"
-            onClick={onCloseMobile}
-            className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/15 dark:bg-amber-950/30 dark:hover:bg-amber-950/40 text-amber-900 dark:text-amber-300 font-semibold text-xs border border-amber-500/20 transition-all group"
-            title="Kitoblar katalogiga o'tish"
-          >
-            <div className="flex items-center gap-2">
-              <Compass className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover:rotate-45 transition-transform" />
-              <span>Kitoblar katalogi</span>
-            </div>
-            <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">&rarr;</span>
-          </Link>
-        ) : (
-          <Link
-            href="/cabinet"
-            onClick={onCloseMobile}
-            className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-stone-200/70 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700/80 text-stone-800 dark:text-stone-100 font-semibold text-xs border border-stone-300/50 dark:border-stone-700 transition-all group"
-            title="Shaxsiy kabinetga o'tish"
-          >
-            <div className="flex items-center gap-2">
-              <UserIcon className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover:scale-105 transition-transform" />
-              <span>Shaxsiy kabinetim</span>
-            </div>
-            <span className="text-[10px] text-stone-500 dark:text-stone-400 font-medium">&rarr;</span>
-          </Link>
-        )}
-
         {/* 2. Brand Header: Shaxsiy Kabinet & Collapse Toggle */}
         <div className="flex items-center justify-between px-2 pt-1 pb-1">
           <div className="flex items-center gap-2.5">
@@ -349,8 +324,8 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
         {/* 4. Navigation Sections */}
         <nav className="space-y-4 pt-1">
-          {navItems.map((section, idx) => (
-            <div key={idx} className="space-y-1">
+          {navItems.map((section) => (
+            <div key={section.group} className={pathname === '/cabinet' && section.inCabinetTabs ? 'space-y-1 lg:hidden' : 'space-y-1'}>
               <div className="px-3 text-[10px] font-bold tracking-wider uppercase text-stone-500 dark:text-stone-400">
                 {section.group}
               </div>

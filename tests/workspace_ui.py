@@ -28,12 +28,12 @@ with sync_playwright() as p:
   assert m.evaluate("""()=>Array.from(document.querySelectorAll('body *')).filter(e=>e.getClientRects().length && Array.from(e.childNodes).some(n=>n.nodeType===3 && n.textContent.trim()) && Number(getComputedStyle(e).fontWeight)>450).map(e=>e.textContent.trim().slice(0,40))""")==[], name
   m.screenshot(path=str(out/(name+'.png')))
  go('/')
- assert m.locator('.kit-quick-actions a:visible').count()==4
+ assert m.locator('.kit-dock a:visible').count()==5
  assert m.locator('.kit-footer nav a').count()==4
  assert m.locator('.kit-footer nav a[href="/catalog"],.kit-footer nav a[href="/cabinet"],.kit-footer nav a[href="/add-book"],.kit-footer nav a[href="/messages"],.kit-footer nav a[href="/wishlist"]').count()==0
- assert m.locator('.kit-action-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(200, 192, 175)'
+ assert not m.locator('.kit-quick-actions').count()
  snap('mobile-home')
- m.locator('.kit-quick-actions a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('.book-tile h3 button').first.wait_for()
+ m.locator('.kit-dock a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('.book-tile h3 button').first.wait_for()
  assert m.locator('.book-tile').first.bounding_box()['y']<740
  assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(200, 192, 175)'
  assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
@@ -84,7 +84,7 @@ with sync_playwright() as p:
  assert nav.locator('[aria-current=page]').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
  assert nav.locator('[aria-current=page]').evaluate("e=>getComputedStyle(e,'::after').height")=='2px'
  desktop.screenshot(path=str(out/'desktop-catalog.png'))
- desktop.goto(base+'/',wait_until='domcontentloaded');desktop.locator('.kit-action-tile').first.wait_for();desktop.screenshot(path=str(out/'desktop-home.png'))
+ desktop.goto(base+'/',wait_until='domcontentloaded');desktop.locator('#landing-hero-catalog-btn').wait_for();desktop.screenshot(path=str(out/'desktop-home.png'))
  desktop.set_viewport_size({'width':768,'height':800});desktop.locator('.kit-primary-nav:visible').wait_for();assert desktop.locator('.kit-primary-nav:visible [aria-current=page]').inner_text()=='Bosh sahifa'
  assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth')
  desktop.screenshot(path=str(out/'tablet-navigation.png'))

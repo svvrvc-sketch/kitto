@@ -43,6 +43,7 @@ import { uploadImageToStorage } from '@/utils/storage';
 import { isValidUzbekPhone, formatLocalPhone, getUzbekOperator, extractUzbek9Digits } from '@/utils/phone';
 import { UZBEKISTAN_REGIONS, normalizeRegionName } from '@/lib/regions';
 import { Sidebar } from '@/components/Sidebar';
+import { useChat } from '@/context/ChatContext';
 
 const GENRE_CHIPS = [
   'Badiiy adabiyot',
@@ -69,6 +70,7 @@ function CabinetContent() {
 
   const { user, isAuthenticated, updateProfile, logout, openAuthModal } = useAuth();
   const { showToast } = useToast();
+  const { totalUnreadCount } = useChat();
 
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -535,7 +537,7 @@ function CabinetContent() {
                 </button>
                 <button
                   onClick={() => logout()}
-                  className="p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                  className="lg:hidden p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                   title="Chiqish"
                 >
                   <LogOut className="w-4 h-4" />
@@ -721,6 +723,7 @@ function CabinetContent() {
             <Link href="/messages" className="flex items-center gap-2 font-bold text-stone-600 dark:text-stone-400 rounded-xl">
               <MessageSquare className="w-4 h-4 text-teal-600 dark:text-teal-400"/>
               Suhbatlar
+              {totalUnreadCount > 0 && <span className="text-xs">({totalUnreadCount})</span>}
             </Link>
           </div>
 
@@ -732,15 +735,6 @@ function CabinetContent() {
                   <h2 className="font-sans text-lg font-bold">Mening kitoblarim</h2>
 
                 </div>
-                {myBooks.length > 0 && (
-                <Link
-                  href="/add-book"
-                  className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs shadow-xs transition-all active:scale-95"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Kitob joylash</span>
-                </Link>
-                )}
               </div>
 
               {/* Search & Filter Bar */}
@@ -885,15 +879,7 @@ function CabinetContent() {
                     >
                       Filtrni tozalash
                     </button>
-                  ) : (
-                    <Link
-                      href="/add-book"
-                      className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>Kitob joylash</span>
-                    </Link>
-                  )}
+                  ) : null}
                 </div>
               )}
             </div>
