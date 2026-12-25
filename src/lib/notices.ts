@@ -78,7 +78,7 @@ export async function deliver(sender: string | null) {
         text,
         reply_markup: {
           inline_keyboard: [
-            [{ text: 'Kitto’da ochish', url }],
+            [{ text: 'Kitto’da ochish', web_app: { url } }],
             ...(n.proposal
               ? [
                   [
