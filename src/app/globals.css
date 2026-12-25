@@ -467,13 +467,24 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
 
 /* Phone layouts */
 @media (max-width:639px) {
-  html {scroll-padding-block:72px calc(84px + env(safe-area-inset-bottom))}
+  html {
+    --dock-row:56px;
+    --dock-pad:6px;
+    --dock-height:calc(var(--dock-row) + 2 * var(--dock-pad) + 1px + env(safe-area-inset-bottom, 0px));
+    --dock-clearance:calc(var(--dock-height) + 12px);
+    scroll-padding-block:72px var(--dock-clearance);
+  }
+  .min-h-screen {min-height:100dvh}
+  footer:has(> .kit-footer),main.guide:has(~ .kit-dock),main.guide.member {
+    padding-bottom:var(--dock-clearance);
+  }
+  main.guide:has(~ .kit-dock) > :last-child {margin-bottom:0}
   .kit-header > div:first-child {height:56px}
   .kit-header a[href="/messages"] {display:none}
   .kit-header button {min-width:40px;min-height:40px}
   .kit-dock {background:var(--panel);border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:none}
-  .kit-dock > div {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px}
-  .kit-dock > div > a {height:54px;margin:0;padding:0;gap:4px;border-radius:13px}
+  .kit-dock > div {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:var(--dock-pad)}
+  .kit-dock > div > a {height:var(--dock-row);margin:0;padding:0;gap:4px;border-radius:13px}
   .kit-dock a > span {margin:0;font-size:11px;line-height:14px}
   .kit-dock a[href="/add-book"] {gap:9px}
   .kit-dock a[aria-current] {background:var(--wash);color:var(--accent)}
@@ -536,11 +547,11 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .feed-results .cover-placeholder > div {display:none}
   .feed-results .book-location button {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1;font-size:12px}
   .feed-results .book-location > div:last-child {width:100%}
-  .inbox:has(.kit-dock) .chat-layout {padding-bottom:calc(67px + env(safe-area-inset-bottom))}
+  .inbox:has(.kit-dock) .chat-layout {padding-bottom:var(--dock-height)}
   .cabinet-bar {padding:4px 12px}
   .cabinet-bar .text-lg {font-size:16px;font-weight:450}
   .cabinet-bar button {width:44px;height:44px;display:grid;place-items:center;background:transparent}
-  main.dashboard {padding:12px 14px calc(82px + env(safe-area-inset-bottom))}
+  main.dashboard {padding:12px 14px var(--dock-clearance)}
   .dashboard + footer {display:none}
   #cabinet-options:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;background:var(--panel);padding:6px;border-radius:14px;border:1px solid var(--line);margin-bottom:12px}
   #cabinet-options button {display:flex;align-items:center;gap:8px;font-size:13px;min-height:44px;padding:0 10px}
@@ -821,7 +832,6 @@ aside.h-full > div {flex-shrink:0}
   .kit-secondary-button {padding:0 9px;font-size:13px;gap:4px}
   .kit-filter-panel {grid-template-columns:1fr 1fr;padding:10px;gap:8px}
   .kit-filter-panel label:last-child {grid-column:1/-1}
-  .kit-dock > div > a {min-height:56px}
   .kit-dock a > span {font-size:11px;line-height:14px}
 }
 /* Keep the home section heading aligned; show the whole book cover, not a crop. */

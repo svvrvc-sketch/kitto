@@ -8,7 +8,7 @@ const links = [
 
 export function Footer() {
   return (
-    <footer className="mt-auto px-4 pt-5 pb-28 sm:pb-8">
+    <footer className="mt-auto px-4 pt-5 pb-8">
       <div className="kit-footer mx-auto max-w-7xl">
         <div className="flex flex-wrap gap-4 items-center justify-between">
           <Link href="/"><Logo showTagline={false} size={38}/></Link>
