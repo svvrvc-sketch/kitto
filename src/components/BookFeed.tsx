@@ -1,6 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import {Requests} from './Requests'
+import type {SwapType as SectionKind} from '@/types/book'
+const sections = {
+ sale:['Sotib olish','Narxni tekshiring va xarid so‘rovini yuboring.','Kitob sotish'],
+ gift:['Sovg‘aga olish','Sovg‘ani olish uchun egasiga so‘rov yuboring.','Hadya qilish'],
+ temporary:['Bepul mutolaa','Muddat tugaganda kitobni egasiga qaytaring.','O‘qishga berish'],
+ permanent:['Almashish','Javoningizdan kitob tanlab taklif yuboring.','Almashuvga qo‘yish'],
+ rent:['Ijaraga olish','Kunlar sonini tanlang va jami narxni ko‘ring.','Ijaraga berish']
+}
 import { listingNames, listingType, exchangeable } from '@/lib/listings';
 import { Sections } from './Sections';
 import { Library,useReader } from './Reader';
@@ -47,9 +56,9 @@ const categoryOf = (b: Book) => normalizeBookCategory(b.category || b.genre);
 const cityOf = bookRegion;
 const conditionOf = (b: Book) => b.condition ? formatBookCondition(b.condition) : '';
 const CONDITIONS = ['Yangi', "A'lo holatda", "O'qilgan (yaxshi)", "O'rtacha"];
-const isPublicBook = (b: Book) => b.status !== 'swapped' && !b.isCompleted && (b as { is_available?: boolean }).is_available !== false && (b as { isAvailable?: boolean }).isAvailable !== false;
+const isPublicBook = (b: Book) => b.status !== 'swapped' && b.status !== 'in_exchange' && !b.isCompleted && (b as { is_available?: boolean }).is_available !== false && (b as { isAvailable?: boolean }).isAvailable !== false;
 
-export function BookFeed({ saved = false }: { saved?: boolean }) {
+export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:SectionKind }) {
   const router = useRouter();
   const blocked=useBlocks();
   const {data:history,change,search}=useReader();
@@ -74,8 +83,12 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
-  const [feedFilter, setSection] = useState<FeedFilterType>('all');
+  const [feedFilter, setSection] = useState<FeedFilterType>(kind||'all');
   const setFeedFilter = (value:FeedFilterType) => {
+    if (kind || value !== 'all') {
+      router.push(value==='all'?'/catalog':'/catalog/'+value)
+      return
+    }
     setSection(value);
     if (saved) return;
     const url = new URL(window.location.href);
@@ -94,7 +107,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     const url = new URL(window.location.href);
     url.searchParams.delete('q');
     window.history.replaceState(window.history.state,'',url);
-    setSearchQuery(''); setFeedFilter('all'); setCategoryFilter(''); setCityFilter('');
+    setSearchQuery(''); if(!kind)setFeedFilter('all'); setCategoryFilter(''); setCityFilter('');
     setConditionFilter(''); setDistanceFilter(''); setCatalogSort('recommended');
   };
   const options = useMemo(() => {
@@ -185,8 +198,8 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     if (saved) return;
     const q = new URLSearchParams(window.location.search).get('q')?.trim().slice(0,100);
     if (q) setSearchQuery(q);
-    setSection(listingType(new URLSearchParams(window.location.search).get('section')) || 'all');
-  }, [saved]);
+    setSection(kind || listingType(new URLSearchParams(window.location.search).get('section')) || 'all');
+  }, [saved,kind]);
 
   // Strict SSR mount guard and Cloud Database Hydration
   useEffect(() => {
@@ -247,7 +260,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       setIsLoadingBooks(false);
     }
     setIsHydrated(true);
-  }, [saved]);
+  }, [saved,kind]);
 
   // Real-time Cloud Synchronization for Books table
   useEffect(() => {
@@ -373,12 +386,13 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   };
 
   // Delete book permanently & cleanup matching saved IDs
-  const handleDeleteBook = (bookId: string) => {
+  const handleDeleteBook = async (bookId: string) => {
     const updated = books.filter((b) => b.id !== bookId);
+    try { await booksService.deleteBook(bookId); } catch {
+      showToast('O‘zgarish saqlanmadi. Faol so‘rovlarni tekshiring.', 'error');
+      return;
+    }
     persistBooks(updated);
-    booksService.deleteBook(bookId).catch((err) => {
-      console.warn('Failed to delete book on Supabase:', err);
-    });
 
     save(bookId, true);
 
@@ -391,7 +405,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   };
 
   // Toggle book status (supports active <-> temporarily_given for temporary books, and active <-> swapped for permanent/gift)
-  const handleToggleStatus = (bookId: string) => {
+  const handleToggleStatus = async (bookId: string) => {
     const targetBook = books.find((b) => b.id === bookId);
     if (!targetBook) return;
 
@@ -428,10 +442,11 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       return b;
     });
 
+    try { await booksService.updateBookStatus(bookId, newStatus, newLoanInfo); } catch {
+      showToast('O‘zgarish saqlanmadi. Faol so‘rovlarni tekshiring.', 'error');
+      return;
+    }
     persistBooks(updated);
-    booksService.updateBookStatus(bookId, newStatus, newLoanInfo).catch((err) => {
-      console.warn('Failed to update status on Supabase:', err);
-    });
 
     if (selectedBook && selectedBook.id === bookId) {
       const updatedBook = updated.find((x) => x.id === bookId);
@@ -449,7 +464,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   };
 
   // Direct activate book handler for ProfileTab
-  const handleActivateBook = (bookId: string) => {
+  const handleActivateBook = async (bookId: string) => {
     const updated = books.map((b) => {
       if (b.id === bookId) {
         return {
@@ -462,10 +477,11 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       return b;
     });
 
+    try { await booksService.updateBookStatus(bookId, 'active'); } catch {
+      showToast('O‘zgarish saqlanmadi. Faol so‘rovlarni tekshiring.', 'error');
+      return;
+    }
     persistBooks(updated);
-    booksService.updateBookStatus(bookId, 'active').catch((err) => {
-      console.warn('Failed to activate book on Supabase:', err);
-    });
 
     if (selectedBook && selectedBook.id === bookId) {
       setSelectedBook((prev) =>
@@ -811,12 +827,12 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                   <div className="flex items-center justify-between">
                     <div>
                       <h1 className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
-                        {currentTab === 'home' && 'Kitoblar katalogi'}
-                        {currentTab === 'saved' && 'Istaklar'}
+                        {currentTab === 'home' && (kind?sections[kind][0]:'Kitoblar katalogi')}
+                        {currentTab === 'saved' && 'Kerakli kitoblar'}
                         {currentTab === 'my_listings' && 'Eʼlonlarim'}
                       </h1>
                       <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
-                        {currentTab === 'home' && 'Kitobni tanlang va egasiga yozing.'}
+                        {currentTab === 'home' && (kind?sections[kind][1]:'Kitobni tanlang va egasiga yozing.')}
                         {currentTab === 'saved' && 'O‘qimoqchi bo‘lgan kitoblaringiz va saqlangan e’lonlar.'}
                         {currentTab === 'my_listings' &&
                           'Joylangan barcha faol, vaqtincha berilgan va almashilgan kitoblar'}
@@ -834,7 +850,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
               </section>
               {saved && (
                 <>
-                  <WishlistTitles />
+                  <WishlistTitles books={books.filter(b=>!blocked.includes(b.ownerId))}/>
                   <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/>
                   <h2 className="text-2xl mt-7 mb-1">Saqlangan e’lonlar</h2>
                   <p className="text-sm text-stone-500 mb-4">Xatcho‘plar shu brauzerda saqlanadi.</p>
@@ -843,6 +859,10 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
               {saved && (savedBookIds.size > 0 || searchQuery) && searchBar}
 
               {!saved && <Sections selected={feedFilter} choose={setFeedFilter} />}
+              {kind&&<div className="flex items-center flex-wrap gap-3 my-3 text-sm">
+                <button className="bg-teal-700 text-white px-4 py-2 rounded-xl" onClick={handleOpenAddBookModal}>{sections[kind][2]}</button>
+                {kind==='permanent'?<Link href="/messages">Almashuv takliflari</Link>:user&&<Requests key={user.id} uid={user.id} kind={kind}/>}
+              </div>}
               {/* Compact controls stay above results; advanced options expand on demand. */}
               {!isLoadingBooks && !loadFailed && !(saved && !filteredBooks.length) && (
                 <section className="kit-results-tools" aria-label="Katalog boshqaruvlari">

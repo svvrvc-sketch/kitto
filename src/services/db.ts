@@ -412,6 +412,17 @@ export const booksService = {
     status: BookStatus,
     loanInfo?: BookLoanInfo
   ): Promise<void> {
+    if (isSupabaseConfigured) {
+        const payload: Record<string, any> = {
+          status,
+          loan_info: loanInfo || null,
+        };
+        const { error } = await supabase
+          .from('books')
+          .update(payload)
+          .eq('id', bookId).select('id').single();
+        if (error) throw error;
+    }
     // 1. Update localStorage & memory
     booksService.clearCache();
     if (typeof window !== 'undefined') {
@@ -434,47 +445,13 @@ export const booksService = {
         console.error('Local cache error:', e);
       }
     }
-
-    // 2. Update Supabase
-    if (isSupabaseConfigured) {
-      try {
-        const payload: Record<string, any> = {
-          status,
-          loan_info: loanInfo || null,
-        };
-        const { error } = await supabase
-          .from('books')
-          .update(payload)
-          .eq('id', bookId);
-        if (error) {
-          console.error('Supabase updateBookStatus error:', error.message);
-        }
-      } catch (err) {
-        console.error('Network error updating status on Supabase:', err);
-      }
-    }
   },
 
   /**
    * Updates multiple book fields (e.g., owner profile sync)
    */
   async updateBook(bookId: string, updates: Partial<Book>): Promise<void> {
-    // 1. Update local cache
-    if (typeof window !== 'undefined') {
-      try {
-        const cached = await booksService.getBooks();
-        const updated = cached.map((b) =>
-          b.id === bookId ? { ...b, ...updates } : b
-        );
-        localStorage.setItem(STORAGE_BOOKS_KEY, JSON.stringify(updated));
-      } catch (e) {
-        console.error('Local cache error:', e);
-      }
-    }
-
-    // 2. Update Supabase
     if (isSupabaseConfigured) {
-      try {
         const rowUpdates: Record<string, any> = {};
         if (updates.title !== undefined) rowUpdates.title = updates.title;
         if (updates.author !== undefined) rowUpdates.author = updates.author;
@@ -491,13 +468,20 @@ export const booksService = {
           const { error } = await supabase
             .from('books')
             .update(rowUpdates)
-            .eq('id', bookId);
-          if (error) {
-            console.error('Supabase updateBook error:', error.message);
-          }
+            .eq('id', bookId).select('id').single();
+          if (error) throw error;
         }
-      } catch (err) {
-        console.error('Network error updating book on Supabase:', err);
+    }
+    // 1. Update local cache
+    if (typeof window !== 'undefined') {
+      try {
+        const cached = await booksService.getBooks();
+        const updated = cached.map((b) =>
+          b.id === bookId ? { ...b, ...updates } : b
+        );
+        localStorage.setItem(STORAGE_BOOKS_KEY, JSON.stringify(updated));
+      } catch (e) {
+        console.error('Local cache error:', e);
       }
     }
   },
@@ -506,6 +490,10 @@ export const booksService = {
    * Deletes a book listing from Supabase and localStorage.
    */
   async deleteBook(bookId: string): Promise<void> {
+    if (isSupabaseConfigured) {
+        const { error } = await supabase.from('books').delete().eq('id', bookId).select('id').single();
+        if (error) throw error;
+    }
     // 1. Delete from local cache & memory
     booksService.clearCache();
     if (typeof window !== 'undefined') {
@@ -517,18 +505,6 @@ export const booksService = {
         lastBooksFetchTimestamp = Date.now();
       } catch (e) {
         console.error('Local cache error:', e);
-      }
-    }
-
-    // 2. Delete from Supabase
-    if (isSupabaseConfigured) {
-      try {
-        const { error } = await supabase.from('books').delete().eq('id', bookId);
-        if (error) {
-          console.error('Supabase deleteBook error:', error.message);
-        }
-      } catch (err) {
-        console.error('Network error deleting book on Supabase:', err);
       }
     }
   },
@@ -1006,7 +982,11 @@ export const exchangeTransactionsService = {
    * Creates a new exchange transaction proposal in Supabase & local cache.
    */
   async createTransaction(transaction: ExchangeTransaction): Promise<ExchangeTransaction> {
-    // 1. Save to local storage cache
+    if (isSupabaseConfigured) {
+      const {id,initiator_book_id,target_book_id,owner_id,borrower_id,status,agreement_type}=transaction
+      const {error}=await supabase.from('exchange_transactions').insert({id,initiator_book_id,target_book_id,owner_id,borrower_id,status,agreement_type})
+      if(error)throw error
+    }
     if (typeof window !== 'undefined') {
       try {
         const stored = localStorage.getItem(STORAGE_EXCHANGE_KEY);
@@ -1025,30 +1005,6 @@ export const exchangeTransactionsService = {
         console.warn('LocalStorage exchange transaction save error:', e);
       }
     }
-
-    // 2. Persist to Supabase exchange_transactions table
-    if (isSupabaseConfigured) {
-      try {
-        const row = {
-          id: transaction.id,
-          initiator_book_id: transaction.initiator_book_id,
-          target_book_id: transaction.target_book_id,
-          owner_id: transaction.owner_id,
-          borrower_id: transaction.borrower_id,
-          status: transaction.status,
-          created_at: transaction.created_at || new Date().toISOString(),
-          updated_at: transaction.updated_at || new Date().toISOString(),
-        };
-
-        const { error } = await supabase.from('exchange_transactions').upsert(row, { onConflict: 'id' });
-        if (error) {
-          console.warn('Supabase exchange_transactions upsert warning:', error.message);
-        }
-      } catch (err) {
-        console.warn('Network error saving exchange transaction to Supabase:', err);
-      }
-    }
-
     return transaction;
   },
 
@@ -1059,6 +1015,10 @@ export const exchangeTransactionsService = {
     id: string,
     status: ExchangeTransactionStatus
   ): Promise<void> {
+    if (isSupabaseConfigured) {
+      const {error}=await supabase.from('exchange_transactions').update({status,updated_at:new Date().toISOString()}).eq('id',id).select('id').single()
+      if(error)throw error
+    }
     if (typeof window !== 'undefined') {
       try {
         const stored = localStorage.getItem(STORAGE_EXCHANGE_KEY);
@@ -1074,19 +1034,6 @@ export const exchangeTransactionsService = {
       }
     }
 
-    if (isSupabaseConfigured) {
-      try {
-        const { error } = await supabase
-          .from('exchange_transactions')
-          .update({ status, updated_at: new Date().toISOString() })
-          .eq('id', id);
-        if (error) {
-          console.warn('Supabase update transaction status error:', error.message);
-        }
-      } catch (err) {
-        console.warn('Network error updating exchange transaction status on Supabase:', err);
-      }
-    }
   },
 
   /**

@@ -32,7 +32,7 @@ export interface BookLoanInfo {
   handoverQrCode?: string;
 }
 
-export type BookStatus = 'active' | 'temporarily_given' | 'swapped' | 'reserved' | 'borrowed';
+export type BookStatus = 'in_exchange' | 'active' | 'temporarily_given' | 'swapped' | 'reserved' | 'borrowed';
 
 export interface Book {
   id: string;

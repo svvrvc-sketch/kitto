@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import {isSupabaseConfigured} from '@/lib/supabase'
 import { useBlocks } from '@/components/Trust';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Book } from '@/types/book';
@@ -313,10 +314,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     // 1. Synchronize to exchange_transactions table in Supabase & local cache
-    await exchangeTransactionsService.updateTransactionStatus(proposalId, status).catch((err) => {
-      console.warn('Failed to update exchange_transactions status:', err);
-    });
-
+    await exchangeTransactionsService.updateTransactionStatus(proposalId, status);
+    booksService.clearCache();
     // 2. If accepted or completed, update both books in DB and notify UI
     if ((status === 'accepted' || status === 'completed') && targetProposal) {
       const offeredId = targetProposal.offered_book?.id;
@@ -328,7 +327,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const targetStatus = isTemporary ? 'temporarily_given' : 'swapped';
 
       if (offeredId) {
-        booksService.updateBookStatus(offeredId, targetStatus).catch((e) => {
+        if(!isSupabaseConfigured) booksService.updateBookStatus(offeredId, targetStatus).catch((e) => {
           console.warn('Failed to update offered book status:', e);
         });
         if (typeof window !== 'undefined') {
@@ -341,7 +340,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       if (requestedId) {
-        booksService.updateBookStatus(requestedId, targetStatus).catch((e) => {
+        if(!isSupabaseConfigured) booksService.updateBookStatus(requestedId, targetStatus).catch((e) => {
           console.warn('Failed to update requested book status:', e);
         });
         if (typeof window !== 'undefined') {

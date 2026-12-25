@@ -51,7 +51,7 @@ export function Sections({
             {content}
           </button>
         ) : (
-          <Link key={type} href={'/catalog?section=' + type}>
+          <Link key={type} href={'/catalog/' + type}>
             {content}
           </Link>
         );

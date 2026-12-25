@@ -7,6 +7,7 @@ export type ExchangeTransactionStatus =
 
 export interface ExchangeTransaction {
   id: string;
+  agreement_type?: 'permanent' | 'temporary';
   initiator_book_id: string;
   target_book_id: string;
   owner_id: string;

@@ -19,15 +19,16 @@ with sync_playwright() as pw:
         page.goto(base+path,wait_until='domcontentloaded')
         page.wait_for_timeout(400)
     go('/')
-    page.locator('a[href="/catalog?section=sale"]').first.click()
+    page.locator('a[href="/catalog/sale"]').first.click()
     page.locator('#filter-sale[aria-pressed=true]').wait_for()
     cards=page.locator('article.book-tile')
     for section in types:
         if section!='sale':
             page.locator('#filter-'+section).click()
+            page.wait_for_url("**/catalog/"+section)
         expect(cards).to_have_count(1)
         assert cards.first.locator('h3').inner_text()=='Kitob '+str(types.index(section))
-        assert page.url.endswith('section='+section), page.url
+        page.wait_for_url("**/catalog/"+section)
         if section in ['sale','rent']:
             assert '12 000 so‘m' in cards.first.inner_text()
             assert not page.locator('[id^=book-swap-btn-]').count()
@@ -47,8 +48,20 @@ with sync_playwright() as pw:
             assert price.evaluate('e=>e.checkValidity()')==expected
         page.locator('#swap-term-temporary-btn').click()
         assert not price.count()
+    go('/book/rent')
+    days=page.get_by_role("spinbutton")
+    days.fill("3")
+    expect(page.locator('main')).to_contain_text('36 000 so‘m')
+    page.evaluate("localStorage.kitto_user=JSON.stringify({id:'buyer',provider:'guest',name:'Reader',contact:'+998900000000',wishlistBooks:[]})")
+    go('/wishlist')
+    page.get_by_label('Kitob nomi',exact=True).fill('Kitob 1')
+    page.get_by_role('button',name='Qo‘shish',exact=True).click()
+    expect(page.get_by_text('Mos e’lonlar (1)')).to_be_visible()
+    page.get_by_label('Kitob 1 kitobini olib tashlash').click()
+    expect(page.get_by_text('Mos e’lonlar (1)')).to_have_count(0)
     print('PASS five listing types, wishlist, prices, links',flush=True)
-    for path in ['/','/catalog','/wishlist','/add-book','/book/permanent','/messages','/cabinet','/login','/about','/faq','/safety','/how-it-works','/user/other','/admin']:
+    page.evaluate("localStorage.removeItem('kitto_user')")
+    for path in ["/catalog/"+k for k in types]+["/",'/catalog','/wishlist','/add-book','/book/permanent','/messages','/cabinet','/login','/about','/faq','/safety','/how-it-works','/user/other','/admin']:
         go(path)
         for width in [320,360,390,768,1024,1280,1440,1920,2560]:
             page.set_viewport_size({'width':width,'height':850})

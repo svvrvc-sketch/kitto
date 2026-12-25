@@ -1,4 +1,6 @@
 'use client';
+import {isSupabaseConfigured,supabase} from '@/lib/supabase'
+import {Requests} from '@/components/Requests'
 import { listingNames } from '@/lib/listings';
 import { Review } from '@/components/Trust';
 import { TelegramContact } from '@/components/TelegramContact';
@@ -339,9 +341,18 @@ function CabinetContent() {
   const handleConfirmReturn = async (book: Book) => {
     if (!confirm(`"${book.title}" kitobi sizga qaytarilganini tasdiqlaysizmi?`)) return;
     try {
-      await booksService.updateBook(book.id, {
-        status: 'active',
-      });
+      if(isSupabaseConfigured){
+        const {data,error}=await supabase.from('book_requests').select('id').eq('book',book.id).eq('state','reading').maybeSingle()
+        if(error)throw error
+        if(data){
+          const result=await supabase.rpc('change_request',{ticket:data.id,action:'return'})
+          if(result.error)throw result.error
+          booksService.clearCache()
+          window.location.reload()
+          return
+        }
+      }
+      await booksService.updateBook(book.id,{status:'active'});
       setMyBooks((prev) =>
         prev.map((b) => (b.id === book.id ? { ...b, status: 'active' } : b))
       );
@@ -638,6 +649,7 @@ function CabinetContent() {
           </div>
 
           {/* Navigation Sub-Tabs Bar */}
+          <Requests key={user.id} uid={user.id}/>
           <div className="account-tabs flex items-center gap-1.5 p-1 rounded-2xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 overflow-x-auto scrollbar-none">
             <button
               aria-pressed={activeTab === 'my_books'}
@@ -789,7 +801,7 @@ function CabinetContent() {
                         : 'bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-stone-300'
                     }`}
                   >
-                    Almashilgan ({swappedCount})
+                    Yakunlangan ({swappedCount})
                   </button>
                 </div>
               </div>
@@ -840,7 +852,7 @@ function CabinetContent() {
                       {/* Controls */}
                       <div className="mt-3 pt-2.5 border-t border-stone-100 dark:border-zinc-800 flex items-center justify-between gap-2">
                         <span className="text-[10px] font-medium text-stone-500 dark:text-zinc-400">
-                          {book.status === 'active' || (book.status as string) === 'available' ? 'Faol e\'lon' : book.status === 'temporarily_given' ? 'Vaqtinchalik berilgan' : 'Almashilgan'}
+                          {book.status === 'active' || (book.status as string) === 'available' ? 'Faol e\'lon' : book.status === 'temporarily_given' ? 'Vaqtinchalik berilgan' : book.status==='in_exchange'?'Band qilindi':book.swapTerm.type==='sale'?'Sotilgan':book.swapTerm.type==='gift'?'Hadya qilingan':'Almashilgan'}
                         </span>
 
                         <button

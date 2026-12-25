@@ -202,13 +202,13 @@ function MessagesContent() {
 
   const handleAcceptProposal = async (proposalId: string) => {
     if (!activeThreadId) return;
-    await updateProposalStatus(activeThreadId, proposalId, 'accepted');
+    try{await updateProposalStatus(activeThreadId, proposalId, 'accepted');}catch{return showToast('Taklif yangilanmadi. Qayta tekshiring.', 'error')}
     showToast('Almashish taklifi qabul qilindi!', 'success');
   };
 
   const handleDeclineProposal = async (proposalId: string) => {
     if (!activeThreadId) return;
-    await updateProposalStatus(activeThreadId, proposalId, 'declined');
+    try{await updateProposalStatus(activeThreadId, proposalId, 'declined');}catch{return showToast('Taklif yangilanmadi. Qayta tekshiring.', 'error')}
     showToast('Taklif rad etildi', 'info');
   };
 

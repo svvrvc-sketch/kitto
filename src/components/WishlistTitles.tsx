@@ -1,34 +1,64 @@
-'use client';
+"use client";
 
-import { useState, type FormEvent } from 'react';
-import { Plus, X } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useState, type FormEvent } from "react";
+import type { Book } from "@/types/book";
+import Link from "next/link";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import { Plus, X } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 const normalizeTitle = (text: string) =>
   text
     .trim()
-    .replace(/\s+/g, ' ')
+    .replace(/\s+/g, " ")
     .replace(/[‘’ʻʼ]/g, "'")
     .toLowerCase();
 
-export function WishlistTitles() {
+export function WishlistTitles({ books = [] }: { books?: Book[] }) {
   const { user, updateProfile, openAuthModal } = useAuth();
   const titles = user?.wishlistBooks ?? [];
-  const [value, setValue] = useState('');
-  const [notice, setNotice] = useState('');
+  const [value, setValue] = useState("");
+  const [notice, setNotice] = useState("");
   const full = titles.length >= 6;
 
+  const [busy, setBusy] = useState(false);
+  async function save(next: string[], message: string) {
+    if (!user || busy) return;
+    setBusy(true);
+    try {
+      if (isSupabaseConfigured) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ wishlist_books: next })
+          .eq("id", user.id)
+          .select("id")
+          .single();
+        if (error) throw error;
+      }
+      updateProfile({ wishlistBooks: next });
+      setNotice(message);
+      setValue("");
+    } catch {
+      setNotice("Saqlanmadi. Qayta urinib ko‘ring.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const matches = books.filter(
+    (b) =>
+      b.ownerId !== user?.id &&
+      b.status === "active" &&
+      titles.some((t) => normalizeTitle(b.title).includes(normalizeTitle(t))),
+  );
   function add(event: FormEvent) {
     event.preventDefault();
-    const title = value.trim().replace(/\s+/g, ' ');
+    const title = value.trim().replace(/\s+/g, " ");
     if (!title || !user || full) return;
     if (titles.some((item) => normalizeTitle(item) === normalizeTitle(title))) {
-      setNotice('Bu kitob ro‘yxatda bor.');
+      setNotice("Bu kitob ro‘yxatda bor.");
       return;
     }
-    updateProfile({ wishlistBooks: [...titles, title] });
-    setValue('');
-    setNotice('Kitob qo‘shildi.');
+    void save([...titles, title], "Kitob qo‘shildi.");
   }
 
   return (
@@ -41,8 +71,8 @@ export function WishlistTitles() {
         <>
           <p className="mt-2 text-sm text-stone-600 dark:text-stone-300">
             {full
-              ? 'Yangi kitob qo‘shish uchun bittasini olib tashlang.'
-              : 'Boshqa kitobxonlar bu ro‘yxatni profilingizda ko‘rishi mumkin.'}
+              ? "Yangi kitob qo‘shish uchun bittasini olib tashlang."
+              : "Boshqa kitobxonlar bu ro‘yxatni profilingizda ko‘rishi mumkin."}
           </p>
           <form onSubmit={add} className="flex gap-2 mt-4">
             <input
@@ -50,7 +80,7 @@ export function WishlistTitles() {
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
-                setNotice('');
+                setNotice("");
               }}
               disabled={full}
               maxLength={140}
@@ -59,7 +89,7 @@ export function WishlistTitles() {
               className="flex-1 min-w-0 px-3 py-3 border bg-stone-50 dark:bg-stone-800"
             />
             <button
-              disabled={!value.trim() || full}
+              disabled={busy || !value.trim() || full}
               className="flex items-center gap-1 bg-teal-700 text-white px-3 rounded-2xl text-sm disabled:opacity-50"
             >
               <Plus size={16} /> Qo‘shish
@@ -76,11 +106,13 @@ export function WishlistTitles() {
               >
                 <span className="break-words min-w-0">{item}</span>
                 <button
-                  aria-label={item + ' kitobini olib tashlash'}
+                  aria-label={item + " kitobini olib tashlash"}
                   className="p-3 shrink-0"
                   onClick={() => {
-                    updateProfile({ wishlistBooks: titles.filter((_, i) => i !== index) });
-                    setNotice('Kitob olib tashlandi.');
+                    void save(
+                      titles.filter((_, i) => i !== index),
+                      "Kitob olib tashlandi.",
+                    );
                   }}
                 >
                   <X size={17} />
@@ -88,10 +120,26 @@ export function WishlistTitles() {
               </li>
             ))}
           </ul>
+          {!!titles.length && (
+            <div className="grid mt-3 gap-2">
+              <h3>Mos e’lonlar ({matches.length})</h3>
+              {matches.map((b) => (
+                <Link
+                  key={b.id}
+                  className="underline"
+                  href={"/book/" + encodeURIComponent(b.id)}
+                >
+                  {b.title} · {b.author}
+                </Link>
+              ))}
+            </div>
+          )}
         </>
       ) : (
         <button
-          onClick={() => openAuthModal('Istaklar ro‘yxati uchun tizimga kiring')}
+          onClick={() =>
+            openAuthModal("Istaklar ro‘yxati uchun tizimga kiring")
+          }
           className="bg-teal-700 text-white rounded-2xl mt-4 px-5 py-3"
         >
           Tizimga kirish

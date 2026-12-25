@@ -147,6 +147,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
         owner_id: selectedTargetBook.ownerId,
         borrower_id: user.id,
         status: 'pending',
+        agreement_type: swapAgreementType,
         created_at: new Date().toISOString(),
         initiator_book_title: selectedMyBook.title,
         target_book_title: selectedTargetBook.title,

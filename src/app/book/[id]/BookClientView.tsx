@@ -1,5 +1,6 @@
 'use client';
 
+import {RequestBook} from '@/components/Requests'
 import { priced, listingNames, priceLabel } from '@/lib/listings';
 import { ReadingStatus } from '@/components/Reader';
 import { useBookmarks } from '@/components/useBookmarks';
@@ -324,6 +325,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     Egasiga yozish
                   </button>
                 )}
+                {!restricted && !isOwner && !unavailable && (paid||gift||temporary) && <RequestBook key={book.id} book={book}/> }
                 {unavailable && (
                   <p>
                     {book.status === 'temporarily_given'
