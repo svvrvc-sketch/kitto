@@ -1,3 +1,4 @@
+import { exchangeable } from '@/lib/listings';
 import type { Book } from '@/types/book';
 import type { UserProfile } from '@/types/auth';
 
@@ -24,8 +25,7 @@ export function matches(books: Book[], user: UserProfile | null) {
     (b) =>
       b.status === 'active' &&
       !b.isCompleted &&
-      b.swapTerm?.type !== 'gift' &&
-      b.type !== 'gift',
+      exchangeable(b),
   );
   const mine = available.filter((b) => b.ownerId === user.id);
   return available.flatMap((b) => {

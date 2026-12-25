@@ -1,0 +1,168 @@
+.tiles,
+.terms {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 16px 0;
+}
+.tiles > a,
+.tiles > button,
+.terms > button {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+  padding: 14px;
+  gap: 12px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.25;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--divider-line, var(--line));
+  transition:
+    border-color 160ms,
+    background-color 160ms;
+}
+.tiles span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--wash);
+  color: var(--accent);
+}
+.tiles > :nth-child(1) span {
+  background: #deefed;
+  color: #12645f;
+}
+.tiles > :nth-child(3) span {
+  background: #f9ebce;
+  color: #835512;
+}
+.tiles > :nth-child(4) span {
+  background: #e5ebfa;
+  color: #3c5897;
+}
+.tiles > :nth-child(5) span {
+  background: #f9e7db;
+  color: #904621;
+}
+.tiles > :last-child span {
+  background: #eee5f6;
+  color: #754798;
+}
+:global(.dark) .tiles span {
+  background: #ffffff0c;
+  color: #94d5bd;
+}
+:global(.dark) .tiles > :nth-child(2) span {
+  color: #ace095;
+}
+:global(.dark) .tiles > :nth-child(3) span {
+  color: #e5bf73;
+}
+:global(.dark) .tiles > :nth-child(4) span {
+  color: #abbef1;
+}
+:global(.dark) .tiles > :nth-child(5) span {
+  color: #efb495;
+}
+:global(.dark) .tiles > :last-child span {
+  color: #d9acf7;
+}
+.tiles button[aria-pressed='true'],
+.terms button[aria-pressed='true'] {
+  background: var(--wash);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.tick {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+}
+.tiles > *:active,
+.terms > *:active {
+  opacity: 0.76;
+}
+@media (hover: hover) {
+  .tiles > *:hover,
+  .terms > *:hover {
+    border-color: var(--accent);
+    background: var(--wash);
+  }
+}
+.terms {
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 6px;
+}
+.terms > button {
+  justify-content: flex-start;
+  font-size: 13px;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+}
+.price label,
+.price input {
+  display: block;
+  width: 100%;
+}
+.price label {
+  font-size: 14px;
+}
+.price input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  margin: 6px 0;
+  font-size: 16px;
+}
+.price p {
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 859px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin: 12px 0;
+  }
+  .tiles > a,
+  .tiles > button {
+    padding: 10px;
+    gap: 8px;
+    font-size: 13px;
+    border-radius: 13px;
+  }
+  .tiles span {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .tiles svg:not(.tick) {
+    width: 18px;
+  }
+}
+@media (max-width: 520px) {
+  .tiles > a,
+  .tiles > button {
+    padding: 8px;
+    font-size: 12px;
+    align-items: center;
+    text-align: center;
+    justify-content: flex-start;
+    gap: 5px;
+    text-wrap: balance;
+  }
+  .tick {
+    top: 6px;
+    right: 5px;
+  }
+}

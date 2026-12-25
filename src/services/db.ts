@@ -98,6 +98,7 @@ export function mapRowToBook(row: any): Book {
     location,
     swapTerm: {
       type: swapTermType,
+      priceUZS: row.swap_term?.priceUZS ?? row.swapTerm?.priceUZS,
       durationPreset:
         row.swap_term?.durationPreset ||
         row.swapTerm?.durationPreset ||
@@ -350,43 +351,39 @@ export const booksService = {
   async addBook(book: Book): Promise<Book> {
     booksService.clearCache();
 
-    // 1. Sync to Supabase Cloud FIRST
+    // Only cache listings after a successful server write.
     if (isSupabaseConfigured) {
-      try {
-        const row = mapBookToRow(book);
-        const { error } = await supabase.from('books').insert(row);
-        if (error) {
-          console.error('[Kitto Cloud] Supabase addBook primary error:', error.message);
-          // Fallback insert with essential columns
-          const minimalRow = {
-            id: row.id,
-            title: row.title,
-            author: row.author,
-            category: row.category,
-            condition: row.condition,
-            description: row.description,
-            cover_url: row.cover_url,
-            owner_id: row.owner_id,
-            owner_name: row.owner_name,
-            owner_contact: row.owner_contact,
-            city: row.city,
-            location: row.location,
-            swap_term: row.swap_term,
-            status: row.status,
-            loan_info: row.loan_info,
-            created_at: row.created_at,
-          };
-          const { error: retryError } = await supabase.from('books').insert(minimalRow);
-          if (retryError) {
-            console.error('[Kitto Cloud] Supabase addBook fallback error:', retryError.message);
-          } else {
-            console.log('[Kitto Cloud] Book successfully saved via fallback!');
-          }
+      const row = mapBookToRow(book);
+      const { error } = await supabase.from('books').insert(row);
+      if (error) {
+        console.error('[Kitto Cloud] Supabase addBook primary error:', error.message);
+        // Fallback insert with essential columns
+        const minimalRow = {
+          id: row.id,
+          title: row.title,
+          author: row.author,
+          category: row.category,
+          condition: row.condition,
+          description: row.description,
+          cover_url: row.cover_url,
+          owner_id: row.owner_id,
+          owner_name: row.owner_name,
+          owner_contact: row.owner_contact,
+          city: row.city,
+          location: row.location,
+          swap_term: row.swap_term,
+          status: row.status,
+          loan_info: row.loan_info,
+          created_at: row.created_at,
+        };
+        const { error: retryError } = await supabase.from('books').insert(minimalRow);
+        if (retryError) {
+          throw retryError;
         } else {
-          console.log('[Kitto Cloud] Book successfully published to Supabase:', book.title);
+          console.log('[Kitto Cloud] Book successfully saved via fallback!');
         }
-      } catch (err) {
-        console.error('Network error adding book to Supabase:', err);
+      } else {
+        console.log('[Kitto Cloud] Book successfully published to Supabase:', book.title);
       }
     }
 

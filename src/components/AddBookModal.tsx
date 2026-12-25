@@ -1,5 +1,7 @@
 'use client';
 
+import { priced, priceLabel } from '@/lib/listings';
+import { Terms } from '@/components/Sections';
 import { Isbn } from '@/components/Isbn';
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useRef } from 'react';
@@ -10,9 +12,6 @@ import { useToast } from '@/context/ToastContext';
 import {
   X,
   Plus,
-  Clock,
-  ArrowLeftRight,
-  Gift,
   Sparkles,
   Camera,
   Trash2,
@@ -38,7 +37,7 @@ const DURATION_PRESETS: { id: DurationPreset; label: string; text: string }[] = 
 interface AddBookModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddBook: (newBook: Book) => void;
+  onAddBook: (newBook: Book) => Promise<void>;
 }
 
 export const AddBookModal: React.FC<AddBookModalProps> = ({
@@ -60,6 +59,8 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Swap Terms Engine
+  const [saving,setSaving]=useState(false);
+  const [price,setPrice] = useState('');
   const [swapType, setSwapType] = useState<SwapType>('temporary');
   const [durationPreset, setDurationPreset] = useState<DurationPreset>('2_weeks');
   const [returnConditionNote, setReturnConditionNote] = useState('');
@@ -141,7 +142,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     showToast("Rasm o'chirildi", 'info');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!user) {
@@ -155,6 +156,10 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     }
 
     const newErrors: Record<string, string> = {};
+    if (priced(swapType) && !/^[1-9][0-9]{0,11}$/.test(price)) {
+      showToast('Narxni so‘mda musbat butun son bilan kiriting', 'error');
+      return;
+    }
     if (!coverUrl) {
       newErrors.cover = "Iltimos, kitobning rasmini galereyadan yuklang.";
       showToast("Iltimos, kitobning rasmini galereyadan yuklang.", "error");
@@ -178,8 +183,9 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
 
     const swapTerm: SwapTerm = {
       type: swapType,
+      priceUZS: priced(swapType) ? Number(price) : undefined,
       durationPreset: swapType === 'temporary' ? durationPreset : undefined,
-      durationLabel,
+      durationLabel: priceLabel(swapType, Number(price)) || durationLabel,
       returnConditionNote: returnConditionNote.trim() || undefined,
     };
 
@@ -215,7 +221,16 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
       isCompleted: false,
     };
 
-    onAddBook(newBook);
+    if (saving) return;
+    setSaving(true);
+    try {
+      await onAddBook(newBook);
+    } catch {
+      showToast('E’lon saqlanmadi. Qayta urinib ko‘ring.', 'error');
+      return;
+    } finally {
+      setSaving(false);
+    }
     onClose();
 
     // Reset form state
@@ -226,6 +241,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     setDescription('');
     setReturnConditionNote('');
     setSwapType('temporary');
+    setPrice('');
     setDurationPreset('2_weeks');
     setErrors({});
   };
@@ -487,73 +503,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
               <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1">
                 Kitobni qanday shartda berasiz?
               </label>
-              <div className="grid grid-cols-1 gap-2 pt-1">
-                {/* 1. Vaqtincha o'qishga */}
-                <button
-                  type="button"
-                  id="swap-term-temporary-btn"
-                  aria-pressed={swapType === 'temporary'} onClick={() => setSwapType('temporary')}
-                  className={`p-3 rounded-xl border text-left transition-all ${
-                    swapType === 'temporary'
-                      ? 'bg-teal-50/90 dark:bg-teal-950/40 border-teal-500 dark:border-teal-400 shadow-xs'
-                      : 'bg-white dark:bg-zinc-900/70 border-stone-200 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Clock className={`w-4 h-4 ${swapType === 'temporary' ? 'text-teal-600 dark:text-teal-400' : 'text-stone-400 dark:text-zinc-500'}`} />
-                    <span className="font-semibold text-xs text-stone-900 dark:text-stone-100">
-                      Vaqtincha o&apos;qishga
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5 ml-6">
-                    Belgilangan muddatda o&apos;qib, qaytarib berish sharti bilan
-                  </p>
-                </button>
-
-                {/* 2. Doimiy almashish */}
-                <button
-                  type="button"
-                  id="swap-term-permanent-btn"
-                  aria-pressed={swapType === 'permanent'} onClick={() => setSwapType('permanent')}
-                  className={`p-3 rounded-xl border text-left transition-all ${
-                    swapType === 'permanent'
-                      ? 'bg-[#1B241D] text-[#F6F2E9] dark:bg-zinc-800 dark:border-stone-400 dark:text-stone-100 border-[#1B241D] shadow-xs'
-                      : 'bg-white dark:bg-zinc-900/70 border-stone-200 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <ArrowLeftRight className={`w-4 h-4 ${swapType === 'permanent' ? 'text-[#F6F2E9] dark:text-stone-100' : 'text-stone-400 dark:text-zinc-500'}`} />
-                    <span className="font-semibold text-xs text-stone-900 dark:text-stone-100">
-                      Doimiy almashish
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5 ml-6">
-                    Boshqa kitobga doimiy almashtirish
-                  </p>
-                </button>
-
-                {/* 3. Hadya qilinadi */}
-                <button
-                  type="button"
-                  id="swap-term-gift-btn"
-                  aria-pressed={swapType === 'gift'} onClick={() => setSwapType('gift')}
-                  className={`p-3 rounded-xl border text-left transition-all ${
-                    swapType === 'gift'
-                      ? 'bg-teal-50/90 dark:bg-teal-950/40 border-teal-500 dark:border-teal-400 shadow-xs'
-                      : 'bg-white dark:bg-zinc-900/70 border-stone-200 dark:border-zinc-800 hover:border-stone-300 dark:hover:border-zinc-700'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <Gift className={`w-4 h-4 ${swapType === 'gift' ? 'text-teal-600 dark:text-teal-400' : 'text-stone-400 dark:text-zinc-500'}`} />
-                    <span className="font-semibold text-xs text-stone-900 dark:text-stone-100">
-                      Hadya qilinadi
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5 ml-6">
-                    Qaytarish shartisiz, bepul hadya
-                  </p>
-                </button>
-              </div>
+              <Terms type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
             </div>
 
             {/* Conditional Duration Selector (when swapType === 'temporary') */}
@@ -633,12 +583,12 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
           {/* Submit Button */}
           <div className="pt-2">
             <button
-              id="add-book-submit-btn"
+              id="add-book-submit-btn" disabled={saving || isCompressing}
               type="submit"
               className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-teal-700 hover:bg-teal-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-[0.99]"
             >
               <Sparkles className="w-4 h-4 stroke-[2.2]" />
-              <span>E&#39;lon joylash</span>
+              <span>{saving?'Saqlanmoqda…':'E’lon joylash'}</span>
             </button>
           </div>
 

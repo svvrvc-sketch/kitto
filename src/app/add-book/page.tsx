@@ -1,5 +1,7 @@
 'use client';
 
+import { priced, priceLabel, listingType } from '@/lib/listings';
+import { Terms } from '@/components/Sections';
 import { Isbn } from '@/components/Isbn';
 import React, { useState, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
@@ -9,13 +11,10 @@ import {
   BookOpen,
   ArrowLeft,
   Camera,
-  Check,
   CheckCircle2,
   Trash2,
   UploadCloud,
-  Clock,
   ArrowLeftRight,
-  Gift,
   MapPin,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -49,7 +48,12 @@ function AddBookContent() {
   const [coverUrl, setCoverUrl] = useState('');
 
   // Swap options
+  const [price,setPrice] = useState('');
   const [swapType, setSwapType] = useState<SwapType>('permanent');
+  React.useEffect(()=>{
+    const initial=listingType(new URLSearchParams(window.location.search).get('section'));
+    if (initial) setSwapType(initial);
+  },[]);
   const [durationPreset, setDurationPreset] = useState<DurationPreset>('2_weeks');
   const [returnConditionNote, setReturnConditionNote] = useState('');
 
@@ -101,6 +105,10 @@ function AddBookContent() {
       return;
     }
 
+    if (priced(swapType) && !/^[1-9][0-9]{0,11}$/.test(price)) {
+      showToast('Narxni so‘mda musbat butun son bilan kiriting', 'error');
+      return;
+    }
     if (!coverUrl) {
       showToast('Iltimos, kitobning haqiqiy rasmini yuklang', 'error');
       return;
@@ -128,9 +136,10 @@ function AddBookContent() {
 
       const swapTerm: SwapTerm = {
         type: swapType,
+        priceUZS: priced(swapType) ? Number(price) : undefined,
         durationPreset: swapType === 'temporary' ? durationPreset : undefined,
-        durationLabel,
-        returnConditionNote: returnConditionNote.trim() || undefined,
+        durationLabel: priceLabel(swapType, Number(price)) || durationLabel,
+        returnConditionNote: swapType === 'temporary' ? returnConditionNote.trim() || undefined : undefined,
       };
 
       const location: BookLocation = {
@@ -224,7 +233,7 @@ function AddBookContent() {
               Kitob joylash
             </h1>
             <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
-              Kitob haqida yozing va almashish usulini tanlang.
+              Kitob haqida yozing va e’lon turini tanlang.
             </p>
           </div>
 
@@ -398,71 +407,10 @@ function AddBookContent() {
             <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
               <h2 className="font-sans text-base font-bold flex items-center gap-2">
                 <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                <span>Almashuv shartlari *</span>
+                <span>E’lon turi *</span>
               </h2>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <button type="button"
-                  aria-pressed={swapType === 'permanent'} onClick={() => setSwapType('permanent')}
-                  className={`text-left p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
-                    swapType === 'permanent'
-                      ? 'border-stone-900 dark:border-stone-100 bg-stone-50 dark:bg-zinc-850 shadow-xs'
-                      : 'border-stone-200 dark:border-zinc-700 hover:border-stone-400'
-                  }`}
-                >
-                  <span className="flex items-center justify-between">
-                    <ArrowLeftRight className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                    {swapType === 'permanent' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
-                  </span>
-                  <span className="mt-4">
-                    <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Doimiy almashuv</span>
-                    <span className="block text-[11px] text-stone-500 mt-0.5 leading-snug">
-                      Kitoblar yangi egalarida qoladi.
-                    </span>
-                  </span>
-                </button>
-
-                <button type="button"
-                  aria-pressed={swapType === 'temporary'} onClick={() => setSwapType('temporary')}
-                  className={`text-left p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
-                    swapType === 'temporary'
-                      ? 'border-stone-900 dark:border-stone-100 bg-stone-50 dark:bg-zinc-850 shadow-xs'
-                      : 'border-stone-200 dark:border-zinc-700 hover:border-stone-400'
-                  }`}
-                >
-                  <span className="flex items-center justify-between">
-                    <Clock className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                    {swapType === 'temporary' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
-                  </span>
-                  <span className="mt-4">
-                    <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Vaqtincha mutolaaga</span>
-                    <span className="block text-[11px] text-stone-500 mt-0.5 leading-snug">
-                      Kitobni kelishilgan muddatga bering.
-                    </span>
-                  </span>
-                </button>
-
-                <button type="button"
-                  aria-pressed={swapType === 'gift'} onClick={() => setSwapType('gift')}
-                  className={`text-left p-4 rounded-2xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
-                    swapType === 'gift'
-                      ? 'border-stone-900 dark:border-stone-100 bg-stone-50 dark:bg-zinc-850 shadow-xs'
-                      : 'border-stone-200 dark:border-zinc-700 hover:border-stone-400'
-                  }`}
-                >
-                  <span className="flex items-center justify-between">
-                    <Gift className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                    {swapType === 'gift' && <Check className="w-4 h-4 text-stone-900 dark:text-stone-100" />}
-                  </span>
-                  <span className="mt-4">
-                    <span className="text-xs font-bold text-stone-900 dark:text-stone-100">Bepul hadya</span>
-                    <span className="block text-[11px] text-stone-500 mt-0.5 leading-snug">
-                      Evaziga boshqa kitob olmaysiz.
-                    </span>
-                  </span>
-                </button>
-              </div>
-
+              <Terms type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
               {/* Temporary duration presets */}
               {swapType === 'temporary' && (
                 <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50 space-y-3 animate-in fade-in duration-150">

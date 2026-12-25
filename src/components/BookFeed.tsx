@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import { listingNames, listingType, exchangeable } from '@/lib/listings';
+import { Sections } from './Sections';
 import { Library,useReader } from './Reader';
 import { useBlocks } from './Trust';
 import { score } from '@/lib/reader';
@@ -35,7 +37,7 @@ import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, Clock, ArrowLeftRight, ArrowLeft, Gift, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, X, ArrowLeft, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -72,7 +74,16 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
-  const [feedFilter, setFeedFilter] = useState<FeedFilterType>('all');
+  const [feedFilter, setSection] = useState<FeedFilterType>('all');
+  const setFeedFilter = (value:FeedFilterType) => {
+    setSection(value);
+    if (saved) return;
+    const url = new URL(window.location.href);
+    if (value === 'all') url.searchParams.delete('section');
+    else url.searchParams.set('section',value);
+    url.searchParams.delete('book');
+    window.history.replaceState(window.history.state,'',url);
+  };
   const [categoryFilter, setCategoryFilter] = useState('');
   const [cityFilter, setCityFilter] = useState('');
   const [conditionFilter, setConditionFilter] = useState('');
@@ -80,6 +91,9 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   const [catalogSort, setCatalogSort] = useState<CatalogSort>('recommended');
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const resetFilters = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('q');
+    window.history.replaceState(window.history.state,'',url);
     setSearchQuery(''); setFeedFilter('all'); setCategoryFilter(''); setCityFilter('');
     setConditionFilter(''); setDistanceFilter(''); setCatalogSort('recommended');
   };
@@ -141,9 +155,9 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   const handleOpenSwapModal = useCallback(
     (targetBook: Book) => {
       // If book is a gift, do not demand a reciprocal book swap
-      if (targetBook.swapTerm?.type === 'gift' || targetBook.type === 'gift') {
+      if (!exchangeable(targetBook)) {
         if (!user) {
-          openAuthModal('Kitobni bepul qabul qilish uchun tizimga kiring');
+          openAuthModal('Kitob egasiga yozish uchun tizimga kiring');
           return;
         }
         const threadId = startConversation(targetBook);
@@ -171,6 +185,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
     if (saved) return;
     const q = new URLSearchParams(window.location.search).get('q')?.trim().slice(0,100);
     if (q) setSearchQuery(q);
+    setSection(listingType(new URLSearchParams(window.location.search).get('section')) || 'all');
   }, [saved]);
 
   // Strict SSR mount guard and Cloud Database Hydration
@@ -336,14 +351,10 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   );
 
   // Add new book
-  const handleAddBook = (newBook: Book) => {
-    const updated = [newBook, ...books.filter((b) => b.id !== newBook.id)];
-    persistBooks(updated);
-    booksService.addBook(newBook).catch((err) => {
-      console.warn('Failed to sync book to Supabase:', err);
-    });
-
-    if (pendingSwapTargetBook) {
+  const handleAddBook = async (newBook: Book) => {
+    await booksService.addBook(newBook);
+    setBooks(prev => [newBook,...prev.filter(book=>book.id!==newBook.id)]);
+    if (pendingSwapTargetBook && exchangeable(newBook)) {
       const target = pendingSwapTargetBook;
       setPendingSwapTargetBook(null);
       setSwapModalTargetBook(target);
@@ -355,6 +366,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       return;
     }
 
+    setPendingSwapTargetBook(null);
     showToast(`"${newBook.title}" e'lon qilindi!`, 'success');
     setSelectedBook(newBook);
     setIsDetailModalOpen(true);
@@ -506,8 +518,8 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       return;
     }
 
-    router.push('/add-book');
-  }, [user, openAuthModal, openPhonePrompt, hasValidPhone, router]);
+    router.push(feedFilter==='all'?'/add-book':'/add-book?section='+feedFilter);
+  }, [user, openAuthModal, openPhonePrompt, hasValidPhone, router,feedFilter]);
 
   // Handle Geolocation permission
   const handleAllowGeo = (coords: { lat: number; lng: number }) => {
@@ -564,7 +576,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
       list = list.filter((b) => {
         if (!b) return false;
         const type = b.swapTerm?.type || (b.type === 'gift' ? 'gift' : 'permanent');
-        return type === feedFilter;
+        return type === feedFilter && b.status === 'active';
       });
     }
 
@@ -701,11 +713,7 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
                   </div>
                 </div>
                 <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-stone-300 shrink-0">
-                  {suggestion.swapTerm?.type === 'gift'
-                    ? 'Sovgʻa'
-                    : suggestion.swapTerm?.type === 'temporary'
-                      ? 'Vaqtincha'
-                      : 'Almashuv'}
+                  {listingNames[suggestion.swapTerm?.type || 'permanent']}
                 </span>
               </button>
             ))}
@@ -834,73 +842,17 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
               )}
               {saved && (savedBookIds.size > 0 || searchQuery) && searchBar}
 
-              {/* Horizontal Filter Pills (Only on Home Feed) */}
-              {currentTab === 'home' && (
-                <div className="catalog-types flex items-center gap-1.5 overflow-x-auto pb-2 mb-4 scrollbar-none">
-                  <button
-                    id="filter-all"
-                    aria-pressed={feedFilter === 'all'}
-                    onClick={() => setFeedFilter('all')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.98] border ${
-                      feedFilter === 'all'
-                        ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
-                        : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-teal-400 dark:hover:border-teal-500/40'
-                    }`}
-                  >
-                    Barchasi
-                  </button>
-
-                  <button
-                    id="filter-temporary"
-                    aria-pressed={feedFilter === 'temporary'}
-                    onClick={() => setFeedFilter('temporary')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                      feedFilter === 'temporary'
-                        ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
-                        : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-teal-400 dark:hover:border-teal-500/40'
-                    }`}
-                  >
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Vaqtincha</span>
-                  </button>
-
-                  <button
-                    id="filter-permanent"
-                    aria-pressed={feedFilter === 'permanent'}
-                    onClick={() => setFeedFilter('permanent')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                      feedFilter === 'permanent'
-                        ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
-                        : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-teal-400 dark:hover:border-teal-500/40'
-                    }`}
-                  >
-                    <ArrowLeftRight className="w-3.5 h-3.5" />
-                    <span>Doimiy</span>
-                  </button>
-
-                  <button
-                    id="filter-gift"
-                    aria-pressed={feedFilter === 'gift'}
-                    onClick={() => setFeedFilter('gift')}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] border ${
-                      feedFilter === 'gift'
-                        ? 'bg-teal-700 text-white border-teal-600 shadow-xs'
-                        : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-teal-400 dark:hover:border-teal-500/40'
-                    }`}
-                  >
-                    <Gift className="w-3.5 h-3.5" />
-                    <span>Hadya</span>
-                  </button>
-                </div>
-              )}
-
+              {!saved && <Sections selected={feedFilter} choose={setFeedFilter} />}
               {/* Compact controls stay above results; advanced options expand on demand. */}
               {!isLoadingBooks && !loadFailed && !(saved && !filteredBooks.length) && (
                 <section className="kit-results-tools" aria-label="Katalog boshqaruvlari">
                   <div className="kit-results-row">
-                    <p aria-live="polite"><strong>{filteredBooks.length}</strong> ta kitob {searchQuery || feedFilter !== 'all' || advancedCount ? 'topildi' : 'mavjud'}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!saved && <button type="button" id="filter-all" className="all-books" aria-pressed={feedFilter==='all'} onClick={()=>setFeedFilter('all')}>Barchasi</button>}
+                    <p aria-live="polite">{feedFilter !== 'all' && <>{listingNames[feedFilter]} · </>}<strong>{filteredBooks.length}</strong> ta kitob {searchQuery || feedFilter !== 'all' || advancedCount ? 'topildi' : 'mavjud'}</p>
+                    </div>
                     <div className="kit-results-actions">
-                      {filteredBooks.length > 0 && (feedFilter !== 'all' || advancedCount > 0 || effectiveSort !== 'recommended') && (
+                      {filteredBooks.length > 0 && (advancedCount > 0 || effectiveSort !== 'recommended') && (
                         <button type="button" onClick={resetFilters} className="kit-clear-filters">Tozalash</button>
                       )}
                       {currentTab === 'home' && hasAdvanced && (
@@ -956,7 +908,8 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
               ) : (
                 <EmptyState
                   tab={currentTab}
-                  isTotalEmpty={!searchQuery && books.length === 0 && currentTab === 'home'}
+                  isTotalEmpty={feedFilter==='all' && !searchQuery && books.length === 0 && currentTab === 'home'}
+                  sectionName={feedFilter==='all'?undefined:listingNames[feedFilter]}
                   onResetFilters={resetFilters}
                   onOpenAddModal={handleOpenAddBookModal}
                   onGoToFeed={() => router.push('/catalog')}

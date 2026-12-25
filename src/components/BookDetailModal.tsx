@@ -1,5 +1,6 @@
 'use client';
 
+import { priced, listingNames, priceLabel } from '@/lib/listings';
 import { ReadingStatus } from '@/components/Reader';
 import { useLayer } from '@/components/useLayer';
 import React, { useEffect, useState } from 'react';
@@ -243,7 +244,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         {/* Header Bar */}
         <div className="flex items-center justify-between pb-3.5 border-b border-stone-200/60 dark:border-zinc-800">
           <div className="flex items-center gap-2">
-            {termType === 'temporary' ? (
+            {priced(termType) ? <span>{listingNames[termType]}</span> : termType === 'temporary' ? (
               <span className="inline-flex items-center gap-1 bg-teal-50 text-teal-900 border border-teal-200 dark:bg-teal-950/20 dark:text-teal-400 dark:border-teal-900/50 text-[10px] font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-sm">
                 <span>Vaqtincha o&apos;qishga</span>
               </span>
@@ -461,12 +462,12 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-900 dark:text-teal-300 flex items-center justify-between">
             <span>Kelishuv sharti</span>
             <span className="text-[10px] font-semibold">
-              {termType === 'gift' ? 'Hadya qilinadi' : termType === 'temporary' ? "Vaqtincha o'qishga" : 'Doimiy almashish'}
+              {priced(termType) ? priceLabel(termType,book.swapTerm.priceUZS) : termType === 'gift' ? 'Hadya qilinadi' : termType === 'temporary' ? "Vaqtincha o'qishga" : 'Doimiy almashish'}
             </span>
           </div>
 
           <p className="text-xs text-stone-700 dark:text-stone-300 mt-1 leading-snug">
-            {termType === 'gift'
+            {priced(termType) ? 'Narx va uchrashuvni kitob egasi bilan kelishing.' : termType === 'gift'
               ? 'Ushbu kitob bepul hadya qilinadi.'
               : termType === 'temporary'
               ? "Belgilangan muddatda o'qib bo'lgach, kitobni egasiga butun holatda qaytarish lozim."
@@ -554,7 +555,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
         <div className="mt-6 pt-2">
           {!isOwner ? (
             <div className="flex flex-col sm:flex-row gap-2.5">
-              {isGift ? (
+              {priced(termType) ? null : isGift ? (
                 <button
                   id="modal-claim-gift-btn"
                   type="button"

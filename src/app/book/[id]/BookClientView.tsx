@@ -1,5 +1,6 @@
 'use client';
 
+import { priced, listingNames, priceLabel } from '@/lib/listings';
 import { ReadingStatus } from '@/components/Reader';
 import { useBookmarks } from '@/components/useBookmarks';
 
@@ -143,6 +144,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
   const pin = book && bookCoordinates(book);
   const isOwner = user?.id && book?.ownerId && user.id === book.ownerId;
 
+  const paid = priced(book?.swapTerm?.type);
   const gift = book?.swapTerm?.type === 'gift' || book?.type === 'gift';
   const temporary = book?.swapTerm?.type === 'temporary';
   const unavailable = book?.status !== 'active' || book?.isCompleted;
@@ -279,7 +281,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               <div className={styles.meta}>
                 {gift ? <Gift size={17} /> : <ArrowLeftRight size={17} />}
                 <strong>
-                  {gift
+                  {paid ? listingNames[book.swapTerm.type] : gift
                     ? 'Bepul hadya'
                     : temporary
                       ? 'Vaqtincha mutolaa'
@@ -291,6 +293,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               <p className={styles.author}>{book.author}</p>
               <div className={styles.tags}>
                 {book.category && <span>{book.category}</span>}
+                {paid && <strong>{priceLabel(book.swapTerm.type,book.swapTerm.priceUZS)}</strong>}
                 {temporary && book.swapTerm.durationLabel && (
                   <span>{book.swapTerm.durationLabel}</span>
                 )}
@@ -328,7 +331,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                       : 'E’lon faol emas'}
                   </p>
                 )}
-                {!restricted && !isOwner && !gift && !unavailable && (
+                {!restricted && !isOwner && !paid && !gift && !unavailable && (
                   <button
                     onClick={() =>
                       isAuthenticated

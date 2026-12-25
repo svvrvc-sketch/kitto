@@ -1,5 +1,6 @@
 'use client';
 
+import { listingNames } from '@/lib/listings';
 import { Trust } from '@/components/Trust';
 import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -291,11 +292,7 @@ function UserProfileContent() {
                           </div>
                         )}
                         <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
-                          {book.swapTerm?.type === 'gift'
-                            ? 'Hadya'
-                            : book.swapTerm?.type === 'temporary'
-                            ? 'Vaqtincha'
-                            : 'Almashuv'}
+                          {listingNames[book.swapTerm?.type || 'permanent']}
                         </div>
                       </Link>
 

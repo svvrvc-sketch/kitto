@@ -1,5 +1,6 @@
 'use client';
 
+import { exchangeable } from '@/lib/listings';
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -63,13 +64,12 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
       (b) =>
         b &&
         b.ownerId === ownerId &&
-        b.swapTerm?.type !== 'gift' &&
-        b.type !== 'gift' &&
+        exchangeable(b) &&
         (b.status === 'active' || (b.status as string) === 'available' || !b.status)
     );
 
     // Ensure the clicked targetBook is in the list if not gift
-    if (targetBook && targetBook.swapTerm?.type !== 'gift' && targetBook.type !== 'gift' && !list.some((b) => b && b.id === targetBook.id)) {
+    if (targetBook && exchangeable(targetBook) && !list.some((b) => b && b.id === targetBook.id)) {
       list.unshift(targetBook);
     }
     return list;
@@ -81,7 +81,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
     return safeAllBooks.filter(
       (b) =>
         b &&
-        b.ownerId === user.id &&
+        b.ownerId === user.id && exchangeable(b) &&
         (b.status === 'active' || (b.status as string) === 'available' || !b.status)
     );
   }, [safeAllBooks, user]);

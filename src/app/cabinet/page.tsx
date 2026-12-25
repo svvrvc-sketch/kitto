@@ -1,4 +1,5 @@
 'use client';
+import { listingNames } from '@/lib/listings';
 import { Review } from '@/components/Trust';
 import { TelegramContact } from '@/components/TelegramContact';
 
@@ -822,11 +823,7 @@ function CabinetContent() {
                             </div>
                           )}
                           <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
-                            {book.swapTerm?.type === 'gift'
-                              ? 'Hadya'
-                              : book.swapTerm?.type === 'temporary'
-                              ? 'Vaqtincha'
-                              : 'Almashuv'}
+                            {listingNames[book.swapTerm?.type || 'permanent']}
                           </div>
                         </Link>
 

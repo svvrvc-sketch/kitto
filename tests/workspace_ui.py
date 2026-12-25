@@ -37,8 +37,8 @@ with sync_playwright() as p:
  assert m.locator('.book-tile').first.bounding_box()['y']<740
  assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(200, 192, 175)'
  assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
- assert m.locator('.catalog-types').evaluate('e=>getComputedStyle(e).borderTopWidth')=='1px'
- assert m.locator('.catalog-types button[aria-pressed=false]').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
+ assert m.get_by_role('navigation',name='Kitob bo‘limlari').locator('button').count()==5
+ assert m.locator('#filter-all').get_attribute('aria-pressed')=='true'
  assert 'Toshkent' in m.locator('.book-tile').filter(has_text='Ziyo').locator('.book-location').inner_text()
  assert 'O‘zbekiston' not in m.locator('.book-tile').filter(has_text='Ziyo').locator('.book-location').inner_text()
  assert 'Namangan viloyati' in m.locator('.book-tile').filter(has_text='Alifbo').locator('.book-location').inner_text()

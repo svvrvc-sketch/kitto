@@ -1,5 +1,6 @@
 'use client';
 
+import { Sections } from '@/components/Sections';
 import { faqs } from '@/faq';
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -30,7 +31,7 @@ export default function LandingPage() {
               Bir kitob bering.<br/> <em>Yangi asar o‘qing.</em>
             </h1>
             <p className="mt-4 mb-6 max-w-md text-sm sm:text-base leading-relaxed">
-              Kitobingizni almashtiring, vaqtincha o‘qishga bering yoki hadya qiling.
+              Kitobingizni almashtiring, hadya qiling, soting yoki ijaraga bering.
             </p>
             <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
               <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-2xl px-4 py-4 bg-white text-[#204632] hover:bg-cyan-50">
@@ -46,6 +47,7 @@ export default function LandingPage() {
           </div>
           <Image src="/mutolaa.svg" width={600} height={470} priority alt="" className="w-[64%] max-w-[240px] md:max-w-[500px] md:w-full mx-auto mb-3 md:mb-0"/>
         </section>
+        <Sections />
         <section className="kit-how py-10 lg:py-14">
           <div>
             <div className="flex flex-wrap gap-3 items-center justify-between mb-8">

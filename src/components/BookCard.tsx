@@ -1,5 +1,6 @@
 'use client';
 
+import { priced, listingNames, priceLabel } from '@/lib/listings';
 import React, { useState, useEffect } from 'react';
 import { Book } from '@/types/book';
 import { Bookmark, CheckCircle2, Trash2, RefreshCw, MapPin, BookOpen, Camera, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
@@ -162,6 +163,7 @@ export const BookCard: React.FC<BookCardProps> = ({
       );
     }
 
+    if (priced(termType)) return <span className="rounded-lg bg-teal-700 text-white px-2 py-1 text-xs">{listingNames[termType]}</span>;
     if (termType === 'gift') {
       return (
         <span className="inline-flex items-center gap-1 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
@@ -346,9 +348,11 @@ export const BookCard: React.FC<BookCardProps> = ({
         {!isMyListing && onOpenSwapModal && (
           <div className="book-exchange mt-3 pt-2.5 border-t border-stone-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
             <span className="text-[10px] sm:text-[11px] font-semibold text-teal-800 dark:text-teal-300 truncate">
-              {book.swapTerm?.durationLabel || 'Almashuv'}
+              {priceLabel(book.swapTerm?.type, book.swapTerm?.priceUZS) || book.swapTerm?.durationLabel || 'Almashuv'}
             </span>
-            {isGift ? (
+            {priced(book.swapTerm?.type) ? (
+              <button type="button" className="bg-teal-700 text-white rounded-xl px-3 py-1 text-xs" onClick={e=>{e.stopPropagation();onClick(book)}}>Ko‘rish</button>
+            ) : isGift ? (
               <button
                 type="button"
                 id={`book-gift-btn-${book.id}`}

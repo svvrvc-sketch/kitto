@@ -4,6 +4,10 @@ export const faqs = [
     a: 'Ha. Kitob joylash, yozishish va kitob almashish bepul.',
   },
   {
+    q: 'Sotuv va ijara qanday ishlaydi?',
+    a: 'Sotuv narxi butun kitob uchun, ijara narxi bir kun uchun ko‘rsatiladi. Kitto to‘lov qabul qilmaydi. Egasi bilan muddat va narxni kelishing. Kitobni ko‘rmasdan pul o‘tkazmang.',
+  },
+  {
     q: 'Kitobni qaytarishim kerakmi?',
     a: 'Vaqtincha olgan kitobingizni kelishilgan kunda qaytarasiz. Doimiy almashuvda esa kitob sizda qoladi.',
   },

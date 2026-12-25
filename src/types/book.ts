@@ -1,10 +1,11 @@
 export type AppTab = 'home' | 'saved' | 'messages' | 'my_listings' | 'profile';
 
-export type SwapType = 'temporary' | 'permanent' | 'gift';
+export type SwapType = 'sale' | 'rent' | 'temporary' | 'permanent' | 'gift';
 export type DurationPreset = '1_week' | '2_weeks' | '1_month' | 'until_finished';
 
 export interface SwapTerm {
   type: SwapType;
+  priceUZS?: number;
   durationPreset?: DurationPreset; // Used when type === 'temporary'
   durationLabel: string;           // e.g., "2 haftaga o'qishga", "Doimiy almashuv", "Bepul sovg'a"
   returnConditionNote?: string;    // Optional note from owner
@@ -67,5 +68,5 @@ export interface Book {
   viewsCount?: number;
 }
 
-export type FeedFilterType = 'all' | 'temporary' | 'permanent' | 'gift';
+export type FeedFilterType = 'all' | SwapType;
 export type FilterType = 'all' | 'swap' | 'gift' | 'temporary' | 'permanent';

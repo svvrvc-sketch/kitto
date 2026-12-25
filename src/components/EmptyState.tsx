@@ -13,6 +13,7 @@ interface EmptyStateProps {
   searchQuery?: string;
   tab?: AppTab | 'feed' | 'my-shelf';
   isTotalEmpty?: boolean;
+  sectionName?: string;
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
@@ -23,6 +24,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   isAuthenticated = false,
   searchQuery,
   tab = 'home',
+  sectionName,
   isTotalEmpty = false,
 }) => {
   const isMyListingsTab = tab === 'my_listings' || tab === 'my-shelf';
@@ -162,7 +164,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       </div>
 
       <h3 className="font-sans text-2xl font-bold text-stone-900 dark:text-stone-100 tracking-tight mb-2">
-        Hech narsa topilmadi
+        {sectionName ? sectionName+' bo‘limida mos kitob topilmadi' : 'Hech narsa topilmadi'}
       </h3>
       <p className="max-w-md text-sm text-stone-500 dark:text-zinc-400 font-sans leading-relaxed mb-6">
         {searchQuery ? (
