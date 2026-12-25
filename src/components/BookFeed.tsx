@@ -167,6 +167,12 @@ export function BookFeed({ saved = false }: { saved?: boolean }) {
   // Global dark mode from ThemeContext
   const { isDark, toggleTheme } = useTheme();
 
+  useEffect(() => {
+    if (saved) return;
+    const q = new URLSearchParams(window.location.search).get('q')?.trim().slice(0,100);
+    if (q) setSearchQuery(q);
+  }, [saved]);
+
   // Strict SSR mount guard and Cloud Database Hydration
   useEffect(() => {
     try {

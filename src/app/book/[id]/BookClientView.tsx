@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   ArrowLeftRight,
   MessageSquare,
-  Bookmark,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
@@ -24,7 +23,20 @@ import { bookAddress, bookCoordinates } from '@/lib/geo-utils';
 import { booksService } from '@/services/db';
 import { SwapRequestModal } from '@/components/exchange/SwapRequestModal';
 import { BottomNav } from '@/components/BottomNav';
-import { LogoIcon } from '@/components/Logo';
+import { Logo } from '@/components/Logo';
+import { Trust, useBlocks } from '@/components/Trust';
+import {
+  Menu,
+  Search,
+  Phone,
+  MessageCircle,
+  Gift,
+  ChevronRight,
+  Send,
+  Heart,
+  X,
+} from 'lucide-react';
+import styles from './listing.module.css';
 
 interface BookClientViewProps {
   initialBook: Book | null;
@@ -32,8 +44,37 @@ interface BookClientViewProps {
   fromWishlist: boolean;
 }
 
-export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, bookId, fromWishlist }) => {
+export const BookClientView: React.FC<BookClientViewProps> = ({
+  initialBook,
+  bookId,
+  fromWishlist,
+}) => {
   const router = useRouter();
+  const blocked = useBlocks();
+  const [menu, setMenu] = useState(false);
+  const [broken, setBroken] = useState(false);
+  const [loaded, setLoaded] = useState(Boolean(initialBook));
+  const menuRef = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    function dismiss(e: Event) {
+      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMenu(false);
+        menuRef.current?.querySelector('button')?.focus();
+      }
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [menu]);
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const { startConversation } = useChat();
   const { showToast } = useToast();
@@ -46,12 +87,19 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
 
   // Load latest book details if not present or refreshed
   useEffect(() => {
+    let active = true;
+    setBroken(false);
     booksService.getBooks().then((books) => {
+      if (!active) return;
+      setLoaded(true);
       setAllBooks(books);
       const found = books.find((b) => b.id === bookId);
       if (found) setBook(found);
     });
 
+    return () => {
+      active = false;
+    };
   }, [bookId]);
 
   const toggleSave = () => save(bookId);
@@ -63,11 +111,15 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
       return;
     }
     const threadId = startConversation(book);
-    router.push(`/messages?thread=${threadId}`);
+    if (threadId)
+      router.push(`/messages?thread=${encodeURIComponent(threadId)}`);
   };
 
   const handleShare = async () => {
-    const url = typeof window !== 'undefined' ? window.location.href : `https://kitto-fakv.vercel.app/book/${bookId}`;
+    const url =
+      typeof window !== 'undefined'
+        ? window.location.href
+        : `https://kitto-fakv.vercel.app/book/${bookId}`;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -79,230 +131,258 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
         // ignore
       }
     } else {
-      await navigator.clipboard.writeText(url);
-      showToast('Havola nusxalandi!', 'success');
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Havola nusxalandi!', 'success');
+      } catch {
+        showToast('Havolani nusxalab bo‘lmadi', 'error');
+      }
     }
   };
 
   const pin = book && bookCoordinates(book);
   const isOwner = user?.id && book?.ownerId && user.id === book.ownerId;
 
+  const gift = book?.swapTerm?.type === 'gift' || book?.type === 'gift';
+  const temporary = book?.swapTerm?.type === 'temporary';
+  const unavailable = book?.status !== 'active' || book?.isCompleted;
+  const restricted = !!book && blocked.includes(book.ownerId);
+  const phone = book?.ownerContact?.replace(/[ ()-]/g, '') || '';
+  const callable =
+    isAuthenticated &&
+    !restricted &&
+    !isOwner &&
+    /^\+?[1-9]\d{7,14}$/.test(phone);
+  const back = fromWishlist ? '/wishlist' : '/catalog';
+  const shareUrl =
+    'https://kitto-fakv.vercel.app/book/' + encodeURIComponent(bookId);
   return (
-    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
-      {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="p-1.5 rounded-xl bg-amber-600 text-white shadow-xs">
-                <LogoIcon size={20} />
-              </div>
-              <span className="font-sans text-lg font-bold">Kitto</span>
-            </Link>
-            <span className="text-stone-300 dark:text-stone-700">/</span>
-            <Link
-              href={fromWishlist ? '/wishlist' : '/catalog'}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <div className={styles.bar}>
+          <Link href="/" aria-label="Kitto bosh sahifasi">
+            <Logo size={30} showTagline={false} />
+          </Link>
+          <form action="/catalog" role="search" className={styles.search}>
+            <button aria-label="Qidirish">
+              <Search size={18} />
+            </button>
+            <input
+              name="q"
+              required
+              maxLength={100}
+              aria-label="Kitob yoki muallif"
+              placeholder="Kitob yoki muallifni qidiring"
+            />
+          </form>
+          <Link className={styles.icon} href="/wishlist" aria-label="Istaklar">
+            <Heart size={20} />
+          </Link>
+          <div ref={menuRef} className="relative">
+            <button
+              className={styles.icon}
+              aria-expanded={menu}
+              aria-label="Menyu"
+              onClick={() => setMenu(!menu)}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{fromWishlist ? 'Istaklar' : 'Katalog'}</span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {isAuthenticated && user ? (
-              <Link
-                href="/cabinet"
-                className="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 text-xs font-semibold"
-              >
-                Kabinetim
-              </Link>
-            ) : (
-              <button
-                onClick={() => openAuthModal()}
-                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-semibold"
-              >
-                Kirish
-              </button>
+              {menu ? <X size={21} /> : <Menu size={21} />}
+            </button>
+            {menu && (
+              <nav className={styles.dropdown}>
+                <Link href="/catalog">Katalog</Link>
+                <Link href="/add-book">Kitob joylash</Link>
+                <Link href="/messages">Suhbatlar</Link>
+                {isAuthenticated ? (
+                  <Link href="/cabinet">Shaxsiy kabinet</Link>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setMenu(false);
+                      openAuthModal();
+                    }}
+                  >
+                    Kirish
+                  </button>
+                )}
+                <Link href="/safety">Xavfsizlik</Link>
+              </nav>
             )}
           </div>
         </div>
       </header>
-
-      <div className="flex flex-col flex-1 min-h-screen">
-        {/* Book Details Container */}
-        <main className="detail-page flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-
-          {book ? (
-            <div className="space-y-8">
-              {/* Main Card */}
-              <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial">
-                <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
-                  {/* Book Cover */}
-                  <div className="relative mx-auto aspect-[3/4] w-48 sm:w-60 rounded-2xl overflow-hidden shadow-book border border-stone-200 dark:border-zinc-700 bg-stone-100 shrink-0 mx-auto sm:mx-0">
-                    {book.coverUrl ? (
-                      <img src={book.coverUrl} alt={book.title} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-stone-400">
-                        <BookOpen className="w-12 h-12" />
-                      </div>
-                    )}
-                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-black/75 text-white backdrop-blur-xs">
-                      {book.swapTerm?.type === 'gift'
-                        ? 'Bepul hadya'
-                        : book.swapTerm?.type === 'temporary'
-                        ? `Vaqtincha (${book.swapTerm?.durationLabel || 'Oʻqishga'})`
-                        : 'Doimiy almashuv'}
-                    </div>
-                  </div>
-
-                  {/* Book Details */}
-                  <div className="flex-1 min-w-0 space-y-4">
-                    <div>
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-stone-300 text-xs font-semibold mb-2">
-                        <span>{book.category || 'Badiiy adabiyot'}</span>
-                        <span>•</span>
-                        <span>Holati: {book.condition || 'Yaxshi'}</span>
-                      </div>
-
-                      <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                        {book.title}
-                      </h1>
-                      <ReadingStatus book={book} />
-                      <a className="text-sm underline" target="_blank" rel="noopener noreferrer" href={`https://t.me/share/url?url=${encodeURIComponent('https://kitto-fakv.vercel.app'+'/book/'+encodeURIComponent(book.id))}&text=${encodeURIComponent(book.title)}`}>Telegram’da ulashish</a>
-                      <p className="text-sm sm:text-base font-medium text-stone-500 dark:text-zinc-400 mt-1">
-                        {book.author}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-zinc-400">
-                      <MapPin className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>{bookAddress(book)}</span>
-                      {pin && <a className="underline" target="_blank" rel="noopener noreferrer" href={`https://yandex.uz/maps/?pt=${pin.lng},${pin.lat}&z=16&l=map`}>Xaritada</a>}
-                    </div>
-
-                    {book.description && (
-                      <div className="pt-2">
-                        <h2 className="text-xs font-bold uppercase tracking-wider text-stone-400 dark:text-zinc-500 mb-1">
-                          Tavsif
-                        </h2>
-                        <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed whitespace-pre-line">
-                          {book.description}
-                        </p>
-                      </div>
-                    )}
-
-                    {book.swapTerm?.returnConditionNote && (
-                      <div className="p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 text-xs text-amber-900 dark:text-amber-300">
-                        <span className="font-bold">Egasining eslatmasi: </span>
-                        <span>{book.swapTerm.returnConditionNote}</span>
-                      </div>
-                    )}
-
-                    {/* Action Bar */}
-                    <div className="pt-4 flex flex-wrap items-center gap-3">
-                      {!isOwner ? (
-                        <>
-                          <button
-                            onClick={() => setIsSwapModalOpen(true)}
-                            className="flex-1 sm:flex-initial py-3 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide shadow-md flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-                          >
-                            <ArrowLeftRight className="w-4 h-4 stroke-[2.2]" />
-                            <span>Almashishni taklif qilish</span>
-                          </button>
-
-                          <button
-                            onClick={handleStartChat}
-                            className="py-3 px-5 rounded-2xl border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 dark:hover:bg-zinc-800 font-semibold text-xs flex items-center gap-2 transition-all active:scale-95"
-                          >
-                            <MessageSquare className="w-4 h-4 text-stone-500" />
-                            <span>Xabar yozish</span>
-                          </button>
-                        </>
-                      ) : (
-                        <div className="py-2.5 px-4 rounded-xl bg-stone-100 dark:bg-zinc-800 text-xs font-semibold text-stone-600 dark:text-stone-300">
-                          Bu sizning kitobingiz
-                        </div>
-                      )}
-
-                      <button
-                        onClick={toggleSave}
-                        className={`p-3 rounded-2xl border transition-all active:scale-95 ${
-                          isSaved
-                            ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-950/40 dark:border-amber-800'
-                            : 'border-stone-200 dark:border-zinc-700 hover:bg-stone-50 text-stone-500'
-                        }`}
-                        aria-pressed={isSaved} title={isSaved ? "Saqlanganlardan chiqarish" : "Saqlash"}
-                      >
-                        <Bookmark className="w-4 h-4" />
-                      </button>
-
-                      <button
-                        onClick={handleShare}
-                        className="p-3 rounded-2xl border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 text-stone-500 transition-all active:scale-95"
-                        title="Ulashish"
-                      >
-                        <Share2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
+      <main className={styles.main}>
+        <Link href={back} className={styles.back}>
+          <ArrowLeft size={16} />
+          {fromWishlist ? 'Istaklar' : 'Katalog'}
+        </Link>
+        {!loaded ? (
+          <p role="status">Kitob yuklanmoqda…</p>
+        ) : !book ? (
+          <h1>Kitob topilmadi</h1>
+        ) : (
+          <article className={styles.grid}>
+            <figure className={styles.cover}>
+              {book.coverUrl && !broken ? (
+                <img
+                  src={book.coverUrl}
+                  onError={() => setBroken(true)}
+                  alt={book.title + ' muqovasi'}
+                />
+              ) : (
+                <BookOpen size={72} />
+              )}
+            </figure>
+            <section className={styles.info}>
+              <div className={styles.meta}>
+                {gift ? <Gift size={17} /> : <ArrowLeftRight size={17} />}
+                <strong>
+                  {gift
+                    ? 'Bepul hadya'
+                    : temporary
+                      ? 'Vaqtincha mutolaa'
+                      : 'Doimiy almashuv'}
+                </strong>
+                <span>{book.condition}</span>
+              </div>
+              <h1>{book.title}</h1>
+              <p className={styles.author}>{book.author}</p>
+              <div className={styles.tags}>
+                {book.category && <span>{book.category}</span>}
+                {temporary && book.swapTerm.durationLabel && (
+                  <span>{book.swapTerm.durationLabel}</span>
+                )}
+              </div>
+              <div className={styles.address}>
+                <MapPin size={16} />
+                {bookAddress(book)}
+                {pin && (
+                  <a
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={`https://yandex.uz/maps/?pt=${pin.lng},${pin.lat}&z=16&l=map`}
+                  >
+                    Xaritada
+                  </a>
+                )}
+              </div>
+              <div className={styles.actions}>
+                {isOwner ? (
+                  <Link href="/cabinet" className={styles.primary}>
+                    Javonimga o‘tish
+                  </Link>
+                ) : restricted ? (
+                  <p>Suhbat mavjud emas</p>
+                ) : (
+                  <button className={styles.primary} onClick={handleStartChat}>
+                    <Send size={18} />
+                    Egasiga yozish
+                  </button>
+                )}
+                {unavailable && (
+                  <p>
+                    {book.status === 'temporarily_given'
+                      ? 'Hozir mutolaada'
+                      : 'E’lon faol emas'}
+                  </p>
+                )}
+                {!restricted && !isOwner && !gift && !unavailable && (
+                  <button
+                    onClick={() =>
+                      isAuthenticated
+                        ? setIsSwapModalOpen(true)
+                        : openAuthModal('Almashuv uchun tizimga kiring')
+                    }
+                  >
+                    <ArrowLeftRight size={17} />
+                    Almashuvni taklif qilish
+                  </button>
+                )}
+                <div className={styles.row}>
+                  {callable && (
+                    <>
+                      <a href={'tel:' + phone}>
+                        <Phone size={16} />
+                        Qo‘ng‘iroq
+                      </a>
+                      <a href={'sms:' + phone}>
+                        <MessageCircle size={16} />
+                        SMS
+                      </a>
+                    </>
+                  )}
+                  <button
+                    onClick={handleShare}
+                    aria-label="Ulashish"
+                    title="Ulashish"
+                  >
+                    <Share2 size={17} />
+                    {!callable && 'Ulashish'}
+                  </button>
+                  <button
+                    onClick={toggleSave}
+                    aria-pressed={isSaved}
+                    aria-label={
+                      isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'
+                    }
+                    title={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}
+                  >
+                    <Heart fill={isSaved ? 'currentColor' : 'none'} size={18} />
+                    {!callable && (isSaved ? 'Saqlandi' : 'Saqlash')}
+                  </button>
                 </div>
               </div>
-
-              {/* Owner Info Card */}
+              <p className={styles.note}>
+                <ShieldCheck size={16} />
+                Kitobni jamoat joyida uchrashib, holatini tekshirgach oling.
+              </p>
               {book.ownerId && (
-                <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial flex items-center justify-between gap-4">
-                  <Link
-                    href={`/user/${book.ownerId}`}
-                    className="flex items-center gap-3.5 hover:opacity-85 transition-opacity"
-                  >
-                    <div className="w-12 h-12 rounded-2xl bg-amber-600 text-white font-sans font-bold text-lg flex items-center justify-center shrink-0">
-                      {(book.ownerName || 'K').charAt(0).toUpperCase()}
-                    </div>
+                <div className={styles.owner}>
+                  <Link href={'/user/' + encodeURIComponent(book.ownerId)}>
+                    <span>{(book.ownerName || 'K').charAt(0)}</span>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <div className="font-sans text-sm font-bold text-stone-900 dark:text-stone-100">
-                          {book.ownerName || 'Kitobxon'}
-                        </div>
-                        <div className="flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
-                          <ShieldCheck className="w-3 h-3 text-amber-600" />
-                          <span>Ishonchli</span>
-                        </div>
-                      </div>
-                      <p className="text-xs text-stone-500 mt-0.5">
-                        Kitob egasining barcha javonini koʻrish
-                      </p>
+                      <strong>{book.ownerName || 'Kitobxon'}</strong>
+                      <small>Kitob egasining javoni</small>
                     </div>
+                    <ChevronRight size={18} />
                   </Link>
-
-                  <Link
-                    href={`/user/${book.ownerId}`}
-                    className="px-4 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 hover:bg-stone-50 text-xs font-semibold text-stone-700 dark:text-stone-300 transition-colors"
-                  >
-                    Profilni koʻrish
-                  </Link>
+                  <Trust target={book.ownerId} />
                 </div>
               )}
-            </div>
-          ) : (
-            <div className="p-12 text-center rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80">
-              <BookOpen className="w-12 h-12 text-stone-400 mx-auto mb-3 opacity-40" />
-              <h2 className="font-sans text-lg font-bold mb-1">Kitob topilmadi</h2>
-              <p className="text-xs text-stone-500 mb-6">
-                Ushbu kitob oʻchirilgan yoki allaqachon muvaffaqiyatli almashilgan boʻlishi mumkin.
-              </p>
-              <Link
-                href={fromWishlist ? '/wishlist' : '/catalog'}
-                className="inline-flex items-center gap-2 py-2.5 px-5 rounded-2xl bg-[#1B241D] text-white text-xs font-semibold"
+              <ReadingStatus book={book} />
+              <a
+                className={styles.telegram}
+                target="_blank"
+                rel="noopener noreferrer"
+                href={
+                  'https://t.me/share/url?url=' +
+                  encodeURIComponent(shareUrl) +
+                  '&text=' +
+                  encodeURIComponent(book.title)
+                }
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>{fromWishlist ? 'Istaklar' : 'Katalog'}</span>
-              </Link>
-            </div>
-          )}
-        </main>
-      </div>
-
+                <Send size={16} />
+                Telegram’da ulashish
+              </a>
+              {(book.description || book.swapTerm?.returnConditionNote) && (
+                <div className={styles.description}>
+                  {book.description && (
+                    <>
+                      <h2>Kitob haqida</h2>
+                      <p>{book.description}</p>
+                    </>
+                  )}
+                  {book.swapTerm?.returnConditionNote && (
+                    <>
+                      <h2>Egasining eslatmasi</h2>
+                      <p>{book.swapTerm.returnConditionNote}</p>
+                    </>
+                  )}
+                </div>
+              )}
+            </section>
+          </article>
+        )}
+      </main>
       {/* Swap Request Modal */}
       {book && (
         <SwapRequestModal
@@ -311,7 +391,8 @@ export const BookClientView: React.FC<BookClientViewProps> = ({ initialBook, boo
           allBooks={allBooks}
           onClose={() => setIsSwapModalOpen(false)}
           onSwapSubmitted={(txnId, threadId) => {
-            router.push(`/messages?thread=${threadId}`);
+            if (threadId)
+              router.push(`/messages?thread=${encodeURIComponent(threadId)}`);
           }}
         />
       )}
