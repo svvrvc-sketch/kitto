@@ -115,7 +115,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         google_avatar_url: googlePic,
         age: existing?.age,
         bio: existing?.bio,
-        telegramUsername: fromBot && typeof metadata?.kitto_username === 'string' ? metadata.kitto_username : existing?.telegramUsername,
+        telegramUsername: fromBot ? (typeof metadata?.kitto_username === 'string' ? metadata.kitto_username : undefined) : existing?.telegramUsername,
         role: existing?.role || 'user',
         provider: fromBot ? 'telegram' : 'google',
         createdAt: existing?.createdAt || new Date().toISOString(),
@@ -325,7 +325,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         avatar: avatarVal,
         avatar_url: avatarVal,
         name: updates.name ? updates.name.trim() : prev.name,
-        contact: updates.contact ? updates.contact.trim() : prev.contact,
+        provider: prev.provider,
+        telegramUsername: prev.provider === 'telegram' ? prev.telegramUsername : updates.telegramUsername ?? prev.telegramUsername,
+        contact: prev.provider === 'telegram' ? prev.contact : updates.contact ? updates.contact.trim() : prev.contact,
         city: updates.city ? updates.city.trim() : prev.city,
       };
 

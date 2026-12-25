@@ -1,4 +1,5 @@
 'use client';
+import { TelegramContact } from '@/components/TelegramContact';
 
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect } from 'react';
@@ -69,13 +70,13 @@ export const PhonePromptModal: React.FC = () => {
       return;
     }
 
-    if (!rawDigits || rawDigits.length !== 9) {
+    if (user?.provider !== 'telegram' && (!rawDigits || rawDigits.length !== 9)) {
       setError('Iltimos, 9 xonali telefon raqamingizni toʻliq kiriting');
       return;
     }
 
     const fullPhone = `+998 ${rawDigits.substring(0, 2)} ${rawDigits.substring(2, 5)} ${rawDigits.substring(5, 7)} ${rawDigits.substring(7, 9)}`;
-    if (!isValidUzbekPhone(fullPhone)) {
+    if (user?.provider !== 'telegram' && !isValidUzbekPhone(fullPhone)) {
       setError('Notoʻgʻri Oʻzbekiston operator kodi (masalan: 90, 91, 93, 94, 97, 98, 99, 33, 88, 77, 50, 20)');
       return;
     }
@@ -97,8 +98,8 @@ export const PhonePromptModal: React.FC = () => {
       const updatedProfile = {
         ...user,
         name: cleanName,
-        contact: fullPhone,
-        telegramUsername: cleanTg,
+        contact: user?.provider === 'telegram' ? user.contact : fullPhone,
+        telegramUsername: user?.provider === 'telegram' ? user.telegramUsername : cleanTg,
         age: cleanAge,
         city: city || 'O‘zbekiston',
       };
@@ -166,50 +167,54 @@ export const PhonePromptModal: React.FC = () => {
             />
           </div>
 
-          {/* 2. Telefon Raqam */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                Bogʻlanish uchun telefon raqam <span className="text-amber-500">*</span>
-              </label>
-              {operator && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
-                  {operator.name}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-amber-500/40 focus-within:border-amber-500 overflow-hidden transition-all">
-              <div className="px-3.5 py-2.5 bg-stone-100 dark:bg-stone-800 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 border-r border-stone-200 dark:border-stone-700 shrink-0 select-none">
-                +998
-              </div>
-              <input
-                type="tel"
-                value={formatLocalPhone(phoneInput)}
-                onChange={handlePhoneChange}
-                placeholder="90 123 45 67"
-                maxLength={12}
-                className="w-full px-3.5 py-2.5 bg-transparent text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {/* 3. Telegram Username & Yoshi (Row) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {user?.provider === 'telegram' ? <TelegramContact user={user} /> : (<>
+            {/* 2. Telefon Raqam */}
             <div>
-              <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                Telegram username
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                  Bogʻlanish uchun telefon raqam <span className="text-amber-500">*</span>
+                </label>
+                {operator && (
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+                    {operator.name}
+                  </span>
+                )}
+              </div>
               <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-amber-500/40 focus-within:border-amber-500 overflow-hidden transition-all">
-                <span className="pl-3 text-stone-400 font-bold text-xs select-none">@</span>
+                <div className="px-3.5 py-2.5 bg-stone-100 dark:bg-stone-800 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 border-r border-stone-200 dark:border-stone-700 shrink-0 select-none">
+                  +998
+                </div>
                 <input
-                  type="text"
-                  value={telegramUsername}
-                  onChange={(e) => setTelegramUsername(e.target.value.replace(/^@/, ''))}
-                  placeholder="username"
-                  className="w-full px-2 py-2.5 bg-transparent text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none"
+                  type="tel"
+                  value={formatLocalPhone(phoneInput)}
+                  onChange={handlePhoneChange}
+                  placeholder="90 123 45 67"
+                  maxLength={12}
+                  className="w-full px-3.5 py-2.5 bg-transparent text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none"
                 />
               </div>
             </div>
+          </>)}
+
+          {/* 3. Telegram Username & Yoshi (Row) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {user?.provider === 'telegram' ? null : (<>
+              <div>
+                <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                  Telegram username
+                </label>
+                <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-amber-500/40 focus-within:border-amber-500 overflow-hidden transition-all">
+                  <span className="pl-3 text-stone-400 font-bold text-xs select-none">@</span>
+                  <input
+                    type="text"
+                    value={telegramUsername}
+                    onChange={(e) => setTelegramUsername(e.target.value.replace(/^@/, ''))}
+                    placeholder="username"
+                    className="w-full px-2 py-2.5 bg-transparent text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </>)}
 
             <div>
               <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">

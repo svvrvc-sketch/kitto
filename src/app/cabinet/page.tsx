@@ -1,4 +1,5 @@
 'use client';
+import { TelegramContact } from '@/components/TelegramContact';
 
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -123,20 +124,17 @@ function CabinetContent() {
     if (count >= 8) {
       return {
         name: 'Mutolaa Ustasi',
-        icon: '👑',
         color: 'text-teal-800 dark:text-teal-300 bg-teal-500/15 border-teal-500/30',
       };
     }
     if (count >= 3) {
       return {
         name: 'Faol Kitobxon',
-        icon: '📚',
         color: 'text-sky-800 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
       };
     }
     return {
       name: 'Yangi Kitobxon',
-      icon: '🌱',
       color: 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
     };
   }, [myBooks.length]);
@@ -272,13 +270,13 @@ function CabinetContent() {
     }
 
     const rawDigits = editContact.replace(/\D/g, '');
-    if (!rawDigits || rawDigits.length !== 9) {
+    if (user?.provider !== 'telegram' && (!rawDigits || rawDigits.length !== 9)) {
       showToast('Iltimos, 9 xonali telefon raqamingizni toʻliq kiriting', 'error');
       return;
     }
 
     const fullPhone = `+998 ${rawDigits.substring(0, 2)} ${rawDigits.substring(2, 5)} ${rawDigits.substring(5, 7)} ${rawDigits.substring(7, 9)}`;
-    if (!isValidUzbekPhone(fullPhone)) {
+    if (user?.provider !== 'telegram' && !isValidUzbekPhone(fullPhone)) {
       showToast('Notoʻgʻri Oʻzbekiston operator kodi (masalan: 90, 91, 93, 94, 97, 98, 99, 33, 88, 77, 50, 20)', 'error');
       return;
     }
@@ -294,9 +292,9 @@ function CabinetContent() {
       const updatedUser = {
         ...user,
         name: editName.trim(),
-        contact: fullPhone,
+        contact: user?.provider === 'telegram' ? user.contact : fullPhone,
         city: editCity,
-        telegramUsername: editTelegram.trim() ? `@${editTelegram.trim().replace(/^@/, '')}` : undefined,
+        telegramUsername: user?.provider === 'telegram' ? user.telegramUsername : editTelegram.trim() ? `@${editTelegram.trim().replace(/^@/, '')}` : undefined,
         age: cleanAge,
         bio: editBio.trim() || undefined,
       };
@@ -498,7 +496,6 @@ function CabinetContent() {
                       {user.name}
                     </h1>
                     <div className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-bold shadow-2xs ${userTier.color}`}>
-                      <span>{userTier.icon}</span>
                       <span>{userTier.name}</span>
                     </div>
                     <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-800 dark:text-teal-300 text-xs font-bold shadow-2xs">
@@ -562,40 +559,42 @@ function CabinetContent() {
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
-                      Telefon raqami *
-                    </label>
-                    <div className="flex items-center rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 overflow-hidden focus-within:ring-1 focus-within:ring-stone-900 transition-all">
-                      <div className="px-3 py-2 bg-stone-100 dark:bg-zinc-700/60 text-xs font-bold text-stone-600 dark:text-stone-300 border-r border-stone-200 dark:border-zinc-700 shrink-0 select-none">
-                        +998
+                  {user?.provider === 'telegram' ? <TelegramContact user={user} /> : (<>
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
+                        Telefon raqami *
+                      </label>
+                      <div className="flex items-center rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 overflow-hidden focus-within:ring-1 focus-within:ring-stone-900 transition-all">
+                        <div className="px-3 py-2 bg-stone-100 dark:bg-zinc-700/60 text-xs font-bold text-stone-600 dark:text-stone-300 border-r border-stone-200 dark:border-zinc-700 shrink-0 select-none">
+                          +998
+                        </div>
+                        <input
+                          type="tel"
+                          required
+                          value={formatLocalPhone(editContact)}
+                          onChange={(e) => {
+                            setEditContact(extractUzbek9Digits(e.target.value));
+                          }}
+                          placeholder="90 123 45 67"
+                          maxLength={12}
+                          className="w-full px-3 py-2 bg-transparent text-xs text-stone-900 dark:text-stone-100 focus:outline-none"
+                        />
                       </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
+                        Telegram nomi (ixtiyoriy)
+                      </label>
                       <input
-                        type="tel"
-                        required
-                        value={formatLocalPhone(editContact)}
-                        onChange={(e) => {
-                          setEditContact(extractUzbek9Digits(e.target.value));
-                        }}
-                        placeholder="90 123 45 67"
-                        maxLength={12}
-                        className="w-full px-3 py-2 bg-transparent text-xs text-stone-900 dark:text-stone-100 focus:outline-none"
+                        type="text"
+                        value={editTelegram}
+                        onChange={(e) => setEditTelegram(e.target.value)}
+                        placeholder="@username"
+                        className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-stone-900"
                       />
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
-                      Telegram nomi (ixtiyoriy)
-                    </label>
-                    <input
-                      type="text"
-                      value={editTelegram}
-                      onChange={(e) => setEditTelegram(e.target.value)}
-                      placeholder="@username"
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-stone-900"
-                    />
-                  </div>
+                  </>)}
 
                   <div>
                     <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
@@ -843,7 +842,7 @@ function CabinetContent() {
                       {/* Controls */}
                       <div className="mt-3 pt-2.5 border-t border-stone-100 dark:border-zinc-800 flex items-center justify-between gap-2">
                         <span className="text-[10px] font-medium text-stone-500 dark:text-zinc-400">
-                          {book.status === 'active' || (book.status as string) === 'available' ? '✓ Faol e\'lon' : book.status === 'temporarily_given' ? 'Vaqtinchalik berilgan' : 'Almashilgan'}
+                          {book.status === 'active' || (book.status as string) === 'available' ? 'Faol e\'lon' : book.status === 'temporarily_given' ? 'Vaqtinchalik berilgan' : 'Almashilgan'}
                         </span>
 
                         <button
@@ -1160,52 +1159,54 @@ function CabinetContent() {
                     />
                   </div>
 
-                  {/* Telefon */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                        Telefon raqam <span className="text-teal-500">*</span>
-                      </label>
-                      {getUzbekOperator(editContact) && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300">
-                          {getUzbekOperator(editContact)?.name}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
-                      <div className="px-3.5 py-2.5 bg-stone-100 dark:bg-stone-700/60 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 border-r border-stone-200 dark:border-stone-700 shrink-0 select-none">
-                        +998
+                  {user?.provider === 'telegram' ? <TelegramContact user={user} /> : (<>
+                    {/* Telefon */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-bold text-stone-700 dark:text-stone-300">
+                          Telefon raqam <span className="text-teal-500">*</span>
+                        </label>
+                        {getUzbekOperator(editContact) && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300">
+                            {getUzbekOperator(editContact)?.name}
+                          </span>
+                        )}
                       </div>
-                      <input
-                        type="tel"
-                        required
-                        value={formatLocalPhone(editContact)}
-                        onChange={(e) => {
-                          setEditContact(extractUzbek9Digits(e.target.value));
-                        }}
-                        placeholder="90 123 45 67"
-                        maxLength={12}
-                        className="w-full px-3.5 py-2.5 bg-transparent text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none"
-                      />
+                      <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
+                        <div className="px-3.5 py-2.5 bg-stone-100 dark:bg-stone-700/60 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 border-r border-stone-200 dark:border-stone-700 shrink-0 select-none">
+                          +998
+                        </div>
+                        <input
+                          type="tel"
+                          required
+                          value={formatLocalPhone(editContact)}
+                          onChange={(e) => {
+                            setEditContact(extractUzbek9Digits(e.target.value));
+                          }}
+                          placeholder="90 123 45 67"
+                          maxLength={12}
+                          className="w-full px-3.5 py-2.5 bg-transparent text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none"
+                        />
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Telegram */}
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      Telegram nomi
-                    </label>
-                    <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
-                      <span className="pl-3.5 text-stone-400 font-bold text-xs select-none">@</span>
-                      <input
-                        type="text"
-                        value={editTelegram}
-                        onChange={(e) => setEditTelegram(e.target.value.replace(/^@/, ''))}
-                        placeholder="username"
-                        className="w-full px-2 py-2.5 bg-transparent text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none"
-                      />
+                    {/* Telegram */}
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                        Telegram nomi
+                      </label>
+                      <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
+                        <span className="pl-3.5 text-stone-400 font-bold text-xs select-none">@</span>
+                        <input
+                          type="text"
+                          value={editTelegram}
+                          onChange={(e) => setEditTelegram(e.target.value.replace(/^@/, ''))}
+                          placeholder="username"
+                          className="w-full px-2 py-2.5 bg-transparent text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none"
+                        />
+                      </div>
                     </div>
-                  </div>
+                  </>)}
 
                   {/* Yoshi */}
                   <div>

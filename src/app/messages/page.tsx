@@ -195,7 +195,7 @@ function MessagesContent() {
   };
 
   const handleSendMetroSuggestion = (station: string) => {
-    const text = `📍 Uchrashuv joyi taklifi: ${station}`;
+    const text = `Uchrashuv joyi taklifi: ${station}`;
     handleSendMessage(undefined, text);
     setShowMetroPicker(false);
   };

@@ -153,7 +153,7 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
       // Click to open hint
       ctx.fillStyle = '#f59e0b';
       ctx.font = 'bold 50px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('📖 Ochish uchun bosing yoki tugmani bosing', 1024, 2560);
+      ctx.fillText('Ochish uchun bosing yoki tugmani bosing', 1024, 2560);
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -412,7 +412,7 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
       ctx.fillStyle = '#b45309';
       ctx.font = 'bold 56px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('★ KITTO RASMIY EKOTIZIMI ★', 1024, 2160);
+      ctx.fillText('KITTO RASMIY EKOTIZIMI', 1024, 2160);
 
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 44px "Plus Jakarta Sans", sans-serif';
@@ -779,7 +779,7 @@ export const ThreeBookScene: React.FC<{ className?: string }> = ({ className = '
           }`}
         >
           <BookOpen className={`w-4 h-4 ${isOpen ? 'animate-pulse' : 'text-amber-500'}`} />
-          <span>{isOpen ? 'Kitobni yopish ✕' : '📖 Kitobni ochish va o‘qish'}</span>
+          <span>{isOpen ? 'Kitobni yopish' : 'Kitobni ochish va o‘qish'}</span>
         </button>
 
         {/* Zoom & View Controls */}

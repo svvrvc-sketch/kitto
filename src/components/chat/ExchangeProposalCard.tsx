@@ -279,7 +279,7 @@ export const ExchangeProposalCard: React.FC<ExchangeProposalCardProps> = ({
               className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
-              <span>{isSubmitting ? 'Tasdiqlanmoqda...' : 'Kitoblar topshirildi deb yakunlash ✓'}</span>
+              <span>{isSubmitting ? 'Tasdiqlanmoqda...' : 'Kitoblar topshirildi deb yakunlash'}</span>
             </button>
           )}
         </div>
