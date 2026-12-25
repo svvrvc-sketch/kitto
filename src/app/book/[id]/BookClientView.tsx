@@ -153,6 +153,49 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
     !restricted &&
     !isOwner &&
     /^\+?[1-9]\d{7,14}$/.test(phone);
+  const related = React.useMemo(() => {
+    if (!book) return [];
+    const priority = (item: Book) =>
+      Number(item.category === book.category) +
+      2 * Number(item.author === book.author);
+    return allBooks
+      .filter(
+        (item) =>
+          item.id !== book.id &&
+          item.status === 'active' &&
+          !item.isCompleted &&
+          !blocked.includes(item.ownerId),
+      )
+      .sort((a, b) => priority(b) - priority(a))
+      .slice(0, 6);
+  }, [allBooks, book, blocked]);
+  const suggestions = book && related.length > 0 && (
+    <section className={styles.related} aria-label="Boshqa kitoblar">
+      <div>
+        <h2>Boshqa kitoblar</h2>
+        <Link href="/catalog">
+          Katalog <ChevronRight size={16} />
+        </Link>
+      </div>
+      <ul>
+        {related.map((item) => (
+          <li key={item.id}>
+            <Link href={'/book/' + encodeURIComponent(item.id)}>
+              {item.coverUrl ? (
+                <img loading="lazy" src={item.coverUrl} alt="" />
+              ) : (
+                <BookOpen size={32} />
+              )}
+              <div>
+                <strong>{item.title}</strong>
+                <span>{item.author}</span>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
   const back = fromWishlist ? '/wishlist' : '/catalog';
   const shareUrl =
     'https://kitto-fakv.vercel.app/book/' + encodeURIComponent(bookId);
@@ -335,20 +378,6 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                 <ShieldCheck size={16} />
                 Kitobni jamoat joyida uchrashib, holatini tekshirgach oling.
               </p>
-              {book.ownerId && (
-                <div className={styles.owner}>
-                  <Link href={'/user/' + encodeURIComponent(book.ownerId)}>
-                    <span>{(book.ownerName || 'K').charAt(0)}</span>
-                    <div>
-                      <strong>{book.ownerName || 'Kitobxon'}</strong>
-                      <small>Kitob egasining javoni</small>
-                    </div>
-                    <ChevronRight size={18} />
-                  </Link>
-                  <Trust target={book.ownerId} />
-                </div>
-              )}
-              <ReadingStatus book={book} />
               <a
                 className={styles.telegram}
                 target="_blank"
@@ -363,25 +392,43 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                 <Send size={16} />
                 Telegram’da ulashish
               </a>
-              {(book.description || book.swapTerm?.returnConditionNote) && (
-                <div className={styles.description}>
-                  {book.description && (
-                    <>
-                      <h2>Kitob haqida</h2>
-                      <p>{book.description}</p>
-                    </>
-                  )}
-                  {book.swapTerm?.returnConditionNote && (
-                    <>
-                      <h2>Egasining eslatmasi</h2>
-                      <p>{book.swapTerm.returnConditionNote}</p>
-                    </>
-                  )}
+              {related.length === 1 && suggestions}
+            </section>
+            <div className={styles.details}>
+              {book.ownerId && (
+                <div className={styles.owner}>
+                  <Link href={'/user/' + encodeURIComponent(book.ownerId)}>
+                    <span>{(book.ownerName || 'K').charAt(0)}</span>
+                    <div>
+                      <strong>{book.ownerName || 'Kitobxon'}</strong>
+                      <small>Kitob egasining javoni</small>
+                    </div>
+                    <ChevronRight size={18} />
+                  </Link>
+                  <Trust target={book.ownerId} />
                 </div>
               )}
-            </section>
+              <ReadingStatus book={book} />
+            </div>
+            {(book.description || book.swapTerm?.returnConditionNote) && (
+              <div className={styles.description}>
+                {book.description && (
+                  <>
+                    <h2>Kitob haqida</h2>
+                    <p>{book.description}</p>
+                  </>
+                )}
+                {book.swapTerm?.returnConditionNote && (
+                  <>
+                    <h2>Egasining eslatmasi</h2>
+                    <p>{book.swapTerm.returnConditionNote}</p>
+                  </>
+                )}
+              </div>
+            )}
           </article>
         )}
+        {related.length > 1 && suggestions}
       </main>
       {/* Swap Request Modal */}
       {book && (
