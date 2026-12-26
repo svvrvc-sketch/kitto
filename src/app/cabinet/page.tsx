@@ -1,6 +1,6 @@
 'use client';
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
-import {Requests} from '@/components/Requests'
+
 import { listingNames } from '@/lib/listings';
 import { Review } from '@/components/Trust';
 import { TelegramContact } from '@/components/TelegramContact';
@@ -11,7 +11,7 @@ import Link from 'next/link';
 import {
   BookOpen,
   ArrowLeftRight,
-  Bookmark,
+  Store,
   Compass,
   User as UserIcon,
   Plus,
@@ -27,7 +27,7 @@ import {
   Check,
   X,
   Menu,
-  Settings,
+  Bell,
   Search,
   LogOut,
   ExternalLink,
@@ -48,7 +48,7 @@ import { uploadImageToStorage } from '@/utils/storage';
 import { isValidUzbekPhone, formatLocalPhone, getUzbekOperator, extractUzbek9Digits } from '@/utils/phone';
 import { UZBEKISTAN_REGIONS, normalizeRegionName } from '@/lib/regions';
 import { Sidebar } from '@/components/Sidebar';
-import { useChat } from '@/context/ChatContext';
+
 
 const GENRE_CHIPS = [
   'Badiiy adabiyot',
@@ -75,9 +75,10 @@ function CabinetContent() {
 
   const { user, isAuthenticated, updateProfile, logout, openAuthModal } = useAuth();
   const { showToast } = useToast();
-  const { totalUnreadCount } = useChat();
+  useEffect(() => {
+    if (window.location.hash === '#requests') router.replace('/activity#requests');
+  }, [router]);
 
-  const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [myBooks, setMyBooks] = useState<Book[]>([]);
   const [allExchangeTransactions, setAllExchangeTransactions] = useState<any[]>([]);
@@ -191,7 +192,6 @@ function CabinetContent() {
   }, [user?.id]);
 
   const setTab = (newTab: string) => {
-    setAccountOpen(false);
     router.push(`/cabinet?tab=${newTab}`, { scroll: false });
   };
 
@@ -434,9 +434,9 @@ function CabinetContent() {
             </button>
             <div className="font-sans text-lg font-bold">Shaxsiy kabinet</div>
           </div>
-          <button type="button" className="sm:hidden grid place-items-center w-11 h-11" aria-label="Kabinet menyusi" aria-controls="cabinet-options" aria-expanded={accountOpen} onClick={() => { if (!accountOpen) window.scrollTo(0, 0); setAccountOpen(!accountOpen); }}>
-            {accountOpen ? <X size={20}/> : <Settings size={20}/>}
-          </button>
+          <Link href="/activity" aria-label="Faoliyat va bildirishnomalar" className="grid place-items-center w-11 h-11">
+            <Bell size={19}/>
+          </Link>
           <div className="hidden sm:flex items-center gap-2">
             <Link
               href="/catalog"
@@ -457,12 +457,6 @@ function CabinetContent() {
 
         {/* Hero Section */}
         <main className="dashboard flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-          <nav id="cabinet-options" hidden={!accountOpen} aria-label="Kabinet menyusi" className="sm:hidden">
-            <button onClick={() => setTab('profile')}><UserIcon/>Sozlamalar</button>
-            <button onClick={() => setTab('guide')}><HelpCircle/>Qo‘llanma</button>
-            <button onClick={() => setTab('safety')}><ShieldCheck/>Xavfsizlik</button>
-            <button onClick={() => logout()}><LogOut/>Chiqish</button>
-          </nav>
           {/* Identity Header Card */}
           <div className="identity p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial relative overflow-hidden">
             <div data-editing={isEditingProfile} className="identity-row flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -649,8 +643,9 @@ function CabinetContent() {
           </div>
 
           {/* Navigation Sub-Tabs Bar */}
-          <div className="flex flex-wrap gap-2 text-sm"><Link href="/activity" className="border px-4 py-2 rounded-xl">Faoliyatim</Link><Link href="/cart" className="border px-4 py-2 rounded-xl">Savatcha</Link><Link href="/seller" className="inline-flex items-center gap-2 border px-4 py-2 rounded-xl text-sm">Sotuvchi kabineti · Mening do‘konim</Link></div>
-          <Requests key={user.id} uid={user.id}/>
+          <Link href="/seller" className="seller-entry">
+            <Store size={18} aria-hidden="true" /> Sotuvchi kabineti
+          </Link>
           <div className="account-tabs flex items-center gap-1.5 p-1 rounded-2xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 overflow-x-auto scrollbar-none">
             <button
               aria-pressed={activeTab === 'my_books'}
@@ -677,11 +672,6 @@ function CabinetContent() {
               <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Almashuvlar<span className="hidden sm:inline"> {lentBooks.length > 0 && `(${lentBooks.length})`}</span></span>
             </button>
-
-            <Link href="/wishlist" className="flex items-center gap-2 font-bold text-stone-600 dark:text-stone-400 rounded-xl">
-              <Bookmark className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              Istaklar
-            </Link>
 
             <button
               aria-pressed={activeTab === 'genres'}
@@ -734,11 +724,6 @@ function CabinetContent() {
               <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
               <span>Xavfsizlik</span>
             </button>
-            <Link href="/messages" className="flex items-center gap-2 font-bold text-stone-600 dark:text-stone-400 rounded-xl">
-              <MessageSquare className="w-4 h-4 text-teal-600 dark:text-teal-400"/>
-              Suhbatlar
-              {totalUnreadCount > 0 && <span className="text-xs">({totalUnreadCount})</span>}
-            </Link>
           </div>
 
           {/* TAB 1: MENING JAVONIM */}

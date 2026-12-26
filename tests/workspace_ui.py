@@ -35,7 +35,7 @@ with sync_playwright() as p:
  snap('mobile-home')
  m.locator('.kit-dock a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('.book-tile h3 button').first.wait_for()
  assert m.locator('.book-tile').first.bounding_box()['y']<740
- assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(200, 192, 175)'
+ assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(214, 206, 189)'
  assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
  assert m.get_by_role('navigation',name='Kitob bo‘limlari').locator('button').count()==5
  assert m.locator('#filter-all').get_attribute('aria-pressed')=='true'
@@ -67,6 +67,7 @@ with sync_playwright() as p:
  assert m.locator('.account-tabs button[aria-pressed=true]').evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
  m.locator('.library').get_by_role('button',name='Faol (1)').click();m.locator('.library').wait_for();assert m.get_by_text('Javon faol',exact=True).is_visible();assert not m.get_by_text('Javon almashilgan',exact=True).is_visible()
  snap('mobile-cabinet')
+ assert m.locator('a[href="/seller"]:visible').count()==1
  print('PASS compact cabinet without duplicated shortcuts',flush=True)
  go('/messages');m.locator('.thread-list [role="button"]').first.wait_for();assert m.locator('.thread-list [role="button"]').count()==2
  m.locator('.kit-thread-tabs button').nth(1).click();assert m.locator('.thread-list [role="button"]').count()==1
@@ -96,6 +97,14 @@ with sync_playwright() as p:
  single=b.new_page(viewport={'width':320,'height':640},is_mobile=True,has_touch=True);single.route('https://**/*',lambda route:route.abort())
  single.add_init_script("localStorage.setItem('kitto_geo_prompt_dismissed','true');localStorage.setItem('kitto_theme','dark');localStorage.setItem('kitto_books',JSON.stringify([{id:'one',title:'Nomus',author:'Test',category:'Detektiv',city:'O‘zbekiston',status:'active',condition:'yaxshi',ownerId:'other'}]));")
  single.goto(base+'/catalog',wait_until='domcontentloaded');single.locator('.book-tile h3 button').first.wait_for(timeout=50000)
+ for width in [320,390,768,920,1440,1920]:
+  single.set_viewport_size({'width':width,'height':820})
+  single.wait_for_timeout(120)
+  tile=single.locator('.book-tile').first
+  assert tile.bounding_box()['width']<=530
+  assert tile.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+  assert tile.locator('.cover-distance,.cover-condition').count()==0
+ single.set_viewport_size({'width':320,'height':640})
  assert single.locator('#catalog-filters-toggle').count()==0
  assert 'Hudud ko‘rsatilmagan' in single.locator('.book-location').inner_text()
  assert 'Sizdan' not in single.locator('.book-location').inner_text()

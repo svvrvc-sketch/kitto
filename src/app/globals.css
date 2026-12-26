@@ -517,36 +517,13 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .catalog .discover + section p,.catalog h2 + p {font-size:14px}
   .catalog .discover + section form {flex-wrap:wrap}
   .catalog .discover + section input {min-width:130px}
-  .catalog .feed-results {grid-template-columns:minmax(0,1fr)}
-  .feed-results .book-tile {display:grid;grid-template-columns:36% minmax(0,1fr);gap:12px;padding:10px}
-  .feed-results .book-tile > div:first-child {height:100%;aspect-ratio:auto;min-height:164px;border-radius:12px}
-  .feed-results .book-tile > div:last-child {padding:3px 0;min-width:0}
-  .feed-results .book-tile h3 {font-size:16px;font-weight:450;-webkit-line-clamp:2;overflow-wrap:anywhere}
-  .feed-results .book-tile h3 + p {font-size:13px}
-  .feed-results .book-tile .book-location {align-items:start;flex-direction:column;gap:4px;margin-bottom:8px}
-  .feed-results .book-tile .book-location > div {max-width:100%;overflow:hidden}
-  .feed-results .book-tile .book-exchange {margin-top:auto;padding:0;border:0;flex-wrap:wrap;gap:4px}
-  .feed-results .book-tile .book-exchange > button {width:100%;min-height:40px;font-size:13px}
-  .feed-results .book-tile .cover-actions {display:contents}
-  .feed-results .book-tile .cover-actions > :first-child {position:absolute;left:5px;top:7px;z-index:12}
-  .feed-results .book-tile .cover-actions button {position:absolute;right:6px;bottom:6px;z-index:21;width:40px;height:40px;display:grid;place-items:center}
-  .feed-results .book-tile .cover-distance {display:none}
-  .feed-results .book-tile .cover-condition {left:5px;right:auto;bottom:52px;max-width:calc(100% - 10px)}
-  .feed-results .book-tile .cover-condition > span:first-child:not(:last-child) {display:none}
-  .feed-results .book-tile .cover-condition > span:last-child {padding:3px;letter-spacing:0;overflow-wrap:anywhere}
-  .feed-results .cover-placeholder {background:var(--wash) url(/mutolaa.svg) center 34% / min(84%,82px) auto no-repeat}
-  .feed-results .cover-placeholder > div {display:none}
-  .feed-results .book-location button {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1;font-size:12px}
-  .feed-results .book-location > div:last-child {width:100%}
+
   .inbox:has(.kit-dock) .chat-layout {padding-bottom:var(--dock-height)}
   .cabinet-bar {padding:4px 12px}
   .cabinet-bar .text-lg {font-size:16px;font-weight:450}
   .cabinet-bar button {width:44px;height:44px;display:grid;place-items:center;background:transparent}
   main.dashboard {padding:12px 14px var(--dock-clearance)}
   .dashboard + footer {display:none}
-  #cabinet-options:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;background:var(--panel);padding:6px;border-radius:14px;border:1px solid var(--line);margin-bottom:12px}
-  #cabinet-options button {display:flex;align-items:center;gap:8px;font-size:13px;min-height:44px;padding:0 10px}
-  #cabinet-options svg {width:16px}
   .dashboard > * + * {margin-top:0}
   .dashboard .identity {border-radius:18px;box-shadow:none}
   .identity-row {padding:16px 12px 16px 16px;flex-direction:row;align-items:center;gap:4px}
@@ -570,8 +547,8 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .dashboard .stats > div:last-child {display:none}
   .dashboard .stats > div > div:first-child {font-size:11px;font-weight:450}
   .dashboard .stats > div > div:last-child {margin:0;font-size:17px;line-height:1.2;font-weight:450}
-  .dashboard .account-tabs {grid-template-columns:1fr 1.3fr 1fr;background:none;box-shadow:none;border:none;border-bottom:1px solid var(--line);border-radius:0;margin:12px 0 16px;gap:0;padding:0}
-  .dashboard .account-tabs :is(a,svg,button:nth-child(n+5)) {display:none}
+  .dashboard .account-tabs {grid-template-columns:1fr 1fr;background:none;box-shadow:none;border:none;border-bottom:1px solid var(--line);border-radius:0;margin:12px 0 16px;gap:0;padding:0}
+  .dashboard .account-tabs :is(a,svg,button:nth-child(n+7)) {display:none}
   .dashboard .account-tabs button[aria-pressed] {justify-content:center;padding:0;font-weight:450;font-size:13px;color:var(--muted);box-shadow:none;border-radius:0;background:none;border-bottom:2px solid transparent}
   .dashboard .account-tabs button[aria-pressed=true] {color:var(--accent);border-bottom-color:currentColor}
   .dashboard .library {padding:0;border:none;box-shadow:none;background:none}
@@ -613,7 +590,7 @@ body button:enabled:active,body [role=button]:active {opacity:.82}
 @keyframes kitLeave {to {opacity:0}}
 @keyframes kittoModalExit {to {opacity:0;transform:translateY(6px) scale(.99)}}
 @keyframes kitHideDrawer {to {transform:translateX(-100%)}}
-#kit-profile-links,#book-suggestions,#cabinet-options:not([hidden]) {animation:kitPop 150ms ease-out;overscroll-behavior:contain}
+#kit-profile-links,#book-suggestions {animation:kitPop 150ms ease-out;overscroll-behavior:contain}
 #kit-profile-links {max-height:min(70dvh,calc(100dvh - 94px));overflow-x:hidden}
 #kit-profile-links :is(button,a) {min-height:42px}
 .catalog-search:focus-within {z-index:25}
@@ -746,7 +723,6 @@ aside.h-full > div {flex-shrink:0}
 @media(max-width:639px){
  .kit-header > div a[href="/messages"] {display:none}
  .kit-dock a[href="/add-book"] {gap:4px}
- .feed-results [aria-hidden=true].book-tile > div:first-child > div:last-child {top:auto;bottom:6px}
  .catalog .catalog-heading h1 {font-size:24px}
  .dashboard .account-tabs {background:transparent}
  .kit-footer nav {row-gap:0}
@@ -803,10 +779,6 @@ aside.h-full > div {flex-shrink:0}
 .kit-filter-panel label {display:flex;min-width:0;flex-direction:column;gap:5px}
 .kit-filter-panel label > span {font-size:12px;color:var(--muted);font-weight:450}
 .kit-filter-panel select {height:44px;min-width:0;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--foreground);font-size:14px;padding:0 8px;border-radius:10px}
-.kit-book-category {margin-top:5px;min-width:0;font-size:12px;color:var(--muted);line-height:1.35}
-.kit-book-category span {display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;border-radius:6px;background:var(--wash);color:var(--accent);padding:3px 6px}
-.feed-results .book-tile h3 {font-size:17px;font-weight:450;-webkit-line-clamp:2;overflow-wrap:anywhere}
-.feed-results .book-tile .book-exchange button {min-height:44px;font-size:13px;justify-content:center}
 .kit-thread-tabs {flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
 .kit-thread-tabs button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:10px;font-size:13px;font-weight:450;color:var(--muted)}
 .kit-thread-tabs button[aria-pressed=true] {background:var(--wash);color:var(--accent)}
@@ -823,13 +795,10 @@ aside.h-full > div {flex-shrink:0}
   .kit-dock a > span {font-size:11px;line-height:14px}
 }
 /* Keep the home section heading aligned; show the whole book cover, not a crop. */
-.feed-results .book-tile > div:first-child > img {object-fit:contain}
 @media (min-width:1024px) {
   .catalog .discover:has(.catalog-search) {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.15fr);align-items:center;gap:24px;padding:18px 20px}
   .catalog .discover:has(.catalog-search) .catalog-heading {margin:0}
   .catalog .discover:has(.catalog-search) .catalog-heading > div:first-child {margin-bottom:6px}
-  .feed-results .book-tile > div:first-child {aspect-ratio:1/1;max-height:260px}
-  .feed-results .book-tile .book-exchange {margin-top:auto}
 }
 
 /* Keep compact controls readable on narrow phones, even in dark mode. */
@@ -909,22 +878,38 @@ body :where(button,a,article,section,aside,div,span,img,header,footer,nav,main,f
 .reader-line button {margin:0}
 .reader :is(button,a):hover {text-decoration:underline}
 
-/* Let short result sets use the whole desktop row. */
-@media (min-width: 761px) {
+/* Keep each listing compact even when the search returns only one result. */
+@media (min-width:761px) {
   main.catalog {max-width:1440px;padding-inline:clamp(24px,3vw,44px);padding-bottom:12px}
-  .catalog .feed-results:has(> .book-tile:nth-child(3):last-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .catalog .feed-results:has(> .book-tile:nth-child(-n+2):last-child) {
-    grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));
-  }
-  .catalog .feed-results:has(> .book-tile:nth-child(-n+2):last-child) .book-tile {
-    display:grid;grid-template-columns:minmax(155px,min(37%,230px)) minmax(0,1fr);align-items:stretch;
-  }
-  .catalog .feed-results:has(> .book-tile:nth-child(-n+2):last-child) .book-tile > div:first-child {
-    aspect-ratio:auto;height:100%;min-height:195px;max-height:none;
-  }
-  .catalog .feed-results:has(> .book-tile:nth-child(-n+2):last-child) .book-tile > div:first-child > img {position:absolute;inset:0}
-  .catalog .feed-results .cover-condition {flex-wrap:wrap;justify-content:end}
-  .catalog .feed-results .cover-distance + .cover-condition {bottom:42px}
+}
+.catalog .feed-results {grid-template-columns:repeat(auto-fill,minmax(min(100%,378px),1fr));gap:14px}
+.feed-results .book-tile {display:grid;grid-template-columns:clamp(100px,29%,132px) minmax(0,1fr);gap:14px;padding:12px;border:1px solid var(--divider-line);border-radius:16px;max-width:530px;width:100%;align-items:center}
+.feed-results .book-tile>div:first-child {aspect-ratio:3/4;width:100%;height:auto;border-radius:10px;overflow:hidden;background:var(--wash)}
+.feed-results .book-tile>div:first-child img {object-fit:contain}
+.cover-placeholder {display:grid;place-items:center;color:var(--accent);height:100%}
+.tile-info {min-width:0;position:relative;display:flex;flex-direction:column;align-self:stretch;justify-content:center;gap:3px}
+.tile-info h3,.tile-author {padding-right:34px;line-height:1.3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tile-info h3 button {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:18px;color:inherit;letter-spacing:-.02em}
+.tile-info .tile-save {position:absolute;top:-5px;right:-6px;display:grid;place-items:center;width:40px;height:40px;color:var(--muted);border-radius:12px}
+.tile-save:is(:hover,[aria-pressed=true]) {color:var(--accent);background:var(--wash)}
+.tile-author {font-size:14px;color:var(--muted)}
+.tile-meta,.book-location,.tile-owner,.book-exchange {display:flex;align-items:center;min-width:0;gap:5px}
+.tile-meta,.book-location {color:var(--muted);font-size:12px;line-height:1.4}
+.tile-meta {flex-wrap:wrap;margin-block:3px;row-gap:1px}
+.tile-meta span:first-child {color:var(--accent)}
+.tile-meta span+span:before {content:'·';margin-right:5px}
+.book-location {flex-direction:column;align-items:start;gap:0}
+.book-location>div {max-width:100%}
+.tile-owner button {font-size:13px;line-height:24px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex-shrink:1;color:var(--accent)}
+.tile-owner button:hover {text-decoration:underline}
+.book-exchange {justify-content:space-between;flex-wrap:wrap;margin-top:auto;padding-top:5px;gap:6px}
+.book-exchange .tile-price {font-size:15px;line-height:1.2;color:var(--accent);overflow-wrap:anywhere}
+.book-exchange button {min-height:38px;justify-content:center;border-radius:11px;font-size:13px}
+@media(max-width:480px){
+ .feed-results .book-tile {gap:10px;padding:10px;grid-template-columns:30% minmax(0,1fr)}
+ .tile-info h3 button {font-size:16px}
+ .tile-author,.book-exchange .tile-price {font-size:13px}
+ .book-exchange button {padding-inline:10px}
 }
 @media (min-width: 761px) {
   body:has(main.catalog) .kit-header > div:first-child,
@@ -936,9 +921,24 @@ body :where(button,a,article,section,aside,div,span,img,header,footer,nav,main,f
 .all-books[aria-pressed=true]{color:var(--accent);background:var(--wash);border-color:var(--accent)}
 .kit-results-row>div:first-child {min-width:0;flex:1}
 .kit-results-row>div:first-child p {flex:0 1 auto;white-space:normal}
-.book-exchange span:first-child {white-space:normal;overflow-wrap:anywhere}
 @media(max-width:639px){
  .kit-results-row>div:first-child {gap:6px}
  .all-books {padding:0 8px;min-height:42px}
  .kit-results-tools .kit-results-row p {font-size:12px}
+}
+
+.dashboard .seller-entry {
+  display:inline-flex;align-items:center;align-self:flex-start;gap:8px;
+  width:fit-content;min-height:44px;padding:0 14px;border-radius:12px;
+  background:var(--wash);color:var(--accent);font-size:14px;
+}
+.dashboard .seller-entry:hover {text-decoration:underline}
+.dashboard .library, .catalog .discover:has(.catalog-search) {
+  background:none;border:0;box-shadow:none;padding:0;
+}
+@media(min-width:640px) and (max-width:959px) {
+  .dashboard .account-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:960px) {
+  .dashboard .account-tabs {grid-template-columns:repeat(6,minmax(0,1fr))}
 }

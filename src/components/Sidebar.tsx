@@ -9,6 +9,7 @@ import {
   ArrowLeftRight,
   MessageSquare,
   Bookmark,
+  Bell,
   User as UserIcon,
   Plus,
   LogOut,
@@ -67,7 +68,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
   const navItems: Array<{
     group: string;
-    inCabinetTabs?: boolean;
     items: Array<{
       label: string;
       href: string;
@@ -96,7 +96,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
     },
     {
       group: 'SHAXSIY JAVON',
-      inCabinetTabs: true,
       items: [
         {
           label: 'Mening javonim',
@@ -109,6 +108,12 @@ const SidebarInner: React.FC<SidebarProps> = ({
           href: '/cabinet?tab=swaps',
           icon: ArrowLeftRight,
           active: isLinkActive('/cabinet', 'swaps'),
+        },
+        {
+          label: 'Faoliyatim',
+          href: '/activity',
+          icon: Bell,
+          active: isLinkActive('/activity'),
         },
         {
           label: 'Suhbatlar',
@@ -128,7 +133,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
     },
     {
       group: 'SOZLAMALAR',
-      inCabinetTabs: true,
       items: [
         {
           label: 'Profil sozlamalari',
@@ -139,7 +143,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
       ],
     },
     {
-      group: "QO'LLANMA & XAVFSIZLIK",
+      group: pathname === '/cabinet' ? 'KITTO' : "QO'LLANMA & XAVFSIZLIK",
       items: [
         {
           label: 'Qo‘llanma',
@@ -162,6 +166,14 @@ const SidebarInner: React.FC<SidebarProps> = ({
       ],
     },
   ];
+
+  const sections = pathname === '/cabinet'
+    ? navItems.map(section => ({
+        ...section,
+        items: section.items.filter(item => !item.href.startsWith('/cabinet?') &&
+          !['/how-it-works', '/safety'].includes(item.href)),
+      })).filter(section => section.items.length)
+    : navItems;
 
   // Collapsed (Slim 64px Icon Rail) Mode
   if (isCollapsed) {
@@ -324,8 +336,8 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
         {/* 4. Navigation Sections */}
         <nav className="space-y-4 pt-1">
-          {navItems.map((section) => (
-            <div key={section.group} className={pathname === '/cabinet' && section.inCabinetTabs ? 'space-y-1 lg:hidden' : 'space-y-1'}>
+          {sections.map((section) => (
+            <div key={section.group} className="space-y-1">
               <div className="px-3 text-[10px] font-bold tracking-wider uppercase text-stone-500 dark:text-stone-400">
                 {section.group}
               </div>

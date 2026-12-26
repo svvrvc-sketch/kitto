@@ -2,17 +2,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  ShoppingBag,
   Bell,
-  Store,
   BookOpen,
-  MessageCircle,
   ArrowRight,
   Trash2,
 } from "lucide-react";
 import { supabase, isSupabaseConfigured as online } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
-import { useChat } from "@/context/ChatContext";
+
 import { Header } from "./Header";
 import { BottomNav } from "./BottomNav";
 import { Requests } from "./Requests";
@@ -167,17 +164,7 @@ export function Discover() {
     .slice(0, 6);
   return (
     <section className={s.section}>
-      <div className={s.actions}>
-        <h2>Kitoblar</h2>
-        <Link href="/shops">
-          <Store size={16} />
-          Do‘konlar
-        </Link>
-        <Link href="/cart">
-          <ShoppingBag size={16} />
-          Savatcha
-        </Link>
-      </div>
+      <h2>Kitoblar</h2>
       {!!list.length && (
         <>
           <div className={s.actions}>
@@ -375,7 +362,7 @@ function Cart() {
 }
 
 function Activity({ uid }: { uid: string }) {
-  const { totalUnreadCount } = useChat();
+
   const [rows, set] = useState<EventRow[]>([]);
   const [error, fail] = useState(false);
   const [loading, wait] = useState(true);
@@ -419,20 +406,6 @@ function Activity({ uid }: { uid: string }) {
   const list = unread ? pending : rows;
   return (
     <>
-      <div className={s.grid}>
-        <Link className={s.card} href="/messages">
-          <MessageCircle size={18} />
-          Suhbatlar ({totalUnreadCount})
-        </Link>
-        <Link className={s.card} href="/wishlist">
-          <BookOpen size={18} />
-          Mutolaa va istaklar
-        </Link>
-        <Link className={s.card} href="/cart">
-          <ShoppingBag size={18} />
-          Savatcha
-        </Link>
-      </div>
       <Requests uid={uid} />
       <div className={s.actions}>
         <h2>Bildirishnomalar</h2>
@@ -467,7 +440,7 @@ function Activity({ uid }: { uid: string }) {
               href={
                 ["wish", "follow"].includes(r.kind)
                   ? path(r.book)
-                  : "/cabinet#requests"
+                  : "/activity#requests"
               }
               onClick={() => {
                 if (!r.seen) void mark([r.id]);

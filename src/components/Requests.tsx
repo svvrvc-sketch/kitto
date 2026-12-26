@@ -49,7 +49,7 @@ export function RequestBook({ book }: { book: Book }) {
     (book.swapTerm.priceUZS || 0) * (kind === "rent" ? Number(days) : 1);
   if (sent)
     return (
-      <Link href="/cabinet#requests">So‘rov yuborildi · Kabinetda ko‘rish</Link>
+      <Link href="/activity#requests">So‘rov yuborildi · So‘rovlarim</Link>
     );
   return (
     <form

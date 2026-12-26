@@ -3,7 +3,7 @@
 import { priced, listingNames, priceLabel } from '@/lib/listings';
 import React, { useState, useEffect } from 'react';
 import { Book } from '@/types/book';
-import { Bookmark, CheckCircle2, Trash2, RefreshCw, MapPin, BookOpen, Camera, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
+import { Bookmark, Trash2, RefreshCw, MapPin, BookOpen, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
 import { calculateDistanceKm, formatDistance, bookAddress, bookCoordinates } from '@/lib/geo-utils';
 import { formatBookCondition } from '@/lib/book-constants';
 
@@ -110,84 +110,11 @@ export const BookCard: React.FC<BookCardProps> = ({
     }
   };
 
-  const getReturnDateLabel = () => {
-    if (book.loanInfo?.dueAt) {
-      try {
-        const d = new Date(book.loanInfo.dueAt);
-        return d.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long' });
-      } catch {
-        return '25-oktabr';
-      }
-    }
-    try {
-      const base = new Date(book.createdAt || Date.now());
-      base.setDate(base.getDate() + 14);
-      return base.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long' });
-    } catch {
-      return '25-oktabr';
-    }
-  };
-
-  // Explicit Book Status Badges
-  const renderSwapBadge = () => {
-    const isTemporarilyGiven = book.status === 'temporarily_given';
-    const isReserved = book.status === 'reserved';
-    const isSwapped = book.status === 'swapped' || Boolean(book.isCompleted);
-    const termType = book.swapTerm?.type || (book.type === 'gift' ? 'gift' : 'permanent');
-
-    if (isTemporarilyGiven) {
-      const returnDate = getReturnDateLabel();
-      return (
-        <span className="inline-flex items-center gap-1 bg-teal-500 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-lg backdrop-blur-sm shadow-xs border border-teal-400">
-          <Clock className="w-3 h-3" />
-          <span>O&apos;qilmoqda • {returnDate} gacha</span>
-        </span>
-      );
-    }
-
-    if (isReserved) {
-      return (
-        <span className="inline-flex items-center gap-1 bg-stone-700 text-stone-200 text-[10px] font-semibold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
-          <CheckCircle2 className="w-3 h-3" />
-          <span>Band qilingan</span>
-        </span>
-      );
-    }
-
-    if (isSwapped) {
-      return (
-        <span className="inline-flex items-center gap-1 bg-stone-700 text-stone-200 text-[10px] font-semibold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
-          <CheckCircle2 className="w-3 h-3" />
-          <span>Almashilgan</span>
-        </span>
-      );
-    }
-
-    if (priced(termType)) return <span className="rounded-lg bg-teal-700 text-white px-2 py-1 text-xs">{listingNames[termType]}</span>;
-    if (termType === 'gift') {
-      return (
-        <span className="inline-flex items-center gap-1 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
-          <span>Hadya qilinadi</span>
-        </span>
-      );
-    }
-
-    if (termType === 'temporary') {
-      return (
-        <span className="inline-flex items-center gap-1 bg-teal-50 text-teal-900 border border-teal-300 dark:bg-teal-950/80 dark:text-teal-300 dark:border-teal-900 text-[10px] font-semibold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
-          <span>Vaqtincha o&apos;qishga</span>
-        </span>
-      );
-    }
-
-    return (
-      <span className="inline-flex items-center gap-1 bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg backdrop-blur-sm shadow-xs">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
-        <span>Almashuv</span>
-      </span>
-    );
-  };
-
+  const type = book.swapTerm?.type || (isGift ? 'gift' : 'permanent');
+  const due = book.loanInfo?.dueAt ? new Date(book.loanInfo.dueAt) : null;
+  const state = isTemporarilyGiven
+    ? (due && Number.isFinite(due.getTime()) ? due.toLocaleDateString('uz-UZ',{day:'numeric',month:'long'})+' gacha' : 'Mutolaada')
+    : isSwapped ? 'Yakunlangan' : book.status==='reserved'||book.status==='in_exchange' ? 'Band' : listingNames[type];
 
   return (
     <article
@@ -207,109 +134,23 @@ export const BookCard: React.FC<BookCardProps> = ({
             loading="lazy"
           />
         ) : (
-          /* Editorial Typographic Book Cover (Legacy fallback — never stock coffee photos) */
-          <div className="cover-placeholder flex h-full w-full flex-col justify-between bg-stone-100 dark:bg-zinc-850 dark:bg-zinc-900 p-4 border-l-2 border-stone-300 dark:border-zinc-700 select-none">
-            <div className="flex items-center justify-between opacity-60">
-              <span className="text-[10px] uppercase font-bold tracking-widest text-stone-700 dark:text-stone-300">
-                Kitto
-              </span>
-              <BookOpen className="w-3.5 h-3.5 text-stone-700 dark:text-stone-300" />
-            </div>
-            <div className="my-auto py-2">
-              <h4 className="font-sans font-bold text-sm text-stone-900 dark:text-stone-100 line-clamp-3 leading-snug">
-                {book.title}
-              </h4>
-              <p className="font-sans italic text-xs text-stone-600 dark:text-stone-300 mt-1 line-clamp-1">
-                {book.author}
-              </p>
-            </div>
-            <div className="pt-2 border-t border-stone-300/60 dark:border-zinc-700/60 flex items-center justify-between text-[9px] text-stone-500 dark:text-zinc-400">
-              <span className="uppercase tracking-wider truncate max-w-[90px]">{book.category || 'Kitob'}</span>
-              <span>{formatBookCondition(book.condition)}</span>
-            </div>
-          </div>
+          <div className="cover-placeholder"><BookOpen aria-hidden="true" size={32}/></div>
         )}
-
-        {/* Status Overlays: Vaqtincha berilgan or Almashildi */}
-        {isTemporarilyGiven ? (
-          <div className="absolute inset-0 bg-stone-950/45 backdrop-blur-[2px] flex items-center justify-center z-10 pointer-events-none p-2 text-center">
-            <span className="px-3 py-1 rounded-full bg-teal-500 text-white text-xs font-sans font-semibold tracking-wide shadow-md flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-white" />
-              <span>O&apos;qilmoqda • {getReturnDateLabel()} gacha</span>
-            </span>
-          </div>
-        ) : isSwapped ? (
-          <div className="absolute inset-0 bg-stone-950/45 backdrop-blur-[2px] flex items-center justify-center z-10 pointer-events-none">
-            <span className="px-3 py-1 rounded-full bg-stone-100 text-stone-600 border border-stone-200 dark:bg-zinc-900 dark:text-zinc-400 dark:border-zinc-800 text-xs font-sans font-semibold tracking-wide shadow-md flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-stone-500 dark:text-zinc-400" />
-              {isGift ? 'Topshirildi' : 'Almashilgan'}
-            </span>
-          </div>
-        ) : null}
-
-
-        {/* Top Badges Overlay */}
-        <div className="cover-actions absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-1 pointer-events-none z-20">
-          {renderSwapBadge()}
-
-          {/* Bookmark Button */}
-          {onToggleSave && (
-            <button
-              id={`save-btn-${book.id}`}
-              type="button"
-              aria-pressed={isSaved} onClick={(e) => onToggleSave(book.id, e)}
-              className={`pointer-events-auto p-2.5 shrink-0 rounded-full backdrop-blur-md transition-all active:scale-90 border ${
-                isSaved
-                  ? 'bg-teal-500 text-white border-teal-400 shadow-sm'
-                  : 'bg-black/40 hover:bg-black/60 dark:bg-black/50 text-white border-white/10'
-              }`}
-              title={isSaved ? "Saqlanganlardan chiqarish" : "Saqlash"}
-            >
-              <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-white text-white' : 'text-white'}`} />
-            </button>
-          )}
-        </div>
-
-        {/* Proximity Distance Badge */}
-        {distanceKm !== null && (
-          <div className="cover-distance absolute bottom-2.5 left-2.5 z-20 pointer-events-none">
-            <span className="inline-flex items-center gap-1 border border-black/20 dark:border-white/10 bg-[#1B241D]/85 text-[#F6F2E9] dark:bg-zinc-800/90 dark:text-stone-100 text-[9px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
-              <MapPin className="w-2.5 h-2.5 text-teal-500 shrink-0" />
-              <span>{formatDistance(distanceKm)} uzoqlikda</span>
-            </span>
-          </div>
-        )}
-
-        {/* Condition & Authentic Photo Micro-indicator */}
-        <div className="cover-condition absolute bottom-2.5 right-2.5 z-20 pointer-events-none flex items-center gap-1">
-          {isRealPhoto && !imageError && (
-            <span className="inline-flex items-center gap-1 border border-stone-200/60 dark:border-zinc-700 bg-white/90 dark:bg-zinc-800/90 text-stone-800 dark:text-stone-200 text-[9px] font-semibold px-1.5 py-0.5 rounded-md backdrop-blur-sm shadow-xs">
-              <Camera className="w-2.5 h-2.5 text-teal-600 dark:text-teal-400" />
-              <span>Haqiqiy</span>
-            </span>
-          )}
-          <span className="inline-block border border-stone-200/60 dark:border-zinc-700 bg-white/85 dark:bg-zinc-800/90 text-stone-700 dark:text-stone-200 text-[10px] tracking-wider font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm">
-            {formatBookCondition(book.condition)}
-          </span>
-        </div>
       </div>
-
-      {/* Book Metadata */}
-      <div className="flex flex-col flex-1 p-3.5">
-        <h3 className="font-sans font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 line-clamp-1 group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors tracking-tight leading-snug">
-          <button type="button" className="text-left" onClick={e => { e.stopPropagation(); onClick(book); }}>
-            {book.title || 'Nomsiz kitob'}
+      <div className="tile-info">
+        {onToggleSave && (
+          <button className="tile-save" type="button" id={`save-btn-${book.id}`}
+            aria-pressed={isSaved} title={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}
+            onClick={e=>{e.stopPropagation();onToggleSave(book.id,e)}}>
+            <Bookmark size={19} fill={isSaved?'currentColor':'none'}/>
           </button>
-        </h3>
-        <p className="text-xs text-stone-500 dark:text-zinc-400 line-clamp-1 mt-0.5">
-          {book.author || 'Muallif ko‘rsatilmagan'}
-        </p>
-
-        {(book.category || book.genre) && <p className="kit-book-category"><span>{book.category || book.genre}</span></p>}
-
+        )}
+        <h3><button type="button" title={book.title} onClick={e=>{e.stopPropagation();onClick(book)}}>{book.title||'Nomsiz kitob'}</button></h3>
+        <p className="tile-author">{book.author||'Muallif ko‘rsatilmagan'}</p>
+        <p className="tile-meta"><span>{state}</span>{[book.category||book.genre,book.condition&&formatBookCondition(book.condition)].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}</p>
         {/* Human-readable Address Text & Distance */}
-        <div className="book-location mt-2.5 flex items-center justify-between text-[11px] text-stone-500 dark:text-zinc-400">
-          <div className="flex items-center gap-1 min-w-0 flex-1 mr-2 text-stone-600 dark:text-stone-300 font-medium">
+        <div className="book-location">
+          <div className="flex items-center gap-1 min-w-0">
             <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
             <span className="truncate">
               {distanceKm !== null
@@ -317,7 +158,7 @@ export const BookCard: React.FC<BookCardProps> = ({
                 : address}
             </span>
           </div>
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="tile-owner">
             <button
               type="button"
               id={`book-owner-${book.id}`}
@@ -346,8 +187,8 @@ export const BookCard: React.FC<BookCardProps> = ({
 
         {/* Action Controls for Non-My Listing Cards (Feed View) */}
         {!isMyListing && onOpenSwapModal && (
-          <div className="book-exchange mt-3 pt-2.5 border-t border-stone-200/70 dark:border-zinc-800 flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-teal-800 dark:text-teal-300 truncate">
+          <div className="book-exchange">
+            <span className="tile-price">
               {priceLabel(book.swapTerm?.type, book.swapTerm?.priceUZS) || book.swapTerm?.durationLabel || 'Almashuv'}
             </span>
             {priced(book.swapTerm?.type) ? (

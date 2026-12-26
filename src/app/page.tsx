@@ -10,10 +10,8 @@ import { ArrowRight, Search, MessagesSquare, ArrowLeftRight, ChevronDown } from 
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { BottomNav } from '@/components/BottomNav';
-import { useAuth } from '@/context/AuthContext';
-
 export default function LandingPage() {
-  const { isAuthenticated } = useAuth();
+
 
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -38,12 +36,6 @@ export default function LandingPage() {
               <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-2xl px-4 py-4 bg-white text-[#204632] hover:bg-cyan-50">
                 Katalogga o‘tish <ArrowRight size={17}/>
               </Link>
-              {!isAuthenticated && (
-                <div className="hidden sm:flex gap-4 px-2">
-                  <Link href="/cabinet" className="py-3">Kabinet</Link>
-                  <Link href="/messages" className="py-3">Suhbatlar</Link>
-                </div>
-              )}
             </div>
           </div>
           <Image src="/mutolaa.svg" width={600} height={470} priority alt="" className="w-[64%] max-w-[240px] md:max-w-[500px] md:w-full mx-auto mb-3 md:mb-0"/>

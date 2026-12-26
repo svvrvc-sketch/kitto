@@ -61,8 +61,9 @@ with sync_playwright() as pw:
     expect(page.get_by_text('Mos e’lonlar (1)')).to_have_count(0)
     print('PASS five listing types, wishlist, prices, links',flush=True)
     page.evaluate("localStorage.removeItem('kitto_user')")
-    for path in ["/catalog/"+k for k in types]+["/",'/catalog','/wishlist','/add-book','/book/permanent','/messages','/cabinet','/login','/about','/faq','/safety','/how-it-works','/user/other','/admin']:
+    for path in ["/catalog/"+k for k in types]+["/","/shops","/activity","/cart",'/catalog','/wishlist','/add-book','/book/permanent','/messages','/cabinet','/login','/about','/faq','/safety','/how-it-works','/user/other','/admin']:
         go(path)
+        assert path=="/cabinet" or not page.locator('a[href="/seller"]').count(),path
         for width in [320,360,390,768,1024,1280,1440,1920,2560]:
             page.set_viewport_size({'width':width,'height':850})
             page.wait_for_timeout(65)

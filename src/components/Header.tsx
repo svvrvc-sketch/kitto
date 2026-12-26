@@ -12,7 +12,6 @@ import {
   ChevronDown,
   Shield,
   MessageSquare,
-  Bookmark,
   Plus,
   ArrowLeftRight,
   ShieldCheck,
@@ -220,22 +219,6 @@ export const Header: React.FC<HeaderProps> = ({
                             <ArrowLeftRight className="w-3.5 h-3.5 text-stone-500" />
                             <span>Almashuvlarim</span>
                           </span>
-                        </Link>
-
-                        <Link
-                          href="/wishlist"
-                          onClick={() => setShowProfileMenu(false)}
-                          className="w-full text-left px-3 py-2 rounded-xl text-xs text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 font-medium flex items-center justify-between"
-                        >
-                          <span className="flex items-center gap-2">
-                            <Bookmark className="w-3.5 h-3.5 text-stone-500" />
-                            <span>Istaklar</span>
-                          </span>
-                          {!!user?.wishlistBooks?.length && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 bg-teal-500 text-white rounded-full">
-                              {user.wishlistBooks.length}
-                            </span>
-                          )}
                         </Link>
 
                         {isAdmin && (

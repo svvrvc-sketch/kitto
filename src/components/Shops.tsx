@@ -435,12 +435,6 @@ export function Shops({
             <ArrowLeft size={16} />
             {owner || seller ? "Do‘konlar" : "Sotib olish"}
           </Link>
-          {!seller && (
-            <Link className={styles.primary} href="/seller">
-              <Store size={17} />
-              Sotuvchi kabineti
-            </Link>
-          )}
         </div>
         <h1>
           {seller
