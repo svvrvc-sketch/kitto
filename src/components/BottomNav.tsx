@@ -1,12 +1,14 @@
 'use client';
 
-import {House, ShoppingBag} from 'lucide-react';
+import {House, Plus} from 'lucide-react';
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
 
 interface BottomNavProps {
+  publish?: () => void;
   unreadChatCount?: number;
 }
 
@@ -27,10 +29,12 @@ function NavIcon({ name }: { name: keyof typeof paths }) {
 }
 
 const BottomNavInner: React.FC<BottomNavProps> = ({
+  publish,
   unreadChatCount: propUnreadCount,
 }) => {
   const pathname = usePathname();
   const chatContext = useChat();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
 
   const unreadChatCount = propUnreadCount ?? (chatContext?.totalUnreadCount || 0);
 
@@ -55,7 +59,23 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
           <span className="text-[10px] tracking-tight mt-0.5">Katalog</span>
         </Link>
 
-        <Link href="/cart" aria-current={pathname==='/cart'?'page':undefined} className="flex flex-col items-center"><ShoppingBag size={22}/><span>Savat</span></Link>
+        <Link
+          href="/add-book"
+          aria-label="Kitob joylash"
+          className="flex flex-col items-center"
+          onClick={(event) => {
+            if (publish) {
+              event.preventDefault();
+              publish();
+            } else if (!isAuthenticated || !user) {
+              event.preventDefault();
+              openAuthModal("Kitob joylash uchun profilingizga kiring");
+            }
+          }}
+        >
+          <Plus className="publish-icon" aria-hidden="true" />
+          <span>Joylash</span>
+        </Link>
         {/* 4. Xabarlar (Suhbatlar) */}
         <Link
           href="/messages" aria-current={isMessages ? 'page' : undefined}

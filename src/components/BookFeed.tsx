@@ -954,7 +954,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
         <Footer />
 
         {/* Bottom Navigation for Mobile */}
-        <BottomNav unreadChatCount={totalUnreadCount} />
+        <BottomNav unreadChatCount={totalUnreadCount} publish={kind ? handleOpenAddBookModal : undefined} />
       </div>
 
       {/* Book Detail Modal */}

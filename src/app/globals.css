@@ -659,7 +659,7 @@ aside.h-full > div {flex-shrink:0}
 .kit-header > div a[href="/messages"] {display:flex}
 .kit-header button:has(>svg:only-child) {padding-inline:10px}
 .kit-dock a[href="/add-book"] {gap:4px}
-.kit-dock .publish-icon {width:28px;height:28px;margin:-2px 0;border-radius:5px;background:#24573f;color:white}
+.kit-dock .publish-icon {width:28px;height:28px;padding:3px;margin:-2px 0;border-radius:5px;background:#24573f;color:white}
 .dark .kit-dock .publish-icon {background:#357652}
 .kit-dock a > span {white-space:nowrap}
 
@@ -1071,9 +1071,7 @@ main.market .market-banner .banner-link {min-height:42px;justify-content:center;
  .unified .market-row input {font-size:16px}
 }
 @media(max-width:639px){
- .unified .market-menu,.unified .site-actions>a[href="/cart"],.unified .site-actions a[title="Suhbatlar"] {display:none}
- .unified .site-actions .publish span {display:none}
- .unified .site-actions .publish {padding:0;order:5}
+ .unified .market-menu,.unified .site-actions .publish,.unified .site-actions a[title="Suhbatlar"] {display:none}
  .unified .site-actions>a,.unified .site-actions>button,.unified #user-profile-menu-btn {min-width:40px;height:40px;padding:0 6px}
  .unified #kit-profile-links {right:-84px}
  main.market .market-banner {height:clamp(144px,39vw,216px)}
