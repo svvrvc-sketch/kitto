@@ -21,7 +21,7 @@ with sync_playwright() as pw:
  def escape():
   t.keyboard.press('Escape')
   t.locator('[data-layer]').wait_for(state='hidden')
- go('/catalog')
+ go('/catalog?all=1')
  t.locator('#geo-skip-btn').wait_for()
  snap('location')
  t.keyboard.press('Shift+Tab')
@@ -63,7 +63,7 @@ with sync_playwright() as pw:
  localStorage.setItem('kitto_user',JSON.stringify({id:'local-ui',name:'Test Kitobxon',contact:'+998900000000',provider:'guest',wishlistBooks:[],trustScore:5}));
  localStorage.setItem('kitto_books',JSON.stringify(['Dunyoning ishlari','O‘tkan kunlar','Mehrobdan chayon'].map((title,i)=>({id:'test'+i,title,author:i?'Abdulla Qodiriy':'O‘tkir Hoshimov',ownerId:'other',ownerName:'Kitobxon',status:'active',condition:'Yaxshi'}))));
  }""")
- go('/catalog')
+ go('/catalog?all=1')
  t.locator('.book-tile').first.wait_for()
  snap('books')
  btn=t.locator('#user-profile-menu-btn')

@@ -33,7 +33,7 @@ with sync_playwright() as p:
  assert m.locator('.kit-footer nav a[href="/catalog"],.kit-footer nav a[href="/cabinet"],.kit-footer nav a[href="/add-book"],.kit-footer nav a[href="/messages"],.kit-footer nav a[href="/wishlist"]').count()==0
  assert not m.locator('.kit-quick-actions').count()
  snap('mobile-home')
- m.locator('.kit-dock a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('.book-tile h3 button').first.wait_for()
+ m.locator('.kit-dock a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('main a[href="/catalog?all=1"]').click();m.locator('.book-tile h3 button').first.wait_for()
  assert m.locator('.book-tile').first.bounding_box()['y']<740
  assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
  assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
@@ -82,7 +82,7 @@ with sync_playwright() as p:
  m.locator('#book-region').select_option('Namangan viloyati');assert m.locator('#book-region').input_value()=='Namangan viloyati'
  print('PASS book publication requires a specific region',flush=True)
  desktop=b.new_page(viewport={'width':1280,'height':800});desktop.add_init_script(fixture);desktop.route('https://**/*',lambda route:route.abort())
- desktop.goto(base+'/catalog',wait_until='domcontentloaded'); desktop.locator('.book-tile h3 button').first.wait_for(timeout=50000)
+ desktop.goto(base+'/catalog?all=1',wait_until='domcontentloaded'); desktop.locator('.book-tile h3 button').first.wait_for(timeout=50000)
  assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth');assert desktop.locator('.book-tile').first.bounding_box()['y']<550
  nav=desktop.locator('.kit-primary-nav:visible');assert nav.locator('a').count()==5;assert nav.locator('[aria-current=page]').inner_text()=='Katalog'
  assert float(nav.locator('a').first.evaluate('e=>getComputedStyle(e).fontWeight'))<=500
@@ -96,7 +96,7 @@ with sync_playwright() as p:
  print('PASS desktop home and catalog layouts',flush=True)
  single=b.new_page(viewport={'width':320,'height':640},is_mobile=True,has_touch=True);single.route('https://**/*',lambda route:route.abort())
  single.add_init_script("localStorage.setItem('kitto_geo_prompt_dismissed','true');localStorage.setItem('kitto_theme','dark');localStorage.setItem('kitto_books',JSON.stringify([{id:'one',title:'Nomus',author:'Test',category:'Detektiv',city:'O‘zbekiston',status:'active',condition:'yaxshi',ownerId:'other'}]));")
- single.goto(base+'/catalog',wait_until='domcontentloaded');single.locator('.book-tile h3 button').first.wait_for(timeout=50000)
+ single.goto(base+'/catalog?all=1',wait_until='domcontentloaded');single.locator('.book-tile h3 button').first.wait_for(timeout=50000)
  for width in [320,390,768,920,1440,1920]:
   single.set_viewport_size({'width':width,'height':820})
   single.wait_for_timeout(120)

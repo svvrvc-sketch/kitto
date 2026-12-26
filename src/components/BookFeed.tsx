@@ -58,7 +58,7 @@ const conditionOf = (b: Book) => b.condition ? formatBookCondition(b.condition) 
 const CONDITIONS = ['Yangi', "A'lo holatda", "O'qilgan (yaxshi)", "O'rtacha"];
 const isPublicBook = (b: Book) => b.status !== 'swapped' && b.status !== 'in_exchange' && !b.isCompleted && (b as { is_available?: boolean }).is_available !== false && (b as { isAvailable?: boolean }).isAvailable !== false;
 
-export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:SectionKind }) {
+export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?:string;saved?: boolean;kind?:SectionKind }) {
   const router = useRouter();
   const blocked=useBlocks();
   const {data:history,change,search}=useReader();
@@ -86,7 +86,7 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
   const [feedFilter, setSection] = useState<FeedFilterType>(kind||'all');
   const setFeedFilter = (value:FeedFilterType) => {
     if (kind || value !== 'all') {
-      router.push(value==='all'?'/catalog':'/catalog/'+value)
+      router.push(value==='all'?'/catalog?all=1':'/catalog/'+value)
       return
     }
     setSection(value);
@@ -97,7 +97,7 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
     url.searchParams.delete('book');
     window.history.replaceState(window.history.state,'',url);
   };
-  const [categoryFilter, setCategoryFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState(initialGenre);
   const [cityFilter, setCityFilter] = useState('');
   const [conditionFilter, setConditionFilter] = useState('');
   const [distanceFilter, setDistanceFilter] = useState('');
@@ -105,7 +105,7 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const resetFilters = () => {
     const url = new URL(window.location.href);
-    url.searchParams.delete('q');
+    url.searchParams.delete('q');url.searchParams.delete('genre');if(!kind&&!saved)url.searchParams.set('all','1');
     window.history.replaceState(window.history.state,'',url);
     setSearchQuery(''); if(!kind)setFeedFilter('all'); setCategoryFilter(''); setCityFilter('');
     setConditionFilter(''); setDistanceFilter(''); setCatalogSort('recommended');
@@ -122,7 +122,7 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
   }, [books]);
   const hasAdvanced = options.count > 1;
   const showDistance = Boolean(userCoordinates && options.hasCoordinates);
-  const effectiveCategory = hasAdvanced ? categoryFilter : '';
+  const effectiveCategory = categoryFilter;
   const effectiveCity = hasAdvanced ? cityFilter : '';
   const effectiveCondition = hasAdvanced ? conditionFilter : '';
   const effectiveDistance = hasAdvanced && showDistance ? distanceFilter : '';
@@ -130,7 +130,7 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
   const advancedCount = [effectiveCategory,effectiveCity,effectiveCondition,effectiveDistance].filter(Boolean).length;
   useEffect(()=>{
     if (!hasAdvanced) {
-      setAdvancedOpen(false);setCategoryFilter('');setCityFilter('');setConditionFilter('');
+      setAdvancedOpen(false);setCityFilter('');setConditionFilter('');
       setDistanceFilter('');setCatalogSort('recommended');
     }
     if (!showDistance) setDistanceFilter('');
@@ -815,18 +815,18 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
                   {/* Breadcrumb Navigation */}
                   <div className="mb-3 flex items-center gap-2 text-xs font-semibold">
                     <Link
-                      href="/"
+                      href="/catalog"
                       className="hover:text-teal-600 transition-colors flex items-center gap-1.5 text-stone-500 dark:text-stone-400"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Bosh sahifa</span>
+                      <span>Katalog</span>
                     </Link>
                   </div>
 
                   <div className="flex items-center justify-between">
                     <div>
                       <h1 className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
-                        {currentTab === 'home' && (kind?sections[kind][0]:'Kitoblar katalogi')}
+                        {currentTab === 'home' && (kind?sections[kind][0]:effectiveCategory||'Barcha kitoblar')}
                         {currentTab === 'saved' && 'Kerakli kitoblar'}
                         {currentTab === 'my_listings' && 'Eʼlonlarim'}
                       </h1>
@@ -884,7 +884,15 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
                   </div>
                   {currentTab === 'home' && hasAdvanced && advancedOpen && (
                     <div id="catalog-advanced-filters" className="kit-filter-panel">
-                      <label><span>Janr</span><select id="catalog-category" value={effectiveCategory} onChange={e=>setCategoryFilter(e.target.value)}><option value="">Barcha janrlar</option>{options.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+                      <label><span>Janr</span><select id="catalog-category" value={effectiveCategory} onChange={e=>{
+                        setCategoryFilter(e.target.value);
+                        if(initialGenre){
+                          const url=new URL(window.location.href);
+                          if(e.target.value)url.searchParams.set('genre',e.target.value);
+                          else {url.searchParams.delete('genre');url.searchParams.set('all','1')}
+                          window.history.replaceState(window.history.state,'',url);
+                        }
+                      }}><option value="">Barcha janrlar</option>{options.categories.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
                       <label><span>Hudud</span><select id="catalog-city" value={effectiveCity} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{UZBEKISTAN_REGIONS.map(r=><option key={r.id} value={r.name}>{r.name}</option>)}</select></label>
                       <label><span>Kitob holati</span><select id="catalog-condition" value={effectiveCondition} onChange={e=>setConditionFilter(e.target.value)}><option value="">Barcha holatlar</option>{options.conditions.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
                       {showDistance && <label><span>Masofa</span><select id="catalog-distance" value={effectiveDistance} onChange={e=>setDistanceFilter(e.target.value)}><option value="">Istalgan masofa</option>{[5,25,100].map(km=><option key={km} value={km}>{km} km gacha</option>)}</select></label>}

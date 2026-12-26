@@ -13,6 +13,7 @@ import {
   Sun,
   User,
 } from "lucide-react";
+import { CatalogDirectory } from "./CatalogDirectory";
 import { Logo } from "./Logo";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -41,7 +42,9 @@ const slides = [
     "shelf",
   ],
 ];
-export function MarketHeader() {
+export function MarketHeader({ directory = false }: { directory?: boolean }) {
+  const menu = useRef<HTMLDialogElement>(null);
+  const [menuOpen,setMenuOpen]=useState(false);
   const [expanded, setExpanded] = useState(false);
   const { isDark, toggleTheme } = useTheme();
   const { user, openAuthModal } = useAuth();
@@ -65,10 +68,37 @@ export function MarketHeader() {
         <Link href="/" aria-label="Kitto">
           <Logo showTagline={false} />
         </Link>
-        <Link className="market-menu" href="/catalog">
-          <Grid2X2 size={18} />
-          Katalog
-        </Link>
+        {!directory && (
+          <>
+            <button
+              className="market-menu"
+              aria-haspopup="dialog"
+              onClick={() => { setMenuOpen(true); menu.current?.showModal(); }}
+            >
+              <Grid2X2 size={18} />
+              Katalog
+            </button>
+            <dialog
+              className="directory-menu"
+              ref={menu}
+              onClose={()=>setMenuOpen(false)}
+              aria-label="Katalog"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) menu.current?.close();
+              }}
+            >
+              <div>
+                <button
+                  aria-label="Katalogni yopish"
+                  onClick={() => menu.current?.close()}
+                >
+                  ×
+                </button>
+                {menuOpen && <CatalogDirectory />}
+              </div>
+            </dialog>
+          </>
+        )}
         <form action="/catalog" role="search">
           <input
             type="search"
@@ -108,20 +138,25 @@ export function MarketHeader() {
           {isDark ? <Sun size={18} /> : <Moon size={18} />}
         </button>
       </div>
-      <nav aria-label="Janrlar" data-expanded={expanded}>
-        {BOOK_CATEGORIES.slice(0, -1).map((name) => (
-          <Link key={name} href={"/catalog?q=" + encodeURIComponent(name)}>
-            {name}
-          </Link>
-        ))}
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-        >
-          {expanded ? "Yopish" : "Yana"} <ChevronRight size={15} />
-        </button>
-      </nav>
+      {!directory && (
+        <nav aria-label="Janrlar" data-expanded={expanded}>
+          {BOOK_CATEGORIES.slice(0, -1).map((name) => (
+            <Link
+              key={name}
+              href={"/catalog?genre=" + encodeURIComponent(name)}
+            >
+              {name}
+            </Link>
+          ))}
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? "Yopish" : "Yana"} <ChevronRight size={15} />
+          </button>
+        </nav>
+      )}
     </header>
   );
 }
