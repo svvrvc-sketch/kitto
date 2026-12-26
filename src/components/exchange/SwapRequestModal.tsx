@@ -230,7 +230,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
         <div className="p-4 sm:p-5 border-b border-stone-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/80 backdrop-blur-md flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
-              <ArrowLeftRight className="w-4 h-4 stroke-[2.2]" />
+              <ArrowLeftRight key={swapAgreementType} className="swap-turn w-4 h-4 stroke-[2.2]" />
             </div>
             <div>
               <h2 className="font-sans font-bold text-base sm:text-lg text-stone-900 dark:text-stone-100 leading-tight">

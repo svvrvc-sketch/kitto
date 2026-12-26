@@ -13,15 +13,10 @@ with sync_playwright() as pw:
     p.set_default_timeout(25000)
     p.goto(base+'/', wait_until='domcontentloaded')
     p.locator('.market-cover').first.wait_for()
-    filters = p.get_by_role('group',name='Kitoblarni saralash')
-    for name in ['Mashhur','Siz uchun','Yangi']:
-        option = filters.get_by_role('button',name=name)
-        option.click()
-        expect(option).to_have_attribute('aria-pressed','true')
-        expect(filters.locator('[aria-pressed=true]')).to_have_count(1)
+    expect(p.locator('.book-filters')).to_have_count(0)
+    expect(p.locator('main').first).to_have_css('animation-name','pageReveal')
     for width, columns in [(320,2),(360,2),(390,2),(768,3),(1024,4),(1280,5),(1440,5),(1920,5),(2560,5)]:
         p.set_viewport_size(dict(width=width,height=850))
-        assert filters.locator('button').evaluate_all("buttons=>buttons.length===3 && buttons.every(b=>b.scrollWidth<=b.clientWidth && b.offsetHeight===44 && b.querySelector('svg') && getComputedStyle(b).borderTopWidth==='1px')"),width
         assert p.locator('.market-grid').evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==columns
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
         assert p.locator('.market-row form').bounding_box()['width']>130,width
@@ -34,6 +29,13 @@ with sync_playwright() as pw:
     p.set_viewport_size(dict(width=360,height=810))
     p.locator('.market-grid article button').first.click()
     expect(p.locator('.market-grid article button').first).to_have_attribute('aria-pressed','true')
+    heart=p.locator('.market-grid article button svg.lucide-heart').first
+    expect(heart).to_have_css('fill-opacity','1')
+    expect(heart).to_have_css('transition-duration','0.18s, 0.22s')
+    p.emulate_media(reduced_motion='reduce')
+    expect(p.locator('main').first).to_have_css('animation-name','none')
+    expect(heart).to_have_css('transition-duration','0s')
+    p.emulate_media(reduced_motion='no-preference')
     p.locator('.market-row input').fill('Ziyo')
     p.locator('.market-row input').press('Enter')
     p.wait_for_url('**/catalog?q=Ziyo')

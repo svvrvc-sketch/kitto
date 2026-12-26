@@ -3,7 +3,7 @@ import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, Heart, ArrowRight, Trash2, Clock3, Flame, Sparkles } from "lucide-react";
+import { Bell, BookOpen, Heart, ArrowRight, Trash2 } from "lucide-react";
 import { supabase, isSupabaseConfigured as online } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
@@ -13,7 +13,7 @@ import { BottomNav } from "./BottomNav";
 import { Requests } from "./Requests";
 import { useBlocks } from "./Trust";
 import { booksService } from "@/services/db";
-import { score } from "@/lib/reader";
+
 import { priceLabel, listingNames } from "@/lib/listings";
 import type { Book } from "@/types/book";
 import s from "./hub.module.css";
@@ -115,29 +115,11 @@ export function Discover() {
   const { user } = useAuth();
   const blocked = useBlocks();
   const [items, set] = useState<Book[]>([]);
-  const [mode, choose] = useState("new");
-  const [popular, counts] = useState<Record<string, number>>({});
-  const [failure, fail] = useState(false);
   useEffect(() => {
     let live = true;
     booksService.getBooks().then((b) => {
       if (live) set(b);
     });
-    if (online)
-      supabase.rpc("kitto_popular").then(({ data, error }) => {
-        if (live) {
-          if (error) fail(true);
-          else
-            counts(
-              Object.fromEntries(
-                (data || []).map((r: { book: string; total: number }) => [
-                  r.book,
-                  r.total,
-                ]),
-              ),
-            );
-        }
-      });
     return () => {
       live = false;
     };
@@ -148,40 +130,12 @@ export function Discover() {
       b.ownerId !== user?.id &&
       !blocked.includes(b.ownerId),
   );
-  const rank = (b: Book) =>
-    mode === "new"
-      ? 1
-      : mode === "popular"
-        ? popular[b.id] || 0
-        : score(b, user);
   const shown = list
-    .filter(rank)
-    .sort(
-      (a, b) =>
-        rank(b) - rank(a) || Date.parse(b.createdAt) - Date.parse(a.createdAt),
-    )
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .slice(0, 10);
   return (
     <section className="market-books" aria-label="Kitoblar">
       {!!list.length && (
-        <>
-          <div className="book-filters" role="group" aria-label="Kitoblarni saralash">
-            {([
-              ["new", "Yangi", Clock3],
-              ["popular", "Mashhur", Flame],
-              ["personal", "Siz uchun", Sparkles],
-            ] as const).map(([key, label, Icon]) => (
-              <button
-                type="button"
-                key={key}
-                aria-pressed={mode === key}
-                onClick={() => choose(key)}
-              >
-                <Icon size={17} aria-hidden="true" />
-                {label}
-              </button>
-            ))}
-          </div>
           <div className="market-grid">
             {shown.map((b) => {
               const type =
@@ -219,20 +173,6 @@ export function Discover() {
               );
             })}
           </div>
-          {!shown.length &&
-            (mode === "personal" ? (
-              <Link href="/wishlist">
-                Mos kitob topilmadi. Istaklaringizni kiriting{" "}
-                <ArrowRight size={15} />
-              </Link>
-            ) : (
-              <p>
-                {failure
-                  ? "Mashhur kitoblar yuklanmadi."
-                  : "Hali saqlangan kitoblar yo‘q."}
-              </p>
-            ))}
-        </>
       )}
     </section>
   );

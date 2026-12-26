@@ -24,7 +24,6 @@ def api(route):
     elif name=='profiles':
         result=user if q.get('id')==['eq.buyer'] else dict(user,id='seller',name='Kitobxon')
     if name=='books':result=books
-    if name=='kitto_popular':result=[dict(book='one',total=7)]
     if name=='reader_cart':
         if r.method=='POST':cart.append(r.post_data_json['book'])
         if r.method=='DELETE':cart.remove(q['book'][0][3:])
@@ -60,9 +59,6 @@ with sync_playwright() as pw:
         p.set_viewport_size({'width':390,'height':844});p.wait_for_timeout(400)
         print(path,'PASS',flush=True)
     go('/')
-    btn('Mashhur')
-    expect(p.get_by_text('O‘tkan kunlar',exact=True).first).to_be_visible()
-    btn('Siz uchun')
     expect(p.get_by_text('O‘tkan kunlar',exact=True).first).to_be_visible()
     check('home')
     go('/catalog/sale')

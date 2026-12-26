@@ -46,6 +46,7 @@ with sync_playwright() as pw:
  expect(p.locator('.book-tile h3')).to_have_text(['Test', 'Temp'])
  p.locator('#book-swap-btn-temp').click()
  expect(p.locator('button[aria-pressed=true]').filter(has_text='Vaqtinchalik almashish')).to_be_visible()
+ expect(p.locator('.swap-turn')).to_have_css('animation-name','swapTurn')
  expect(p.locator('#submit-swap-request-btn')).to_be_enabled()
  p.keyboard.press('Escape')
  go('/catalog/temporary')
