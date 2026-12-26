@@ -433,7 +433,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               onCoordinatesChange={() => {}}
               readOnly={true}
               height="180px"
-              showSearchAndDistricts={false}
               userCoordinates={effectiveUserCoords}
             />
           </div>}

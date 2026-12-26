@@ -10,9 +10,7 @@ import {
   Search,
   RefreshCw,
   AlertCircle,
-  Check,
   X,
-  Compass,
 } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
 
@@ -33,35 +31,6 @@ export const TASHKENT_CENTER: Coordinates = {
   lng: 69.240562,
 };
 
-// Tashkent's 12 districts with accurate coordinates
-export const TASHKENT_DISTRICTS = [
-  { name: 'Chilonzor', coords: { lat: 41.2758, lng: 69.2045 } },
-  { name: 'Yunusobod', coords: { lat: 41.3653, lng: 69.2891 } },
-  { name: 'Mirzo Ulug\'bek', coords: { lat: 41.3265, lng: 69.3289 } },
-  { name: 'Yakkasaroy', coords: { lat: 41.2825, lng: 69.2555 } },
-  { name: 'Shayxontohur', coords: { lat: 41.3228, lng: 69.2401 } },
-  { name: 'Uchtepa', coords: { lat: 41.2941, lng: 69.1764 } },
-  { name: 'Sergeli', coords: { lat: 41.2238, lng: 69.2201 } },
-  { name: 'Mirobod', coords: { lat: 41.2917, lng: 69.2889 } },
-  { name: 'Olmazor', coords: { lat: 41.3533, lng: 69.2215 } },
-  { name: 'Yashnobod', coords: { lat: 41.2982, lng: 69.3378 } },
-  { name: 'Bektemir', coords: { lat: 41.2081, lng: 69.3358 } },
-  { name: 'Yangihayot', coords: { lat: 41.1969, lng: 69.2033 } },
-];
-
-export function getClosestTashkentDistrict(lat: number, lng: number) {
-  let closest = TASHKENT_DISTRICTS[0];
-  let minDist = Infinity;
-  for (const district of TASHKENT_DISTRICTS) {
-    const dist = Math.hypot(lat - district.coords.lat, lng - district.coords.lng);
-    if (dist < minDist) {
-      minDist = dist;
-      closest = district;
-    }
-  }
-  return closest;
-}
-
 interface YandexMapPickerProps {
   initialCoordinates?: Coordinates;
   onCoordinatesChange: (coords: Coordinates) => void;
@@ -69,7 +38,6 @@ interface YandexMapPickerProps {
   addressText?: string;
   readOnly?: boolean;
   height?: string;
-  showSearchAndDistricts?: boolean;
   userCoordinates?: Coordinates | null;
 }
 
@@ -80,7 +48,6 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
   addressText = '',
   readOnly = false,
   height = '280px',
-  showSearchAndDistricts = true,
   userCoordinates = null,
 }) => {
   const { showToast } = useToast();
@@ -263,6 +230,8 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
       return;
     }
 
+    const controller = new AbortController();
+    setSearchResults([]);
     setIsSearching(true);
     const timer = setTimeout(async () => {
       try {
@@ -270,20 +239,21 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
         const res = await fetch(
           `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(
             queryWithCity
-          )}&accept-language=uz&limit=5`
+          )}&accept-language=uz&limit=5`, {signal:controller.signal}
         );
         if (!res.ok) throw new Error('Search failed');
         const data = await res.json();
+        if(controller.signal.aborted)return;
         setSearchResults(data || []);
         setShowSearchResults(true);
       } catch {
-        setSearchResults([]);
+        if(!controller.signal.aborted)setSearchResults([]);
       } finally {
-        setIsSearching(false);
+        if(!controller.signal.aborted)setIsSearching(false);
       }
     }, 350);
 
-    return () => clearTimeout(timer);
+    return () => {clearTimeout(timer);controller.abort()};
   }, [searchQuery]);
 
   // Select search result
@@ -295,11 +265,6 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
       setShowSearchResults(false);
       setSearchQuery('');
     }
-  };
-
-  // Select district chip
-  const handleSelectDistrict = (district: (typeof TASHKENT_DISTRICTS)[0]) => {
-    handleCoordinatesChange(district.coords.lat, district.coords.lng, true, 15);
   };
 
   // Leaflet Map Initialization Fallback
@@ -556,41 +521,11 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* 1. GPS Auto-Detect Button (Prominent top banner) */}
       {!readOnly && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-              <Compass className={`w-4 h-4 ${isLocating ? 'animate-spin' : ''}`} />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-stone-900 dark:text-stone-100">
-                Hozirgi joylashuvimni aniqlash
-              </p>
-              <p className="text-[11px] text-stone-600 dark:text-stone-400">
-                {currentAddress || 'Xaritada joyni belgilang'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            id="map-locate-gps-btn"
-            type="button"
-            onClick={handleLocateMe}
-            disabled={isLocating}
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all disabled:opacity-60 shrink-0"
-          >
-            <Crosshair className={`w-3.5 h-3.5 ${isLocating ? 'animate-spin' : ''}`} />
-            <span>{isLocating ? 'Aniqlanmoqda...' : 'GPS orqali aniqlash'}</span>
-          </button>
-        </div>
-      )}
-
-      {/* 2. Search Bar */}
-      {!readOnly && showSearchAndDistricts && (
-        <div className="relative">
+        <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-stone-400 dark:text-zinc-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none w-4 h-4 text-stone-400 dark:text-zinc-400" />
             <input
               type="text"
               value={searchQuery}
@@ -598,17 +533,18 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
               onFocus={() => {
                 if (searchResults.length > 0) setShowSearchResults(true);
               }}
-              placeholder="Ko'cha yoki mo'ljalni qidiring..."
-              className="w-full pl-8.5 pr-8 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-amber-600 dark:focus:ring-amber-500 transition-all"
+              aria-label="Xaritadan qidirish" placeholder="Xaritadan qidirish"
+              onKeyDown={e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();if(e.key==='Enter'&&showSearchResults&&searchResults[0])handleSelectSearchResult(searchResults[0]);else setShowSearchResults(false)}}}
+              className="w-full h-11 !pl-10 !pr-9 py-2 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs bg-white dark:bg-zinc-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-amber-600 dark:focus:ring-amber-500 transition-all"
             />
             {isSearching && (
-              <RefreshCw className="absolute right-2.5 top-2.5 w-3.5 h-3.5 text-amber-600 animate-spin" />
+              <RefreshCw className="absolute right-3 top-4 w-3.5 h-3.5 text-amber-600 animate-spin" />
             )}
             {searchQuery && !isSearching && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600"
+                aria-label="Qidiruvni tozalash" className="absolute right-0 top-0 h-11 w-10 grid place-items-center text-stone-400 hover:text-stone-600"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -632,48 +568,18 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
             </div>
           )}
         </div>
-      )}
-
-      {/* 3. District Chips */}
-      {!readOnly && showSearchAndDistricts && (
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[11px] font-bold text-stone-600 dark:text-stone-300">
-              Tezkor tumanlar:
-            </span>
-            <span className="text-[10px] text-stone-500 dark:text-zinc-400">
-              Bir bosishda tanlang
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
-            {TASHKENT_DISTRICTS.map((district) => {
-              const isSelected =
-                Math.hypot(coords.lat - district.coords.lat, coords.lng - district.coords.lng) <
-                0.035;
-              return (
-                <button
-                  key={district.name}
-                  type="button"
-                  onClick={() => handleSelectDistrict(district)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all flex items-center gap-1 ${
-                    isSelected
-                      ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
-                      : 'bg-white dark:bg-zinc-900 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-zinc-800 hover:border-amber-500'
-                  }`}
-                >
-                  <span>{district.name}</span>
-                  {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                </button>
-              );
-            })}
-          </div>
+        <button type="button" id="map-locate-gps-btn" onClick={handleLocateMe}
+          disabled={isLocating} aria-label="GPS orqali aniqlash" title="GPS orqali aniqlash"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl h-11 px-3 bg-[var(--wash)] text-[var(--accent)] text-sm shrink-0 disabled:opacity-60">
+          <Crosshair className={isLocating ? 'animate-spin' : ''} size={17}/>
+          <span>GPS</span>
+        </button>
         </div>
       )}
 
-      {/* 4. Map Container */}
+      {/* Map */}
       <div
-        className="relative w-full rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950 shadow-sm"
+        className="relative isolate w-full rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950 shadow-sm"
         style={{ height }}
       >
         <div
@@ -700,7 +606,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
               {loadError}
             </span>
             <p className="text-[11px] text-stone-500 dark:text-zinc-400 mt-1">
-              Yuqoridagi tumanlardan birini tanlashingiz mumkin.
+              Hudud va mo‘ljalni qo‘lda kiriting.
             </p>
           </div>
         )}

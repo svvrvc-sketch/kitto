@@ -451,41 +451,39 @@ function AddBookContent() {
             </div>
 
             {/* 4. Location Section */}
-            <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
+            <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 space-y-3">
               <h2 className="font-sans text-base font-bold flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                <span>Kitob joylashgan manzil (Xarita)</span>
+                <span>Uchrashuv joyi</span>
               </h2>
-              <p className="text-xs text-stone-500">
-                Uchrashish uchun qulay jamoat joyini belgilang.
-              </p>
-
-              <label className="block space-y-1.5"><span className="text-xs text-stone-700 dark:text-stone-300">Kitob joylashgan hudud</span>
+              <div className="grid sm:grid-cols-2 gap-3">
+              <label className="block space-y-1.5"><span className="text-xs text-stone-700 dark:text-stone-300">Hudud</span>
                 <select id="book-region" required value={region} onChange={e=>{setRegion(e.target.value);setCoordinatesConfirmed(false);setAddressText('');}} className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm">
                   <option value="">Hududni tanlang</option>
                   {UZBEKISTAN_REGIONS.map(r=><option key={r.id} value={r.name}>{r.name}</option>)}
                 </select>
               </label>
               <div>
-                <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1.5">
-                  Moʻljal yoki manzil matni
+                <label htmlFor="book-landmark" className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1.5">
+                  Mo‘ljal (ixtiyoriy)
                 </label>
                 <input
-                  type="text"
+                  id="book-landmark" type="text"
                   value={addressText}
                   onChange={(e) => setAddressText(e.target.value)}
-                  placeholder="Masalan: Samarqand shahri, Registon yonida yoki Chilonzor 9-mavze"
+                  placeholder="Masalan, kutubxona oldida"
                   className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-teal-600 dark:focus:ring-teal-500"
                 />
               </div>
 
+              </div>
               <div className="w-full">
                 <YandexMapPicker
                   initialCoordinates={coordinates}
                   onCoordinatesChange={(coords) => {setCoordinates(coords);const detected=regionForCoordinates(coords.lat,coords.lng);setCoordinatesConfirmed(Boolean(detected));if(detected)setRegion(detected);setAddressText('');}}
                   onAddressChange={(addr) => {const detected = regionFromLocation(addr); if (detected) setRegion(detected); if (specificLocation(addr)) setAddressText(addr);}}
                   addressText={addressText}
-                  height="300px"
+                  height="240px"
                 />
               </div>
             </div>
