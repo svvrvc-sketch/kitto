@@ -3,7 +3,7 @@ import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, Heart, ArrowRight, Trash2 } from "lucide-react";
+import { Bell, BookOpen, Heart, ArrowRight, Trash2, Clock3, Flame, Sparkles } from "lucide-react";
 import { supabase, isSupabaseConfigured as online } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
@@ -165,18 +165,19 @@ export function Discover() {
     <section className="market-books" aria-label="Kitoblar">
       {!!list.length && (
         <>
-          <div className={s.actions}>
-            {[
-              ["new", "Yangi"],
-              ["popular", "Mashhur"],
-              ["personal", "Siz uchun"],
-            ].map(([key, label]) => (
+          <div className="book-filters" role="group" aria-label="Kitoblarni saralash">
+            {([
+              ["new", "Yangi", Clock3],
+              ["popular", "Mashhur", Flame],
+              ["personal", "Siz uchun", Sparkles],
+            ] as const).map(([key, label, Icon]) => (
               <button
-                className={s.btn}
+                type="button"
                 key={key}
                 aria-pressed={mode === key}
                 onClick={() => choose(key)}
               >
+                <Icon size={17} aria-hidden="true" />
                 {label}
               </button>
             ))}

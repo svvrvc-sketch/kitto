@@ -941,10 +941,38 @@ main.market {padding-top:14px}
 .market-dots button {display:grid;place-items:center;width:26px;height:28px}
 .market-dots button:before {content:'';width:7px;height:7px;border-radius:50%;background:#ffffff60}
 .market-dots button[aria-pressed=true]:before {background:white}
-.market .market-books {padding:10px 0}
-.market-books>div:first-child {display:flex;gap:24px;margin-bottom:16px;border-bottom:1px solid var(--divider-line)}
-.market-books>div:first-child button {border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:10px 0;font-size:18px;color:var(--muted)}
-.market-books>div:first-child button[aria-pressed=true] {color:var(--accent);border-color:currentColor}
+.market .market-books {padding:0 0 10px}
+.book-filters {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(5px,1.5vw,9px);
+  max-width:420px;
+  margin:18px 0 14px;
+}
+.book-filters button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:44px;
+  padding:6px 2px;
+  font-size:clamp(12px,3.5vw,15px);
+  border:1px solid var(--divider-line);
+  border-radius:12px;
+  background:var(--panel);
+  color:var(--foreground);
+  transition:background-color 160ms,color 160ms,border-color 160ms;
+}
+.book-filters svg {color:var(--accent);flex:none}
+.book-filters button[aria-pressed=true] {background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.book-filters button[aria-pressed=true] svg {color:inherit}
+@media(hover:hover){
+  .book-filters button[aria-pressed=false]:hover {background:var(--wash);border-color:var(--accent)}
+}
+@media(max-width:359px){
+  .book-filters button {gap:4px}
+  .book-filters svg {width:15px}
+}
 .market-grid,.catalog .feed-results {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 16px}
 .market-grid article {position:relative;min-width:0}
 .market-cover {display:grid;place-items:center;aspect-ratio:3/4;overflow:hidden;border-radius:12px;background:var(--wash);color:var(--accent)}
@@ -976,8 +1004,6 @@ main.market {padding-top:14px}
  .market-banner img {width:41%}
  .market-dots {bottom:0}
  main.market {padding-top:10px}
- .market-books>div:first-child {justify-content:space-around;gap:0;margin-bottom:10px}
- .market-books>div:first-child button {font-size:14px;flex:1}
 }
 @media(max-width:639px){
  .market-grid,.catalog .feed-results {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
@@ -1049,8 +1075,6 @@ main.market .market-banner .banner-link {min-height:42px;justify-content:center;
 .market-grid article a>span,.catalog .feed-results .book-exchange button {display:flex;align-items:center;justify-content:center;font-size:14px;min-height:40px;padding:6px 10px;border-radius:11px;box-shadow:none}
 .market-grid article a>span {background:var(--wash);color:var(--accent)}
 @media (hover:hover) and (pointer:fine) { .market-grid article a:hover>span {background:#24573f;color:white} }
-.market .market-books>div:first-child {padding:0;gap:18px}
-.market .market-books>div:first-child button {justify-content:center;min-height:44px;font-size:16px}
 @media(max-width:1090px){
  .unified .site-actions>a[aria-label]>span,.unified #user-profile-menu-btn span,.unified #user-profile-menu-btn>svg {display:none}
  .unified .site-actions {gap:3px}
@@ -1073,8 +1097,6 @@ main.market .market-banner .banner-link {min-height:42px;justify-content:center;
  main.market .market-banner .banner-link {min-height:38px;font-size:12px;padding:6px 10px;margin-top:10px}
  :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"] {gap:6px;margin:10px 0}
  :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a,button) {flex-direction:column;gap:4px;padding:8px 2px;min-height:62px;font-size:12px}
- .market .market-books>div:first-child {gap:0}
- .market .market-books>div:first-child button {font-size:14px}
 }
 .shop-directory-link {display:inline-flex;align-items:center;gap:6px;color:var(--accent);background:var(--wash);font-size:13px;min-height:40px;padding:0 12px;border-radius:11px}
 .unified #header-login-btn {background:var(--wash)}
@@ -1117,7 +1139,6 @@ a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
 .market-grid article a>span {border:1px solid color-mix(in srgb,var(--accent) 23%,transparent)}
 .market-grid h3 {font-weight:550}
 .market-grid strong {font-size:clamp(14px,1.1vw,17px)}
-.market .market-books {padding-top:0}
 .market>nav[aria-label="Kitob bo‘limlari"] span svg,.catalog>nav[aria-label="Kitob bo‘limlari"] span svg {width:18px;height:18px}
 .reading-layout {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
 .reading-list,.reading-tools details {background:var(--panel);border:1px solid var(--divider-line);border-radius:16px;min-width:0}
