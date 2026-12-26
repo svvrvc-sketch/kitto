@@ -100,3 +100,46 @@
 .main button:hover {
   text-decoration: underline;
 }
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 10px 14px;
+}
+.controls label,
+.main fieldset {
+  min-width: 0;
+}
+.controls select {
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  width: 100%;
+  padding: 10px;
+  margin-top: 4px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.main summary {
+  color: var(--accent);
+  cursor: pointer;
+  padding: 10px 0;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.choices label,
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.main input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}

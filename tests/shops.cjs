@@ -15,6 +15,12 @@ await exec(require('fs').readFileSync('supabase/migrations/202612250002_bookshop
 await exec("set role authenticated;set test.uid='seller'")
 const insert="insert into bookshops(name,city) values('Ziyo','Toshkent') returning *"
 await exec(insert)
+await exec("reset role")
+await exec(require('fs').readFileSync('supabase/migrations/202612250004_shop_filters.sql','utf8'))
+await exec("set role authenticated")
+await exec("update bookshops set region='Toshkent shahri',genres=array['Tarix'],delivery=array['Olib ketish'],format='Onlayn',hours='09:00–18:00'")
+await assert.rejects(exec("update bookshops set delivery=array['unknown']"))
+assert.equal((await db.query('select format from bookshops')).rows[0].format,'Onlayn')
 await assert.rejects(exec("insert into bookshops(name,city) values('Second','Toshkent')"))
 await exec("set test.uid='other'")
 await assert.rejects(exec(insert))

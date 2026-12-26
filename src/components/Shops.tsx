@@ -4,6 +4,13 @@ import Link from "next/link";
 import { Store, BookOpen, ArrowLeft, Plus } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import {
+  BOOK_CATEGORIES,
+  normalizeBookCategory,
+  formatBookCondition,
+} from "@/lib/book-constants";
+import { UZBEKISTAN_REGIONS } from "@/lib/regions";
+import { norm } from "@/lib/reader";
 import { priceLabel } from "@/lib/listings";
 import { Header } from "./Header";
 import { BottomNav } from "./BottomNav";
@@ -17,6 +24,11 @@ type Shop = {
   city: string;
   description: string;
   published: boolean;
+  region: string;
+  format: string;
+  hours: string;
+  genres: string[];
+  delivery: string[];
 };
 type Stock = {
   id: string;
@@ -24,9 +36,26 @@ type Stock = {
   author: string;
   cover_url: string | null;
   status: string;
+  category: string;
+  condition: string;
   swap_term: { priceUZS: number };
 };
-const fields = "owner_id,name,city,description,published";
+const fields =
+  "owner_id,name,city,description,published,region,format,hours,genres,delivery";
+const regions = UZBEKISTAN_REGIONS.map((r) => r.name);
+const formats = ["Onlayn", "An’anaviy", "Onlayn va an’anaviy"];
+const delivery = ["Olib ketish", "Shahar bo‘ylab", "O‘zbekiston bo‘ylab"];
+const options = (values: readonly string[]) =>
+  values.map((v) => (
+    <option key={v} value={v}>
+      {v}
+    </option>
+  ));
+const states: Record<string, string> = {
+  active: "Sotuvda",
+  in_exchange: "Band",
+  swapped: "Yakunlangan",
+};
 const url = (owner: string) => "/shops/" + encodeURIComponent(owner);
 
 export function ShopLink({ owner }: { owner: string }) {
@@ -69,6 +98,11 @@ function Editor({ shop, done }: { shop?: Shop; done: (shop: Shop) => void }) {
       name: value("name"),
       city: value("city"),
       description: value("description"),
+      region: value("region"),
+      format: value("format"),
+      hours: value("hours"),
+      genres: form.getAll("genres").map(String),
+      delivery: form.getAll("delivery").map(String),
       published: form.has("published"),
     };
     if (payload.name.length < 3 || payload.city.length < 2)
@@ -107,23 +141,80 @@ function Editor({ shop, done }: { shop?: Shop; done: (shop: Shop) => void }) {
           required
         />
       </label>
-      <label>
-        Shahar yoki tuman
-        <input
-          name="city"
-          defaultValue={shop?.city}
-          required
-          minLength={2}
-          maxLength={80}
-        />
-      </label>
+      <div className={styles.controls}>
+        <label>
+          Viloyat
+          <select name="region" defaultValue={shop?.region || ""}>
+            <option value="">Hududni tanlang</option>
+            {options(regions)}
+          </select>
+        </label>
+        <label>
+          Shahar yoki tuman
+          <input
+            name="city"
+            defaultValue={shop?.city}
+            required
+            minLength={2}
+            maxLength={80}
+          />
+        </label>
+        <label>
+          Do‘kon turi
+          <select name="format" defaultValue={shop?.format || ""}>
+            <option value="">Tanlang</option>
+            {options(formats)}
+          </select>
+        </label>
+        <label>
+          Ish vaqti
+          <input
+            name="hours"
+            defaultValue={shop?.hours}
+            placeholder="Du–Sha, 09:00–18:00"
+            maxLength={80}
+          />
+        </label>
+      </div>
+      <fieldset>
+        <legend>Yetkazib berish</legend>
+        <div className={styles.choices}>
+          {delivery.map((d) => (
+            <label key={d}>
+              <input
+                type="checkbox"
+                name="delivery"
+                value={d}
+                defaultChecked={shop?.delivery?.includes(d)}
+              />
+              {d}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <details>
+        <summary>Kitob yo‘nalishlari</summary>
+        <div className={styles.controls}>
+          {BOOK_CATEGORIES.map((g) => (
+            <label key={g} className={styles.choice}>
+              <input
+                type="checkbox"
+                name="genres"
+                value={g}
+                defaultChecked={shop?.genres?.includes(g)}
+              />
+              {g}
+            </label>
+          ))}
+        </div>
+      </details>
       <label>
         Do‘kon haqida
         <textarea
           name="description"
           rows={3}
           maxLength={400}
-          placeholder="Kitob turlari, yetkazib berish va ish vaqti"
+          placeholder="Do‘konning o‘ziga xos jihatlari"
           defaultValue={shop?.description}
         />
       </label>
@@ -185,7 +276,9 @@ export function Shops({
         if (owner && data?.length) {
           let books = supabase
             .from("books")
-            .select("id,title,author,cover_url,status,swap_term")
+            .select(
+              "id,title,author,cover_url,status,category,condition,swap_term",
+            )
             .eq("owner_id", owner)
             .eq("swap_term->>type", "sale")
             .order("created_at", { ascending: false });
@@ -206,20 +299,132 @@ export function Shops({
     };
   }, [owner, seller, version]);
   const shop = shops.find((s) => s.owner_id === owner);
-  const matches = (s: string) =>
-    s.toLowerCase().includes(query.trim().toLowerCase());
+  const [filters, setFilters] = useState<Record<string, string>>({});
+  const f = (key: string) => filters[key] || "";
+  const update = (key: string, value: string) =>
+    setFilters((prev) => ({ ...prev, [key]: value }));
+  const count = Object.values(filters).filter(Boolean).length;
+  const matches = (text: string) =>
+    norm(query)
+      .split(" ")
+      .every((w) => norm(text).includes(w));
   const list = shops.filter(
-    (s) => !blocked.includes(s.owner_id) && matches(s.name + " " + s.city),
+    (s) =>
+      !blocked.includes(s.owner_id) &&
+      matches([s.name, s.city, s.region].join(" ")) &&
+      (!f("region") || s.region === f("region")) &&
+      (!f("format") || s.format === f("format")) &&
+      (!f("delivery") || s.delivery?.includes(f("delivery"))) &&
+      (!f("genre") || s.genres?.includes(f("genre"))),
   );
-  const books = stock.filter((b) => matches(b.title + " " + b.author));
+  const books = stock.filter(
+    (b) =>
+      matches(b.title + " " + b.author) &&
+      (!f("status") || states[b.status] === f("status")) &&
+      (!f("genre") || normalizeBookCategory(b.category) === f("genre")) &&
+      (!f("condition") ||
+        formatBookCondition(b.condition) === f("condition")) &&
+      (!f("min") || b.swap_term.priceUZS >= Number(f("min"))) &&
+      (!f("max") || b.swap_term.priceUZS <= Number(f("max"))),
+  );
+  if (f("sort"))
+    books.sort(
+      (a, b) =>
+        (a.swap_term.priceUZS - b.swap_term.priceUZS) *
+        (f("sort") === "Avval arzonlari" ? 1 : -1),
+    );
+  const select = (key: string, label: string, values: readonly string[]) => (
+    <label>
+      {label}
+      <select value={f(key)} onChange={(e) => update(key, e.target.value)}>
+        <option value="">{key === "sort" ? "Eng yangi" : "Barchasi"}</option>
+        {options(values)}
+      </select>
+    </label>
+  );
   const search = (
-    <input
-      type="search"
-      aria-label="Qidirish"
-      placeholder={owner ? "Kitob yoki muallif" : "Do‘kon nomi yoki shahar"}
-      value={query}
-      onChange={(e) => setQuery(e.target.value)}
-    />
+    <>
+      <input
+        type="search"
+        aria-label="Qidirish"
+        placeholder={owner ? "Kitob yoki muallif" : "Do‘kon nomi yoki shahar"}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <div className={styles.row}>
+        <span aria-live="polite">
+          {owner ? books.length : list.length} ta natija
+        </span>
+        {(count > 0 || query) && (
+          <button
+            type="button"
+            onClick={() => {
+              setFilters({});
+              setQuery("");
+            }}
+          >
+            Tozalash
+          </button>
+        )}
+      </div>
+      <details>
+        <summary>Filtrlar{count ? " (" + count + ")" : ""}</summary>
+        <div className={styles.controls}>
+          {owner ? (
+            <>
+              {seller &&
+                select("status", "E’lon holati", Object.values(states))}
+              {select(
+                "genre",
+                "Janr",
+                Array.from(
+                  new Set(
+                    stock
+                      .map((b) => normalizeBookCategory(b.category))
+                      .filter(Boolean),
+                  ),
+                ),
+              )}
+              {select(
+                "condition",
+                "Kitob holati",
+                Array.from(
+                  new Set(stock.map((b) => formatBookCondition(b.condition))),
+                ),
+              )}
+              {select("sort", "Saralash", [
+                "Avval arzonlari",
+                "Avval qimmatlari",
+              ])}
+              {["min", "max"].map((k) => (
+                <label key={k}>
+                  {k === "min" ? "Eng kam narx" : "Eng yuqori narx"} (so‘m)
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={12}
+                    value={f(k)}
+                    onChange={(e) =>
+                      update(k, e.target.value.replace(/[^0-9]/g, ""))
+                    }
+                  />
+                </label>
+              ))}
+            </>
+          ) : (
+            <>
+              {select("region", "Viloyat", regions)}
+              {select("format", "Do‘kon turi", formats)}
+              {select("delivery", "Yetkazib berish", delivery)}
+              {select("genre", "Yo‘nalish", BOOK_CATEGORIES)}
+            </>
+          )}
+        </div>
+      </details>
+      {f("max") && Number(f("min")) > Number(f("max")) && (
+        <p role="alert">Eng kam narx yuqori chegaradan oshmasin.</p>
+      )}
+    </>
   );
   return (
     <>
@@ -281,13 +486,14 @@ export function Shops({
                 >
                   <Store size={22} />
                   <h2>{s.name}</h2>
-                  <p>{s.city}</p>
+                  <p>{[s.city, s.format].filter(Boolean).join(" · ")}</p>
+                  {!!s.delivery?.length && <p>{s.delivery.join(" · ")}</p>}
                 </Link>
               ))}
             </div>
             {!list.length && (
               <p>
-                {query
+                {query || count
                   ? "Mos do‘kon topilmadi."
                   : "Hozircha ochiq do‘kon yo‘q."}
               </p>
@@ -317,7 +523,14 @@ export function Shops({
                   {shop.name} · {shop.published ? "Ochiq" : "Yashirilgan"}
                 </h2>
               )}
-              <p>{shop.city}</p>
+              <p>
+                {[shop.region, shop.city, shop.format]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {shop.hours && <p>Ish vaqti · {shop.hours}</p>}
+              {!!shop.delivery?.length && <p>{shop.delivery.join(" · ")}</p>}
+              {!!shop.genres?.length && <p>{shop.genres.join(" · ")}</p>}
               {shop.description && <p>{shop.description}</p>}
               {seller ? (
                 <div className={styles.row}>
@@ -355,7 +568,9 @@ export function Shops({
             </h2>
             {!!stock.length && search}
             {!books.length && (
-              <p>{query ? "Kitob topilmadi." : "Hozircha kitob yo‘q."}</p>
+              <p>
+                {query || count ? "Kitob topilmadi." : "Hozircha kitob yo‘q."}
+              </p>
             )}
             <div className={styles.grid}>
               {books.map((b) => (
