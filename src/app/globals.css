@@ -220,15 +220,14 @@ html.is-telegram-webapp header {
   --muted: #615e52;
   --wash: #e8eee2;
   --accent: #24573f;
-  --lift: none;
 }
 .dark {
   --panel: #222820;
   --line: #384134;
+  --divider-line: #414a3e;
   --muted: #c6c1b0;
   --wash: #304234;
   --accent: #a6d6b1;
-  --lift: none;
 }
 body {background-image:none}
 body :focus-visible {outline:3px solid #779968;outline-offset:3px}
@@ -243,13 +242,13 @@ body :is(input:not([type]), input:is([type=text],[type=tel],[type=email],[type=s
   border-radius:15px;border-color:var(--line);font-weight:450;
 }
 body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:1px}
-.kit-header {box-shadow:var(--lift);border-color:var(--line)}
+.kit-header {box-shadow:none;border-color:var(--line)}
 .kit-header nav a {white-space:nowrap}
 .kit-header nav a:hover {color:var(--accent);background:var(--wash)}
 .kit-header > div:first-child {height:72px}
 .kit-header button {min-height:38px}
 .kit-footer,.empty-panel,.library,.dashboard .account-tabs,.book-tile,.shelf-empty {
-  background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--lift)
+  background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:none
 }
 .kit-footer {padding:clamp(18px,3vw,34px);color:var(--muted)}
 .kit-footer nav a {padding-block:6px}
@@ -280,7 +279,7 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .empty-panel h3,.shelf-empty h3 {font-size:21px;letter-spacing:-.035em}
 .empty-panel p,.shelf-empty p {font-size:14px;line-height:1.6;color:var(--muted)}
 .empty-panel button {font-size:14px;letter-spacing:0;text-transform:none}
-.dashboard .identity {border-radius:30px;padding:0;box-shadow:var(--lift)}
+.dashboard .identity {border-radius:30px;padding:0;box-shadow:none}
 .identity-row {padding:clamp(18px,3vw,32px)}
 .identity-row h1 {width:100%;white-space:normal;overflow-wrap:anywhere}
 .identity-row .rounded-full.border,.identity-row button[title] {background:#17291e66;border-color:#ffffff45;color:white}
@@ -302,14 +301,14 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .guide > div:has(> h1) {max-width:none;text-align:left}
 .guide > div:has(> h1) > div:first-child {margin-left:0;background:#ffffff26}
 .guide > div:has(> h1) p {max-width:58ch;line-height:1.6}
-.guide :is(.rounded-3xl,.rounded-2xl).bg-white,.dashboard .rounded-3xl.bg-white {box-shadow:var(--lift);border-color:var(--line)}
+.guide :is(.rounded-3xl,.rounded-2xl).bg-white,.dashboard .rounded-3xl.bg-white {box-shadow:none;border-color:var(--line)}
 .guide h2,.dashboard h2 {letter-spacing:-.025em}
 .publisher form {counter-reset:step}
 .publisher form > div > div h2::before {counter-increment:step;content:counter(step);background:var(--wash);color:var(--accent);padding:7px 11px;border-radius:12px}
 .publisher form > div > div h2 svg {display:none}
 .inbox > header button {background:#17291e66;color:white}
 .chat-layout {gap:14px;padding:14px}
-.chat-layout > :is(div,aside,section) {border-radius:24px;border:1px solid var(--line);box-shadow:var(--lift)}
+.chat-layout > :is(div,aside,section) {border-radius:24px;border:1px solid var(--line);box-shadow:none}
 .chat-layout .overflow-y-auto.space-y-3 {background:radial-gradient(ellipse at top,var(--wash),transparent),var(--background)}
 .access-screen > div:first-child,.fixed.inset-0 :is(.rounded-3xl,.rounded-t-3xl).bg-white,.min-h-screen > .max-w-md.bg-white {
   border:1px solid var(--line);box-shadow:none;border-radius:28px;
@@ -335,14 +334,13 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .welcome-banner {
   background:#244e3d;
 }
-.welcome nav a,.welcome li {box-shadow:var(--lift);border:1px solid var(--line);border-radius:21px}
-.welcome nav a:hover {border-color:#74956c}
+.welcome li {border:1px solid var(--divider-line);border-radius:21px}
 .welcome li {position:relative;padding-top:24px}
 .welcome li > div svg {background:var(--wash);color:var(--accent);width:48px;height:48px;padding:11px;border-radius:14px}
 .account-rail {background:var(--panel);border-color:var(--line)}
 .account-rail :is(a,button).w-full {padding:13px;border-radius:15px}
 .detail-page .rounded-3xl,.member > .rounded-3xl:first-child,.admin-panel > .grid:first-child > div {
-  background:var(--panel);border-color:var(--line);box-shadow:var(--lift)
+  background:var(--panel);border-color:var(--line);box-shadow:none
 }
 .detail-page h1 {font-size:clamp(26px,4vw,40px);line-height:1.12;overflow-wrap:anywhere}
 .detail-page .aspect-\[3\/4\] {border-radius:22px;box-shadow:none}
@@ -812,7 +810,7 @@ aside.h-full > div {flex-shrink:0}
 .kit-thread-tabs {flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
 .kit-thread-tabs button {display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:10px;font-size:13px;font-weight:450;color:var(--muted)}
 .kit-thread-tabs button[aria-pressed=true] {background:var(--wash);color:var(--accent)}
-.kit-thread-tabs button span {font-size:12px;border:1px solid var(--line);border-radius:8px;padding:2px 5px}
+.kit-thread-tabs button span {font-size:12px;padding:2px 3px}
 @media (max-width:639px) {
   .welcome .kit-how {padding-block:22px}
   .catalog .discover {padding:0;border:0;background:none;margin-bottom:12px}
@@ -873,14 +871,9 @@ aside.h-full > div {flex-shrink:0}
 :where(html:not(.dark)) :is(.kit-secondary-button,.kit-filter-panel select,.catalog .discover .catalog-search) {
   border-color:var(--control-line);
 }
-/* Segmented controls have individual silhouettes; selection remains green. */
-:where(html:not(.dark)) .kit-thread-tabs :is(button,a) {
-  border:1px solid var(--line);
-}
-:where(html:not(.dark)) .kit-thread-tabs button[aria-pressed=true] {
-  border-color:var(--accent);
-}
-:where(html:not(.dark)) .kit-thread-tabs :is(button,a):not([aria-pressed=true]):hover,
+.kit-thread-tabs button {border:0}
+.kit-thread-tabs button:hover {color:var(--accent);background:var(--wash)}
+.feed-results .book-tile .book-exchange {border-top:0}
 :where(html:not(.dark)) .kit-secondary-button:hover {
   border-color:var(--accent);
 }
@@ -899,10 +892,10 @@ aside.h-full > div {flex-shrink:0}
   .dashboard .account-tabs button[aria-pressed] {border:0;border-radius:11px}
 }
 
-/* Keep keyboard rings while removing decorative elevation. */
-body :where(button,a,article,section,aside,div,span,img) {
-  --tw-shadow: 0 0 #0000;
-  --tw-inset-shadow: 0 0 #0000;
+/* Surfaces stay flat in all states. Keyboard focus uses the outlines above. */
+body :where(button,a,article,section,aside,div,span,img,header,footer,nav,main,form,details,dialog,li,figure,[role=button],input,select,textarea) {
+  box-shadow:none !important;
+  text-shadow:none;
 }
 
 .reader,.reader-line {font-size:14px;overflow-wrap:anywhere;margin:12px 0;color:var(--foreground)}

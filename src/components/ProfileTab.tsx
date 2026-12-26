@@ -282,7 +282,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   title="Profil rasmini almashtirish"
                   className="absolute inset-0 rounded-full bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-[1px]"
                 >
-                  <Camera className="w-5 h-5 drop-shadow-md" />
+                  <Camera className="w-5 h-5" />
                 </button>
 
                 <div className="absolute -bottom-0.5 -right-0.5 p-1 rounded-full bg-amber-500 text-white shadow-xs">

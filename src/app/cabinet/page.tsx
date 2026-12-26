@@ -495,7 +495,7 @@ function CabinetContent() {
                     className="absolute inset-0 rounded-2xl bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-[1px]"
                     title="Rasmni o'zgartirish"
                   >
-                    <Camera className="w-5 h-5 drop-shadow-md" />
+                    <Camera className="w-5 h-5" />
                   </button>
                   <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-teal-500 text-white shadow-xs">
                     <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />

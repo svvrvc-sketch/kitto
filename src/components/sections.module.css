@@ -23,7 +23,7 @@
   line-height: 1.25;
   color: inherit;
   background: var(--panel);
-  border: 1px solid var(--divider-line, var(--line));
+  border: 1px solid color-mix(in srgb, var(--line) 54%, var(--panel));
   transition:
     border-color 160ms,
     background-color 160ms;
