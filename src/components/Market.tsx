@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Grid2X2 } from "lucide-react";
@@ -70,6 +70,30 @@ export function MarketBanner() {
   const start = useRef<[number, number] | null>(null);
   const [{ index, previous }, setSlide] = useState({ index: 0, previous: -1 });
 
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
+
+  useEffect(() => {
+    if (keyboardFocus) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number;
+    function schedule() {
+      window.clearTimeout(timer);
+      if (motion.matches || document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (start.current) return schedule();
+        setSlide({ index: (index + 1) % slides.length, previous: index });
+      }, 5000);
+    }
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    motion.addEventListener("change", schedule);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", schedule);
+      motion.removeEventListener("change", schedule);
+    };
+  }, [index, keyboardFocus]);
+
   function go(next: number) {
     const target = (next + slides.length) % slides.length;
     if (target !== index) setSlide({ index: target, previous: index });
@@ -85,6 +109,8 @@ export function MarketBanner() {
     <section
       aria-label="Kitto imkoniyatlari"
       className="market-banner"
+      onFocus={(e) => setKeyboardFocus(e.target.matches(":focus-visible"))}
+      onBlur={() => setKeyboardFocus(false)}
       onTouchStart={(e) => {
         endDrag(e.currentTarget);
         if (e.touches.length === 1)
