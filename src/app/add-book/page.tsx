@@ -479,7 +479,8 @@ function AddBookContent() {
               </div>
               <div className="w-full">
                 <YandexMapPicker
-                  initialCoordinates={coordinates}
+                  regionView={coordinatesConfirmed ? undefined : region}
+              initialCoordinates={coordinates}
                   onCoordinatesChange={(coords) => {setCoordinates(coords);const detected=regionForCoordinates(coords.lat,coords.lng);setCoordinatesConfirmed(Boolean(detected));if(detected)setRegion(detected);setAddressText('');}}
                   onAddressChange={(addr) => {const detected = regionFromLocation(addr); if (detected) setRegion(detected); if (specificLocation(addr)) setAddressText(addr);}}
                   addressText={addressText}

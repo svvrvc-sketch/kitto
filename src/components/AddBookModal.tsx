@@ -559,6 +559,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
               </label>
             <input aria-label="Mo‘ljal yoki manzil" value={addressText} onChange={e=>setAddressText(e.target.value)} className="w-full my-2 px-3 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800" placeholder="Mo‘ljal yoki manzil (ixtiyoriy)"/>
             <YandexMapPicker
+              regionView={coordinatesConfirmed ? undefined : region}
               initialCoordinates={coordinates}
               onCoordinatesChange={(coords)=>{setCoordinates(coords);const detected=regionForCoordinates(coords.lat,coords.lng);setCoordinatesConfirmed(Boolean(detected));if(detected)setRegion(detected);setAddressText('');}}
               onAddressChange={(addr)=>{const detected=regionFromLocation(addr);if(detected)setRegion(detected);if(specificLocation(addr))setAddressText(addr);}}

@@ -12,6 +12,7 @@ import {
   AlertCircle,
   X,
 } from 'lucide-react';
+import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { useToast } from '@/context/ToastContext';
 
 declare global {
@@ -31,7 +32,17 @@ export const TASHKENT_CENTER: Coordinates = {
   lng: 69.240562,
 };
 
+// Camera hints only. A regional capital is never a confirmed meeting place.
+const regionViews: Record<string,[number,number]> = {
+  tashkent_city:[41.311,69.241], tashkent_region:[41.037,69.357],
+  samarkand:[39.654,66.976], fergana:[40.386,71.786], andijan:[40.783,72.344],
+  namangan:[40.998,71.672], bukhara:[39.774,64.429], qashqadaryo:[38.861,65.784],
+  surxondaryo:[37.224,67.278], khorezm:[41.551,60.632], navoiy:[40.103,65.373],
+  jizzax:[40.115,67.842], sirdaryo:[40.49,68.784], qoraqalpogiston:[42.46,59.61]
+};
+
 interface YandexMapPickerProps {
+  regionView?: string;
   initialCoordinates?: Coordinates;
   onCoordinatesChange: (coords: Coordinates) => void;
   onAddressChange?: (address: string) => void;
@@ -43,6 +54,7 @@ interface YandexMapPickerProps {
 
 export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
   initialCoordinates = TASHKENT_CENTER,
+  regionView,
   onCoordinatesChange,
   onAddressChange,
   addressText = '',
@@ -514,6 +526,17 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
   }, [readOnly, reverseGeocode, initLeaflet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (readOnly || !regionView) return;
+    const region = UZBEKISTAN_REGIONS.find(r => r.name === regionView);
+    const center = region && regionViews[region.id];
+    if (!center) return;
+    geocodeSequence.current++;
+    setCurrentAddress('');
+    leafletMapRef.current?.setView(center, 12, {animate:false});
+    mapInstanceRef.current?.setCenter(center, 12);
+  }, [regionView, isLoading, readOnly]);
+
+  useEffect(() => {
     if (addressText && addressText !== currentAddress) {
       setCurrentAddress(addressText);
     }
@@ -632,14 +655,14 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
         </div>
 
         {/* Selected Marker Pill on Top-Left */}
-        <div className="absolute top-3 left-3 z-20 pointer-events-none">
+        {readOnly && <div className="absolute top-3 left-3 z-20 pointer-events-none">
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-stone-900/90 text-white text-[10px] font-semibold backdrop-blur-md shadow-sm border border-white/10">
             <MapPin className="w-3 h-3 text-amber-400" />
             <span className="max-w-[200px] truncate">
               {currentAddress || `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`}
             </span>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );
