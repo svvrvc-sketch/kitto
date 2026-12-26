@@ -3,7 +3,11 @@ export type AppTab = 'home' | 'saved' | 'messages' | 'my_listings' | 'profile';
 export type SwapType = 'sale' | 'rent' | 'temporary' | 'permanent' | 'gift';
 export type DurationPreset = '1_week' | '2_weeks' | '1_month' | 'until_finished';
 
+export type ExchangeMode = 'permanent' | 'temporary';
 export interface SwapTerm {
+  // 'permanent' is the existing exchange section. 'temporary' at the
+  // section level is a free loan, without a second book.
+  exchangeMode?: ExchangeMode;
   type: SwapType;
   priceUZS?: number;
   durationPreset?: DurationPreset; // Used when type === 'temporary'

@@ -251,7 +251,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       id: `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       senderId: currentUserId,
       senderName: user?.name || 'Kitobxon',
-      text: `${user?.name || 'Kitobxon'} ushbu kitobni almashishni taklif qilmoqda (${swapAgreementType === 'temporary' ? 'Vaqtincha mutolaa' : 'Doimiy almashish'})`,
+      text: `${user?.name || 'Kitobxon'} ushbu kitobni almashishni taklif qilmoqda (${swapAgreementType === 'temporary' ? 'Vaqtinchalik almashuv · 14 kun' : 'Doimiy almashish'})`,
       createdAt: new Date().toISOString(),
       isRead: false,
       type: 'exchange_proposal',

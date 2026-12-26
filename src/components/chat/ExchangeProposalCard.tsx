@@ -151,7 +151,7 @@ export const ExchangeProposalCard: React.FC<ExchangeProposalCardProps> = ({
         </p>
 
         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-          {proposal.swap_agreement_type === 'temporary' ? 'Vaqtincha mutolaa' : 'Doimiy almashish'}
+          {proposal.swap_agreement_type === 'temporary' ? 'Vaqtinchalik almashuv · 14 kun' : 'Doimiy almashish'}
         </span>
       </div>
 

@@ -84,6 +84,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
+  const [exchangeFilter,setExchangeFilter]=useState<'all'|'permanent'|'temporary'>('all');
   const [feedFilter, setSection] = useState<FeedFilterType>(kind||'all');
   const setFeedFilter = (value:FeedFilterType) => {
     if (kind || value !== 'all') {
@@ -108,7 +109,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
     const url = new URL(window.location.href);
     url.searchParams.delete('q');url.searchParams.delete('genre');if(!kind&&!saved)url.searchParams.set('all','1');
     window.history.replaceState(window.history.state,'',url);
-    setSearchQuery(''); if(!kind)setFeedFilter('all'); setCategoryFilter(''); setCityFilter('');
+    setExchangeFilter('all'); setSearchQuery(''); if(!kind)setFeedFilter('all'); setCategoryFilter(''); setCityFilter('');
     setConditionFilter(''); setDistanceFilter(''); setCatalogSort('recommended');
   };
   const options = useMemo(() => {
@@ -587,6 +588,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
       list = list.filter((b) => {
         if (!b) return false;
         const type = b.swapTerm?.type || (b.type === 'gift' ? 'gift' : 'permanent');
+        if(feedFilter==='permanent' && exchangeFilter!=='all' && (b.swapTerm?.exchangeMode||'permanent')!==exchangeFilter)return false;
         return type === feedFilter && b.status === 'active';
       });
     }
@@ -622,7 +624,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
     }
 
     return list;
-  }, [books, counts, blocked, currentTab, savedBookIds, user, searchQuery, feedFilter, effectiveCategory, effectiveCity, effectiveCondition, effectiveDistance, effectiveSort, showDistance, userCoordinates]);
+  }, [books, counts, blocked, currentTab, savedBookIds, user, searchQuery, feedFilter, exchangeFilter, effectiveCategory, effectiveCity, effectiveCondition, effectiveDistance, effectiveSort, showDistance, userCoordinates]);
 
   // Counts
   const autocompleteSuggestions = searchQuery.trim() ? filteredBooks.slice(0, 6) : [];
@@ -860,6 +862,11 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               {saved && (savedBookIds.size > 0 || searchQuery) && searchBar}
 
               {!saved && <Sections selected={feedFilter} choose={setFeedFilter} />}
+              {kind==='permanent' && <div className="exchange-choice" role="group" aria-label="Almashuv turi">
+                <div>
+                {(['all','permanent','temporary'] as const).map((value,i)=><button type="button" key={value} aria-pressed={exchangeFilter===value} onClick={()=>setExchangeFilter(value)}>{['Barcha almashuvlar','Doimiy','Vaqtinchalik'][i]}</button>)}
+                </div>
+              </div>}
               {kind && (user || kind==="permanent") && <div className="listing-tools">
 
 

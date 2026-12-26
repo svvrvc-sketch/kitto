@@ -1,7 +1,13 @@
 import { canonicalIsbn } from "./reader";
 
-type Entry = { title: string; author: string; source: string };
+type Entry = {
+  coverUrl?: string;
+  title: string;
+  author: string;
+  source: string;
+};
 type Volume = {
+  imageLinks?: { thumbnail?: string; smallThumbnail?: string };
   title?: string;
   authors?: string[];
   industryIdentifiers?: { identifier?: string }[];
@@ -35,13 +41,15 @@ async function openLibrary(code: string): Promise<Entry | null> {
         .filter(Boolean)
         .join(", ") || "",
     source: "Open Library",
+    coverUrl: entry.cover?.large || entry.cover?.medium || entry.cover?.small,
   };
 }
 
 async function googleBooks(code: string): Promise<Entry | null> {
   const query = new URLSearchParams({
     q: "isbn:" + code,
-    fields: "totalItems,items(volumeInfo(title,authors,industryIdentifiers))",
+    fields:
+      "totalItems,items(volumeInfo(title,authors,industryIdentifiers,imageLinks))",
   });
   if (process.env.GOOGLE_BOOKS_API_KEY)
     query.set("key", process.env.GOOGLE_BOOKS_API_KEY);
@@ -62,6 +70,9 @@ async function googleBooks(code: string): Promise<Entry | null> {
         title: info.title.trim(),
         author: info.authors?.join(", ") || "",
         source: "Google Books",
+        coverUrl: (
+          info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail
+        )?.replace(/^http:/, "https:"),
       };
     }
   }

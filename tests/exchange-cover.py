@@ -1,0 +1,53 @@
+"""Run only on a local build without Supabase configuration."""
+from playwright.sync_api import sync_playwright,expect
+from pathlib import Path
+import sys
+base='http://localhost:'+str(int(sys.argv[1]))
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ p=b.new_page(viewport={'width':390,'height':840})
+ p.set_default_timeout(18000)
+ p.add_init_script("localStorage.kitto_geo_prompt_dismissed='true';localStorage.kitto_theme='light';localStorage.kitto_user=JSON.stringify({id:'local-ui',name:'Test Kitobxon',contact:'+998900000000',provider:'guest',wishlistBooks:[]})")
+ p.route('https://**/*',lambda r:r.abort())
+ p.route('https://covers.openlibrary.org/**',lambda r:r.fulfill(path='public/icon-192.png',content_type='image/png'))
+ url='https://covers.openlibrary.org/b/id/15152634-L.jpg'
+ p.route('**/api/isbn?*',lambda r:r.fulfill(json={'title':'Test','author':'Author','coverUrl':url,'source':'Open Library'}))
+ p.on('pageerror',lambda e:print('error',e,flush=True))
+ def go(path):
+  p.goto(base+path,wait_until='domcontentloaded')
+ def isbn():
+  p.locator('.isbn-lookup summary').click()
+  p.get_by_label('ISBN',exact=True).fill('9780140328721')
+  p.get_by_label('ISBN',exact=True).press('Enter')
+  expect(p.locator('.isbn-lookup button')).to_be_enabled()
+ go('/add-book?section=permanent')
+ isbn()
+ expect(p.locator('img[alt="Tanlangan kitob"]')).to_have_attribute('src',url)
+ p.locator('.exchange-choice').get_by_text('Vaqtinchalik',exact=True).click()
+ expect(p.locator('.exchange-choice')).to_contain_text('14 kun')
+ p.locator('#book-region').select_option('Toshkent shahri')
+ p.locator('main button[type=submit]').click()
+ p.wait_for_url('**/cabinet?tab=my_books')
+ saved=p.evaluate("JSON.parse(localStorage.kitto_books)[0]")
+ assert saved['coverUrl']==url and saved['swapTerm']['exchangeMode']=='temporary' and saved['swapTerm']['durationPreset']=='2_weeks'
+ print('PASS ISBN cover, publication and exchange duration',flush=True)
+ go('/add-book?section=permanent')
+ p.locator('main input[type=file]').set_input_files('public/icon-192.png')
+ expect(p.locator('img[alt="Tanlangan kitob"]')).to_be_visible()
+ isbn()
+ assert p.locator('img[alt="Tanlangan kitob"]').get_attribute('src').startswith('data:')
+ print('PASS personal photo retained',flush=True)
+ p.evaluate("""()=>{const a=JSON.parse(localStorage.kitto_books)[0];localStorage.kitto_books=JSON.stringify([a,{...a,id:'temp',ownerId:'reader',title:'Temp'},{...a,id:'perm',ownerId:'reader',title:'Perm',swapTerm:{type:'permanent',exchangeMode:'permanent',durationLabel:'Doimiy almashuv'}},{...a,id:'free',ownerId:'reader',title:'Free',swapTerm:{type:'temporary',durationLabel:'14 kun'}}])}""")
+ go('/catalog/permanent')
+ expect(p.locator('.book-tile h3')).to_have_count(3,timeout=15000)
+ p.locator('.exchange-choice').get_by_text('Doimiy',exact=True).click()
+ expect(p.locator('.book-tile h3')).to_have_text('Perm')
+ p.locator('.exchange-choice').get_by_text('Vaqtinchalik',exact=True).click()
+ expect(p.locator('.book-tile h3')).to_have_text(['Test', 'Temp'])
+ p.locator('#book-swap-btn-temp').click()
+ expect(p.locator('button[aria-pressed=true]').filter(has_text='Vaqtinchalik almashish')).to_be_visible()
+ expect(p.locator('#submit-swap-request-btn')).to_be_enabled()
+ p.keyboard.press('Escape')
+ go('/catalog/temporary')
+ expect(p.locator('.book-tile h3')).to_have_text('Free')
+ print('PASS permanent, temporary, offer selection and independent free reading',flush=True)

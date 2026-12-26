@@ -1,5 +1,6 @@
 'use client';
 
+import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import { priced, priceLabel, listingType } from '@/lib/listings';
 import { Terms } from '@/components/Sections';
@@ -51,6 +52,7 @@ function AddBookContent() {
 
   // Swap options
   const [price,setPrice] = useState('');
+  const [mode,setMode]=useState<'permanent'|'temporary'>('permanent');
   const [swapType, setSwapType] = useState<SwapType>('permanent');
   React.useEffect(()=>{
     const initial=listingType(new URLSearchParams(window.location.search).get('section'));
@@ -112,7 +114,7 @@ function AddBookContent() {
       return;
     }
     if (!coverUrl) {
-      showToast('Iltimos, kitobning haqiqiy rasmini yuklang', 'error');
+      showToast('Kitob rasmini yuklang yoki ISBN orqali muqovani toping', 'error');
       return;
     }
 
@@ -138,9 +140,10 @@ function AddBookContent() {
 
       const swapTerm: SwapTerm = {
         type: swapType,
+      exchangeMode: swapType==='permanent'?mode:undefined,
         priceUZS: priced(swapType) ? Number(price) : undefined,
-        durationPreset: swapType === 'temporary' ? durationPreset : undefined,
-        durationLabel: priceLabel(swapType, Number(price)) || durationLabel,
+        durationPreset: swapType==='permanent' && mode==='temporary' ? '2_weeks' : swapType === 'temporary' ? durationPreset : undefined,
+        durationLabel: swapType==='permanent' && mode==='temporary' ? 'Vaqtinchalik · 14 kun' : priceLabel(swapType, Number(price)) || durationLabel,
         returnConditionNote: swapType === 'temporary' ? returnConditionNote.trim() || undefined : undefined,
       };
 
@@ -176,7 +179,7 @@ function AddBookContent() {
       };
 
       await booksService.addBook(newBook);
-      rememberIsbn(user.id,isbn,newBook.title,newBook.author);
+      rememberIsbn(user.id,isbn,newBook.title,newBook.author,coverUrl);
       showToast('Kitob muvaffaqiyatli joylashtirildi!', 'success');
       router.push(swapType==='sale' && new URLSearchParams(window.location.search).get('from')==='seller'?'/seller':'/cabinet?tab=my_books');
     } catch (err) {
@@ -247,16 +250,16 @@ function AddBookContent() {
                 <div>
                   <h2 className="font-sans text-base font-bold flex items-center gap-2">
                     <Camera className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                    <span>Kitobning haqiqiy fotosurati *</span>
+                    <span>Kitob muqovasi *</span>
                   </h2>
                   <p className="text-xs text-stone-500 mt-0.5">
-                    Muqova va kitobning holati aniq ko‘rinsin.
+                    Rasm yuklang yoki quyida ISBN orqali muqovani toping.
                   </p>
                 </div>
                 {coverUrl && (
                   <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Yuklandi</span>
+                    <span>{isCatalogCover(coverUrl)?"Katalog muqovasi":"Yuklandi"}</span>
                   </span>
                 )}
               </div>
@@ -322,7 +325,7 @@ function AddBookContent() {
                 <span>Kitob maʼlumotlari</span>
               </h2>
 
-              <Isbn uid={user?.id} value={isbn} set={setIsbn} fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
+              <Isbn coverUrl={coverUrl} setCoverUrl={setCoverUrl} uid={user?.id} value={isbn} set={setIsbn} fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1.5">
@@ -413,7 +416,7 @@ function AddBookContent() {
                 <span>E’lon turi *</span>
               </h2>
 
-              <Terms type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
+              <Terms mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
               {/* Temporary duration presets */}
               {swapType === 'temporary' && (
                 <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50 space-y-3 animate-in fade-in duration-150">

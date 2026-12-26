@@ -98,6 +98,7 @@ export function mapRowToBook(row: any): Book {
     location,
     swapTerm: {
       type: swapTermType,
+      exchangeMode: row.swap_term?.exchangeMode ?? row.swapTerm?.exchangeMode,
       priceUZS: row.swap_term?.priceUZS ?? row.swapTerm?.priceUZS,
       durationPreset:
         row.swap_term?.durationPreset ||

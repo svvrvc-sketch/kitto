@@ -196,7 +196,7 @@ export function Discover() {
                     </div>
                     <strong>
                       {priceLabel(type, b.swapTerm?.priceUZS) ||
-                        listingNames[type]}
+                        (b.swapTerm?.exchangeMode==='temporary'?'Almashuv · 14 kun':listingNames[type])}
                     </strong>
                     <h3>{b.title}</h3>
                     <p>{b.author}</p>

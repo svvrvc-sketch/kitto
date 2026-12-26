@@ -10,7 +10,7 @@ import {
   Check,
 } from 'lucide-react';
 import { priced, priceLabel } from '@/lib/listings';
-import type { SwapType, FeedFilterType } from '@/types/book';
+import type { ExchangeMode, SwapType, FeedFilterType } from '@/types/book';
 import styles from './sections.module.css';
 
 const sections = [
@@ -70,9 +70,11 @@ export function Terms({
   type,
   select,
   price,
-  setPrice,
+  setPrice, mode, setMode,
 }: {
   type: SwapType;
+  mode: ExchangeMode;
+  setMode: (mode:ExchangeMode)=>void;
   select: (type: SwapType) => void;
   price: string;
   setPrice: (value: string) => void;
@@ -93,6 +95,14 @@ export function Terms({
           </button>
         ))}
       </div>
+      {type==='permanent' && <fieldset className="exchange-choice">
+        <legend>Almashuv turi</legend>
+        <div>
+          <button type="button" aria-pressed={mode==='permanent'} onClick={()=>setMode('permanent')}>Doimiy</button>
+          <button type="button" aria-pressed={mode==='temporary'} onClick={()=>setMode('temporary')}>Vaqtinchalik</button>
+        </div>
+        <p>{mode==='temporary'?'Ikkala kitob 14 kundan so‘ng egalariga qaytariladi.':'Kitoblar yangi egalarida qoladi.'}</p>
+      </fieldset>}
       {priced(type) && (
         <div className={styles.price}>
           <label>

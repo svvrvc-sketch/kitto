@@ -1,5 +1,6 @@
 'use client';
 
+import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import { priced, listingNames, priceLabel } from '@/lib/listings';
 import { ReadingStatus } from '@/components/Reader';
@@ -255,7 +256,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 bg-[#1B241D] text-[#F6F2E9] dark:bg-zinc-800 dark:text-stone-100 border border-black/10 dark:border-zinc-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-md backdrop-blur-sm">
-                <span>Doimiy almashish</span>
+                <span>{durationLabel}</span>
               </span>
             )}
             <span className="inline-block border border-stone-200/60 dark:border-zinc-700 bg-stone-50/80 dark:bg-zinc-800/80 text-stone-600 dark:text-stone-300 text-[10px] font-medium px-2 py-0.5 rounded-md backdrop-blur-sm">
@@ -303,7 +304,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             className={`w-28 sm:w-36 aspect-[3/4] shrink-0 rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-950 relative ${
               isRealPhoto && !imageError ? 'cursor-zoom-in group/cover' : ''
             }`}
-            title={isRealPhoto && !imageError ? "Haqiqiy fotosuratni to'liq o'lchamda ko'rish uchun bosing" : undefined}
+            title={isRealPhoto && !imageError ? "Rasmni to'liq o'lchamda ko'rish uchun bosing" : undefined}
           >
             {isRealPhoto && !imageError ? (
               <>
@@ -311,12 +312,12 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                   src={book.coverUrl}
                   alt={book.title}
                   onError={() => setImageError(true)}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover/cover:scale-105"
+                  className="w-full h-full object-cover transition-transform duration-300"
                 />
                 {/* Micro-badge for authentic photo */}
                 <span className="absolute top-2 left-2 z-20 text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#1B241D]/85 text-[#F6F2E9] backdrop-blur-xs shadow-xs border border-white/10 pointer-events-none flex items-center gap-1">
                   <Camera className="w-2.5 h-2.5 text-teal-400" />
-                  <span>Haqiqiy rasm</span>
+                  <span>{isCatalogCover(book.coverUrl)?"Katalog muqovasi":"Kitob rasmi"}</span>
                 </span>
                 {/* Hover zoom hint */}
                 <div className="absolute inset-0 bg-stone-950/0 group-hover/cover:bg-stone-950/30 transition-colors flex items-center justify-center pointer-events-none z-20">
@@ -462,7 +463,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           <div className="text-[10px] font-semibold uppercase tracking-wider text-teal-900 dark:text-teal-300 flex items-center justify-between">
             <span>Kelishuv sharti</span>
             <span className="text-[10px] font-semibold">
-              {priced(termType) ? priceLabel(termType,book.swapTerm.priceUZS) : termType === 'gift' ? 'Hadya qilinadi' : termType === 'temporary' ? "Vaqtincha o'qishga" : 'Doimiy almashish'}
+              {priced(termType) ? priceLabel(termType,book.swapTerm.priceUZS) : termType === 'gift' ? 'Hadya qilinadi' : termType === 'temporary' ? "Vaqtincha o'qishga" : durationLabel}
             </span>
           </div>
 
@@ -471,7 +472,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               ? 'Ushbu kitob bepul hadya qilinadi.'
               : termType === 'temporary'
               ? "Belgilangan muddatda o'qib bo'lgach, kitobni egasiga butun holatda qaytarish lozim."
-              : 'Kitob boshqa bir kitobga doimiy almashtiriladi, qaytarish talab etilmaydi.'}
+              : book.swapTerm?.exchangeMode==='temporary'?'Kitoblar 14 kundan keyin egalariga qaytariladi.' : 'Kitob boshqa bir kitobga doimiy almashtiriladi, qaytarish talab etilmaydi.'}
           </p>
 
           {book.swapTerm?.returnConditionNote && (
@@ -651,7 +652,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-teal-400" />
-                  <span>Haqiqiy fotosurat</span>
+                  <span>{isCatalogCover(book.coverUrl)?"Katalog muqovasi":"Kitob rasmi"}</span>
                 </span>
                 <span className="text-xs text-stone-300 font-sans truncate max-w-[180px] sm:max-w-md">
                   {book.title} — {book.author}

@@ -44,7 +44,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
 
   const [selectedTargetBook, setSelectedTargetBook] = useState<Book | null>(targetBook);
   const [selectedMyBookId, setSelectedMyBookId] = useState<string | null>(null);
-  const [swapAgreementType, setSwapAgreementType] = useState<'permanent' | 'temporary'>('permanent');
+  const [choice, setSwapAgreementType] = useState<'permanent' | 'temporary'>('permanent');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Sync selected target book whenever modal opens with targetBook
@@ -107,6 +107,11 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
 
   const selectedMyBook = myAvailableBooks.find((b) => b.id === selectedMyBookId) || null;
 
+  const requiredMode=selectedTargetBook?.swapTerm?.exchangeMode;
+  const offeredMode=selectedMyBook?.swapTerm?.exchangeMode;
+  const conflict=!!requiredMode && !!offeredMode && requiredMode!==offeredMode;
+  const swapAgreementType=requiredMode ?? offeredMode ?? choice;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -130,6 +135,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
       return;
     }
 
+    if(conflict)return;
     // Safety check: Cannot swap with yourself
     if (selectedTargetBook.ownerId === user.id) {
       showToast('Oʻzingizning kitobingizga almashuv taklifi yubora olmaysiz', 'error');
@@ -208,7 +214,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
     if (book.swapTerm?.type === 'gift') {
       return "Hadya qilinadi";
     }
-    return "Doimiy almashish";
+    return book.swapTerm?.exchangeMode==='temporary'?'14 kunga almashish':'Doimiy almashish';
   };
 
   return (
@@ -426,6 +432,8 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
+                aria-pressed={swapAgreementType==='permanent'}
+                disabled={requiredMode==='temporary'||offeredMode==='temporary'}
                 onClick={() => setSwapAgreementType('permanent')}
                 className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all text-left flex items-center justify-between ${
                   swapAgreementType === 'permanent'
@@ -442,6 +450,8 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
 
               <button
                 type="button"
+                aria-pressed={swapAgreementType==='temporary'}
+                disabled={requiredMode==='permanent'||offeredMode==='permanent'}
                 onClick={() => setSwapAgreementType('temporary')}
                 className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all text-left flex items-center justify-between ${
                   swapAgreementType === 'temporary'
@@ -450,7 +460,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
                 }`}
               >
                 <div>
-                  <span className="block font-bold">Vaqtincha mutolaa</span>
+                  <span className="block font-bold">Vaqtinchalik almashish</span>
                   <span className="text-[10px] text-stone-400 block">14 kunga o&#39;qishga beriladi</span>
                 </div>
                 {swapAgreementType === 'temporary' && <Check className="w-4 h-4 text-amber-600 shrink-0" />}
@@ -458,6 +468,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
             </div>
           </div>
 
+          {conflict && <p role="alert" className="text-sm">Almashuv turlari mos kelmaydi. Boshqa kitob tanlang.</p>}
           {selectedTargetBook && (
             <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/25 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
@@ -545,7 +556,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
           <button
             id="submit-swap-request-btn"
             type="button"
-            disabled={isSubmitting || !selectedTargetBook || !selectedMyBook}
+            disabled={conflict || isSubmitting || !selectedTargetBook || !selectedMyBook}
             onClick={handleSubmit}
             className="w-full py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-md transition-all active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >

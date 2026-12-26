@@ -1,5 +1,6 @@
 'use client';
 
+import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import { priced, priceLabel } from '@/lib/listings';
 import { Terms } from '@/components/Sections';
@@ -63,6 +64,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
   // Swap Terms Engine
   const [saving,setSaving]=useState(false);
   const [price,setPrice] = useState('');
+  const [mode,setMode]=useState<'permanent'|'temporary'>('permanent');
   const [swapType, setSwapType] = useState<SwapType>('temporary');
   const [durationPreset, setDurationPreset] = useState<DurationPreset>('2_weeks');
   const [returnConditionNote, setReturnConditionNote] = useState('');
@@ -185,9 +187,10 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
 
     const swapTerm: SwapTerm = {
       type: swapType,
+      exchangeMode: swapType==='permanent'?mode:undefined,
       priceUZS: priced(swapType) ? Number(price) : undefined,
-      durationPreset: swapType === 'temporary' ? durationPreset : undefined,
-      durationLabel: priceLabel(swapType, Number(price)) || durationLabel,
+      durationPreset: swapType==='permanent' && mode==='temporary' ? '2_weeks' : swapType === 'temporary' ? durationPreset : undefined,
+      durationLabel: swapType==='permanent' && mode==='temporary' ? 'Vaqtinchalik · 14 kun' : priceLabel(swapType, Number(price)) || durationLabel,
       returnConditionNote: returnConditionNote.trim() || undefined,
     };
 
@@ -227,7 +230,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     setSaving(true);
     try {
       await onAddBook(newBook);
-      rememberIsbn(user.id,isbn,newBook.title,newBook.author);
+      rememberIsbn(user.id,isbn,newBook.title,newBook.author,coverUrl);
     } catch {
       showToast('E’lon saqlanmadi. Qayta urinib ko‘ring.', 'error');
       return;
@@ -244,6 +247,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     setCoverUrl('');
     setDescription('');
     setReturnConditionNote('');
+    setMode('permanent');
     setSwapType('temporary');
     setPrice('');
     setDurationPreset('2_weeks');
@@ -287,17 +291,17 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100">
-                Kitobning haqiqiy rasmi <span className="text-teal-600 dark:text-teal-400">*</span>
+                Kitob muqovasi <span className="text-teal-600 dark:text-teal-400">*</span>
               </label>
               {coverUrl && (
                 <span className="text-[10px] font-semibold text-teal-700 dark:text-teal-400 flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 text-teal-600 dark:text-teal-400" />
-                  <span>Haqiqiy rasm yuklandi</span>
+                  <span>{isCatalogCover(coverUrl)?"Katalog muqovasi":"Rasm yuklandi"}</span>
                 </span>
               )}
             </div>
             <p className="text-[11px] text-stone-500 dark:text-zinc-400 leading-tight">
-              Kitob haqiqatan sizda borligini tasdiqlash uchun uning muqovasini rasmga oling yoki galereyadan yuklang.
+              Rasm yuklang yoki ISBN orqali muqovani toping.
             </p>
 
             <input
@@ -373,7 +377,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   {/* Corner Badge */}
                   <span className="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#1B241D]/90 text-[#F6F2E9] backdrop-blur-md shadow-xs border border-white/10 flex items-center gap-1">
                     <Check className="w-3 h-3 text-emerald-400 stroke-[2.5]" />
-                    <span>Haqiqiy rasm yuklandi</span>
+                    <span>{isCatalogCover(coverUrl)?"Katalog muqovasi":"Rasm yuklandi"}</span>
                   </span>
                 </div>
 
@@ -381,10 +385,10 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
                   <div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-300 border border-teal-200/80 dark:border-teal-900/50">
                       <ImageIcon className="w-3 h-3 text-teal-600 dark:text-teal-400" />
-                      Haqiqiy muqova tayyor
+                      Muqova tayyor
                     </span>
                     <p className="text-xs text-stone-600 dark:text-stone-300 mt-1.5 leading-relaxed">
-                      Ushbu fotosurat kitobxonlarga taqdim etiladi va kitobingiz ishonchliligini tasdiqlaydi.
+                      Ushbu rasm e’londa ko‘rinadi.
                     </p>
                   </div>
 
@@ -420,7 +424,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
             )}
           </div>
 
-          <Isbn uid={user?.id} value={isbn} set={setIsbn} fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
+          <Isbn coverUrl={coverUrl} setCoverUrl={setCoverUrl} uid={user?.id} value={isbn} set={setIsbn} fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
             {/* Title & Author */}
           <div className="space-y-3">
             <div>
@@ -507,7 +511,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
               <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1">
                 Kitobni qanday shartda berasiz?
               </label>
-              <Terms type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
+              <Terms mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
             </div>
 
             {/* Conditional Duration Selector (when swapType === 'temporary') */}

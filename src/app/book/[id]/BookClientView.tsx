@@ -1,4 +1,5 @@
 'use client';
+import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import {Toggle} from '@/components/Hub'
 import {ShopLink} from '@/components/Shops'
@@ -288,9 +289,10 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     ? 'Bepul hadya'
                     : temporary
                       ? 'Vaqtincha mutolaa'
-                      : 'Doimiy almashuv'}
+                      : book.swapTerm.exchangeMode==='temporary'?'Vaqtinchalik almashuv · 14 kun':'Doimiy almashuv'}
                 </strong>
                 <span>{book.condition}</span>
+                {isCatalogCover(book.coverUrl)&&<span>Katalog muqovasi</span>}
               </div>
               <h1>{book.title}</h1>
               <p className={styles.author}>{book.author}</p>

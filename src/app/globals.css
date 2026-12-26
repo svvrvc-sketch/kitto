@@ -1090,3 +1090,8 @@ details.reader.isbn-lookup {margin:0 0 16px;padding:0;background:none;border:0}
 .reader.isbn-lookup button:disabled {background:var(--wash);color:var(--muted)}
 .isbn-lookup p:not(:empty) {margin:8px 0 0}
 .isbn-lookup p:empty {display:none}
+.exchange-choice {margin:14px 0;min-width:0;font-size:14px}
+.exchange-choice>div {display:flex;gap:4px;background:var(--panel);border:1px solid var(--divider-line);border-radius:13px;padding:4px;margin-top:6px}
+.exchange-choice button {flex:1;min-width:0;min-height:44px;font-size:clamp(12px,3vw,14px);border-radius:9px;line-height:1.2}
+.exchange-choice button[aria-pressed=true]{background:var(--wash);color:var(--accent)}
+.exchange-choice p {font-size:13px;margin-top:6px;color:var(--muted)}
