@@ -649,7 +649,7 @@ function CabinetContent() {
           </div>
 
           {/* Navigation Sub-Tabs Bar */}
-          <Link href="/seller" className="inline-flex items-center gap-2 border px-4 py-2 rounded-xl text-sm">Sotuvchi kabineti · Mening do‘konim</Link>
+          <div className="flex flex-wrap gap-2 text-sm"><Link href="/activity" className="border px-4 py-2 rounded-xl">Faoliyatim</Link><Link href="/cart" className="border px-4 py-2 rounded-xl">Savatcha</Link><Link href="/seller" className="inline-flex items-center gap-2 border px-4 py-2 rounded-xl text-sm">Sotuvchi kabineti · Mening do‘konim</Link></div>
           <Requests key={user.id} uid={user.id}/>
           <div className="account-tabs flex items-center gap-1.5 p-1 rounded-2xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 overflow-x-auto scrollbar-none">
             <button

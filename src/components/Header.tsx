@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
+  Bell,
   Moon,
   Sun,
   User as UserIcon,
@@ -20,6 +21,7 @@ import { AppTab } from '@/types/book';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useChat } from '@/context/ChatContext'
 import { Logo } from './Logo';
 
 interface HeaderProps {
@@ -36,9 +38,11 @@ export const Header: React.FC<HeaderProps> = ({
   darkMode,
   onToggleTheme,
   myListingsCount = 0,
-  unreadChatCount = 0,
+  unreadChatCount: suppliedCount,
 }) => {
   const router = useRouter();
+  const {totalUnreadCount}=useChat();
+  const unreadChatCount=suppliedCount??totalUnreadCount;
   const pathname = usePathname();
   const { user, isAuthenticated, isAdmin, openAuthModal, logout } = useAuth();
   const { showToast } = useToast();
@@ -128,7 +132,7 @@ export const Header: React.FC<HeaderProps> = ({
             {/* If Logged In: Chat Icon + Cabinet Profile Dropdown */}
             {isAuthenticated && user ? (
               <>
-                {/* Chat notifications */}
+                <Link aria-label="Faoliyat va bildirishnomalar" href="/activity" className="inline-flex items-center justify-center w-10 h-10 rounded-xl border"><Bell size={17}/></Link>
                 <Link
                   href="/messages"
                   className="relative p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-all shadow-2xs"

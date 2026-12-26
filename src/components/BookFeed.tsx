@@ -14,7 +14,7 @@ import { listingNames, listingType, exchangeable } from '@/lib/listings';
 import { Sections } from './Sections';
 import { Library,useReader } from './Reader';
 import { useBlocks } from './Trust';
-import { score } from '@/lib/reader';
+import { score, norm } from '@/lib/reader';
 import { supabase as readerDb,isSupabaseConfigured as connected } from '@/lib/supabase';
 import { WishlistTitles } from '@/components/WishlistTitles';
 import { useBookmarks } from '@/components/useBookmarks';
@@ -51,7 +51,7 @@ import { Search, X, ArrowLeft, BookOpen, SlidersHorizontal, ChevronDown } from '
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
 
-type CatalogSort = 'popular' | 'personal' | 'recommended' | 'latest' | 'oldest' | 'title' | 'title-desc';
+type CatalogSort = 'low' | 'high' | 'popular' | 'personal' | 'recommended' | 'latest' | 'oldest' | 'title' | 'title-desc';
 const categoryOf = (b: Book) => normalizeBookCategory(b.category || b.genre);
 const cityOf = bookRegion;
 const conditionOf = (b: Book) => b.condition ? formatBookCondition(b.condition) : '';
@@ -576,15 +576,11 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
 
     // Filter by search query
     if (searchQuery && searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (b) =>
-          b &&
-          ((b.title && b.title.toLowerCase().includes(q)) ||
-            (b.author && b.author.toLowerCase().includes(q)) ||
-            (b.category && b.category.toLowerCase().includes(q)) ||
-            bookAddress(b).toLowerCase().includes(q)),
-      );
+      const words=norm(searchQuery).split(' ').filter(Boolean)
+      list=list.filter(b=>{
+        const text=norm([b.title,b.author,b.category,bookAddress(b),b.ownerName].join(' '))
+        return words.every(word=>text.includes(word))
+      })
     }
 
     // Filter by feedFilter (only on home tab)
@@ -607,7 +603,10 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
       };
       if (effectiveDistance) list = list.filter(b=>distance(b)<=Number(effectiveDistance));
       const created = (b:Book) => Date.parse(b.createdAt || '') || 0;
-      if(effectiveSort==='popular'){
+      if(effectiveSort==='low'||effectiveSort==='high'){
+        const direction=effectiveSort==='low'?1:-1;
+        list.sort((a,b)=>direction*((a.swapTerm.priceUZS||0)-(b.swapTerm.priceUZS||0)));
+      }else if(effectiveSort==='popular'){
         list.sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0)||created(b)-created(a));
       }else if(effectiveSort==='personal'){
         list.sort((a,b)=>score(b,user)-score(a,user)||created(b)-created(a));
@@ -861,7 +860,7 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
               {!saved && <Sections selected={feedFilter} choose={setFeedFilter} />}
               {kind&&<div className="flex items-center flex-wrap gap-3 my-3 text-sm">
                 <button className="bg-teal-700 text-white px-4 py-2 rounded-xl" onClick={handleOpenAddBookModal}>{sections[kind][2]}</button>
-                {kind==="sale"&&<><Link href="/shops">Kitob do‘konlari</Link><Link href="/seller">Sotuvchi kabineti</Link></>}
+                {kind==="sale"&&<><Link href="/shops">Kitob do‘konlari</Link><Link href="/cart">Savatcha</Link><Link href="/seller">Sotuvchi kabineti</Link></>}
                 {kind==='permanent'?<Link href="/messages">Almashuv takliflari</Link>:user&&<Requests key={user.id} uid={user.id} kind={kind}/>}
               </div>}
               {/* Compact controls stay above results; advanced options expand on demand. */}
@@ -889,7 +888,7 @@ export function BookFeed({ saved = false,kind }: { saved?: boolean;kind?:Section
                       <label><span>Hudud</span><select id="catalog-city" value={effectiveCity} onChange={e=>setCityFilter(e.target.value)}><option value="">Barcha hududlar</option>{UZBEKISTAN_REGIONS.map(r=><option key={r.id} value={r.name}>{r.name}</option>)}</select></label>
                       <label><span>Kitob holati</span><select id="catalog-condition" value={effectiveCondition} onChange={e=>setConditionFilter(e.target.value)}><option value="">Barcha holatlar</option>{options.conditions.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
                       {showDistance && <label><span>Masofa</span><select id="catalog-distance" value={effectiveDistance} onChange={e=>setDistanceFilter(e.target.value)}><option value="">Istalgan masofa</option>{[5,25,100].map(km=><option key={km} value={km}>{km} km gacha</option>)}</select></label>}
-                      <label><span>Tartiblash</span><select id="catalog-sort" value={effectiveSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{showDistance?'Eng yaqin':'Eng yangi'}</option>{showDistance && <option value="latest">Eng yangi</option>}{connected&&<option value="popular">Eng ko‘p saqlangan</option>}{user&&<option value="personal">Siz uchun</option>}<option value="oldest">Eng eski</option><option value="title">Nomi bo‘yicha A–Z</option><option value="title-desc">Nomi bo‘yicha Z–A</option></select></label>
+                      <label><span>Tartiblash</span><select id="catalog-sort" value={effectiveSort} onChange={e=>setCatalogSort(e.target.value as CatalogSort)}><option value="recommended">{showDistance?'Eng yaqin':'Eng yangi'}</option>{showDistance && <option value="latest">Eng yangi</option>}{connected&&<option value="popular">Eng ko‘p saqlangan</option>}{user&&<option value="personal">Siz uchun</option>}{(kind==='sale'||kind==='rent')&&<><option value="low">Avval arzonlari</option><option value="high">Avval qimmatlari</option></>}<option value="oldest">Eng eski</option><option value="title">Nomi bo‘yicha A–Z</option><option value="title-desc">Nomi bo‘yicha Z–A</option></select></label>
                     </div>
                   )}
                 </section>

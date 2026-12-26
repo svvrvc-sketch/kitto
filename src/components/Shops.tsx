@@ -395,7 +395,7 @@ export function Shops({
           </>
         )}
       </main>
-      <BottomNav unreadChatCount={0} />
+      <BottomNav />
     </>
   );
 }

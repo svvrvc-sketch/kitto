@@ -121,6 +121,8 @@ export function Requests({
   incoming?: boolean;
 }) {
   const [names, setNames] = useState<Record<string, string>>({});
+  const [filter, choose] = useState("all");
+  const [loading, loadingSet] = useState(true);
   const [rows, setRows] = useState<Ticket[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -132,12 +134,19 @@ export function Requests({
     if (kind) q = q.eq("kind", kind);
     if (incoming) q = q.eq("owner_id", uid);
     const { data, error } = await q;
+    loadingSet(false);
     if (error) {
       setError("So‘rovlar yuklanmadi.");
       return;
     }
     const tickets: Ticket[] = data || [];
-    setRows(tickets);
+    setRows(
+      tickets.sort((a, b) => {
+        const priority = (r: Ticket) =>
+          r.state === "reading" && r.due_at ? Date.parse(r.due_at) : Infinity;
+        return priority(a) - priority(b);
+      }),
+    );
     const ids = Array.from(
       new Set(
         tickets.map((t) => (t.owner_id === uid ? t.reader_id : t.owner_id)),
@@ -158,6 +167,15 @@ export function Requests({
     return () => window.removeEventListener("focus", load);
   }, [load]);
   if (!isSupabaseConfigured) return null;
+  const visible = rows.filter(
+    (r) =>
+      filter === "all" ||
+      (filter === "in"
+        ? r.owner_id === uid
+        : filter === "out"
+          ? r.reader_id === uid
+          : ["pending", "reserved", "reading"].includes(r.state)),
+  );
   async function change(ticket: string, action: string) {
     setBusy(true);
     setError("");
@@ -210,10 +228,34 @@ export function Requests({
       >
         Yangilash
       </button>
-      {!rows.length && !error && (
+      <div className="flex flex-wrap gap-2 mt-2">
+        {[
+          ["all", "Barchasi"],
+          ["active", "Faol"],
+          ...(incoming
+            ? []
+            : [
+                ["in", "Kelgan"],
+                ["out", "Yuborilgan"],
+              ]),
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            className={
+              btn + " aria-pressed:bg-teal-700 aria-pressed:text-white"
+            }
+            aria-pressed={filter === key}
+            onClick={() => choose(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {loading && <p role="status">Yuklanmoqda…</p>}
+      {!loading && !visible.length && !error && (
         <p className="mt-2">Hozircha so‘rovlar yo‘q.</p>
       )}
-      {rows.map((r) => {
+      {visible.map((r) => {
         const owner = r.owner_id === uid;
         const action = (key: string, label: string) => (
           <button
@@ -247,8 +289,12 @@ export function Requests({
             </p>
             {r.due_at && r.state === "reading" && (
               <p>
-                Qaytarish sanasi{" "}
-                {new Date(r.due_at).toLocaleDateString("uz-UZ")}
+                {Date.parse(r.due_at) < Date.now()
+                  ? "Muddat o‘tgan"
+                  : Date.parse(r.due_at) - Date.now() < 86400000
+                    ? "24 soatdan kam vaqt qoldi"
+                    : "Qaytarish sanasi"}{" "}
+                · {new Date(r.due_at).toLocaleDateString("uz-UZ")}
               </p>
             )}
             <div className="flex flex-wrap gap-2">

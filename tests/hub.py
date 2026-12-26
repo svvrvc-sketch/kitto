@@ -1,0 +1,108 @@
+"""Local browser contract test. Use the same offline test build as tests/shops.py."""
+from playwright.sync_api import sync_playwright,expect
+from urllib.parse import urlparse,parse_qs
+import sys
+base='http://localhost:'+str(int(sys.argv[1]))
+cart=[]
+follows=[]
+user=dict(id='buyer',name='Reader',contact='+998900000000',provider='guest',wishlist_books=['O‘tkan kunlar'])
+books=[dict(id='one',owner_id='seller',owner_name='Kitobxon',title='O‘tkan kunlar',author='Abdulla Qodiriy',swap_term=dict(type='sale',priceUZS=50000),status='active',city='Toshkent',created_at='2026-01-01'),dict(id='two',owner_id='seller',owner_name='Kitobxon',title='Ufq',author='Said Ahmad',swap_term=dict(type='sale',priceUZS=20000),status='active',city='Toshkent',created_at='2026-02-01')]
+notes=[dict(id='n',kind='wish',title='Ufq',book='two',seen=False,created_at='2026-01-01')]
+errors=[]
+def api(route):
+    r=route.request
+    path=urlparse(r.url)
+    name=path.path.split('/')[-1]
+    q=parse_qs(path.query)
+    result=[]
+    if name=='chats':
+        result=[dict(id='test',owner_id='seller',initiator_id='buyer',book_title='Ufq',owner_name='Sinov',messages=[dict(id='m',text='Do‘kon ochiq',senderId='seller',createdAt='2026-01-01',isRead=False)])]
+    if name=='book_requests':
+        result=[dict(id='req',owner_id='seller',reader_id='buyer',book='two',title='Ijara kitobi',kind='rent',state='reading',due_at='2020-01-01',total=6000,days=3)]
+    if name=='profiles' and 'in.' in path.query:
+        result=[dict(id='seller',name='Kitobxon')]
+    elif name=='profiles':
+        result=user if q.get('id')==['eq.buyer'] else dict(user,id='seller',name='Kitobxon')
+    if name=='books':result=books
+    if name=='kitto_popular':result=[dict(book='one',total=7)]
+    if name=='reader_cart':
+        if r.method=='POST':cart.append(r.post_data_json['book'])
+        if r.method=='DELETE':cart.remove(q['book'][0][3:])
+        result=[dict(book=x,books=next(b for b in books if b['id']==x)) for x in cart]
+    if name=='reader_follows':
+        if r.method=='POST': follows.append(r.post_data_json['target'])
+        if r.method=='DELETE': follows.clear()
+        result=[dict(target=x) for x in follows]
+    if name=='checkout_books':
+        assert r.post_data_json['selection']=={'one':50000}
+        cart.clear()
+        result=1
+    if name=='reader_activity':
+        if r.method=='PATCH':notes[0]['seen']=True
+        result=notes
+    route.fulfill(json=result,headers={'Access-Control-Allow-Origin':'*'})
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    p=b.new_page(viewport={'width':390,'height':844})
+    p.set_default_timeout(18000)
+    p.on('pageerror',lambda e:errors.append(str(e)))
+    p.route('https://**/*',lambda r:r.abort())
+    p.route('http://127.0.0.1:5557/**',api)
+    p.add_init_script("localStorage.kitto_geo_prompt_dismissed='true'; localStorage.kitto_user=JSON.stringify({id:'buyer',name:'Reader',contact:'+998900000000',provider:'guest',wishlistBooks:['O‘tkan kunlar']})")
+    def go(path):
+        p.goto(base+path,wait_until='domcontentloaded')
+    def btn(name):
+        p.get_by_role('button',name=name,exact=True).click()
+    def check(path):
+        for w in [320,360,390,768,1024,1440,1920]:
+            p.set_viewport_size({'width':w,'height':844});p.wait_for_timeout(90)
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(path,w)
+        p.set_viewport_size({'width':390,'height':844});p.wait_for_timeout(400)
+        print(path,'PASS',flush=True)
+    go('/')
+    btn('Mashhur')
+    expect(p.get_by_text('O‘tkan kunlar',exact=True).first).to_be_visible()
+    btn('Siz uchun')
+    expect(p.get_by_text('O‘tkan kunlar',exact=True).first).to_be_visible()
+    check('home')
+    go('/catalog/sale')
+    p.locator('.catalog-search input').first.fill('qodiriy otkan')
+    expect(p.locator('.book-tile')).to_have_count(1)
+    check('search')
+    go('/book/one')
+    btn('Savatchaga qo‘shish')
+    expect(p.get_by_text('Savatcha →')).to_be_visible()
+    check('book')
+    go('/cart')
+    expect(p.get_by_text('Jami 50 000 so‘m')).to_be_visible()
+    check('cart')
+    btn('Xarid so‘rovlarini yuborish (1)')
+    expect(p.get_by_text('So‘rovlar yuborildi.',exact=False)).to_be_visible()
+    assert not cart
+    go('/activity')
+    expect(p.get_by_text('O‘qilmagan (1)')).to_be_visible()
+    p.locator('#requests summary').click()
+    expect(p.get_by_text('Muddat o‘tgan',exact=False)).to_be_visible()
+    btn('Kelgan')
+    expect(p.get_by_text('Ijara kitobi',exact=False)).to_have_count(0)
+    btn('Yuborilgan')
+    expect(p.get_by_text('Ijara kitobi',exact=False)).to_be_visible()
+    check('activity')
+    btn('O‘qildi deb belgilash')
+    expect(p.get_by_text('O‘qilmagan (0)')).to_be_visible()
+    go('/user/seller')
+    btn('Obuna bo‘lish')
+    expect(p.get_by_text('Obunani bekor qilish')).to_be_visible()
+    assert follows==['seller']
+    btn('Obunani bekor qilish')
+    expect(p.get_by_text('Obuna bo‘lish')).to_be_visible()
+    assert not follows
+    check('profile')
+    go('/messages')
+    p.get_by_label('Suhbat qidirish').fill('dokon ochiq')
+    expect(p.locator('.thread-list').get_by_text('Ufq')).to_be_visible()
+    p.get_by_label('Suhbat qidirish').fill('missing')
+    expect(p.locator('.thread-list').get_by_text('Ufq')).to_have_count(0)
+    check('messages')
+    assert not errors,errors
+    b.close()

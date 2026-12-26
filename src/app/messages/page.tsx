@@ -1,5 +1,6 @@
 'use client';
 
+import {norm} from '@/lib/reader'
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -145,13 +146,14 @@ function MessagesContent() {
   const userThreads = useMemo(() => {
     let list = threadFilter === 'unread' ? conversations.filter(t => t.messages?.some(m => !m.isRead && m.senderId !== currentUserId)) : conversations;
     if (searchThreadsQuery.trim()) {
-      const q = searchThreadsQuery.toLowerCase().trim();
+      const q = norm(searchThreadsQuery);
       list = list.filter((t) => {
         const otherParty =
           t.initiatorId === currentUserId ? t.ownerName : t.initiatorName;
         return (
-          (t.bookTitle && t.bookTitle.toLowerCase().includes(q)) ||
-          (otherParty && otherParty.toLowerCase().includes(q))
+          (t.bookTitle && norm(t.bookTitle).includes(q)) ||
+          (otherParty && norm(otherParty).includes(q)) ||
+          t.messages?.some(m=>norm(m.text||'').includes(q))
         );
       });
     }
@@ -278,14 +280,10 @@ function MessagesContent() {
 
   // Filter books for the "New Chat" search modal
   const searchableBooks = allBooks.filter((b) => {
-    if (b.ownerId === currentUserId) return false;
+    if (b.ownerId === currentUserId || b.status!=='active') return false;
     if (!newChatSearch.trim()) return true;
-    const q = newChatSearch.toLowerCase().trim();
-    return (
-      b.title.toLowerCase().includes(q) ||
-      b.author.toLowerCase().includes(q) ||
-      (b.ownerName && b.ownerName.toLowerCase().includes(q))
-    );
+    const text=norm([b.title,b.author,b.ownerName].join(' '))
+    return norm(newChatSearch).split(' ').every(word=>text.includes(word))
   });
 
   return (
@@ -391,7 +389,7 @@ function MessagesContent() {
                 type="text"
                 value={searchThreadsQuery}
                 onChange={(e) => setSearchThreadsQuery(e.target.value)}
-                aria-label="Suhbat qidirish" placeholder="Ism yoki kitob nomi..."
+                aria-label="Suhbat qidirish" placeholder="Ism, kitob yoki xabar"
                 className="w-full pl-8 pr-7 py-2 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               {searchThreadsQuery && (
@@ -499,7 +497,7 @@ function MessagesContent() {
                   {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : threadFilter==='unread' ? 'O‘qilmagan suhbatlar yo‘q' : 'Hozircha suhbatlar yo‘q'}
                 </p>
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                  {searchThreadsQuery.trim() ? 'Boshqa ism yoki kitob nomini kiriting.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
+                  {searchThreadsQuery.trim() ? 'Boshqa so‘z bilan qidiring.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
                 </p>
               </div>
             )}

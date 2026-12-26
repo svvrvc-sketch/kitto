@@ -20,6 +20,8 @@ async function run() {
  create policy old_profile on profiles for all using(true);
  grant all on profiles to authenticated;
  insert into profiles values ('owner','{}'),('buyer','{}');
+ alter table profiles add column name text, add column city text, add column role text default 'user';
+ insert into profiles(id,role) values('admin','admin');
  create table reader_blocks(reader text,target text);
  grant all on books,exchange_transactions to authenticated;
  insert into reader_blocks values('owner','blocked');
@@ -33,6 +35,7 @@ async function run() {
     ) + base.slice(base.indexOf("create policy reader_exchange_insert")),
   );
   await exec(sql("202612250001_book_requests"));
+  await exec(sql("202612250003_reader_hub"));
   await exec("set role authenticated");
   const act = (id, a) =>
     exec("select change_request('" + id + "','" + a + "')");
@@ -150,6 +153,47 @@ async function run() {
     2,
   );
   console.log("barter + cancellation PASS");
+  await as("buyer");
+  await exec("insert into reader_follows(target) values('owner')");
+  await assert.rejects(
+    exec("insert into reader_follows(target) values('buyer')"),
+  );
+  await as("owner");
+  await exec(
+    `insert into books select k,'owner',k,'active','{"type":"sale","priceUZS":4000}'::jsonb from unnest(array['Ufq','Ziyo']) k`,
+  );
+  await assert.rejects(exec("insert into reader_cart(book) values('Ufq')"));
+  await as("buyer");
+  assert.equal(
+    await val(
+      "select count(*)::int from reader_activity where kind in ('wish','follow')",
+    ),
+    2,
+  );
+  await exec("insert into reader_cart(book) values('Ufq'),('Ziyo')");
+  await assert.rejects(exec(`select checkout_books('{"Ufq":4000,"Ziyo":2}')`));
+  assert.equal(await val("select count(*)::int from reader_cart"), 2);
+  await as("other");
+  assert.equal(await val("select count(*)::int from reader_cart"), 0);
+  await as("buyer");
+  assert.equal(
+    await val(`select checkout_books('{"Ufq":4000,"Ziyo":4000}')`),
+    2,
+  );
+  assert.equal(await val("select count(*)::int from reader_cart"), 0);
+  await as("owner");
+  assert.equal(
+    await val(
+      "select count(*)::int from reader_activity where book in ('Ufq','Ziyo') and kind='pending'",
+    ),
+    2,
+  );
+  console.log("PASS notifications, subscriptions and atomic checkout");
+  await exec("update profiles set role='admin' where id='owner'");
+  await assert.rejects(exec("select * from kitto_directory()"));
+  await as("admin");
+  assert.equal(await val("select count(*)::int from kitto_directory()"), 3);
+  console.log("PASS directory permissions");
   await db.close();
 }
 run().catch((e) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import {Discover} from '@/components/Hub'
 import { Sections } from '@/components/Sections';
 import { faqs } from '@/faq';
 import React, { useState } from 'react';
@@ -25,10 +26,10 @@ export default function LandingPage() {
         <section className="relative overflow-hidden rounded-[28px] welcome-banner text-white grid md:grid-cols-[1.25fr_1fr] items-center">
           <div className="p-5 md:p-9 lg:p-14 z-10">
             <div className="inline-flex gap-2 items-center text-xs font-bold bg-white/15 rounded-full py-2 px-3">
-              <ArrowLeftRight size={16}/> Bepul kitob almashish
+              <ArrowLeftRight size={16}/> Kitobxonlar hamjamiyati
             </div>
             <h1 className="mt-5 font-extrabold tracking-[-.045em] text-[clamp(1.5rem,7.5vw,2.5rem)] md:text-[clamp(2rem,4.65vw,4rem)] leading-[1.09]">
-              Bir kitob bering.<br/> <em>Yangi asar o‘qing.</em>
+              Kitob toping.<br/> <em>O‘qing va ulashing.</em>
             </h1>
             <p className="mt-4 mb-6 max-w-md text-sm sm:text-base leading-relaxed">
               Kitobingizni almashtiring, hadya qiling, soting yoki ijaraga bering.
@@ -48,6 +49,7 @@ export default function LandingPage() {
           <Image src="/mutolaa.svg" width={600} height={470} priority alt="" className="w-[64%] max-w-[240px] md:max-w-[500px] md:w-full mx-auto mb-3 md:mb-0"/>
         </section>
         <Sections />
+        <Discover/>
         <section className="kit-how py-10 lg:py-14">
           <div>
             <div className="flex flex-wrap gap-3 items-center justify-between mb-8">

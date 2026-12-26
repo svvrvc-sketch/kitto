@@ -1,0 +1,127 @@
+.main,
+.section {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.main {
+  width: min(880px, calc(100% - 32px));
+  margin: 24px auto;
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+.section {
+  margin: 24px 0;
+}
+.main h1 {
+  font-size: clamp(24px, 4vw, 34px);
+  letter-spacing: -0.035em;
+}
+.main h2,
+.section h2 {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  margin-right: auto;
+}
+.actions,
+.actions a,
+.btn,
+.card,
+.card a,
+.section > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.actions a,
+.section > a {
+  font-size: 14px;
+  color: var(--accent);
+  min-height: 40px;
+}
+.btn,
+.primary {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 14px;
+  justify-content: center;
+}
+.primary,
+.btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--panel);
+}
+.primary:disabled,
+.btn:disabled {
+  opacity: 0.6;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+}
+.card {
+  padding: 14px;
+  gap: 12px;
+  background: var(--panel);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  min-width: 0;
+  transition: border-color 160ms;
+}
+.card:hover,
+.btn:hover {
+  border-color: var(--accent);
+}
+.card img {
+  width: 55px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.card svg,
+.card img {
+  flex: none;
+}
+.card div,
+.card a {
+  min-width: 0;
+}
+.card h3 {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.card p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 4px 0;
+}
+.card strong,
+.card svg {
+  color: var(--accent);
+}
+.card button {
+  margin-left: auto;
+}
+@media (max-width: 420px) {
+  .actions {
+    gap: 6px;
+  }
+  .btn {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .section h2 {
+    font-size: 17px;
+  }
+  .actions a {
+    font-size: 13px;
+  }
+}

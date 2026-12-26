@@ -17,6 +17,7 @@ import { profilesService, booksService } from '@/services/db';
 import { UserProfile } from '@/types/auth';
 import { Book } from '@/types/book';
 import { normalizeRegionName } from '@/lib/regions';
+import {Toggle} from '@/components/Hub'
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
 import { SwapRequestModal } from '@/components/exchange/SwapRequestModal';
@@ -166,6 +167,7 @@ function UserProfileContent() {
                     <h1 className="font-sans text-xl sm:text-2xl font-bold truncate">
                       {displayName}
                     </h1>
+                    {!isSelf && <Toggle target={userId}/>}
                     {isSelf && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-200 dark:bg-zinc-800 text-stone-800 dark:text-stone-200">
                         Siz

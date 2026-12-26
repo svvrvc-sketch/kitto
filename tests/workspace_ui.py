@@ -71,7 +71,11 @@ with sync_playwright() as p:
  go('/messages');m.locator('.thread-list [role="button"]').first.wait_for();assert m.locator('.thread-list [role="button"]').count()==2
  m.locator('.kit-thread-tabs button').nth(1).click();assert m.locator('.thread-list [role="button"]').count()==1
  assert m.locator('.thread-list').get_by_text('Ziyo').is_visible();snap('mobile-messages')
- print('PASS unread chat filter',flush=True)
+ m.get_by_label('Suhbat qidirish').fill('Yangi salom')
+ assert m.locator('.thread-list').get_by_text('Ziyo').is_visible()
+ m.get_by_label('Suhbat qidirish').fill('yoq123')
+ assert not m.locator('.thread-list').get_by_text('Ziyo').is_visible()
+ print('PASS message search and unread chat filter',flush=True)
  go('/add-book');m.locator('#book-region').wait_for();assert m.locator('#book-region option').count()==15
  assert m.locator('#book-region').input_value()==''
  m.locator('#book-region').select_option('Namangan viloyati');assert m.locator('#book-region').input_value()=='Namangan viloyati'

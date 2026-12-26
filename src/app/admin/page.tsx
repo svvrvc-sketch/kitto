@@ -5,7 +5,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { booksService } from '@/services/db';
 import { Book } from '@/types/book';
-import { UserProfile } from '@/types/auth';
+import {supabase,isSupabaseConfigured} from '@/lib/supabase';
+type DirectoryEntry={id:string; name:string; city:string; role:string};
 import { Logo } from '@/components/Logo';
 import {
   ShieldAlert,
@@ -25,22 +26,28 @@ export default function AdminPage() {
   const { showToast } = useToast();
 
   const [books, setBooks] = useState<Book[]>([]);
-  const [users, setUsers] = useState<UserProfile[]>([]);
+  const [users, setUsers] = useState<DirectoryEntry[]>([]);
+  const [verified,setVerified]=useState('');
+  const [directoryError,setDirectoryError]=useState(false);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'books' | 'users'>('books');
 
   const loadData = useCallback(async () => {
+    if(!user||user.role!=='admin'||!isSupabaseConfigured)return
     setLoading(true);
+    setDirectoryError(false);
     try {
+      const {data,error}=await supabase.rpc('kitto_directory')
+      if(error||!data)throw error
+      setUsers(data)
+      setVerified(user.id)
       const fetchedBooks = await booksService.getBooks();
       setBooks(fetchedBooks);
 
-      if (user) {
-        setUsers([user]);
-      }
+
     } catch (e) {
-      console.error('Error loading admin data:', e);
+      setDirectoryError(true);setVerified('');
     } finally {
       setLoading(false);
     }
@@ -110,6 +117,8 @@ export default function AdminPage() {
     );
   }
 
+  if (verified!==user.id) return <main className="p-6">{directoryError||!isSupabaseConfigured?<button onClick={loadData}>Kirish tasdiqlanmadi. Qayta tekshirish</button>:'Ruxsat tekshirilmoqda…'}</main>;
+
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-stone-900 dark:text-stone-100">
       {/* Admin Header */}
@@ -163,7 +172,7 @@ export default function AdminPage() {
 
           <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm">
             <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 mb-1">
-              <span className="text-xs font-medium">Almashilgan</span>
+              <span className="text-xs font-medium">Yakunlangan</span>
               <RefreshCw className="w-4 h-4 text-sky-600" />
             </div>
             <div className="text-2xl font-bold font-sans">
@@ -173,11 +182,11 @@ export default function AdminPage() {
 
           <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm">
             <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 mb-1">
-              <span className="text-xs font-medium">RBAC Holati</span>
+              <span className="text-xs font-medium">Foydalanuvchilar</span>
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-2">
-              Himoyalangan (Admin)
+              {users.length}
             </div>
           </div>
         </div>
@@ -186,7 +195,7 @@ export default function AdminPage() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setActiveTab('books')}
+              onClick={() => {setSearchQuery('');setActiveTab('books')}}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === 'books'
                   ? 'bg-amber-600 text-white shadow-xs'
@@ -196,7 +205,7 @@ export default function AdminPage() {
               Kitoblar boshqaruvi ({books.length})
             </button>
             <button
-              onClick={() => setActiveTab('users')}
+              onClick={() => {setSearchQuery('');setActiveTab('users')}}
               className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === 'users'
                   ? 'bg-amber-600 text-white shadow-xs'
@@ -311,12 +320,13 @@ export default function AdminPage() {
         {/* Tab 2: Users Table */}
         {activeTab === 'users' && (
           <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 shadow-sm p-6">
-            <h3 className="font-sans font-bold text-lg mb-2">Foydalanuvchilar va Rollar (RBAC)</h3>
+            <h3 className="font-sans font-bold text-lg mb-2">Foydalanuvchilar</h3>
             <p className="text-xs text-stone-500 dark:text-zinc-400 mb-4">
-              Supabase profiles jadvalidagi <code className="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-zinc-800">role</code> ustuni orqali admin ruxsatlari boshqariladi.
+              Ism yoki shahar bo‘yicha qidiring.
             </p>
             <div className="space-y-3">
-              {users.map((u) => (
+              <input type="search" placeholder="Ism yoki shahar" className="w-full p-3 rounded-xl bg-transparent border" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)}/>
+              {users.filter(u=>[u.name,u.city].join(' ').toLowerCase().includes(searchQuery.trim().toLowerCase())).map((u) => (
                 <div key={u.id} className="flex items-center justify-between p-3.5 rounded-xl border border-stone-200 dark:border-zinc-800 bg-stone-50 dark:bg-zinc-850">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-[#1B241D] text-[#F6F2E9] flex items-center justify-center font-bold text-xs">
@@ -324,7 +334,7 @@ export default function AdminPage() {
                     </div>
                     <div>
                       <div className="font-semibold text-xs">{u.name || 'Foydalanuvchi'}</div>
-                      <div className="text-[11px] text-stone-500 dark:text-zinc-400">{u.contact || ''}</div>
+                      <div className="text-[11px] text-stone-500 dark:text-zinc-400">{u.city || ''}</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">

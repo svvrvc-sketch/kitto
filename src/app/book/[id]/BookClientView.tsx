@@ -1,4 +1,5 @@
 'use client';
+import {Toggle} from '@/components/Hub'
 import {ShopLink} from '@/components/Shops'
 
 import {RequestBook} from '@/components/Requests'
@@ -326,6 +327,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     Egasiga yozish
                   </button>
                 )}
+                {!restricted && !isOwner && !unavailable && book.swapTerm.type==='sale' && <Toggle key={book.id} book={book.id}/>}
                 {!restricted && !isOwner && !unavailable && (paid||gift||temporary) && <RequestBook key={book.id} book={book}/> }
                 {unavailable && (
                   <p>
