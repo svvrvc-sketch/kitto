@@ -933,9 +933,9 @@ body :where(button,a,article,section,aside,div,span,img,header,footer,nav,main,f
 main.market {width:min(1240px,calc(100% - 40px));margin-inline:auto;padding-inline:0}
 main.market {padding-top:14px}
 .market-banner {display:flex;align-items:center;justify-content:space-between;position:relative;background:#244e3d;color:white;border-radius:18px;padding:0 16px;gap:4%;height:clamp(260px,30vw,385px)}
-.market-banner img {height:92%;width:40%;object-fit:contain}
+.market-banner img {height:92%;width:47%;object-fit:contain}
 .market-banner h1 {font-size:clamp(26px,3.45vw,49px);line-height:1.12;letter-spacing:-.04em}
-.market-banner #landing-hero-catalog-btn {display:inline-flex;background:#fffdf8;color:#24573f;border-radius:10px;padding:12px 20px;margin-top:24px}
+.market-banner .banner-link {display:inline-flex;background:#fffdf8;color:#24573f;border-radius:10px;padding:12px 20px;margin-top:24px}
 .market-banner>button {display:grid;place-items:center;background:#ffffff22;border-radius:50%;width:38px;height:38px;flex:none}
 .market-dots {position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex}
 .market-dots button {display:grid;place-items:center;width:26px;height:28px}
@@ -972,7 +972,7 @@ main.market {padding-top:14px}
  .market-banner {height:clamp(145px,40vw,242px);border-radius:13px;padding:0 4%;gap:0}
  .market-banner>button {display:none}
  .market-banner h1 {font-size:clamp(16px,4.7vw,30px)}
- .market-banner #landing-hero-catalog-btn {font-size:12px;padding:8px 11px;margin-top:10px}
+ .market-banner .banner-link {font-size:12px;padding:8px 11px;margin-top:10px}
  .market-banner img {width:41%}
  .market-dots {bottom:0}
  main.market {padding-top:10px}
@@ -985,7 +985,16 @@ main.market {padding-top:14px}
  .catalog .tile-meta {font-size:11px}
 }
 .market-banner {touch-action:pan-y pinch-zoom}
-.market-banner #landing-hero-catalog-btn {align-items:center;min-height:40px}
+.banner-window {position:relative;flex:1;min-width:0;height:100%;overflow:clip}
+.banner-slide {position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;transition:none}
+.banner-slide[aria-hidden=true] {pointer-events:none}
+.market-banner:not([data-dragging]) .banner-slide[data-moving=true] {transition:transform 680ms cubic-bezier(.32,0,.18,1)}
+.market-banner[data-dragging] .banner-slide {pointer-events:none}
+@media(max-width:760px){
+ .market-banner .banner-slide img {width:44%}
+ .market-banner .banner-slide h1 {font-size:clamp(16px,4.6vw,28px)}
+}
+.market-banner .banner-link {align-items:center;min-height:40px}
 .kit-dock > div > a {justify-content:center;color:var(--muted)}
 .kit-dock > div > a[aria-current] {color:var(--accent)}
 .kit-dock a>span {margin-top:0}
@@ -1026,7 +1035,7 @@ body .unified.kit-header>.market-row {display:flex;align-items:center;gap:14px;w
 .unified .site-actions #header-login-btn {padding:0 12px;color:var(--accent)}
 main.market .market-banner {height:clamp(245px,25vw,326px)}
 main.market .market-banner h1 {font-size:clamp(27px,3vw,44px)}
-main.market .market-banner #landing-hero-catalog-btn {min-height:42px;justify-content:center;padding:9px 16px;font-size:14px;border-radius:11px}
+main.market .market-banner .banner-link {min-height:42px;justify-content:center;padding:9px 16px;font-size:14px;border-radius:11px}
 .market>nav[aria-label],.catalog>nav[aria-label="Kitob bo‘limlari"] {gap:8px;margin:14px 0}
 :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a,button) {
  flex-direction:row;align-items:center;justify-content:center;gap:9px;padding:10px 4px;min-height:52px;border:0;background:var(--panel);border-radius:12px;font-size:14px;text-align:center
@@ -1061,7 +1070,7 @@ main.market .market-banner #landing-hero-catalog-btn {min-height:42px;justify-co
  .unified #kit-profile-links {right:-84px}
  main.market .market-banner {height:clamp(144px,39vw,216px)}
  main.market .market-banner h1 {font-size:clamp(16px,4.7vw,26px)}
- main.market .market-banner #landing-hero-catalog-btn {min-height:38px;font-size:12px;padding:6px 10px;margin-top:10px}
+ main.market .market-banner .banner-link {min-height:38px;font-size:12px;padding:6px 10px;margin-top:10px}
  :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"] {gap:6px;margin:10px 0}
  :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a,button) {flex-direction:column;gap:4px;padding:8px 2px;min-height:62px;font-size:12px}
  .market .market-books>div:first-child {gap:0}

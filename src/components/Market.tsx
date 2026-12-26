@@ -68,54 +68,95 @@ export function CatalogMenu() {
 }
 export function MarketBanner() {
   const start = useRef<[number, number] | null>(null);
-  const [index, set] = useState(0);
-  const [title, subtitle, label, href, art] = slides[index];
+  const [{ index, previous }, setSlide] = useState({ index: 0, previous: -1 });
+
+  function go(next: number) {
+    const target = (next + slides.length) % slides.length;
+    if (target !== index) setSlide({ index: target, previous: index });
+  }
+
+  function endDrag(banner: HTMLElement) {
+    start.current = null;
+    delete banner.dataset.dragging;
+    banner.style.removeProperty("--drag");
+  }
+
   return (
     <section
       aria-label="Kitto imkoniyatlari"
       className="market-banner"
       onTouchStart={(e) => {
-        start.current =
-          e.touches.length === 1
-            ? [e.touches[0].clientX, e.touches[0].clientY]
-            : null;
+        endDrag(e.currentTarget);
+        if (e.touches.length === 1)
+          start.current = [e.touches[0].clientX, e.touches[0].clientY];
       }}
+      onTouchMove={(e) => {
+        if (!start.current) return;
+        const dx = e.touches[0].clientX - start.current[0];
+        const dy = e.touches[0].clientY - start.current[1];
+        if (Math.abs(dx) < Math.max(5, Math.abs(dy))) return;
+        e.currentTarget.dataset.dragging = "true";
+        e.currentTarget.style.setProperty("--drag", dx + "px");
+      }}
+      onTouchCancel={(e) => endDrag(e.currentTarget)}
       onTouchEnd={(e) => {
         if (!start.current) return;
         const dx = e.changedTouches[0].clientX - start.current[0];
         const dy = e.changedTouches[0].clientY - start.current[1];
-        start.current = null;
+        endDrag(e.currentTarget);
         if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5))
-          set((index + slides.length + Math.sign(-dx)) % slides.length);
+          go(index - Math.sign(dx));
+        else setSlide({ index, previous: -1 });
       }}
     >
-      <button
-        aria-label="Oldingi banner"
-        onClick={() => set((index + slides.length - 1) % slides.length)}
-      >
+      <button aria-label="Oldingi banner" onClick={() => go(index - 1)}>
         <ChevronLeft />
       </button>
-      <div aria-live="polite">
-        <h1>
-          {title}
-          <br />
-          {subtitle}
-        </h1>
-        <Link id="landing-hero-catalog-btn" href={href}>
-          {label}
-        </Link>
+      <div className="banner-window" aria-live="polite">
+        {slides.map(([title, subtitle, label, href, art], i) => {
+          const active = i === index;
+          // Keep the next and previous slides on opposite sides, even at wraparound.
+          const offset = ((i - index + slides.length + 1) % slides.length) - 1;
+          return (
+            <div
+              key={art}
+              className="banner-slide"
+              aria-hidden={!active}
+              data-moving={active || i === previous || previous === -1}
+              style={{
+                // Leave a gutter so fractional viewport widths never reveal the adjacent slide.
+                transform: `translate3d(calc(${offset * 100}% + ${offset * 8}px + var(--drag, 0px)),0,0)`,
+              }}
+            >
+              <div>
+                <h1>
+                  {title}
+                  <br />
+                  {subtitle}
+                </h1>
+                <Link
+                  className="banner-link"
+                  id={active ? "landing-hero-catalog-btn" : undefined}
+                  tabIndex={active ? 0 : -1}
+                  href={href}
+                >
+                  {label}
+                </Link>
+              </div>
+              <Image
+                src={"/" + art + ".svg"}
+                width={600}
+                height={470}
+                alt=""
+                draggable={false}
+                priority={i === 0}
+                loading="eager"
+              />
+            </div>
+          );
+        })}
       </div>
-      <Image
-        src={"/" + art + ".svg"}
-        width={600}
-        height={470}
-        alt=""
-        priority
-      />
-      <button
-        aria-label="Keyingi banner"
-        onClick={() => set((index + 1) % slides.length)}
-      >
+      <button aria-label="Keyingi banner" onClick={() => go(index + 1)}>
         <ChevronRight />
       </button>
       <div className="market-dots">
@@ -124,7 +165,7 @@ export function MarketBanner() {
             key={name}
             aria-label={name}
             aria-pressed={index === i}
-            onClick={() => set(i)}
+            onClick={() => go(i)}
           />
         ))}
       </div>
