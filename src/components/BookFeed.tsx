@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import {Store} from 'lucide-react'
 import {Requests} from './Requests'
@@ -47,7 +48,7 @@ import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, ArrowLeft, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, X, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -815,18 +816,8 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               {/* Editorial Tab Header */}
               <section className="discover">
                 <div className={saved ? 'catalog-heading' : 'catalog-heading mb-5'}>
-                  {/* Breadcrumb Navigation */}
-                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold">
-                    <Link
-                      href="/catalog"
-                      className="hover:text-teal-600 transition-colors flex items-center gap-1.5 text-stone-500 dark:text-stone-400"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Katalog</span>
-                    </Link>
-                  </div>
-
-                  <div className="flex items-center justify-between">
+                  <div className="menu-title">
+                    <BackLink compact fallback="/catalog" />
                     <div>
                       <h1 className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
                         {currentTab === 'home' && (kind?sections[kind][0]:effectiveCategory||'Barcha kitoblar')}

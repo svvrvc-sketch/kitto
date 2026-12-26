@@ -506,7 +506,7 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .kit-footer nav {gap:0 12px;margin:14px 0}
   .kit-footer nav a {display:flex;align-items:center;min-height:42px}
   .catalog .discover {background:none;color:var(--foreground);padding:0;margin-bottom:14px}
-  .catalog-heading > div:first-child,.catalog-heading p {display:none}
+  .catalog-heading p {display:none}
   .catalog .catalog-heading h1 {color:var(--foreground);font-size:25px;font-weight:450}
   .catalog .catalog-heading {margin:4px 0 14px}
   .catalog .catalog-search {border:1px solid var(--line);border-radius:16px;background:var(--panel)}
@@ -1095,3 +1095,14 @@ details.reader.isbn-lookup {margin:0 0 16px;padding:0;background:none;border:0}
 .exchange-choice button {flex:1;min-width:0;min-height:44px;font-size:clamp(12px,3vw,14px);border-radius:9px;line-height:1.2}
 .exchange-choice button[aria-pressed=true]{background:var(--wash);color:var(--accent)}
 .exchange-choice p {font-size:13px;margin-top:6px;color:var(--muted)}
+
+.menu-title {display:flex;align-items:center;gap:8px;min-width:0}
+.menu-title > div {min-width:0}
+.menu-title > .shop-directory-link {margin-inline-start:auto}
+.directory-page .menu-title {margin-bottom:14px}
+.menu-title h1 {margin:0}
+.directory-page .menu-title h1 {margin:0}
+a.menu-back {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:40px;min-width:40px;padding:0 8px;border-radius:12px;font-size:14px;color:inherit;transition:background-color 160ms ease}
+a.menu-back.compact {padding:0}
+a.menu-back:hover,a.menu-back:active {background-color:color-mix(in srgb,currentColor 9%, transparent)}
+a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}

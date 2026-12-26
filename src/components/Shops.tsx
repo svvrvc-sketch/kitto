@@ -1,8 +1,9 @@
 "use client";
+import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import { useState, useEffect, type FormEvent } from "react";
 import Link from "next/link";
-import { Store, BookOpen, ArrowLeft, Plus } from "lucide-react";
+import { Store, BookOpen, Plus } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import {
@@ -432,10 +433,7 @@ export function Shops({
       <Header />
       <main className={styles.main}>
         <div className={styles.row}>
-          <Link href={owner || seller ? "/shops" : "/catalog/sale"}>
-            <ArrowLeft size={16} />
-            {owner || seller ? "Do‘konlar" : "Sotib olish"}
-          </Link>
+          <BackLink fallback={owner || seller ? "/shops" : "/catalog/sale"} />
         </div>
         <h1>
           {seller

@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from "@/components/BackLink";
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -14,10 +15,9 @@ import {
   BookOpen,
   Trash2,
   CheckCircle2,
-  ArrowLeft,
   Search,
   RefreshCw,
-  ExternalLink,
+
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -106,13 +106,7 @@ export default function AdminPage() {
         <p className="text-sm text-stone-600 dark:text-zinc-400 max-w-md mt-2 mb-6">
           Ushbu sahifaga faqat administratorlar kirishi mumkin. Sizning hisobingizda administrator huquqi mavjud emas.
         </p>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 py-2.5 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-md transition-all active:scale-95"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Bosh sahifaga qaytish</span>
-        </Link>
+        <BackLink fallback="/" />
       </div>
     );
   }
@@ -137,13 +131,7 @@ export default function AdminPage() {
             <span className="text-xs text-stone-500 dark:text-zinc-400 hidden sm:inline">
               Admin: <strong className="text-stone-900 dark:text-stone-100">{user.name}</strong>
             </span>
-            <Link
-              href="/"
-              className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-stone-200 dark:border-zinc-800 text-xs font-medium hover:bg-stone-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>Saytga oʻtish</span>
-            </Link>
+            <BackLink fallback="/" />
           </div>
         </div>
       </header>

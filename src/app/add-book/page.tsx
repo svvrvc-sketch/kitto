@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from "@/components/BackLink";
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import { priced, priceLabel, listingType } from '@/lib/listings';
@@ -11,7 +12,6 @@ import Link from 'next/link';
 import {
   Plus,
   BookOpen,
-  ArrowLeft,
   Camera,
   CheckCircle2,
   Trash2,
@@ -203,13 +203,7 @@ function AddBookContent() {
               <span className="font-sans text-lg font-bold">Kitto</span>
             </Link>
             <span className="text-stone-300 dark:text-stone-700">/</span>
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Katalog</span>
-            </Link>
+            <BackLink fallback="/catalog" />
           </div>
 
           <div className="flex items-center gap-2">
@@ -228,13 +222,6 @@ function AddBookContent() {
         <main className="guide publisher flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
           {/* Header */}
           <div className="mb-8">
-            <Link
-              href="/"
-              className="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 mb-3 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Bosh sahifaga qaytish</span>
-            </Link>
             <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight">
               Kitob joylash
             </h1>

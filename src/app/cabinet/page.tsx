@@ -1,4 +1,5 @@
 'use client';
+import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
 
@@ -398,13 +399,7 @@ function CabinetContent() {
           </button>
 
           <div className="mt-5">
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 transition-colors"
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>Asosiy do&#39;konga qaytish</span>
-            </Link>
+            <BackLink fallback="/catalog" />
           </div>
 
           <div className="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
@@ -423,9 +418,10 @@ function CabinetContent() {
 
       {/* Main Content Pane */}
       <div className="lg:pl-64 flex flex-col min-h-screen">
-        {/* Mobile Top Bar */}
+        <div className="hidden lg:block max-w-5xl w-full mx-auto px-8 pt-3"><BackLink /></div>
         <div className="cabinet-bar lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
           <div className="flex items-center gap-3">
+            <BackLink compact />
             <button
               onClick={() => setMobileMenuOpen(true)}
               className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200"

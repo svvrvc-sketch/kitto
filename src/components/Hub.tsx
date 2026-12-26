@@ -1,4 +1,5 @@
 "use client";
+import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -475,7 +476,7 @@ export function Hub({ cart = false }: { cart?: boolean }) {
     <>
       <Header />
       <main className={s.main}>
-        <h1>{cart ? "Savatcha" : "Faoliyatim"}</h1>
+        <div className="menu-title"><BackLink compact /><h1>{cart ? "Savatcha" : "Faoliyatim"}</h1></div>
         {!user ? (
           <button
             className={s.primary}

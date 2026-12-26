@@ -1,8 +1,9 @@
 'use client';
 
+import { BackLink } from "@/components/BackLink";
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, BookOpen, MessageSquare, Repeat, ShieldCheck, Sparkles } from 'lucide-react';
+import { BookOpen, MessageSquare, Repeat, ShieldCheck, Sparkles } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 
@@ -45,13 +46,7 @@ export default function HowItWorksPage() {
       <main className="guide flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Breadcrumbs */}
         <div className="mb-6 flex items-center justify-between">
-          <Link
-            href="/catalog"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Katalogga qaytish</span>
-          </Link>
+          <BackLink fallback="/catalog" />
           <Link
             href="/cabinet?tab=guide"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 transition-colors"

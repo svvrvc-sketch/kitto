@@ -1,9 +1,10 @@
 'use client';
 
+import { BackLink } from "@/components/BackLink";
 import { faqs } from '@/faq';
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, ChevronDown, HelpCircle, MessageCircle } from 'lucide-react';
+
+import { ChevronDown, HelpCircle, MessageCircle } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
 
@@ -18,13 +19,7 @@ export default function FAQPage() {
       <main className="guide flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Breadcrumb */}
         <div className="mb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Asosiy sahifaga qaytish</span>
-          </Link>
+          <BackLink fallback="/" />
         </div>
 
         {/* Hero */}

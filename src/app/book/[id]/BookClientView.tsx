@@ -1,4 +1,5 @@
 'use client';
+import { BackLink } from "@/components/BackLink";
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import {Toggle} from '@/components/Hub'
@@ -13,7 +14,6 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ArrowLeft,
   BookOpen,
   MapPin,
   Share2,
@@ -260,10 +260,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
         </div>
       </header>
       <main className={styles.main}>
-        <Link href={back} className={styles.back}>
-          <ArrowLeft size={16} />
-          {fromWishlist ? 'Istaklar' : 'Katalog'}
-        </Link>
+        <BackLink fallback={back} />
         {!loaded ? (
           <p role="status">Kitob yuklanmoqda…</p>
         ) : !book ? (

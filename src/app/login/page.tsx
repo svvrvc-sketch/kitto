@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from "@/components/BackLink";
 import React, { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { TelegramLogin } from '@/components/TelegramLogin';
@@ -7,7 +8,6 @@ import { useAuth } from '@/context/AuthContext';
 import { LogoIcon } from '@/components/Logo';
 import {
   ShieldCheck,
-  ArrowLeft,
   CheckCircle2,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -63,13 +63,7 @@ function LoginFormContent() {
         </div>
 
         <div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Bosh sahifaga qaytish</span>
-          </Link>
+          <BackLink fallback="/" />
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import {norm} from '@/lib/reader'
 import { useLayer } from '@/components/useLayer';
@@ -266,13 +267,7 @@ function MessagesContent() {
           </button>
 
           <div className="mt-5">
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 dark:hover:text-stone-200 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kitoblar katalogiga o&#39;tish</span>
-            </Link>
+            <BackLink fallback="/catalog" />
           </div>
         </div>
       </div>
@@ -292,6 +287,7 @@ function MessagesContent() {
       {/* 1. Dedicated Full-Width Header (Clean & Uncrowded on Mobile & Desktop) */}
       <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <BackLink compact />
           <Link href="/" className="flex lg:hidden items-center gap-2 group focus:outline-none shrink-0" title="Kitto">
             <Logo showTagline={false} size={26} />
           </Link>

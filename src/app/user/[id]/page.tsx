@@ -1,5 +1,6 @@
 'use client';
 
+import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import { listingNames } from '@/lib/listings';
 import { Trust } from '@/components/Trust';
@@ -12,8 +13,7 @@ import {
   BookOpen,
   ArrowLeftRight,
   Bookmark,
-  ArrowLeft,
-} from 'lucide-react';
+  } from 'lucide-react';
 import { profilesService, booksService } from '@/services/db';
 import { UserProfile } from '@/types/auth';
 import { Book } from '@/types/book';
@@ -114,13 +114,7 @@ function UserProfileContent() {
               <span className="font-sans text-lg font-bold">Kitto</span>
             </Link>
             <span className="text-stone-300 dark:text-stone-700">/</span>
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Katalogga qaytish</span>
-            </Link>
+            <BackLink fallback="/catalog" />
           </div>
 
           <div className="flex items-center gap-2">
