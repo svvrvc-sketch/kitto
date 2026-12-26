@@ -1151,3 +1151,41 @@ a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
 @media(min-width:900px){
  .reading-layout {grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px}
 }
+
+/* Read-only account fields shared by the profile and sign-in prompts. */
+.contact-fields dl {grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+.contact-fields dl>div {display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:3px 10px;padding:12px;background:var(--panel);border:1px solid var(--divider-line);border-radius:13px}
+.contact-fields dl svg {grid-row:span 2;padding:7px;width:32px;height:32px;border-radius:10px;color:var(--accent);background:var(--wash)}
+.contact-fields dd {font-size:15px;font-weight:500;overflow-wrap:anywhere}
+.contact-fields p {display:flex;gap:6px;align-items:center}
+.contact-fields p svg {flex:none}
+.inbox .thread-list {padding:6px;background:var(--panel)}
+.inbox .thread-list [role=button] {padding:12px;border:1px solid transparent;border-radius:14px;margin-bottom:3px;transition:background-color .18s,border-color .18s}
+.inbox .thread-list .selected-thread {background:var(--wash);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.inbox .thread-list [role=button]:focus:not(:focus-visible) {outline:none}
+.inbox .thread-list h3 {font-weight:550}
+.inbox .thread-list h3+span {color:var(--muted);font-size:12px}
+.inbox .thread-list h3+span,.chat-row .message-body+div {font-variant-numeric:tabular-nums}
+.inbox .thread-list .truncate.flex {width:fit-content;max-width:100%;border-radius:6px;padding:1px 6px;background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent)}
+.inbox .thread-list .truncate.flex svg {width:13px;height:13px}
+.inbox .chat-layout form {background:var(--panel);padding:10px 12px max(10px,env(safe-area-inset-bottom));border-color:var(--divider-line)}
+.inbox .chat-layout form :is(button,input) {border-radius:15px;min-height:44px}
+.inbox .chat-layout form button {display:grid;place-items:center;width:44px}
+.inbox .chat-layout form button svg {width:19px;height:19px}
+.inbox .chat-layout form button[type=submit] {background:#24573f;color:white;transition:opacity .18s,transform .16s}
+.inbox .chat-layout form button[type=submit]:enabled:active {transform:scale(.94)}
+.chat-log {padding:12px clamp(12px,2vw,30px);overscroll-behavior:contain;background:color-mix(in srgb,var(--background) 72%,var(--wash))}
+.chat-day {display:flex;justify-content:center;margin:6px 0 14px}
+.chat-day span {background:var(--panel);color:var(--muted);border:1px solid var(--divider-line);border-radius:20px;font-size:12px;padding:4px 12px}
+.chat-row {margin-bottom:9px}
+.chat-row:has(+.chat-row[data-mine=true])[data-mine=true],.chat-row:has(+.chat-row[data-mine=false])[data-mine=false] {margin-bottom:4px}
+.chat-row>div {padding:9px 13px;min-width:0;border-radius:17px 17px 17px 5px;background:var(--panel);border:1px solid var(--divider-line)}
+.chat-row[data-mine=true]>div {background:#285e47;color:white;border-radius:17px 17px 5px 17px;border-color:transparent}
+.chat-row .message-body+div {color:var(--muted);margin-top:2px}
+.chat-row[data-mine=true] .message-body+div {color:#d1e9dc}
+.chat-row .message-body+div svg {color:inherit}
+@media(prefers-reduced-motion:no-preference){
+ .chat-log,.inbox .thread-list {animation:pageReveal 200ms ease-out}
+ .chat-row:has(+div:last-child),.inbox .chat-layout form button[type=submit]:enabled {animation:messageEnter 210ms ease-out}
+}
+@keyframes messageEnter {from {opacity:.3;transform:translateY(6px)}}

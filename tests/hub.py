@@ -16,7 +16,7 @@ def api(route):
     q=parse_qs(path.query)
     result=[]
     if name=='chats':
-        result=[dict(id='test',owner_id='seller',initiator_id='buyer',book_title='Ufq',owner_name='Sinov',messages=[dict(id='m',text='Do‘kon ochiq',senderId='seller',createdAt='2026-01-01',isRead=False)])]
+        result=[dict(id='test',owner_id='seller',initiator_id='buyer',book_title='Ufq',owner_name='Sinov',messages=[dict(id='m',text='Do‘kon ochiq',senderId='seller',createdAt='2026-01-01T09:00:00',isRead=False),dict(id='m2',text='Kitobni ertaga olsam bo‘ladimi?',senderId='buyer',createdAt='2026-01-01T09:03:00',isRead=True),dict(id='m3',text='Albatta. Soat o‘nda kutaman.',senderId='seller',createdAt='2026-01-02T09:07:00',isRead=True)])]
     if name=='book_requests':
         result=[dict(id='req',owner_id='seller',reader_id='buyer',book='two',title='Ijara kitobi',kind='rent',state='reading',due_at='2020-01-01',total=6000,days=3)]
     if name=='profiles' and 'in.' in path.query:
@@ -100,5 +100,17 @@ with sync_playwright() as pw:
     p.get_by_label('Suhbat qidirish').fill('missing')
     expect(p.locator('.thread-list').get_by_text('Ufq')).to_have_count(0)
     check('messages')
+    p.get_by_label('Suhbat qidirish').fill('')
+    p.locator('.thread-list [role=button]').first.click()
+    expect(p.locator('.chat-row')).to_have_count(3)
+    expect(p.locator('.chat-day')).to_have_text(['1 yanvar 2026','2 yanvar 2026'])
+    expect(p.locator('.chat-log')).to_have_css('animation-name','pageReveal')
+    check('chat')
+    for w in [390,1440]:
+        p.set_viewport_size({'width':w,'height':844})
+        p.wait_for_timeout(450)
+        p.screenshot(path='/workspace/suhbat-'+str(w)+'.png')
+    p.emulate_media(reduced_motion='reduce')
+    expect(p.locator('.chat-log')).to_have_css('animation-name','none')
     assert not errors,errors
     b.close()

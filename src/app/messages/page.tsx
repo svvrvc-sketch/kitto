@@ -34,6 +34,18 @@ import { Book } from '@/types/book';
 import { useToast } from '@/context/ToastContext';
 import { BottomNav } from '@/components/BottomNav';
 
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+const months = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
+function dayLabel(value: string) {
+  const day = new Date(value);
+  if (!Number.isFinite(day.getTime())) return '';
+  const today = new Date();
+  if (day.toDateString() === today.toDateString()) return 'Bugun';
+  today.setDate(today.getDate() - 1);
+  if (day.toDateString() === today.toDateString()) return 'Kecha';
+  return day.getDate() + ' ' + months[day.getMonth()] + ' ' + day.getFullYear();
+}
+
 const POPULAR_MEETING_PLACES = [
   'Markaziy kutubxona oldi',
   'Shahar xiyoboni / Park',
@@ -171,21 +183,21 @@ function MessagesContent() {
     return activeThread?.messages ?? [];
   }, [activeThread]);
 
-  // Auto scroll to bottom
+  const lastSeen = useRef({ thread: activeThreadId, count: 0 });
+  const nearBottom = useRef(true);
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
-  }, [messages.length, activeThreadId]);
-
-  const prevMessagesLengthRef = useRef(messages.length);
-  useEffect(() => {
-    if (messages.length > prevMessagesLengthRef.current) {
-      const last = messages[messages.length - 1];
-      if (last && last.senderId !== currentUserId) {
-        playIncomingPing();
-      }
+    const previous = lastSeen.current;
+    const entering = previous.thread !== activeThreadId || previous.count === 0;
+    lastSeen.current = {thread: activeThreadId, count: messages.length};
+    if (!entering && messages.length <= previous.count) return;
+    const incoming = messages[messages.length - 1]?.senderId !== currentUserId;
+    if (!entering && incoming) {
+      playIncomingPing();
+      if (!nearBottom.current) return;
     }
-    prevMessagesLengthRef.current = messages.length;
-  }, [messages, currentUserId]);
+    const instant = entering || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    messagesEndRef.current?.scrollIntoView({behavior: instant ? 'instant' : 'smooth', block:'nearest'});
+  }, [messages, activeThreadId, currentUserId]);
 
   const handleSendMessage = (e?: React.FormEvent, customText?: string) => {
     if (e) e.preventDefault();
@@ -305,7 +317,6 @@ function MessagesContent() {
 
         {/* Center: Title with live pulse */}
         <div className="chat-title flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <span className="font-sans text-xs sm:text-base font-bold text-stone-900 dark:text-stone-100">
             Suhbatlar
           </span>
@@ -421,7 +432,7 @@ function MessagesContent() {
                 return (
                   <div
                     key={thread.id}
-                    role="button" tabIndex={0}
+                    role="button" aria-current={isSelected ? "true" : undefined} tabIndex={0}
                     onKeyDown={event => {
                       if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
@@ -434,7 +445,7 @@ function MessagesContent() {
                     }}
                     className={`p-3.5 flex items-center gap-3 cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-teal-500/10 dark:bg-stone-800/90 border-l-4 border-teal-600'
+                        ? 'selected-thread'
                         : 'hover:bg-stone-50 dark:hover:bg-stone-800/50'
                     }`}
                   >
@@ -508,7 +519,7 @@ function MessagesContent() {
           }`}
         >
           {activeThread ? (
-            <>
+            <React.Fragment key={activeThread.id}>
               {/* Telegram Top Bar */}
               <div className="px-4 py-3 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 shadow-2xs z-10">
                 <div className="flex items-center gap-3 min-w-0">
@@ -528,7 +539,6 @@ function MessagesContent() {
                         ? activeThread.ownerName
                         : activeThread.initiatorName) || 'K').charAt(0).toUpperCase()}
                     </div>
-                    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-stone-900" />
                   </div>
 
                   {/* Name + Live Status */}
@@ -557,12 +567,17 @@ function MessagesContent() {
               </div>
 
               {/* Messages Body (Telegram aesthetic) */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3 bg-[#F6F2E9] dark:bg-stone-950">
-                {messages.map((msg) => {
+              <div className="chat-log flex-1 min-h-0 overflow-y-auto" role="log" aria-label="Xabarlar"
+                onScroll={({currentTarget: el}) => { nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90; }}>
+                {messages.map((msg, i) => {
                   const isMe = msg.senderId === currentUserId;
 
-                  if (msg.type === 'exchange_proposal' && msg.proposal) {
-                    return (
+                  const previous = messages[i-1];
+                  const date = msg.createdAt ? dayLabel(msg.createdAt) : '';
+                  const newDay = date && (!previous || date !== dayLabel(previous.createdAt));
+                  return <React.Fragment key={msg.id}>
+                    {newDay && <div className="chat-day"><span>{date}</span></div>}
+                    {msg.type === 'exchange_proposal' && msg.proposal ? (
                       <div key={msg.id} className="flex justify-center my-4">
                         <ExchangeProposalCard
                           proposal={msg.proposal}
@@ -577,14 +592,8 @@ function MessagesContent() {
                           onOpenBookDetail={(bId) => router.push(`/book/${bId}`)}
                         />
                       </div>
-                    );
-                  }
-
-                  return (
-                    <div
-                      key={msg.id}
-                      className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-in fade-in duration-150`}
-                    >
+                    ) : (
+                    <div className={`chat-row flex ${isMe ? 'justify-end' : 'justify-start'}`} data-mine={isMe}>
                       <div
                         className={`max-w-[85%] sm:max-w-md px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs relative ${
                           isMe
@@ -598,15 +607,7 @@ function MessagesContent() {
                             isMe ? 'text-teal-100/90' : 'text-stone-400'
                           }`}
                         >
-                          <span>
-                            {msg.createdAt
-                              ? new Date(msg.createdAt).toLocaleString('uz-UZ', {
-                                  day: 'numeric', month: 'short',
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                })
-                              : ''}
-                          </span>
+                          <span>{msg.createdAt && Number.isFinite(Date.parse(msg.createdAt)) ? clock.format(new Date(msg.createdAt)) : ''}</span>
                           {isMe &&
                             (msg.isRead ? (
                               <CheckCheck className="w-3.5 h-3.5 text-cyan-200 stroke-[2.5]" />
@@ -616,7 +617,7 @@ function MessagesContent() {
                         </div>
                       </div>
                     </div>
-                  );
+                  )}</React.Fragment>;
                 })}
 
                 <div ref={messagesEndRef} />
@@ -675,7 +676,7 @@ function MessagesContent() {
                   type="text"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  placeholder="Xabar yozing..."
+                  aria-label="Xabar yozing" placeholder="Xabar yozing..."
                   className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                 />
                 <button
@@ -687,7 +688,7 @@ function MessagesContent() {
                   <Send className="w-4 h-4" />
                 </button>
               </form>
-            </>
+            </React.Fragment>
           ) : (
             <div className="chat-empty flex-1 flex flex-col items-center justify-center p-8 text-center text-stone-400">
               <div className="chat-art" aria-hidden="true">
