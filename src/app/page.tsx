@@ -5,9 +5,9 @@ import { Sections } from '@/components/Sections';
 import { faqs } from '@/faq';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import {MarketHeader, MarketBanner} from '@/components/Market'
 import { ArrowRight, Search, MessagesSquare, ArrowLeftRight, ChevronDown } from 'lucide-react';
-import { Header } from '@/components/Header';
+
 import { Footer } from '@/components/Footer';
 import { BottomNav } from '@/components/BottomNav';
 export default function LandingPage() {
@@ -18,28 +18,10 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-slate-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
       {/* 1. Global Uniform Header */}
-      <Header />
+      <MarketHeader />
 
-      <main className="welcome w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-7 flex-1">
-        <section className="relative overflow-hidden rounded-[28px] welcome-banner text-white grid md:grid-cols-[1.25fr_1fr] items-center">
-          <div className="p-5 md:p-9 lg:p-14 z-10">
-            <div className="inline-flex gap-2 items-center text-xs font-bold bg-white/15 rounded-full py-2 px-3">
-              <ArrowLeftRight size={16}/> Kitobxonlar hamjamiyati
-            </div>
-            <h1 className="mt-5 font-extrabold tracking-[-.045em] text-[clamp(1.5rem,7.5vw,2.5rem)] md:text-[clamp(2rem,4.65vw,4rem)] leading-[1.09]">
-              Kitob toping.<br/> <em>O‘qing va ulashing.</em>
-            </h1>
-            <p className="mt-4 mb-6 max-w-md text-sm sm:text-base leading-relaxed">
-              Kitobingizni almashtiring, hadya qiling, soting yoki ijaraga bering.
-            </p>
-            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
-              <Link href="/catalog" id="landing-hero-catalog-btn" className="flex items-center gap-2 rounded-2xl px-4 py-4 bg-white text-[#204632] hover:bg-cyan-50">
-                Katalogga o‘tish <ArrowRight size={17}/>
-              </Link>
-            </div>
-          </div>
-          <Image src="/mutolaa.svg" width={600} height={470} priority alt="" className="w-[64%] max-w-[240px] md:max-w-[500px] md:w-full mx-auto mb-3 md:mb-0"/>
-        </section>
+      <main className="market welcome w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-7 flex-1">
+        <MarketBanner/>
         <Sections />
         <Discover/>
         <section className="kit-how py-10 lg:py-14">

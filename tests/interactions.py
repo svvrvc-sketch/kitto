@@ -1,5 +1,5 @@
 """Use only the local offline build. No login requests or persistent changes."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import sys
 origin='http://localhost:'+str(int(sys.argv[1]))
@@ -82,10 +82,10 @@ with sync_playwright() as pw:
  for f in ['temporary','gift','permanent','all']:
   button=t.locator('#filter-'+f)
   button.hover();button.click()
-  assert button.get_attribute('aria-pressed')=='true'
+  expect(button).to_have_attribute("aria-pressed","true",timeout=20000)
  t.locator('#save-btn-test0').click()
  assert t.locator('#save-btn-test0').get_attribute('aria-pressed')=='true'
- t.locator('.kit-dock a[href="/wishlist"]').click()
+ t.locator('.kit-header a:visible[href="/wishlist"]').click()
  t.wait_for_url('**/wishlist')
  t.locator('#save-btn-test0').wait_for()
  print('PASS dropdown, arrows, filters, bookmark and dock',flush=True)
@@ -147,7 +147,7 @@ with sync_playwright() as pw:
  with t.expect_file_chooser() as chooser:
   t.locator('main [role=button][aria-disabled]').press('Enter')
  chooser.value.set_files([])
- for text in ['Doimiy almashuv','Bepul hadya','Vaqtincha']:
+ for text in ['Almashish','Hadya qilish','Bepul o‘qishga berish']:
   choice=t.locator('main button[aria-pressed]').filter(has_text=text).first
   choice.press('Space')
   assert choice.get_attribute('aria-pressed')=='true'

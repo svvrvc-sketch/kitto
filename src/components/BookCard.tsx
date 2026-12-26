@@ -3,7 +3,7 @@
 import { priced, listingNames, priceLabel } from '@/lib/listings';
 import React, { useState, useEffect } from 'react';
 import { Book } from '@/types/book';
-import { Bookmark, Trash2, RefreshCw, MapPin, BookOpen, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
+import { Heart, Trash2, RefreshCw, MapPin, BookOpen, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
 import { calculateDistanceKm, formatDistance, bookAddress, bookCoordinates } from '@/lib/geo-utils';
 import { formatBookCondition } from '@/lib/book-constants';
 
@@ -119,7 +119,7 @@ export const BookCard: React.FC<BookCardProps> = ({
   return (
     <article
       onClick={() => onClick(book)}
-      className={`book-tile group relative flex flex-col bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-book hover:shadow-book-hover card-hover-lift cursor-pointer ${
+      className={`book-tile group relative flex flex-col bg-white dark:bg-zinc-900 rounded-2xl overflow-hidden border border-stone-200/90 dark:border-zinc-800 shadow-book  cursor-pointer ${
         isInactive ? 'opacity-85' : ''
       }`}
     >
@@ -130,7 +130,7 @@ export const BookCard: React.FC<BookCardProps> = ({
             src={book.coverUrl}
             alt={book.title}
             onError={() => setImageError(true)}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out"
             loading="lazy"
           />
         ) : (
@@ -142,7 +142,7 @@ export const BookCard: React.FC<BookCardProps> = ({
           <button className="tile-save" type="button" id={`save-btn-${book.id}`}
             aria-pressed={isSaved} title={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}
             onClick={e=>{e.stopPropagation();onToggleSave(book.id,e)}}>
-            <Bookmark size={19} fill={isSaved?'currentColor':'none'}/>
+            <Heart size={19} fill={isSaved?'currentColor':'none'}/>
           </button>
         )}
         <h3><button type="button" title={book.title} onClick={e=>{e.stopPropagation();onClick(book)}}>{book.title||'Nomsiz kitob'}</button></h3>

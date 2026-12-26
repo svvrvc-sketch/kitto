@@ -328,7 +328,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                         <img
                           src={book.coverUrl}
                           alt={book.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          className="w-full h-full object-cover transition-transform"
                         />
                       ) : (
                         <div className="w-full h-full flex flex-col items-center justify-center p-1 text-center bg-stone-100 dark:bg-zinc-900">

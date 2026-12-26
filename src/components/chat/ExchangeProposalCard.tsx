@@ -174,7 +174,7 @@ export const ExchangeProposalCard: React.FC<ExchangeProposalCardProps> = ({
             Taklif qilingan
           </span>
 
-          <div className="w-16 h-24 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-700/80 shrink-0 mb-2 border border-stone-200 dark:border-zinc-700 shadow-2xs group-hover:scale-105 transition-transform flex items-center justify-center">
+          <div className="w-16 h-24 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-700/80 shrink-0 mb-2 border border-stone-200 dark:border-zinc-700 shadow-2xs transition-transform flex items-center justify-center">
             {offeredCover ? (
               <img
                 src={offeredCover}
@@ -204,7 +204,7 @@ export const ExchangeProposalCard: React.FC<ExchangeProposalCardProps> = ({
             So&#39;ralgan kitob
           </span>
 
-          <div className="w-16 h-24 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-700/80 shrink-0 mb-2 border border-stone-200 dark:border-zinc-700 shadow-2xs group-hover:scale-105 transition-transform flex items-center justify-center">
+          <div className="w-16 h-24 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-700/80 shrink-0 mb-2 border border-stone-200 dark:border-zinc-700 shadow-2xs transition-transform flex items-center justify-center">
             {requestedCover ? (
               <img
                 src={requestedCover}

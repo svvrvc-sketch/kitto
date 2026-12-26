@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
-  Bell,
+  Bell, Heart,
   Moon,
   Sun,
   User as UserIcon,
@@ -119,7 +119,8 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* 3. Right: Actions & User Account */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* + Kitob joylash button (Desktop/Tablet only) */}
+            <Link className="sm:hidden grid place-items-center w-10 h-10" aria-label="Istaklar" href="/wishlist"><Heart size={19}/></Link>
+            <button className="sm:hidden grid place-items-center rounded-xl bg-teal-700 text-white" aria-label="Kitob joylash" onClick={handleAddBookClick}><Plus size={19}/></button>
             <button
               onClick={handleAddBookClick}
               className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all"

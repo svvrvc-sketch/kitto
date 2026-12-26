@@ -35,7 +35,7 @@ with sync_playwright() as p:
  snap('mobile-home')
  m.locator('.kit-dock a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('.book-tile h3 button').first.wait_for()
  assert m.locator('.book-tile').first.bounding_box()['y']<740
- assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(214, 206, 189)'
+ assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
  assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
  assert m.get_by_role('navigation',name='Kitob bo‘limlari').locator('button').count()==5
  assert m.locator('#filter-all').get_attribute('aria-pressed')=='true'
@@ -90,7 +90,7 @@ with sync_playwright() as p:
  assert nav.locator('[aria-current=page]').evaluate("e=>getComputedStyle(e,'::after').height")=='2px'
  desktop.screenshot(path=str(out/'desktop-catalog.png'))
  desktop.goto(base+'/',wait_until='domcontentloaded');desktop.locator('#landing-hero-catalog-btn').wait_for();desktop.screenshot(path=str(out/'desktop-home.png'))
- desktop.set_viewport_size({'width':768,'height':800});desktop.locator('.kit-primary-nav:visible').wait_for();assert desktop.locator('.kit-primary-nav:visible [aria-current=page]').inner_text()=='Bosh sahifa'
+ desktop.set_viewport_size({'width':768,'height':800});desktop.locator('.market-row form').wait_for();assert desktop.locator('.market-menu').inner_text()=='Katalog'
  assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth')
  desktop.screenshot(path=str(out/'tablet-navigation.png'))
  print('PASS desktop home and catalog layouts',flush=True)
@@ -110,7 +110,7 @@ with sync_playwright() as p:
  assert 'Sizdan' not in single.locator('.book-location').inner_text()
  assert single.locator('.kit-results-row p').inner_text().startswith('1 ')
  assert single.evaluate('document.documentElement.scrollWidth<=innerWidth')
- assert single.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(48, 53, 45)'
+ assert single.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
  single.screenshot(path=str(out/'single-book-catalog.png'))
  print('PASS single-book catalog without meaningless filters',flush=True)
  b.close()

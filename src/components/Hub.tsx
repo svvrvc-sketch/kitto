@@ -1,15 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  Bell,
-  BookOpen,
-  ArrowRight,
-  Trash2,
-} from "lucide-react";
+import { Bell, BookOpen, Heart, ArrowRight, Trash2 } from "lucide-react";
 import { supabase, isSupabaseConfigured as online } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
+import { useBookmarks } from "./useBookmarks";
 import { Header } from "./Header";
 import { BottomNav } from "./BottomNav";
 import { Requests } from "./Requests";
@@ -113,6 +109,7 @@ export function Toggle({ book, target }: { book?: string; target?: string }) {
   );
 }
 export function Discover() {
+  const { savedBookIds, save } = useBookmarks();
   const { user } = useAuth();
   const blocked = useBlocks();
   const [items, set] = useState<Book[]>([]);
@@ -161,10 +158,9 @@ export function Discover() {
       (a, b) =>
         rank(b) - rank(a) || Date.parse(b.createdAt) - Date.parse(a.createdAt),
     )
-    .slice(0, 6);
+    .slice(0, 10);
   return (
-    <section className={s.section}>
-      <h2>Kitoblar</h2>
+    <section className="market-books" aria-label="Kitoblar">
       {!!list.length && (
         <>
           <div className={s.actions}>
@@ -183,30 +179,42 @@ export function Discover() {
               </button>
             ))}
           </div>
-          <div className={s.grid}>
-            {shown.map((b) => (
-              <Link className={s.card} key={b.id} href={path(b.id)}>
-                {b.coverUrl ? (
-                  <img
-                    src={b.coverUrl}
-                    alt=""
-                    width="55"
-                    height="76"
-                    loading="lazy"
-                  />
-                ) : (
-                  <BookOpen />
-                )}
-                <div>
-                  <h3>{b.title}</h3>
-                  <p>{b.author}</p>
-                  <strong>
-                    {priceLabel(b.swapTerm.type, b.swapTerm.priceUZS) ||
-                      listingNames[b.swapTerm.type]}
-                  </strong>
-                </div>
-              </Link>
-            ))}
+          <div className="market-grid">
+            {shown.map((b) => {
+              const type =
+                b.swapTerm?.type || (b.type === "gift" ? "gift" : "permanent");
+              return (
+                <article key={b.id}>
+                  <Link href={path(b.id)}>
+                    <div className="market-cover">
+                      {b.coverUrl ? (
+                        <img src={b.coverUrl} alt="" loading="lazy" />
+                      ) : (
+                        <BookOpen size={36} />
+                      )}
+                    </div>
+                    <strong>
+                      {priceLabel(type, b.swapTerm?.priceUZS) ||
+                        listingNames[type]}
+                    </strong>
+                    <h3>{b.title}</h3>
+                    <p>{b.author}</p>
+                    <span>Ko‘rish</span>
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={b.title + " — saqlash"}
+                    aria-pressed={savedBookIds.has(b.id)}
+                    onClick={() => save(b.id)}
+                  >
+                    <Heart
+                      size={19}
+                      fill={savedBookIds.has(b.id) ? "currentColor" : "none"}
+                    />
+                  </button>
+                </article>
+              );
+            })}
           </div>
           {!shown.length &&
             (mode === "personal" ? (
@@ -362,7 +370,6 @@ function Cart() {
 }
 
 function Activity({ uid }: { uid: string }) {
-
   const [rows, set] = useState<EventRow[]>([]);
   const [error, fail] = useState(false);
   const [loading, wait] = useState(true);
