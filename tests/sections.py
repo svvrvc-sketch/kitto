@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     page.evaluate("localStorage.removeItem('kitto_user')")
     for path in ["/catalog/"+k for k in types]+["/","/shops","/activity","/cart",'/catalog','/wishlist','/add-book','/book/permanent','/messages','/cabinet','/login','/about','/faq','/safety','/how-it-works','/user/other','/admin']:
         go(path)
-        assert path=="/cabinet" or not page.locator('a[href="/seller"]').count(),path
+        assert page.locator('a[href="/seller"]').count()==int(page.url.split("?")[0].split("#")[0]==base+"/cabinet"),(path,page.url)
         for width in [320,360,390,768,1024,1280,1440,1920,2560]:
             page.set_viewport_size({'width':width,'height':850})
             page.wait_for_timeout(65)
