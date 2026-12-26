@@ -216,15 +216,15 @@ html.is-telegram-webapp header {
   --panel: #fffdf8;
   --line: #c8c0af;
   --control-line: #b5ad9b;
-  --divider-line: #d6cebd;
+  --divider-line: #d1c8b7;
   --muted: #615e52;
   --wash: #e8eee2;
   --accent: #24573f;
 }
 .dark {
   --panel: #222820;
-  --line: #384134;
-  --divider-line: #414a3e;
+  --line: #485344;
+  --divider-line: #485344;
   --muted: #c6c1b0;
   --wash: #304234;
   --accent: #a6d6b1;
@@ -1038,9 +1038,9 @@ main.market .market-banner h1 {font-size:clamp(27px,3vw,44px)}
 main.market .market-banner .banner-link {min-height:42px;justify-content:center;padding:9px 16px;font-size:14px;border-radius:11px}
 .market>nav[aria-label],.catalog>nav[aria-label="Kitob bo‘limlari"] {gap:8px;margin:14px 0}
 :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a,button) {
- flex-direction:row;align-items:center;justify-content:center;gap:9px;padding:10px 4px;min-height:52px;border:0;background:var(--panel);border-radius:12px;font-size:14px;text-align:center
+ flex-direction:row;align-items:center;justify-content:center;gap:9px;padding:10px 4px;min-height:52px;border:1px solid var(--divider-line);background:var(--panel);border-radius:12px;font-size:14px;text-align:center
 }
-:is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a,button) span {background:none;color:var(--accent);width:22px;height:22px}
+:is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a,button) span {width:30px;height:30px;border-radius:10px;flex:none}
 :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a:hover,button:hover,button[aria-pressed=true]) {color:var(--accent);background:var(--wash)}
 .catalog>nav[aria-label="Kitob bo‘limlari"] button[aria-pressed=true] {outline:1px solid var(--accent);outline-offset:-1px}
 .catalog>nav[aria-label="Kitob bo‘limlari"] button>svg {display:none}
@@ -1048,7 +1048,7 @@ main.market .market-banner .banner-link {min-height:42px;justify-content:center;
 .listing-tools>a {display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--wash);color:var(--accent)}
 .market-grid article a>span,.catalog .feed-results .book-exchange button {display:flex;align-items:center;justify-content:center;font-size:14px;min-height:40px;padding:6px 10px;border-radius:11px;box-shadow:none}
 .market-grid article a>span {background:var(--wash);color:var(--accent)}
-.market-grid article a:hover>span {background:#24573f;color:white}
+@media (hover:hover) and (pointer:fine) { .market-grid article a:hover>span {background:#24573f;color:white} }
 .market .market-books>div:first-child {padding:0;gap:18px}
 .market .market-books>div:first-child button {justify-content:center;min-height:44px;font-size:16px}
 @media(max-width:1090px){
@@ -1106,3 +1106,45 @@ a.menu-back {display:inline-flex;align-items:center;justify-content:center;gap:6
 a.menu-back.compact {padding:0}
 a.menu-back:hover,a.menu-back:active {background-color:color-mix(in srgb,currentColor 9%, transparent)}
 a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
+
+/* A single contour around each cover keeps the text and actions unboxed. */
+.market-cover,.catalog .feed-results .book-tile>div:first-child {
+  border:1px solid var(--divider-line);
+  background:color-mix(in srgb,var(--wash) 55%,var(--panel));
+}
+.market-cover img {display:block;max-width:100%;max-height:100%}
+.market-grid article button,.catalog .tile-info .tile-save {border:1px solid var(--divider-line)}
+.market-grid article a>span {border:1px solid color-mix(in srgb,var(--accent) 23%,transparent)}
+.market-grid h3 {font-weight:550}
+.market-grid strong {font-size:clamp(14px,1.1vw,17px)}
+.market .market-books {padding-top:0}
+.market>nav[aria-label="Kitob bo‘limlari"] span svg,.catalog>nav[aria-label="Kitob bo‘limlari"] span svg {width:18px;height:18px}
+.reading-layout {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
+.reading-list,.reading-tools details {background:var(--panel);border:1px solid var(--divider-line);border-radius:16px;min-width:0}
+.reading-list {padding:clamp(12px,2vw,22px);overflow-wrap:anywhere}
+.reading-list header {padding-right:clamp(72px,24%,132px);background:url('/shelf.svg') no-repeat right center / 26% auto}
+.reading-list h2,.saved-heading {font-size:clamp(19px,2vw,23px);letter-spacing:-.025em;line-height:1.3}
+.reading-list header p {margin-top:8px;font-size:13px;color:var(--muted);line-height:1.45}
+.reading-slots {display:flex;gap:4px;align-items:center;color:var(--accent);font-size:13px;margin-top:6px}
+.reading-slots span {margin-right:4px}
+.reading-slots i {width:clamp(12px,4vw,21px);height:6px;border-radius:5px;background:var(--wash)}
+.reading-slots i[data-used=true] {background:var(--accent)}
+.reading-list form input,.reading-list form button {height:44px;border-radius:12px}
+.reading-list form input {width:0;font-size:16px;border-color:var(--divider-line);background:transparent}
+.reading-list li {background:var(--wash);color:var(--accent);font-size:14px;padding-left:10px}
+.reading-list h3,.saved-heading {display:flex;align-items:center;gap:8px}
+.reading-list h3 {font-size:14px;color:var(--accent)}
+.saved-heading {margin:24px 0 4px}
+.saved-heading svg {color:var(--accent)}
+.reader.reading-tools {margin:0;display:grid;gap:8px;min-width:0}
+.reader.reading-tools details {margin:0;border-color:var(--divider-line)}
+.reading-tools summary {display:flex;gap:9px;align-items:center;min-height:50px;list-style:none}
+.reading-tools summary::-webkit-details-marker {display:none}
+.reading-tools summary svg {flex:none}
+.reading-tools summary span {margin-right:auto;color:var(--foreground)}
+.reading-tools summary small {font-size:12px;background:var(--wash);padding:3px 8px;border-radius:9px}
+.reading-tools summary::after {content:"";flex:none;width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-3px 3px 0 2px}
+.reading-tools details[open] summary::after {transform:rotate(225deg);margin-top:3px}
+@media(min-width:900px){
+ .reading-layout {grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px}
+}

@@ -17,6 +17,7 @@
 }
 .directory .sections a,
 .genres a {
+
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -72,6 +73,7 @@
   gap: 12px;
 }
 .genres a {
+  border: 1px solid var(--divider-line);
   background: var(--panel);
   min-height: 82px;
   border-radius: 14px;

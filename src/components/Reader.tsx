@@ -1,4 +1,5 @@
 'use client';
+import { BookOpenCheck, History } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -110,7 +111,7 @@ export function Library({ books }: { books: Book[] }) {
   const pairs = matches(books, user);
   const [title, setTitle] = useState('');
   return (
-    <div className="reader">
+    <div className="reader reading-tools">
       {pairs.length > 0 && (
         <details open>
           <summary>O‘zaro mos kitoblar ({pairs.length})</summary>
@@ -126,8 +127,9 @@ export function Library({ books }: { books: Book[] }) {
       )}
       <details>
         <summary>
-          Mutolaa · {year} — {done}
-          {goal ? ' / ' + goal : ''} ta kitob
+          <BookOpenCheck size={19} aria-hidden />
+          <span>Mutolaa · {year}</span> <small>{done}
+          {goal ? ' / ' + goal : ''} ta kitob</small>
         </summary>
         <p>Mutolaa va ko‘rish tarixi shu brauzerda saqlanadi.</p>
         <label className="reader-line">
@@ -217,7 +219,7 @@ export function Library({ books }: { books: Book[] }) {
       </details>
       {!!data.views.length && (
         <details>
-          <summary>Oxirgi ko‘rilganlar</summary>
+          <summary><History size={19} aria-hidden /><span>Oxirgi ko‘rilganlar</span><small>{data.views.length}</small></summary>
           {data.views.map((x) => (
             <a key={x.id} href={'/book/' + encodeURIComponent(x.id)}>
               {x.title} · {x.author}

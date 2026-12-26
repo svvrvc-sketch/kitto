@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { Book } from "@/types/book";
 import Link from "next/link";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
-import { Plus, X } from "lucide-react";
+import { Plus, X, BookOpen, ScanSearch } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const normalizeTitle = (text: string) =>
@@ -62,18 +62,23 @@ export function WishlistTitles({ books = [] }: { books?: Book[] }) {
   }
 
   return (
-    <section className="rounded-3xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 p-5 sm:p-7">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl sm:text-2xl">O‘qish ro‘yxatim</h2>
-        {user && <span className="text-sm shrink-0">{titles.length} / 6</span>}
-      </div>
+    <section className="reading-list">
+      <header>
+        <h2>O‘qish ro‘yxatim</h2>
+        {user && (
+          <div className="reading-slots">
+            <span>{titles.length} / 6</span>
+            {Array.from({length: 6}, (_, i) => (
+              <i key={i} aria-hidden="true" data-used={i < titles.length} />
+            ))}
+          </div>
+        )}
+        <p>{!user ? "O‘qimoqchi bo‘lgan kitoblaringizni bir joyda saqlang." :
+          full ? "Ro‘yxat to‘ldi. Yangi kitob uchun joy bo‘shating." :
+          "Ro‘yxat profilingizda boshqalarga ko‘rinadi."}</p>
+      </header>
       {user ? (
         <>
-          <p className="mt-2 text-sm text-stone-600 dark:text-stone-300">
-            {full
-              ? "Yangi kitob qo‘shish uchun bittasini olib tashlang."
-              : "Boshqa kitobxonlar bu ro‘yxatni profilingizda ko‘rishi mumkin."}
-          </p>
           <form onSubmit={add} className="flex gap-2 mt-4">
             <input
               aria-label="Kitob nomi"
@@ -104,7 +109,7 @@ export function WishlistTitles({ books = [] }: { books?: Book[] }) {
                 key={index}
                 className="flex max-w-full items-center gap-2 rounded-xl bg-teal-50 dark:bg-stone-800 pl-4"
               >
-                <span className="break-words min-w-0">{item}</span>
+                <BookOpen size={16} aria-hidden className="shrink-0" /><span className="break-words min-w-0">{item}</span>
                 <button
                   aria-label={item + " kitobini olib tashlash"}
                   className="p-3 shrink-0"
@@ -122,7 +127,7 @@ export function WishlistTitles({ books = [] }: { books?: Book[] }) {
           </ul>
           {!!titles.length && (
             <div className="grid mt-3 gap-2">
-              <h3>Mos e’lonlar ({matches.length})</h3>
+              <h3><ScanSearch size={17} aria-hidden />Mos e’lonlar ({matches.length})</h3>
               {matches.map((b) => (
                 <Link
                   key={b.id}

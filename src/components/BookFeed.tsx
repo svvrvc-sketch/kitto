@@ -48,7 +48,7 @@ import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Bookmark, Search, X, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -824,9 +824,8 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                         {currentTab === 'saved' && 'Kerakli kitoblar'}
                         {currentTab === 'my_listings' && 'Eʼlonlarim'}
                       </h1>
-                      {currentTab !== 'home' && <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
+                      {currentTab === 'my_listings' && <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
 
-                        {currentTab === 'saved' && 'O‘qimoqchi bo‘lgan kitoblaringiz va saqlangan e’lonlar.'}
                         {currentTab === 'my_listings' &&
                           'Joylangan barcha faol, vaqtincha berilgan va almashilgan kitoblar'}
                       </p>}
@@ -844,9 +843,10 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               </section>
               {saved && (
                 <>
-                  <WishlistTitles books={books.filter(b=>!blocked.includes(b.ownerId))}/>
+                  <div className="reading-layout"><WishlistTitles books={books.filter(b=>!blocked.includes(b.ownerId))}/>
                   <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/>
-                  <h2 className="text-2xl mt-7 mb-1">Saqlangan e’lonlar</h2>
+                  </div>
+                  <h2 className="saved-heading"><Bookmark size={20} aria-hidden />Saqlangan e’lonlar</h2>
                   <p className="text-sm text-stone-500 mb-4">Xatcho‘plar shu brauzerda saqlanadi.</p>
                 </>
               )}
