@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { Trust } from './Trust';
 import { useLayer } from '@/components/useLayer';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -173,7 +174,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         <div className="mt-4 p-4 sm:p-5 rounded-2xl bg-stone-50/70 dark:bg-zinc-950/70 border border-stone-200/80 dark:border-zinc-800">
           <div className="flex items-center gap-4">
             {userAvatar ? (
-              <img
+              <KittoImage width={80} height={80}
                 src={userAvatar}
                 alt={userName}
                 className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover shrink-0 shadow-sm border border-stone-200 dark:border-zinc-700"
@@ -325,7 +326,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                     {/* Thumbnail */}
                     <div className="w-12 h-16 shrink-0 rounded-lg overflow-hidden bg-stone-200 dark:bg-zinc-800 relative border border-black/5">
                       {book.coverUrl && !book.coverUrl.includes('unsplash.com') ? (
-                        <img
+                        <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px"
                           src={book.coverUrl}
                           alt={book.title}
                           className="w-full h-full object-cover transition-transform"

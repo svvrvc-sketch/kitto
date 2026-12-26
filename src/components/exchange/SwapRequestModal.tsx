@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { exchangeable } from '@/lib/listings';
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -283,7 +284,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
                     <div className="flex items-start gap-2 mb-2">
                       <div className="w-12 h-16 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-700 shrink-0 border border-stone-200 dark:border-zinc-600 shadow-2xs flex items-center justify-center">
                         {book.coverUrl ? (
-                          <img
+                          <KittoImage width={96} height={128}
                             src={book.coverUrl}
                             alt={book.title}
                             className="w-12 h-16 object-cover"
@@ -378,7 +379,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
                       <div className="flex items-start gap-2 mb-2">
                         <div className="w-12 h-16 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-700 shrink-0 border border-stone-200 dark:border-zinc-600 shadow-2xs flex items-center justify-center">
                           {book.coverUrl ? (
-                            <img
+                            <KittoImage width={96} height={128}
                               src={book.coverUrl}
                               alt={book.title}
                               className="w-12 h-16 object-cover"
@@ -485,7 +486,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
                 <div className="flex items-center gap-2 p-2 rounded-xl bg-stone-50 dark:bg-zinc-850/80 border border-stone-200/70 dark:border-zinc-700/70 min-w-0">
                   <div className="w-9 h-12 rounded overflow-hidden bg-stone-200 dark:bg-zinc-700 shrink-0 border border-stone-200 dark:border-zinc-600">
                     {selectedMyBook.coverUrl ? (
-                      <img
+                      <KittoImage width={96} height={128}
                         src={selectedMyBook.coverUrl}
                         alt={selectedMyBook.title}
                         className="w-9 h-12 object-cover"
@@ -513,7 +514,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
                 <div className="flex items-center gap-2 p-2 rounded-xl bg-stone-50 dark:bg-zinc-850/80 border border-stone-200/70 dark:border-zinc-700/70 min-w-0">
                   <div className="w-9 h-12 rounded overflow-hidden bg-stone-200 dark:bg-zinc-700 shrink-0 border border-stone-200 dark:border-zinc-600">
                     {selectedTargetBook.coverUrl ? (
-                      <img
+                      <KittoImage width={96} height={128}
                         src={selectedTargetBook.coverUrl}
                         alt={selectedTargetBook.title}
                         className="w-9 h-12 object-cover"

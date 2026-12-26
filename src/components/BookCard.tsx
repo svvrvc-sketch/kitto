@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { priced, listingNames, priceLabel } from '@/lib/listings';
 import React, { useState, useEffect } from 'react';
 import { Book } from '@/types/book';
@@ -126,7 +127,7 @@ export const BookCard: React.FC<BookCardProps> = ({
       {/* Cover Image Container */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100 dark:bg-zinc-950">
         {isRealPhoto && !imageError ? (
-          <img
+          <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px"
             src={book.coverUrl}
             alt={book.title}
             onError={() => setImageError(true)}

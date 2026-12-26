@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { priced, listingNames, priceLabel } from '@/lib/listings';
 import { ReadingStatus } from '@/components/Reader';
 import { useLayer } from '@/components/useLayer';
@@ -306,7 +307,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           >
             {isRealPhoto && !imageError ? (
               <>
-                <img
+                <KittoImage width={900} height={1200} sizes="(max-width: 768px) 95vw, 600px"
                   src={book.coverUrl}
                   alt={book.title}
                   onError={() => setImageError(true)}
@@ -667,7 +668,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             </div>
 
             <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-stone-800 bg-stone-900/80 p-2 max-h-[78vh] flex items-center justify-center">
-              <img
+              <KittoImage width={900} height={1200} sizes="(max-width: 768px) 95vw, 600px"
                 src={book.coverUrl}
                 alt={book.title}
                 className="max-h-[74vh] max-w-full w-auto h-auto object-contain rounded-xl select-none"
@@ -713,7 +714,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             <div className="flex items-center gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/80 dark:border-zinc-700/60">
               <div className="w-10 h-14 rounded-lg overflow-hidden bg-stone-200 shrink-0">
                 {book.coverUrl ? (
-                  <img src={book.coverUrl} alt={book.title} className="w-full h-full object-cover" />
+                  <KittoImage width={900} height={1200} sizes="(max-width: 768px) 95vw, 600px" src={book.coverUrl} alt={book.title} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-stone-400">
                     <BookOpen className="w-4 h-4" />

@@ -1,4 +1,5 @@
 'use client';
+import { KittoImage } from '@/components/KittoImage';
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
 
 import { listingNames } from '@/lib/listings';
@@ -471,7 +472,7 @@ function CabinetContent() {
                 />
                 <div className="relative shrink-0 group">
                   {user.avatar ? (
-                    <img
+                    <KittoImage width={80} height={80}
                       src={user.avatar}
                       alt={user.name}
                       className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-stone-200 dark:border-zinc-700 shadow-sm"
@@ -810,7 +811,7 @@ function CabinetContent() {
                         {/* Book Cover */}
                         <Link href={`/book/${book.id}`} className="block relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-800 mb-2.5 border border-stone-200/60 dark:border-zinc-700 shadow-2xs">
                           {book.coverUrl ? (
-                            <img
+                            <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px"
                               src={book.coverUrl}
                               alt={book.title}
                               className="w-full h-full object-cover transition-transform duration-300"
@@ -912,7 +913,7 @@ function CabinetContent() {
                           <div className="flex items-center gap-3.5 min-w-0">
                             <div className="w-12 h-16 rounded-xl overflow-hidden bg-stone-200 dark:bg-zinc-800 shrink-0 border border-black/10">
                               {book.coverUrl ? (
-                                <img src={book.coverUrl} alt={book.title} className="w-full h-full object-cover" />
+                                <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px" src={book.coverUrl} alt={book.title} className="w-full h-full object-cover" />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center text-stone-400">
                                   <BookOpen className="w-5 h-5" />
@@ -1071,7 +1072,7 @@ function CabinetContent() {
               <div className="p-5 sm:p-6 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-700/80 flex flex-col sm:flex-row items-center gap-6">
                 <div className="relative group shrink-0">
                   <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-teal-500 shadow-md bg-stone-200 dark:bg-stone-700">
-                    <img
+                    <KittoImage width={80} height={80}
                       src={user.avatar || user.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.name)}`}
                       alt={user.name}
                       className="w-full h-full object-cover"

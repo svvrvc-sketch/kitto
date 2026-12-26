@@ -39,7 +39,7 @@ export function matches(books: Book[], user: UserProfile | null) {
   });
 }
 export function isbnCode(raw: string) {
-  const s = raw.replace(/[\s-]/g, '').toUpperCase();
+  const s = raw.normalize('NFKC').replace(/^\s*ISBN(?:-1[03])?:?\s*/i,'').replace(/[\s‐‑–—-]/g, '').toUpperCase();
   if (
     /^97[89]\d{10}$/.test(s) &&
     Array.from(s).reduce((n, c, i) => n + Number(c) * (i % 2 ? 3 : 1), 0) %
@@ -58,4 +58,15 @@ export function isbnCode(raw: string) {
   )
     return s;
   return '';
+}
+
+export function canonicalIsbn(value: string) {
+  const code = isbnCode(value);
+  if (code.length !== 10) return code;
+  const base = "978" + code.slice(0, 9);
+  const sum = Array.from(base).reduce(
+    (acc, d, i) => acc + Number(d) * (i % 2 ? 3 : 1),
+    0,
+  );
+  return base + ((10 - (sum % 10)) % 10);
 }

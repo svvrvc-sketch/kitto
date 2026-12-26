@@ -29,14 +29,6 @@ export function calculateDistanceKm(
 export const TASHKENT_CENTER_COORDS = { lat: 41.311081, lng: 69.240562 };
 export const TASHKENT_MAX_RADIUS_KM = 45; // Covers Tashkent city districts & immediate borders
 
-/**
- * Checks whether user coordinates are detected to be outside service area.
- * Always returns false because Kitto supports all regions of Uzbekistan.
- */
-export function isLocationOutsideTashkent(coords?: { lat: number; lng: number } | null): boolean {
-  return false;
-}
-
 export function getDistanceFromUserKm(
   userLat: number,
   userLng: number,

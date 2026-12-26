@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import {norm} from '@/lib/reader'
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
@@ -756,7 +757,7 @@ function MessagesContent() {
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-10 h-13 rounded-lg overflow-hidden bg-stone-100 dark:bg-stone-800 shrink-0 border border-stone-200 dark:border-stone-700">
                         {b.coverUrl ? (
-                          <img src={b.coverUrl} alt={b.title} className="w-full h-full object-cover" />
+                          <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px" src={b.coverUrl} alt={b.title} className="w-full h-full object-cover" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-stone-400">
                             <BookOpen className="w-4 h-4" />

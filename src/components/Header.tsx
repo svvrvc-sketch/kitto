@@ -1,5 +1,6 @@
 "use client";
 
+import { KittoImage } from '@/components/KittoImage';
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -177,7 +178,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="flex items-center gap-2 p-1 sm:p-1.5 sm:pr-3 rounded-xl border border-stone-200/90 dark:border-stone-800 bg-white/90 dark:bg-stone-800/90 hover:border-stone-400 dark:hover:border-stone-700 transition-all text-xs font-semibold shadow-2xs group"
                   >
                     {user.avatar ? (
-                      <img
+                      <KittoImage width={80} height={80}
                         src={user.avatar}
                         alt={user.name || "Kitobxon"}
                         className="w-7 h-7 rounded-full object-cover border border-stone-200 dark:border-stone-700 shrink-0"

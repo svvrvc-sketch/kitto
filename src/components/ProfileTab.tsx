@@ -1,4 +1,5 @@
 'use client';
+import { KittoImage } from '@/components/KittoImage';
 import { TelegramContact } from '@/components/TelegramContact';
 
 import {supabase} from '@/lib/supabase';
@@ -263,7 +264,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
               <div className="relative shrink-0 group">
                 {user.avatar ? (
-                  <img
+                  <KittoImage width={80} height={80}
                     src={user.avatar}
                     alt={user.name || 'Foydalanuvchi'}
                     className="w-16 h-16 rounded-full object-cover border-2 border-stone-200 dark:border-zinc-700 shadow-sm"
@@ -384,7 +385,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <div className="flex items-center gap-4 p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/80 dark:border-zinc-700">
               <div className="relative shrink-0">
                 {editAvatar ? (
-                  <img
+                  <KittoImage width={80} height={80}
                     src={editAvatar}
                     alt="Profil"
                     className="w-14 h-14 rounded-full object-cover border-2 border-stone-300 dark:border-zinc-700"
@@ -653,7 +654,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   >
                     <div className="w-10 h-14 rounded-lg overflow-hidden bg-stone-200 dark:bg-zinc-800 shrink-0 border border-black/10">
                       {book.coverUrl && !book.coverUrl.includes('unsplash.com') ? (
-                        <img
+                        <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px"
                           src={book.coverUrl}
                           alt={book.title}
                           className="w-full h-full object-cover"

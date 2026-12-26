@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
@@ -417,7 +418,7 @@ export const SwapQRModal: React.FC<SwapQRModalProps> = ({
         {/* Book Mini Meta Preview */}
         <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/80 dark:border-zinc-700/60 flex items-center gap-3 mb-4">
           {book.coverUrl ? (
-            <img
+            <KittoImage width={96} height={128}
               src={book.coverUrl}
               alt={book.title}
               className="w-10 h-14 object-cover rounded-lg border border-stone-200 dark:border-zinc-700 shrink-0"
@@ -445,7 +446,7 @@ export const SwapQRModal: React.FC<SwapQRModalProps> = ({
         {activeTab === 'present' && (
           <div className="flex flex-col items-center animate-in fade-in duration-200">
             <div className="relative p-2.5 rounded-3xl bg-white border border-stone-200 shadow-md">
-              <img
+              <KittoImage width={280} height={280}
                 src={qrImageUrl}
                 alt="Kitto Swap QR Code"
                 className="w-52 h-52 sm:w-56 sm:h-56 object-contain rounded-2xl"

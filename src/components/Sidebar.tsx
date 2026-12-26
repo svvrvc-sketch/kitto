@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { useLayer } from '@/components/useLayer';
 import React, { Suspense } from 'react';
 import Link from 'next/link';
@@ -235,7 +236,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
               title={`${user.name || 'Kitobxon'} — Shaxsiy kabinet`}
             >
               {user.avatar ? (
-                <img
+                <KittoImage width={80} height={80}
                   src={user.avatar}
                   alt={user.name || 'Kitobxon'}
                   className="w-7 h-7 rounded-full object-cover"
@@ -382,7 +383,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
             <div className="flex items-center justify-between p-2 rounded-xl bg-stone-100/80 dark:bg-stone-800/60">
               <div className="flex items-center gap-2.5 min-w-0">
                 {user.avatar ? (
-                  <img
+                  <KittoImage width={80} height={80}
                     src={user.avatar}
                     alt={user.name || 'Kitobxon'}
                     className="w-8 h-8 rounded-full object-cover border border-stone-200 dark:border-stone-700 shrink-0"

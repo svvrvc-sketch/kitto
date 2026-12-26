@@ -1073,3 +1073,11 @@ main.market .market-banner #landing-hero-catalog-btn {min-height:42px;justify-co
  .unified #header-login-btn svg {display:none}
  .unified .site-actions #header-login-btn {padding:0 9px}
 }
+details.reader.isbn-lookup {margin:0 0 16px;padding:0;background:none;border:0}
+.isbn-lookup summary {padding:6px 0 10px}
+.isbn-lookup>div {display:flex;align-items:center;gap:8px}
+.isbn-lookup input {flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:11px;padding:0 12px;background:var(--panel);font-size:16px}
+.reader.isbn-lookup button {display:flex;align-items:center;justify-content:center;height:46px;gap:6px;margin:0;padding:0 14px;background:#24573f;color:white;border-radius:11px}
+.reader.isbn-lookup button:disabled {background:var(--wash);color:var(--muted)}
+.isbn-lookup p:not(:empty) {margin:8px 0 0}
+.isbn-lookup p:empty {display:none}

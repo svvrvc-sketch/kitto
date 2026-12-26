@@ -1,8 +1,9 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { priced, priceLabel, listingType } from '@/lib/listings';
 import { Terms } from '@/components/Sections';
-import { Isbn } from '@/components/Isbn';
+import { Isbn, rememberIsbn } from '@/components/Isbn';
 import React, { useState, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -40,6 +41,7 @@ function AddBookContent() {
   const { showToast } = useToast();
 
   // Form Fields
+  const [isbn,setIsbn]=useState('');
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [category, setCategory] = useState('Badiiy adabiyot');
@@ -174,6 +176,7 @@ function AddBookContent() {
       };
 
       await booksService.addBook(newBook);
+      rememberIsbn(user.id,isbn,newBook.title,newBook.author);
       showToast('Kitob muvaffaqiyatli joylashtirildi!', 'success');
       router.push(swapType==='sale' && new URLSearchParams(window.location.search).get('from')==='seller'?'/seller':'/cabinet?tab=my_books');
     } catch (err) {
@@ -296,7 +299,7 @@ function AddBookContent() {
                 </div>
               ) : (
                 <div className="relative w-44 sm:w-52 aspect-[3/4] rounded-2xl overflow-hidden border-2 border-stone-200 dark:border-zinc-700 shadow-book group mx-auto sm:mx-0">
-                  <img src={coverUrl} alt="Tanlangan kitob" className="w-full h-full object-cover" />
+                  <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px" src={coverUrl} alt="Tanlangan kitob" className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => {
@@ -319,7 +322,7 @@ function AddBookContent() {
                 <span>Kitob maʼlumotlari</span>
               </h2>
 
-              <Isbn fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
+              <Isbn uid={user?.id} value={isbn} set={setIsbn} fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1.5">

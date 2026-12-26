@@ -356,7 +356,7 @@ export const YandexMapPicker: React.FC<YandexMapPickerProps> = ({
         setIsLoading(false);
         setLoadError('Xaritani yuklab bo‘lmadi. Internet aloqasini tekshiring.');
       });
-  }, [handleCoordinatesChange, readOnly, reverseGeocode]);
+  }, [handleCoordinatesChange, readOnly]);
 
   // Main Map initialization
   useEffect(() => {

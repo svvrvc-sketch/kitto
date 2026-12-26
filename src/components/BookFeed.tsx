@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import {Store} from 'lucide-react'
 import {Requests} from './Requests'
 import type {SwapType as SectionKind} from '@/types/book'
@@ -33,7 +34,6 @@ import { Footer } from '@/components/Footer';
 import { CitySelectorModal } from '@/components/CitySelectorModal';
 import { ProfileTab } from '@/components/ProfileTab';
 import { MessagesTab } from '@/components/MessagesTab';
-import { UserProfileModal } from '@/components/UserProfileModal';
 import { GeolocationPrompt } from '@/components/GeolocationPrompt';
 import { RegionRestrictionModal } from '@/components/RegionRestrictionModal';
 import { SupportModal } from '@/components/SupportModal';
@@ -154,8 +154,6 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isCityModalOpen, setIsCityModalOpen] = useState(false);
-  const [selectedProfileUserId, setSelectedProfileUserId] = useState<string | null>(null);
-  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isRegionBlockedModalOpen, setIsRegionBlockedModalOpen] = useState(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [isSwapModalOpen, setIsSwapModalOpen] = useState(false);
@@ -709,7 +707,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               >
                 <div className="w-9 h-12 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 shrink-0">
                   {suggestion.coverUrl && !suggestion.coverUrl.includes('unsplash.com') ? (
-                    <img
+                    <KittoImage width={96} height={128}
                       src={suggestion.coverUrl}
                       alt={suggestion.title}
                       className="w-full h-full object-cover"
@@ -975,16 +973,6 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
         onOpenSwapModal={handleOpenSwapModal}
         isSaved={selectedBook ? savedBookIds.has(selectedBook.id) : false}
         userCoordinates={userCoordinates}
-      />
-
-      {/* Public User Profile Modal */}
-      <UserProfileModal
-        userId={selectedProfileUserId}
-        isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
-        onSelectBook={handleOpenDetail}
-        currentUser={user}
-        allBooks={books}
       />
 
       {/* Add Book Modal */}

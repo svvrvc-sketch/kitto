@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { listingNames } from '@/lib/listings';
 import { Trust } from '@/components/Trust';
 import React, { useState, useEffect, Suspense } from 'react';
@@ -151,7 +152,7 @@ function UserProfileContent() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
               <div className="flex items-center gap-4">
                 {displayAvatar ? (
-                  <img
+                  <KittoImage width={80} height={80}
                     src={displayAvatar}
                     alt={displayName}
                     className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-stone-200 dark:border-zinc-700 shadow-sm"
@@ -283,7 +284,7 @@ function UserProfileContent() {
                     <div>
                       <Link href={`/book/${book.id}`} className="block relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-800 mb-2.5 border border-stone-200/60 dark:border-zinc-700 shadow-2xs">
                         {book.coverUrl ? (
-                          <img
+                          <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px"
                             src={book.coverUrl}
                             alt={book.title}
                             className="w-full h-full object-cover transition-transform duration-300"

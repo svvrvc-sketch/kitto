@@ -1,8 +1,9 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { priced, priceLabel } from '@/lib/listings';
 import { Terms } from '@/components/Sections';
-import { Isbn } from '@/components/Isbn';
+import { Isbn, rememberIsbn } from '@/components/Isbn';
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useRef } from 'react';
 import { Book, SwapType, DurationPreset, BookLocation, SwapTerm } from '@/types/book';
@@ -47,6 +48,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
 }) => {
   const { user, openAuthModal, openPhonePrompt, hasValidPhone } = useAuth();
   const { showToast } = useToast();
+  const [isbn,setIsbn]=useState('');
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
@@ -225,6 +227,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
     setSaving(true);
     try {
       await onAddBook(newBook);
+      rememberIsbn(user.id,isbn,newBook.title,newBook.author);
     } catch {
       showToast('E’lon saqlanmadi. Qayta urinib ko‘ring.', 'error');
       return;
@@ -235,6 +238,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
 
     // Reset form state
     setRegion(regionFromLocation(user?.city));setAddressText('');setCoordinatesConfirmed(false);
+    setIsbn('');
     setTitle('');
     setAuthor('');
     setCoverUrl('');
@@ -361,7 +365,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
               /* Live Preview State */
               <div className="relative rounded-2xl overflow-hidden border border-stone-200 dark:border-zinc-800 bg-stone-100 dark:bg-zinc-950 p-3 flex flex-col sm:flex-row items-center gap-4">
                 <div className="relative h-48 sm:h-52 aspect-[3/4] rounded-xl overflow-hidden border border-black/10 shrink-0 bg-stone-200 dark:bg-zinc-900">
-                  <img
+                  <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px"
                     src={coverUrl}
                     alt="Kitob rasmi"
                     className="w-full h-full object-cover"
@@ -416,7 +420,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
             )}
           </div>
 
-          <Isbn fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
+          <Isbn uid={user?.id} value={isbn} set={setIsbn} fill={(name,writer)=>{setTitle(name);if(writer)setAuthor(writer)}} />
             {/* Title & Author */}
           <div className="space-y-3">
             <div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import { useLayer } from '@/components/useLayer';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useChat } from '@/context/ChatContext';
@@ -239,7 +240,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
         <div className="px-3.5 py-2.5 bg-stone-100/70 dark:bg-zinc-800/80 border-b border-stone-200/70 dark:border-zinc-800 flex items-center justify-between gap-3 text-xs shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             {activeThread.bookCover && (
-              <img
+              <KittoImage width={96} height={128}
                 src={activeThread.bookCover}
                 alt={activeThread.bookTitle}
                 className="w-8 h-11 object-cover rounded shadow-xs shrink-0 border border-stone-200 dark:border-zinc-700"
@@ -459,7 +460,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
               {/* Target Book Info */}
               <div className="mt-3 p-3 rounded-2xl bg-[#F6F2E9] dark:bg-zinc-800/60 border border-stone-200/80 dark:border-zinc-700/80 flex items-center gap-3">
                 {activeThread.bookCover && (
-                  <img
+                  <KittoImage width={96} height={128}
                     src={activeThread.bookCover}
                     alt={activeThread.bookTitle}
                     className="w-10 h-14 object-cover rounded-md shadow-2xs border border-stone-200 dark:border-zinc-700 shrink-0"
@@ -519,7 +520,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
                       >
                         <div className="w-10 h-14 rounded-md overflow-hidden bg-stone-100 dark:bg-zinc-700 shrink-0 border border-stone-200 dark:border-zinc-700 flex items-center justify-center">
                           {book.coverUrl ? (
-                            <img
+                            <KittoImage width={96} height={128}
                               src={book.coverUrl}
                               alt={book.title}
                               className="w-10 h-14 object-cover"

@@ -1,4 +1,5 @@
 'use client';
+import { KittoImage } from '@/components/KittoImage';
 import {Toggle} from '@/components/Hub'
 import {ShopLink} from '@/components/Shops'
 
@@ -17,7 +18,6 @@ import {
   Share2,
   ShieldCheck,
   ArrowLeftRight,
-  MessageSquare,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
@@ -187,7 +187,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
           <li key={item.id}>
             <Link href={'/book/' + encodeURIComponent(item.id)}>
               {item.coverUrl ? (
-                <img loading="lazy" src={item.coverUrl} alt="" />
+                <KittoImage width={96} height={128} loading="lazy" src={item.coverUrl} alt="" />
               ) : (
                 <BookOpen size={32} />
               )}
@@ -271,7 +271,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
           <article className={styles.grid}>
             <figure className={styles.cover}>
               {book.coverUrl && !broken ? (
-                <img
+                <KittoImage width={900} height={1200} sizes="(max-width: 768px) 95vw, 600px"
                   src={book.coverUrl}
                   onError={() => setBroken(true)}
                   alt={book.title + ' muqovasi'}

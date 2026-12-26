@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import React, { useState } from 'react';
 import {
   BookOpen,
@@ -176,7 +177,7 @@ export const ExchangeProposalCard: React.FC<ExchangeProposalCardProps> = ({
 
           <div className="w-16 h-24 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-700/80 shrink-0 mb-2 border border-stone-200 dark:border-zinc-700 shadow-2xs transition-transform flex items-center justify-center">
             {offeredCover ? (
-              <img
+              <KittoImage width={96} height={128}
                 src={offeredCover}
                 alt={offeredTitle}
                 className="w-16 h-24 rounded-lg object-cover"
@@ -206,7 +207,7 @@ export const ExchangeProposalCard: React.FC<ExchangeProposalCardProps> = ({
 
           <div className="w-16 h-24 rounded-lg overflow-hidden bg-stone-100 dark:bg-zinc-700/80 shrink-0 mb-2 border border-stone-200 dark:border-zinc-700 shadow-2xs transition-transform flex items-center justify-center">
             {requestedCover ? (
-              <img
+              <KittoImage width={96} height={128}
                 src={requestedCover}
                 alt={requestedTitle}
                 className="w-16 h-24 rounded-lg object-cover"

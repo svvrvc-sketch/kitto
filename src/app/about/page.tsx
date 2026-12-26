@@ -1,5 +1,6 @@
 'use client';
 
+import { KittoImage } from '@/components/KittoImage';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Heart, Users, Globe2 } from 'lucide-react';
@@ -26,7 +27,7 @@ export default function AboutPage() {
         {/* Hero */}
         <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
           <div className="w-16 h-16 rounded-3xl overflow-hidden border border-amber-500/30 mx-auto mb-4 shadow-sm bg-[#1B241D]">
-            <img src="/kitto.svg" alt="Kitto" className="w-full h-full object-cover" />
+            <KittoImage width={80} height={80} src="/kitto.svg" alt="Kitto" className="w-full h-full object-cover" />
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
             Kitto haqida

@@ -1,4 +1,5 @@
 "use client";
+import { KittoImage } from '@/components/KittoImage';
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bell, BookOpen, Heart, ArrowRight, Trash2 } from "lucide-react";
@@ -188,7 +189,7 @@ export function Discover() {
                   <Link href={path(b.id)}>
                     <div className="market-cover">
                       {b.coverUrl ? (
-                        <img src={b.coverUrl} alt="" loading="lazy" />
+                        <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px" src={b.coverUrl} alt="" loading="lazy" />
                       ) : (
                         <BookOpen size={36} />
                       )}

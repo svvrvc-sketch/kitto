@@ -1,4 +1,5 @@
 "use client";
+import { KittoImage } from '@/components/KittoImage';
 import { useState, useEffect, type FormEvent } from "react";
 import Link from "next/link";
 import { Store, BookOpen, ArrowLeft, Plus } from "lucide-react";
@@ -574,7 +575,7 @@ export function Shops({
                   className={styles.item}
                 >
                   {b.cover_url ? (
-                    <img
+                    <KittoImage
                       loading="lazy"
                       alt=""
                       src={b.cover_url}
