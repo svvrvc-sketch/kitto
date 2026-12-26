@@ -2,23 +2,8 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Grid2X2,
-  Heart,
-  Moon,
-  Search,
-  ShoppingBag,
-  Sun,
-  User,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Grid2X2 } from "lucide-react";
 import { CatalogDirectory } from "./CatalogDirectory";
-import { Logo } from "./Logo";
-import { useAuth } from "@/context/AuthContext";
-import { useTheme } from "@/context/ThemeContext";
-import { BOOK_CATEGORIES } from "@/lib/book-constants";
-
 const slides = [
   [
     "Kitob toping.",
@@ -42,125 +27,45 @@ const slides = [
     "shelf",
   ],
 ];
-export function MarketHeader({ directory = false }: { directory?: boolean }) {
+export function CatalogMenu() {
   const menu = useRef<HTMLDialogElement>(null);
-  const [menuOpen,setMenuOpen]=useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const { isDark, toggleTheme } = useTheme();
-  const { user, openAuthModal } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
-    <header className="market-head">
-      <div className="market-tools">
+    <>
+      {" "}
+      <button
+        className="market-menu"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setMenuOpen(true);
+          menu.current?.showModal();
+        }}
+      >
+        <Grid2X2 size={18} />
+        Katalog
+      </button>
+      <dialog
+        className="directory-menu"
+        ref={menu}
+        onClose={() => setMenuOpen(false)}
+        aria-label="Katalog"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) menu.current?.close();
+        }}
+      >
         <div>
-          <Link href="/how-it-works">Qo‘llanma</Link>
-          <Link href="/safety">Xavfsizlik</Link>
-          <Link href="/faq">Savol-javob</Link>
-          {user && (
-            <>
-              <Link href="/messages">Suhbatlar</Link>
-              <Link href="/activity">Faoliyatim</Link>
-            </>
-          )}
-          <Link href="/add-book">Kitob joylash</Link>
-        </div>
-      </div>
-      <div className="market-row">
-        <Link href="/" aria-label="Kitto">
-          <Logo showTagline={false} />
-        </Link>
-        {!directory && (
-          <>
-            <button
-              className="market-menu"
-              aria-haspopup="dialog"
-              onClick={() => { setMenuOpen(true); menu.current?.showModal(); }}
-            >
-              <Grid2X2 size={18} />
-              Katalog
-            </button>
-            <dialog
-              className="directory-menu"
-              ref={menu}
-              onClose={()=>setMenuOpen(false)}
-              aria-label="Katalog"
-              onClick={(e) => {
-                if (e.target === e.currentTarget) menu.current?.close();
-              }}
-            >
-              <div>
-                <button
-                  aria-label="Katalogni yopish"
-                  onClick={() => menu.current?.close()}
-                >
-                  ×
-                </button>
-                {menuOpen && <CatalogDirectory />}
-              </div>
-            </dialog>
-          </>
-        )}
-        <form action="/catalog" role="search">
-          <input
-            type="search"
-            name="q"
-            maxLength={100}
-            aria-label="Kitob qidirish"
-            placeholder="Kitob, muallif yoki janr"
-            required
-          />
-          <button aria-label="Qidirish">
-            <Search size={19} />
-          </button>
-        </form>
-        {user ? (
-          <Link className="market-user" href="/cabinet">
-            <User size={19} />
-            Kabinet
-          </Link>
-        ) : (
-          <button onClick={() => openAuthModal("Kitto hisobingizga kiring")}>
-            <User size={19} />
-            Kirish
-          </button>
-        )}
-        <Link className="market-heart" href="/wishlist" aria-label="Istaklar">
-          <Heart size={20} />
-          <span>Istaklar</span>
-        </Link>
-        <Link className="market-cart" href="/cart">
-          <ShoppingBag size={19} />
-          Savat
-        </Link>
-        <button
-          onClick={toggleTheme}
-          aria-label={isDark ? "Yorug‘ rejim" : "Qorong‘i rejim"}
-        >
-          {isDark ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-      </div>
-      {!directory && (
-        <nav aria-label="Janrlar" data-expanded={expanded}>
-          {BOOK_CATEGORIES.slice(0, -1).map((name) => (
-            <Link
-              key={name}
-              href={"/catalog?genre=" + encodeURIComponent(name)}
-            >
-              {name}
-            </Link>
-          ))}
           <button
-            type="button"
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
+            aria-label="Katalogni yopish"
+            onClick={() => menu.current?.close()}
           >
-            {expanded ? "Yopish" : "Yana"} <ChevronRight size={15} />
+            ×
           </button>
-        </nav>
-      )}
-    </header>
+          {menuOpen && <CatalogDirectory />}
+        </div>
+      </dialog>
+    </>
   );
 }
-
 export function MarketBanner() {
   const start = useRef<[number, number] | null>(null);
   const [index, set] = useState(0);

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import {Store} from 'lucide-react'
 import {Requests} from './Requests'
 import type {SwapType as SectionKind} from '@/types/book'
 const sections = {
@@ -746,6 +747,8 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
 
         {/* Main Header with Region location trigger */}
         <Header
+          publish={kind?handleOpenAddBookModal:undefined}
+          publishLabel={kind?sections[kind][2]:undefined}
           darkMode={isDark}
           onToggleTheme={toggleTheme}
           currentTab={currentTab}
@@ -830,13 +833,14 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                         {currentTab === 'saved' && 'Kerakli kitoblar'}
                         {currentTab === 'my_listings' && 'Eʼlonlarim'}
                       </h1>
-                      <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
-                        {currentTab === 'home' && (kind?sections[kind][1]:'Kitobni tanlang va egasiga yozing.')}
+                      {currentTab !== 'home' && <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
+
                         {currentTab === 'saved' && 'O‘qimoqchi bo‘lgan kitoblaringiz va saqlangan e’lonlar.'}
                         {currentTab === 'my_listings' &&
                           'Joylangan barcha faol, vaqtincha berilgan va almashilgan kitoblar'}
-                      </p>
+                      </p>}
                     </div>
+                    {kind==="sale" && <Link className="shop-directory-link" href="/shops"><Store size={17}/>Do‘konlar</Link>}
                   </div>
                 </div>
 
@@ -858,9 +862,9 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               {saved && (savedBookIds.size > 0 || searchQuery) && searchBar}
 
               {!saved && <Sections selected={feedFilter} choose={setFeedFilter} />}
-              {kind&&<div className="flex items-center flex-wrap gap-3 my-3 text-sm">
-                <button className="bg-teal-700 text-white px-4 py-2 rounded-xl" onClick={handleOpenAddBookModal}>{sections[kind][2]}</button>
-                {kind==="sale"&&<><Link href="/shops">Kitob do‘konlari</Link><Link href="/cart">Savatcha</Link></>}
+              {kind && (user || kind==="permanent") && <div className="listing-tools">
+
+
                 {kind==='permanent'?<Link href="/messages">Almashuv takliflari</Link>:user&&<Requests key={user.id} uid={user.id} kind={kind}/>}
               </div>}
               {/* Compact controls stay above results; advanced options expand on demand. */}
@@ -868,8 +872,8 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                 <section className="kit-results-tools" aria-label="Katalog boshqaruvlari">
                   <div className="kit-results-row">
                     <div className="flex flex-wrap items-center gap-2">
-                      {!saved && <button type="button" id="filter-all" className="all-books" aria-pressed={feedFilter==='all'} onClick={()=>setFeedFilter('all')}>Barchasi</button>}
-                    <p aria-live="polite">{feedFilter !== 'all' && <>{listingNames[feedFilter]} · </>}<strong>{filteredBooks.length}</strong> ta kitob {searchQuery || feedFilter !== 'all' || advancedCount ? 'topildi' : 'mavjud'}</p>
+                      {!saved && feedFilter!=='all' && <button type="button" id="filter-all" className="all-books" onClick={()=>setFeedFilter('all')}>Barchasi</button>}
+                    <p aria-live="polite"><strong>{filteredBooks.length}</strong> ta kitob {searchQuery || feedFilter !== 'all' || advancedCount ? 'topildi' : 'mavjud'}</p>
                     </div>
                     <div className="kit-results-actions">
                       {filteredBooks.length > 0 && (advancedCount > 0 || effectiveSort !== 'recommended') && (

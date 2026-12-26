@@ -18,10 +18,9 @@ with sync_playwright() as pw:
         assert p.locator('.market-grid').evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==columns
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
         assert p.locator('.market-row form').bounding_box()['width']>130,width
-    more = p.locator(".market-head nav button")
-    more.click()
-    expect(p.locator(".market-head nav a").last).to_be_visible()
-    more.click()
+    p.locator(".market-menu").click()
+    expect(p.locator('dialog nav[aria-label="Kitob janrlari"] a').last).to_be_visible()
+    p.keyboard.press("Escape")
     p.get_by_role('button',name='Keyingi banner').click()
     expect(p.locator('#landing-hero-catalog-btn')).to_have_attribute('href','/catalog/permanent')
     p.get_by_role('button',name='Oldingi banner').click()

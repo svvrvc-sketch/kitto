@@ -5,7 +5,8 @@ import { Sections } from '@/components/Sections';
 import { faqs } from '@/faq';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {MarketHeader, MarketBanner} from '@/components/Market'
+import { Header } from '@/components/Header'
+import {MarketBanner} from '@/components/Market'
 import { ArrowRight, Search, MessagesSquare, ArrowLeftRight, ChevronDown } from 'lucide-react';
 
 import { Footer } from '@/components/Footer';
@@ -18,7 +19,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-slate-900 dark:text-stone-100 flex flex-col font-sans transition-colors duration-200">
       {/* 1. Global Uniform Header */}
-      <MarketHeader />
+      <Header showSearch />
 
       <main className="market welcome w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-7 flex-1">
         <MarketBanner/>

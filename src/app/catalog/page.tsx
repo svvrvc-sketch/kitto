@@ -1,6 +1,6 @@
 import { BookFeed } from "@/components/BookFeed";
 import { CatalogDirectory } from "@/components/CatalogDirectory";
-import { MarketHeader } from "@/components/Market";
+import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
 import { BOOK_CATEGORIES } from "@/lib/book-constants";
@@ -22,7 +22,7 @@ export default function CatalogPage({
   }
   return (
     <div className="min-h-screen flex flex-col">
-      <MarketHeader directory />
+      <Header showSearch />
       <main className="directory-page">
         <h1>Katalog</h1>
         <CatalogDirectory />

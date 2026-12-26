@@ -38,7 +38,7 @@ with sync_playwright() as p:
  assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
  assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
  assert m.get_by_role('navigation',name='Kitob bo‘limlari').locator('button').count()==5
- assert m.locator('#filter-all').get_attribute('aria-pressed')=='true'
+ assert m.locator("#filter-all").count()==0
  assert 'Toshkent' in m.locator('.book-tile').filter(has_text='Ziyo').locator('.book-location').inner_text()
  assert 'O‘zbekiston' not in m.locator('.book-tile').filter(has_text='Ziyo').locator('.book-location').inner_text()
  assert 'Namangan viloyati' in m.locator('.book-tile').filter(has_text='Alifbo').locator('.book-location').inner_text()
@@ -84,10 +84,8 @@ with sync_playwright() as p:
  desktop=b.new_page(viewport={'width':1280,'height':800});desktop.add_init_script(fixture);desktop.route('https://**/*',lambda route:route.abort())
  desktop.goto(base+'/catalog?all=1',wait_until='domcontentloaded'); desktop.locator('.book-tile h3 button').first.wait_for(timeout=50000)
  assert desktop.evaluate('document.documentElement.scrollWidth<=innerWidth');assert desktop.locator('.book-tile').first.bounding_box()['y']<550
- nav=desktop.locator('.kit-primary-nav:visible');assert nav.locator('a').count()==5;assert nav.locator('[aria-current=page]').inner_text()=='Katalog'
- assert float(nav.locator('a').first.evaluate('e=>getComputedStyle(e).fontWeight'))<=500
- assert nav.locator('[aria-current=page]').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
- assert nav.locator('[aria-current=page]').evaluate("e=>getComputedStyle(e,'::after').height")=='2px'
+ nav=desktop.locator(".kit-header .market-row");assert nav.locator("[aria-current=page]").inner_text()=="Katalog"
+ assert nav.locator("button.publish:visible").count()==1
  desktop.screenshot(path=str(out/'desktop-catalog.png'))
  desktop.goto(base+'/',wait_until='domcontentloaded');desktop.locator('#landing-hero-catalog-btn').wait_for();desktop.screenshot(path=str(out/'desktop-home.png'))
  desktop.set_viewport_size({'width':768,'height':800});desktop.locator('.market-row form').wait_for();assert desktop.locator('.market-menu').inner_text()=='Katalog'

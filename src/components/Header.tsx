@@ -1,10 +1,11 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
 import {
-  Bell, Heart,
+  Bell,
+  Heart,
   Moon,
   Sun,
   User as UserIcon,
@@ -14,16 +15,21 @@ import {
   MessageSquare,
   Plus,
   ArrowLeftRight,
-  ShieldCheck,
-} from 'lucide-react';
-import { AppTab } from '@/types/book';
-import { useAuth } from '@/context/AuthContext';
-import { useToast } from '@/context/ToastContext';
-import { useTheme } from '@/context/ThemeContext';
-import { useChat } from '@/context/ChatContext'
-import { Logo } from './Logo';
+  ShoppingBag,
+  Search,
+} from "lucide-react";
+import { AppTab } from "@/types/book";
+import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
+import { useTheme } from "@/context/ThemeContext";
+import { useChat } from "@/context/ChatContext";
+import { CatalogMenu } from "./Market";
+import { Logo } from "./Logo";
 
 interface HeaderProps {
+  showSearch?: boolean;
+  publish?: () => void;
+  publishLabel?: string;
   darkMode?: boolean;
   onToggleTheme?: () => void;
   currentTab?: AppTab;
@@ -34,14 +40,17 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  showSearch = false,
+  publish,
+  publishLabel = "Kitob joylash",
   darkMode,
   onToggleTheme,
   myListingsCount = 0,
   unreadChatCount: suppliedCount,
 }) => {
   const router = useRouter();
-  const {totalUnreadCount}=useChat();
-  const unreadChatCount=suppliedCount??totalUnreadCount;
+  const { totalUnreadCount } = useChat();
+  const unreadChatCount = suppliedCount ?? totalUnreadCount;
   const pathname = usePathname();
   const { user, isAuthenticated, isAdmin, openAuthModal, logout } = useAuth();
   const { showToast } = useToast();
@@ -56,83 +65,83 @@ export const Header: React.FC<HeaderProps> = ({
       if (!menu.current?.contains(e.target as Node)) setShowProfileMenu(false);
     }
     function escape(e: KeyboardEvent) {
-      if (e.key !== 'Escape') return;
+      if (e.key !== "Escape") return;
       setShowProfileMenu(false);
-      menu.current?.querySelector('button')?.focus();
+      menu.current?.querySelector("button")?.focus();
     }
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('focusin', dismiss);
-    document.addEventListener('keydown', escape);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
     return () => {
-      document.removeEventListener('pointerdown', dismiss);
-      document.removeEventListener('focusin', dismiss);
-      document.removeEventListener('keydown', escape);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
     };
   }, [showProfileMenu]);
 
   const isDark = darkMode !== undefined ? darkMode : globalIsDark;
   const toggleTheme = onToggleTheme || globalToggleTheme;
 
-  const isHomeActive = pathname === '/';
-  const isCatalogActive = pathname === '/catalog' || pathname?.startsWith('/catalog') || pathname?.startsWith('/book/');
-  const isHowItWorksActive = pathname === '/how-it-works';
-  const isSafetyActive = pathname === '/safety';
-  const primaryLinks = [
-    { href:'/', label:'Bosh sahifa', active:isHomeActive },
-    { href:'/catalog', label:'Katalog', active:isCatalogActive },
-    { href:'/wishlist', label:'Istaklar', active:pathname==='/wishlist' },
-    { href:'/how-it-works', label:'Qo‘llanma', active:isHowItWorksActive },
-    { href:'/safety', label:'Xavfsizlik', active:isSafetyActive },
-  ];
-  const primaryItems = primaryLinks.map(({href,label,active})=><Link key={href} href={href} aria-current={active?'page':undefined}>{label}</Link>);
-
   const handleLogout = () => {
     logout();
     setShowProfileMenu(false);
-    showToast('Tizimdan muvaffaqiyatli chiqdingiz', 'info');
+    showToast("Tizimdan muvaffaqiyatli chiqdingiz", "info");
   };
 
   const handleAddBookClick = () => {
     if (!isAuthenticated || !user) {
-      openAuthModal('Kitob joylash uchun profilingizga kiring');
+      openAuthModal("Kitob joylash uchun profilingizga kiring");
       return;
     }
-    router.push('/add-book');
+    router.push("/add-book");
   };
 
   return (
     <>
-      <header className="kit-header sticky top-0 z-30 w-full bg-[#FFFFFF]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          {/* 1. Left: Brand */}
-          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+      <header className="kit-header unified">
+        <div className="market-row">
+          <Link href="/" aria-label="Kitto" className="brand">
+            <Logo showTagline={false} />
+          </Link>
+          {pathname === "/" ? (
+            <CatalogMenu />
+          ) : (
             <Link
-              href="/"
-              className="cursor-pointer group text-left focus:outline-none"
+              className="market-menu"
+              href="/catalog"
+              aria-current={
+                pathname.startsWith("/catalog") ? "page" : undefined
+              }
             >
-              <Logo showTagline={false} />
+              Katalog
             </Link>
-          </div>
-
-          {/* Primary navigation: the same text, weight and active state at all widths. */}
-          <nav className="kit-primary-nav hidden xl:flex" aria-label="Asosiy navigatsiya">{primaryItems}</nav>
-
-          {/* 3. Right: Actions & User Account */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <Link className="sm:hidden grid place-items-center w-10 h-10" aria-label="Istaklar" href="/wishlist"><Heart size={19}/></Link>
-            <button className="sm:hidden grid place-items-center rounded-xl bg-teal-700 text-white" aria-label="Kitob joylash" onClick={handleAddBookClick}><Plus size={19}/></button>
-            <button
-              onClick={handleAddBookClick}
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-700 active:scale-95 text-white text-xs font-bold shadow-xs transition-all"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Kitob joylash</span>
-            </button>
-
-            {/* If Logged In: Chat Icon + Cabinet Profile Dropdown */}
+          )}
+          {showSearch && (
+            <form action="/catalog" role="search">
+              <input
+                type="search"
+                name="q"
+                maxLength={100}
+                aria-label="Kitob qidirish"
+                placeholder="Kitob, muallif yoki janr"
+                required
+              />
+              <button aria-label="Qidirish">
+                <Search size={19} />
+              </button>
+            </form>
+          )}
+          <div className="site-actions">
+            <Link href="/wishlist" title="Istaklar" aria-label="Istaklar">
+              <Heart size={19} />
+              <span>Istaklar</span>
+            </Link>
+            <Link href="/cart" title="Savat" aria-label="Savat">
+              <ShoppingBag size={19} />
+              <span>Savat</span>
+            </Link>
             {isAuthenticated && user ? (
               <>
-                <Link aria-label="Faoliyat va bildirishnomalar" href="/activity" className="inline-flex items-center justify-center w-10 h-10 rounded-xl border"><Bell size={17}/></Link>
                 <Link
                   href="/messages"
                   className="relative p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-800/80 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-all shadow-2xs"
@@ -146,16 +155,21 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </Link>
 
-                {/* User Cabinet Pill & Dropdown */}
                 <div ref={menu} className="relative">
                   <button
                     aria-expanded={showProfileMenu}
-                    aria-controls={showProfileMenu ? 'kit-profile-links' : undefined}
-                    onKeyDown={e => {
-                      if (e.key !== 'ArrowDown') return;
+                    aria-controls={
+                      showProfileMenu ? "kit-profile-links" : undefined
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key !== "ArrowDown") return;
                       e.preventDefault();
                       setShowProfileMenu(true);
-                      requestAnimationFrame(() => menu.current?.querySelector<HTMLElement>('#kit-profile-links a')?.focus());
+                      requestAnimationFrame(() =>
+                        menu.current
+                          ?.querySelector<HTMLElement>("#kit-profile-links a")
+                          ?.focus(),
+                      );
                     }}
                     aria-label="Profil menyusi"
                     id="user-profile-menu-btn"
@@ -165,16 +179,16 @@ export const Header: React.FC<HeaderProps> = ({
                     {user.avatar ? (
                       <img
                         src={user.avatar}
-                        alt={user.name || 'Kitobxon'}
+                        alt={user.name || "Kitobxon"}
                         className="w-7 h-7 rounded-full object-cover border border-stone-200 dark:border-stone-700 shrink-0"
                       />
                     ) : (
                       <div className="w-7 h-7 rounded-full bg-teal-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                        {(user.name || 'K').charAt(0).toUpperCase()}
+                        {(user.name || "K").charAt(0).toUpperCase()}
                       </div>
                     )}
                     <span className="hidden sm:inline max-w-[100px] truncate text-stone-800 dark:text-stone-200">
-                      {user.name || 'Kitobxon'}
+                      {user.name || "Kitobxon"}
                     </span>
                     <ChevronDown className="w-3.5 h-3.5 text-stone-400 group-hover:text-stone-600 dark:group-hover:text-stone-200 transition-transform" />
                   </button>
@@ -182,15 +196,15 @@ export const Header: React.FC<HeaderProps> = ({
                   {/* Dropdown Menu */}
                   {showProfileMenu && (
                     <div
-                      id="kit-profile-links" className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-5rem)] max-h-[70dvh] overflow-y-auto rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xl p-2 z-50 animate-in fade-in duration-150"
-
+                      id="kit-profile-links"
+                      className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-5rem)] max-h-[70dvh] overflow-y-auto rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xl p-2 z-50 animate-in fade-in duration-150"
                     >
                       <div className="p-2.5 border-b border-stone-100 dark:border-stone-800">
                         <div className="font-sans font-bold text-xs text-stone-900 dark:text-stone-100 truncate">
-                          {user.name || 'Kitobxon'}
+                          {user.name || "Kitobxon"}
                         </div>
                         <div className="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">
-                          {user.email || user.contact || ''}
+                          {user.email || user.contact || ""}
                         </div>
                       </div>
 
@@ -222,6 +236,14 @@ export const Header: React.FC<HeaderProps> = ({
                           </span>
                         </Link>
 
+                        <Link
+                          href="/activity"
+                          onClick={() => setShowProfileMenu(false)}
+                          className="flex items-center gap-2 px-3 py-2 text-xs rounded-xl"
+                        >
+                          <Bell size={14} />
+                          Faoliyat va bildirishnomalar
+                        </Link>
                         {isAdmin && (
                           <Link
                             href="/admin"
@@ -251,25 +273,35 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 id="header-login-btn"
                 onClick={() => openAuthModal()}
-                className="flex items-center gap-2 py-2 px-3.5 rounded-xl bg-teal-700 hover:bg-teal-700 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all"
               >
-                <span>Kirish</span>
+                <UserIcon size={17}/><span>Kirish</span>
               </button>
             )}
 
-            {/* Dark Mode Toggle */}
+            {pathname !== "/add-book" && (
+              <button
+                className="publish"
+                title={publishLabel}
+                aria-label={publishLabel}
+                onClick={publish || handleAddBookClick}
+              >
+                <Plus size={18} />
+                <span>{publishLabel}</span>
+              </button>
+            )}
             <button
               onClick={toggleTheme}
               className="p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/60 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors shadow-2xs shrink-0"
               title={isDark ? "Yorug‘ rejim" : "Qorong‘i rejim"}
             >
-              {isDark ? <Sun className="w-4 h-4 text-teal-400" /> : <Moon className="w-4 h-4" />}
+              {isDark ? (
+                <Sun className="w-4 h-4 text-teal-400" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
             </button>
-
-
           </div>
         </div>
-        <nav className="kit-primary-nav kit-primary-nav-tablet hidden sm:flex xl:hidden" aria-label="Asosiy navigatsiya">{primaryItems}</nav>
       </header>
     </>
   );

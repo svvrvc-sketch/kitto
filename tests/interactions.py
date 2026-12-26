@@ -82,7 +82,8 @@ with sync_playwright() as pw:
  for f in ['temporary','gift','permanent','all']:
   button=t.locator('#filter-'+f)
   button.hover();button.click()
-  expect(button).to_have_attribute("aria-pressed","true",timeout=20000)
+  if f=='all': t.wait_for_url('**/catalog?all=1')
+  else: expect(button).to_have_attribute("aria-pressed","true",timeout=20000)
  t.locator('#save-btn-test0').click()
  assert t.locator('#save-btn-test0').get_attribute('aria-pressed')=='true'
  t.locator('.kit-header a:visible[href="/wishlist"]').click()
