@@ -7,8 +7,8 @@ export async function POST(request: Request) {
   try {
     const { data, error } = await loginDB().auth.getUser(auth.slice(7));
     if (error || !data.user) return new Response(null, { status: 401 });
-    await deliver(data.user.id);
-    return new Response(null, { status: 204 });
+    const result = await deliver(data.user.id);
+    return new Response(null, { status: result.failed ? 503 : 204 });
   } catch {
     return new Response(null, { status: 503 });
   }

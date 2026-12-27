@@ -1019,6 +1019,7 @@ export const exchangeTransactionsService = {
     if (isSupabaseConfigured) {
       const {error}=await supabase.from('exchange_transactions').update({status,updated_at:new Date().toISOString()}).eq('id',id).select('id').single()
       if(error)throw error
+      void flushNotices();
     }
     if (typeof window !== 'undefined') {
       try {

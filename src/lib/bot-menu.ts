@@ -109,5 +109,6 @@ export function botMenu(command: string, query = '') {
   return page(
     '<b>Kitto</b>\nKitob toping, o‘qing va ulashing.\n\nQidirish uchun kitob nomini yoki muallifini yozing.',
     [miniApp],
+    [{ text: 'Support', url: 'https://t.me/' + SUPPORT_TELEGRAM }],
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import {flushNotices} from "@/lib/flushNotices";
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import Link from "next/link";
@@ -223,6 +224,7 @@ function Cart() {
       refresh((v) => v + 1);
     } else {
       set([]);
+      void flushNotices();
       done(true);
     }
     wait(false);

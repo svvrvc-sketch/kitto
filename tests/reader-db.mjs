@@ -48,6 +48,10 @@ await assert.rejects(
   /Conversation unavailable/,
 );
 console.log('RLS and exchange PASS');
+const hubSql=fs.readFileSync('supabase/migrations/202612250003_reader_hub.sql','utf8');
+await sql(hubSql.split('-- Submit')[0]);
+await sql(hubSql.slice(hubSql.indexOf('create function public.record_reader_event'),hubSql.indexOf('create trigger new_request_event')));
+await sql(fs.readFileSync('supabase/migrations/202612270001_activity_notices.sql','utf8'));
 await sql(`delete from reader_blocks;set app.uid='b';
 insert into books(id,title,author,category,condition,owner_id,owner_name,owner_contact) values ('3','Test','B','F','new','b','B','x');
 update books set swap_term='{"durationPreset":"1_week","type":"temporary"}';
@@ -78,4 +82,15 @@ assert.equal(
   2,
 );
 console.log('Bot PASS');
+await sql(`set app.uid='b';
+insert into reader_follows(reader,target) values('a','b');
+insert into books(id,title,author,category,condition,owner_id,owner_name,owner_contact)
+values ('4','New title','B','F','new','b','B','x'),('5','Test book','B','F','new','b','B','x');
+insert into reader_activity(reader,actor,kind,book,title)
+values ('a','b','pending','4','New title'),('a','b','cancelled','4','New title');
+update exchange_transactions set status='completed' where id='tx2';`);
+const events=(await db.query("select kind from kitto_claim('b') order by kind")).rows.map(r=>r.kind);
+assert.deepEqual(events,['cancelled','follow','pending','swap_completed','wish']);
+assert.equal((await db.query("select * from kitto_claim('b')")).rows.length,0);
+console.log('PASS wishlist dedupe, followed listings, requests, exchange response and claim locking');
 await db.close();

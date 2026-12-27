@@ -1,10 +1,28 @@
 import { loginDB } from './telegram-login';
 import { TELEGRAM_BOT_TOKEN } from './telegram-auth';
 
+const labels = {
+  follow: 'Siz kuzatayotgan kitobxon yangi kitob joyladi.',
+  pending: 'Kitobingiz uchun yangi so‘rov keldi.',
+  reserved: 'So‘rovingiz qabul qilindi. Kitob siz uchun band qilindi.',
+  reading: 'Kitob mutolaa uchun topshirildi.',
+  returned: 'Kitob qaytarildi.',
+  completed: 'Kitob topshirildi.',
+  declined: 'Kitob so‘rovingiz rad etildi.',
+  cancelled: 'Kitob so‘rovi bekor qilindi.',
+  swap_declined: 'Almashuv taklifingiz rad etildi.',
+  swap_completed: 'Kitob almashuvi yakunlandi.',
+  wish: 'Istaklaringizdagi kitob katalogga qo‘shildi.',
+  chat: 'Sizga yangi xabar keldi.',
+  accepted: 'Almashuv taklifingiz qabul qilindi.',
+  manual: 'Kitob egasi qaytarish muddatini eslatmoqda.',
+  due: 'Kitobni qaytarish muddati yaqinlashdi.',
+};
+
 interface Notice {
   notice: number;
   chat_id: string;
-  kind: 'chat' | 'wish' | 'accepted' | 'manual' | 'due';
+  kind: keyof typeof labels;
   ref: string;
   proposal: string | null;
 }
@@ -27,31 +45,41 @@ export async function deliver(sender: string | null) {
   const db = loginDB();
   const { data, error } = await db.rpc('kitto_claim', { sender });
   if (error) throw Error('Cannot load pending notices');
+  async function markSent(id: number) {
+    const { error: mark } = await db
+      .from('reader_notices')
+      .update({ sent: new Date().toISOString() })
+      .eq('id', id);
+    if (mark) throw Error('Delivery status unavailable');
+  }
   const rows: Notice[] = data || [];
   const status = await Promise.allSettled(
     rows.map(async (n) => {
       const site = 'https://kitto-fakv.vercel.app';
-      const chat = n.kind === 'chat' || n.kind === 'accepted';
+      const chat = [
+        'chat',
+        'accepted',
+        'swap_declined',
+        'swap_completed',
+      ].includes(n.kind);
+      const book = ['wish', 'follow', 'manual', 'due'].includes(n.kind);
       const url =
         site +
-        (chat ? '/messages?thread=' : '/book/') +
-        encodeURIComponent(n.ref);
-      const labels = {
-        wish: 'Istaklaringizdagi kitob katalogga qo‘shildi.',
-        chat: 'Sizga yangi xabar keldi.',
-        accepted: 'Almashuv taklifingiz qabul qilindi.',
-        manual: 'Kitob egasi qaytarish muddatini eslatmoqda.',
-        due: 'Kitobni qaytarish muddati yaqinlashdi.',
-      };
+        (chat
+          ? '/messages?thread=' + encodeURIComponent(n.ref)
+          : book
+            ? '/book/' + encodeURIComponent(n.ref)
+            : '/activity#requests');
       let text = labels[n.kind];
       if (n.proposal) {
-        const { data: tx } = await db
+        const { data: tx, error: txError } = await db
           .from('exchange_transactions')
           .select('target_book_id,initiator_book_id')
           .eq('id', n.proposal)
           .eq('status', 'pending')
           .maybeSingle();
-        if (!tx) return;
+        if (txError) throw txError;
+        if (!tx) return markSent(n.notice);
         const { data: books, error } = await db
           .from('books')
           .select('title,id')
@@ -68,9 +96,11 @@ export async function deliver(sender: string | null) {
       } else if (!chat) {
         const { data: book } = await db
           .from('books')
-          .select('title')
+          .select('title,status')
           .eq('id', n.ref)
           .maybeSingle();
+        if (n.kind === 'follow' && book && book.status !== 'active')
+          return markSent(n.notice);
         if (book) text += '\n' + book.title.slice(0, 150);
       }
       await telegramRequest('sendMessage', {
@@ -92,11 +122,7 @@ export async function deliver(sender: string | null) {
           ],
         },
       });
-      const { error: mark } = await db
-        .from('reader_notices')
-        .update({ sent: new Date().toISOString() })
-        .eq('id', n.notice);
-      if (mark) throw Error('Delivery status unavailable');
+      await markSent(n.notice);
     }),
   );
   return {

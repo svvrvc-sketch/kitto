@@ -1,4 +1,5 @@
 "use client";
+import {flushNotices} from "@/lib/flushNotices";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
@@ -72,7 +73,7 @@ export function RequestBook({ book }: { book: Book }) {
           if (error?.code === "23505")
             setError("Sizda faol so‘rov bor. Kabinetni tekshiring.");
           else if (error || !data) throw error;
-          else setSent(true);
+          else { void flushNotices(); setSent(true); }
         } catch {
           setError(
             "So‘rov yuborilmadi. E’lonni yangilab qayta urinib ko‘ring.",
@@ -186,6 +187,7 @@ export function Requests({
       });
       if (error) setError("Holat o‘zgarmadi. So‘rovni qayta tekshiring.");
       else {
+        void flushNotices();
         booksService.clearCache();
         window.history.replaceState(window.history.state, "", "#requests");
         window.location.reload();

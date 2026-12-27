@@ -79,7 +79,7 @@ assert(replies.at(-1).text.includes('<code>'));
 console.log('PASS website → Telegram own contact → OTP → Auth adapter, browser binding and repeat Start');
 await db.close();
 await update({text:'/start'});
-const startKeyboard=[[{text:'Kitto’ni ochish',web_app:{url:'https://kitto-fakv.vercel.app/catalog'}}]];
+const startKeyboard=[[{text:'Kitto’ni ochish',web_app:{url:'https://kitto-fakv.vercel.app/catalog'}}],[{text:'Support',url:'https://t.me/kitto_admin'}]];
 assert.deepEqual(replies.at(-1).reply_markup.inline_keyboard,startKeyboard);
 await update({text:'/start app'});
 assert.deepEqual(replies.at(-1).reply_markup.inline_keyboard,startKeyboard);
