@@ -813,7 +813,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
             <>
               {/* Editorial Tab Header */}
               <section className="discover">
-                <div className={saved ? 'catalog-heading' : 'catalog-heading mb-5'}>
+                <div className="catalog-heading">
                   <div className="menu-title">
                     <BackLink compact fallback="/catalog" />
                     <div>

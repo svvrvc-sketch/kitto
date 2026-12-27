@@ -800,12 +800,13 @@ aside.h-full > div {flex-shrink:0}
 
 /* Workspace UI: consistent, compact surfaces; readable controls at every width. */
 .welcome .kit-how {padding-block:30px}
-.catalog .discover {background:var(--panel);color:var(--foreground);border:1px solid var(--line);box-shadow:none;padding:20px;margin-bottom:12px;border-radius:18px}
+.catalog .discover {background:var(--panel);color:var(--foreground);border:1px solid var(--line);box-shadow:none;padding:12px 16px;margin-bottom:12px;border-radius:18px}
 .catalog .discover::after {display:none}
-.catalog .catalog-heading {width:100%;margin:0 0 12px}
+.catalog .catalog-heading {width:100%;margin:0}
+.catalog .discover {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:12px}
 .catalog .catalog-heading :is(h1,p,a,span) {color:var(--foreground)}
 .catalog .catalog-heading p {color:var(--muted);font-size:14px;margin:4px 0 0}
-.catalog .catalog-heading h1 {font-size:clamp(25px,2.8vw,34px);font-weight:450;line-height:1.2;letter-spacing:-.03em}
+.catalog .catalog-heading h1 {font-size:clamp(21px,2.15vw,28px);font-weight:450;line-height:1.2;letter-spacing:-.03em}
 .catalog .discover .catalog-search {width:100%;margin:0;background:var(--background);border:1px solid var(--line);border-radius:13px}
 .catalog .discover #search-input {background:var(--panel);color:var(--foreground);height:48px}
 .catalog .discover #search-input::placeholder {color:var(--muted)}
@@ -828,7 +829,7 @@ aside.h-full > div {flex-shrink:0}
 @media (max-width:639px) {
   .welcome .kit-how {padding-block:22px}
   .catalog .discover {padding:0;border:0;background:none;margin-bottom:12px}
-  .catalog .catalog-heading {margin:0 0 10px}
+  .catalog .discover {gap:10px}
   .catalog .catalog-heading p {display:block;font-size:13px;line-height:1.35}
   .kit-results-row p {font-size:13px}.kit-results-row strong{font-size:17px}
   .kit-secondary-button {padding:0 9px;font-size:13px;gap:4px}
@@ -839,8 +840,6 @@ aside.h-full > div {flex-shrink:0}
 /* Keep the home section heading aligned; show the whole book cover, not a crop. */
 @media (min-width:1024px) {
   .catalog .discover:has(.catalog-search) {display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,1.15fr);align-items:center;gap:24px;padding:18px 20px}
-  .catalog .discover:has(.catalog-search) .catalog-heading {margin:0}
-  .catalog .discover:has(.catalog-search) .catalog-heading > div:first-child {margin-bottom:6px}
 }
 
 /* Keep compact controls readable on narrow phones, even in dark mode. */
@@ -1130,9 +1129,9 @@ details.reader.isbn-lookup {margin:0 0 16px;padding:0;background:none;border:0}
 
 .menu-title {display:flex;align-items:center;gap:8px;min-width:0}
 .menu-title > div {min-width:0}
-.menu-title > .shop-directory-link {margin-inline-start:auto}
+.menu-title > .shop-directory-link {margin-inline-start:auto;flex:none}
 .directory-page .menu-title {margin-bottom:14px}
-.menu-title h1 {margin:0}
+.menu-title h1 {margin:0;line-height:1.2;min-width:0;text-wrap:balance}
 .directory-page .menu-title h1 {margin:0}
 a.menu-back {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:44px;min-width:44px;padding:0 8px;border-radius:12px;font-size:14px;color:inherit;transition:background-color 160ms ease}
 a.menu-back.compact {padding:0}
