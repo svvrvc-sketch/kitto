@@ -11,6 +11,7 @@ const slides = [
     "Katalogga o‘tish",
     "/catalog",
     "mutolaa",
+    "#244e3d",
   ],
   [
     "Javondagi kitobga",
@@ -18,6 +19,7 @@ const slides = [
     "Almashish",
     "/catalog/permanent",
     "exchange",
+    "#164f50",
   ],
   [
     "Bir kitob bilan",
@@ -25,6 +27,7 @@ const slides = [
     "Hadya qilish",
     "/add-book?section=gift",
     "shelf",
+    "#394d36",
   ],
 ];
 export function CatalogMenu() {
@@ -67,6 +70,7 @@ export function CatalogMenu() {
   );
 }
 export function MarketBanner() {
+  const horizontal = useRef(false);
   const start = useRef<[number, number] | null>(null);
   const [{ index, previous }, setSlide] = useState({ index: 0, previous: -1 });
 
@@ -100,6 +104,7 @@ export function MarketBanner() {
   }
 
   function endDrag(banner: HTMLElement) {
+    horizontal.current = false;
     start.current = null;
     delete banner.dataset.dragging;
     banner.style.removeProperty("--drag");
@@ -120,17 +125,23 @@ export function MarketBanner() {
         if (!start.current) return;
         const dx = e.touches[0].clientX - start.current[0];
         const dy = e.touches[0].clientY - start.current[1];
-        if (Math.abs(dx) < Math.max(5, Math.abs(dy))) return;
+        if (!horizontal.current) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+          if (Math.abs(dy) >= Math.abs(dx)) return endDrag(e.currentTarget);
+          horizontal.current = true;
+        }
+        const width = e.currentTarget.clientWidth;
         e.currentTarget.dataset.dragging = "true";
-        e.currentTarget.style.setProperty("--drag", dx + "px");
+        e.currentTarget.style.setProperty("--drag", Math.max(-width, Math.min(width, dx)) + "px");
       }}
       onTouchCancel={(e) => endDrag(e.currentTarget)}
       onTouchEnd={(e) => {
         if (!start.current) return;
         const dx = e.changedTouches[0].clientX - start.current[0];
         const dy = e.changedTouches[0].clientY - start.current[1];
+        const swipe = horizontal.current || Math.abs(dx) > Math.abs(dy) * 1.5;
         endDrag(e.currentTarget);
-        if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5))
+        if (swipe && Math.abs(dx) >= 36)
           go(index - Math.sign(dx));
         else setSlide({ index, previous: -1 });
       }}
@@ -139,7 +150,7 @@ export function MarketBanner() {
         <ChevronLeft />
       </button>
       <div className="banner-window" aria-live="polite">
-        {slides.map(([title, subtitle, label, href, art], i) => {
+        {slides.map(([title, subtitle, label, href, art, backgroundColor], i) => {
           const active = i === index;
           // Keep the next and previous slides on opposite sides, even at wraparound.
           const offset = ((i - index + slides.length + 1) % slides.length) - 1;
@@ -150,8 +161,8 @@ export function MarketBanner() {
               aria-hidden={!active}
               data-moving={active || i === previous || previous === -1}
               style={{
-                // Leave a gutter so fractional viewport widths never reveal the adjacent slide.
-                transform: `translate3d(calc(${offset * 100}% + ${offset * 8}px + var(--drag, 0px)),0,0)`,
+                backgroundColor,
+                transform: `translate3d(calc(${offset * 100}% + var(--drag, 0px)),0,0)`,
               }}
             >
               <div>

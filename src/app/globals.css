@@ -974,12 +974,14 @@ body :where(button,a,article,section,aside,div,span,img,header,footer,nav,main,f
 /* Marketplace layout */
 main.market {width:min(1240px,calc(100% - 40px));margin-inline:auto;padding-inline:0}
 main.market {padding-top:14px}
-.market-banner {display:flex;align-items:center;justify-content:space-between;position:relative;background:#244e3d;color:white;border-radius:18px;padding:0 16px;gap:4%;height:clamp(260px,30vw,385px)}
+.market-banner {display:flex;align-items:center;justify-content:space-between;position:relative;background:#244e3d;color:white;border-radius:18px;overflow:hidden;isolation:isolate;height:clamp(260px,30vw,385px)}
 .market-banner img {height:92%;width:47%;object-fit:contain}
 .market-banner h1 {font-size:clamp(26px,3.45vw,49px);line-height:1.12;letter-spacing:-.04em}
 .market-banner .banner-link {display:inline-flex;background:#fffdf8;color:#24573f;border-radius:10px;padding:12px 20px;margin-top:24px}
-.market-banner>button {display:grid;place-items:center;background:#ffffff22;border-radius:50%;width:38px;height:38px;flex:none}
-.market-dots {position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex}
+.market-banner>button:first-child {left:16px}
+.market-banner>button:last-of-type {right:16px}
+.market-banner>button {position:absolute;top:50%;transform:translateY(-50%);z-index:1;display:grid;place-items:center;background:#ffffff22;border-radius:50%;width:38px;height:38px;flex:none}
+.market-dots {position:absolute;z-index:1;bottom:6px;left:50%;transform:translateX(-50%);display:flex}
 .market-dots button {display:grid;place-items:center;width:26px;height:28px}
 .market-dots button:before {content:'';width:7px;height:7px;border-radius:50%;background:#ffffff60}
 .market-dots button[aria-pressed=true]:before {background:white}
@@ -1004,11 +1006,10 @@ main.market {padding-top:14px}
 }
 @media(max-width:880px){
  .market-grid,.catalog .feed-results {grid-template-columns:repeat(3,minmax(0,1fr))}
- .market-banner {gap:2%}
 }
 @media(max-width:760px){
  main.market {width:calc(100% - 24px)}
- .market-banner {height:clamp(145px,40vw,242px);border-radius:13px;padding:0 4%;gap:0}
+ .market-banner {height:clamp(145px,40vw,242px);border-radius:13px}
  .market-banner>button {display:none}
  .market-banner h1 {font-size:clamp(16px,4.7vw,30px)}
  .market-banner .banner-link {font-size:12px;padding:8px 11px;margin-top:10px}
@@ -1022,8 +1023,8 @@ main.market {padding-top:14px}
  .catalog .tile-meta {font-size:11px}
 }
 .market-banner {touch-action:pan-y pinch-zoom}
-.banner-window {position:relative;flex:1;min-width:0;height:100%;overflow:clip}
-.banner-slide {position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;transition:none}
+.banner-window {position:relative;align-self:stretch;flex:1;min-width:0;height:100%;overflow:clip}
+.banner-slide {position:absolute;inset:0;padding-inline:max(68px,8.25%);display:flex;align-items:center;justify-content:space-between;transition:none}
 .banner-slide[aria-hidden=true] {pointer-events:none}
 .market-banner:not([data-dragging]) .banner-slide[data-moving=true] {transition:transform 680ms cubic-bezier(.32,0,.18,1)}
 .market-banner[data-dragging] .banner-slide {pointer-events:none}
@@ -1313,7 +1314,7 @@ footer.site-footer,main.catalog + footer.site-footer {
   .footer-legal {flex-direction:column}
   .dashboard .identity form :is(input,select,textarea),.kit-filter-panel select {font-size:16px}
   main.market .banner-window {display:grid;height:auto}
-  main.market .banner-slide {position:relative;grid-area:1/1;min-width:0;padding:15px 0 26px}
+  main.market .banner-slide {position:relative;grid-area:1/1;min-width:0;padding:15px 4% 26px}
   main.market .banner-slide>div {flex:1;min-width:0;overflow-wrap:anywhere}
   main.market .banner-slide img {width:40%;height:auto;max-height:175px;flex:none}
   main.market .banner-slide h1 {line-height:1.18;letter-spacing:-.025em}

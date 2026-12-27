@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     p = b.new_page(viewport={'width': 1280, 'height': 820}, has_touch=True)
+    p.add_init_script("localStorage.kitto_geo_prompt_dismissed='true'")
     p.goto(sys.argv[1], wait_until='load')
     window = p.locator('.banner-window')
     window.wait_for()
@@ -32,6 +33,7 @@ with sync_playwright() as pw:
     touch('touchstart',270)
     touch('touchmove',190)
     assert abs(active.bounding_box()['x']-window.bounding_box()['x']+80)<1
+    assert window.evaluate('e=>Math.abs(e.children[0].getBoundingClientRect().right-e.children[1].getBoundingClientRect().left)<1')
     touch('touchend',160)
     expect(active.locator('a')).to_have_attribute('href','/catalog/permanent')
     p.wait_for_timeout(780)
@@ -41,6 +43,7 @@ with sync_playwright() as pw:
     p.emulate_media(reduced_motion='reduce')
     for w in (320,360,390,768,960,1440,1920):
         p.set_viewport_size({'width':w,'height':820})
+        assert window.evaluate('e=>Math.abs(e.clientWidth-e.parentElement.clientWidth)<=1 && Math.abs(e.clientHeight-e.parentElement.clientHeight)<=1'), w
         for dot in p.locator('.market-dots button').all():
             dot.click()
             assert active.evaluate("e=>getComputedStyle(e).transitionDuration==='0s' && e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1"), w
