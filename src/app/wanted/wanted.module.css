@@ -30,3 +30,5 @@
  .board form button {width:100%}
  .tabs button {flex:1}
 }
+.board .search:focus-within {border-color:var(--accent);outline:1px solid var(--accent)}
+.board .search input[type=search]:focus {outline:none;box-shadow:none}
