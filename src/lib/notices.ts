@@ -12,7 +12,7 @@ const labels = {
   cancelled: 'Kitob so‘rovi bekor qilindi.',
   swap_declined: 'Almashuv taklifingiz rad etildi.',
   swap_completed: 'Kitob almashuvi yakunlandi.',
-  wish: 'Istaklaringizdagi kitob katalogga qo‘shildi.',
+  wish: 'Siz izlagan kitob katalogga qo‘shildi.',
   chat: 'Sizga yangi xabar keldi.',
   accepted: 'Almashuv taklifingiz qabul qilindi.',
   manual: 'Kitob egasi qaytarish muddatini eslatmoqda.',

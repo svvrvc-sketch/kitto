@@ -8,7 +8,8 @@ const button = (text: string, page: string) => ({
 const home = [button('Bosh menyu', 'start')];
 const shortcuts = {
   add: appButton('Kitob joylash', '/add-book'),
-  saved: appButton('Kerakli kitoblar', '/wishlist'),
+  saved: appButton('Istaklar', '/wishlist'),
+  wanted: appButton('Kerakli kitoblar', '/wanted'),
   messages: appButton('Suhbatlar', '/messages'),
   activity: appButton('Faoliyat', '/activity'),
   profile: appButton('Shaxsiy kabinet', '/cabinet'),
@@ -35,7 +36,7 @@ export function botMenu(command: string, query = '') {
         appButton('Almashish', '/catalog/permanent'),
         appButton('Ijaraga olish', '/catalog/rent'),
       ],
-      [appButton('Bepul mutolaa', '/catalog/temporary'), shortcuts.saved],
+      [appButton('Bepul mutolaa', '/catalog/temporary'), shortcuts.wanted],
       [appButton('Kitob do‘konlari', '/shops'), appButton('Savat', '/cart')],
       home,
     );

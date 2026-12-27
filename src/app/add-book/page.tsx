@@ -56,7 +56,12 @@ function AddBookContent() {
   const [mode,setMode]=useState<'permanent'|'temporary'>('permanent');
   const [swapType, setSwapType] = useState<SwapType>('permanent');
   React.useEffect(()=>{
-    const initial=listingType(new URLSearchParams(window.location.search).get('section'));
+    const params = new URLSearchParams(window.location.search);
+    const initial=listingType(params.get('section'));
+    if (params.has('wantedTitle')) {
+      setTitle(params.get('wantedTitle')?.slice(0,120) || '');
+      setAuthor(params.get('wantedAuthor')?.slice(0,90) || '');
+    }
     if (initial) setSwapType(initial);
   },[]);
   const [durationPreset, setDurationPreset] = useState<DurationPreset>('2_weeks');

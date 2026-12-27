@@ -22,7 +22,7 @@ import s from "./hub.module.css";
 
 const path = (id: string) => "/book/" + encodeURIComponent(id);
 const events: Record<string, string> = {
-  wish: "Istagingizdagi kitob topildi",
+  wish: "Siz izlagan kitob topildi",
   follow: "Obunangizda yangi kitob",
   pending: "Yangi so‘rov",
   reserved: "Kitob band qilindi",

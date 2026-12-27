@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     page.locator('#filter-all').click()
     expect(cards).to_have_count(5)
     page.get_by_role('navigation',name='Kitob bo‘limlari').get_by_text('Kerakli kitoblar').click()
-    page.wait_for_url('**/wishlist')
+    page.wait_for_url('**/wanted')
     for kind in ['sale','rent']:
         go('/book/'+kind)
         expect(page.locator("main")).to_contain_text("12 000 so‘m", timeout=15000)
@@ -54,11 +54,8 @@ with sync_playwright() as pw:
     expect(page.locator('main')).to_contain_text('36 000 so‘m')
     page.evaluate("localStorage.kitto_user=JSON.stringify({id:'buyer',provider:'guest',name:'Reader',contact:'+998900000000',wishlistBooks:[]})")
     go('/wishlist')
-    page.get_by_label('Kitob nomi',exact=True).fill('Kitob 1')
-    page.get_by_role('button',name='Qo‘shish',exact=True).click()
-    expect(page.get_by_text('Mos e’lonlar (1)')).to_be_visible()
-    page.get_by_label('Kitob 1 kitobini olib tashlash').click()
-    expect(page.get_by_text('Mos e’lonlar (1)')).to_have_count(0)
+    expect(page.get_by_role('heading',name='Saqlangan e’lonlar',exact=True)).to_be_visible()
+    expect(page.locator('.reading-list')).to_have_count(0)
     print('PASS five listing types, wishlist, prices, links',flush=True)
     page.evaluate("localStorage.removeItem('kitto_user')")
     for path in ["/catalog/"+k for k in types]+["/","/shops","/activity","/cart",'/catalog','/wishlist','/add-book','/book/permanent','/messages','/cabinet','/login','/about','/faq','/safety','/how-it-works','/user/other','/admin']:

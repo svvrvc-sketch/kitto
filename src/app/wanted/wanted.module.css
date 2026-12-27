@@ -1,0 +1,32 @@
+.board {width:min(880px,calc(100% - 28px));margin:22px auto;padding-bottom:var(--dock-clearance,40px);display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-size:14px;overflow-wrap:anywhere}
+.board h1 {font-size:clamp(23px,3vw,32px)}
+.board h2 {font-size:17px;font-weight:550}
+.board p {color:var(--muted);line-height:1.5}
+.toolbar,.actions,.tabs,.search,.board li {display:flex;align-items:center;gap:8px}
+.search {flex:1;min-width:0;padding-left:12px;background:var(--panel);border:1px solid var(--divider-line);border-radius:12px;color:var(--accent)}
+.search input {background:transparent;border:none;min-height:42px;padding:0 8px 0 0;min-width:0;width:100%;color:var(--foreground);font-size:16px}
+.board input::placeholder {color:var(--muted)}
+.board button,.actions a {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border-radius:11px;background:var(--wash);color:var(--accent);padding:6px 12px;font-size:14px;font-weight:500}
+.board button.primary,.tabs button[aria-pressed=true] {background:#24573f;color:white;min-height:44px}
+.board button:disabled {opacity:.5}
+.board button:enabled:hover,.actions a:hover {filter:brightness(.93)}
+.board form,.board ul {background:var(--panel);border:1px solid var(--divider-line);border-radius:16px}
+.board form {display:grid;gap:14px;padding:18px}
+.board form button {justify-self:end;min-width:130px}
+.inputs {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inputs label {display:grid;gap:6px;min-width:0}
+.inputs input {border:1px solid var(--divider-line);background:var(--background);color:var(--foreground);font-size:16px;width:100%;min-width:0;padding:10px;border-radius:10px}
+.board li {padding:16px;justify-content:space-between;gap:12px}
+.board li+li {border-top:1px solid var(--divider-line)}
+.actions {flex:none;flex-wrap:wrap}
+.empty {display:grid;justify-items:center;text-align:center;gap:12px;max-width:330px;margin:10vh auto;color:var(--accent)}
+.empty h2 {color:var(--foreground);font-size:20px}
+@media(max-width:639px) {
+ .board {margin-top:12px;gap:12px}
+ .board li {align-items:stretch;flex-direction:column;padding:14px}
+ .actions>* {flex:auto}
+ .board button,.actions a {padding-inline:9px;font-size:13px}
+ .inputs {grid-template-columns:100%}
+ .board form button {width:100%}
+ .tabs button {flex:1}
+}

@@ -57,7 +57,7 @@ export function Sections({
           </Link>
         );
       })}
-      <Link href="/wishlist">
+      <Link href="/wanted">
         <span>
           <Search size={21} />
         </span>
