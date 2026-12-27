@@ -149,8 +149,8 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <MessageSquare className="w-4 h-4" />
                   {unreadChatCount > 0 && (
-                    <span className="absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-600 text-white animate-pulse">
-                      {unreadChatCount}
+                    <span className="kit-count" aria-label={unreadChatCount + " ta o‘qilmagan xabar"}>
+                      {unreadChatCount > 99 ? '99+' : unreadChatCount}
                     </span>
                   )}
                 </Link>
@@ -178,7 +178,7 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     {user.avatar ? (
                       <KittoImage width={80} height={80}
-                        src={user.avatar}
+                        avatarFallback={user.name} src={user.avatar}
                         alt={user.name || "Kitobxon"}
                         className="w-7 h-7 rounded-full object-cover border border-stone-200 dark:border-stone-700 shrink-0"
                       />

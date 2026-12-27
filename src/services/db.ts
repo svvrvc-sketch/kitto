@@ -225,13 +225,14 @@ export function mapRowToChat(row: any): ChatThread {
 
   const messages: ChatMessage[] = Array.isArray(row.messages)
     ? row.messages
-        .filter((m: any) => m && typeof m === 'object')
+        .filter((m: any) => m && typeof m === 'object' && !m.deletedAt)
         .map((m: any) => ({
           id: String(m.id || `msg_${Date.now()}`),
           senderId: String(m.senderId || m.sender_id || 'sender'),
           text: String(m.text || ''),
           createdAt: String(m.createdAt || m.created_at || new Date().toISOString()),
           isRead: Boolean(m.isRead ?? m.is_read ?? false),
+          editedAt: m.editedAt,
           replyTo: typeof m.replyTo === 'string' ? m.replyTo : undefined,
           type: m.type || 'text',
           proposal: m.proposal && typeof m.proposal === 'object' ? m.proposal : undefined,

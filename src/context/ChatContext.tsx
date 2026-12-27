@@ -2,12 +2,12 @@
 'use client';
 
 import { durationText } from '@/lib/exchangeDuration';
-import {isSupabaseConfigured} from '@/lib/supabase'
+import {supabase,isSupabaseConfigured} from '@/lib/supabase'
 import { useBlocks } from '@/components/Trust';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Book } from '@/types/book';
 import { ChatThread, ChatMessage, BookMiniMeta } from '@/types/chat';
-import { chatsService, booksService, exchangeTransactionsService, STORAGE_CHATS_KEY } from '@/services/db';
+import { mapRowToChat, chatsService, booksService, exchangeTransactionsService, STORAGE_CHATS_KEY } from '@/services/db';
 import { useAuth } from './AuthContext';
 
 interface ChatContextType {
@@ -20,6 +20,7 @@ interface ChatContextType {
   setActiveConversationId: (id: string | null) => void; // alias
   getMessages: (threadId: string) => ChatMessage[];
   startConversation: (book: Book, initialMessage?: string) => string;
+  changeMessage: (threadId:string,id:string,text:string|null)=>Promise<void>;
   sendMessage: (threadId: string, text: string, replyTo?: string) => void;
   sendExchangeProposal: (
     threadId: string,
@@ -210,6 +211,22 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setActiveThreadId(threadId);
     return threadId;
   };
+
+  async function changeMessage(threadId:string,id:string,text:string|null) {
+    const thread=threads.find(t=>t.id===threadId);
+    const original=thread?.messages.find(m=>m.id===id);
+    if (!user || !thread || !original || original.senderId!==user.id || original.proposal)
+      throw Error('Unavailable');
+    if (isSupabaseConfigured) {
+      const {data,error}=await supabase.rpc('kitto_change_message',{p_chat:threadId,p_id:id,p_text:text});
+      if (error || !Array.isArray(data)) throw Error('Change failed');
+      const messages=mapRowToChat({messages:data}).messages;
+      setThreads(prev=>prev.map(t=>t.id===threadId ? {...t,messages} : t));
+    } else {
+      const messages=thread.messages.flatMap(m=>m.id!==id?[m]:text===null?[]:[{...m,text,editedAt:new Date().toISOString()}]);
+      persistThreads(threads.map(t=>t.id===threadId?{...t,messages}:t));
+    }
+  }
 
   const sendMessage = (threadId: string, text: string, replyTo?: string) => {
     if (!text.trim()) return;
@@ -413,6 +430,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
         getMessages,
         startConversation,
         sendMessage,
+        changeMessage,
         sendExchangeProposal,
         updateProposalStatus,
         markAsRead,

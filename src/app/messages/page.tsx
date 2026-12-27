@@ -21,7 +21,7 @@ import {
   MapPin,
   Compass,
   UserPlus,
-  Trash2,
+  Trash2, Pencil,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -58,17 +58,6 @@ function dayLabel(value: string) {
   if (day.toDateString() === today.toDateString()) return 'Kecha';
   return day.getDate() + ' ' + months[day.getMonth()] + ' ' + day.getFullYear();
 }
-
-const POPULAR_MEETING_PLACES = [
-  'Markaziy kutubxona oldi',
-  'Shahar xiyoboni / Park',
-  'Universitet / Kollej kirish joyi',
-  'Markaziy savdo majmuasi',
-  'Shahar maydoni',
-  'Qulay jamoat maskani',
-  'Kitob do‘koni oldi',
-  'Kafeda uchrashish',
-];
 
 // Pure web audio chime for realistic incoming message
 function playIncomingPing() {
@@ -107,7 +96,7 @@ function MessagesContent() {
     threads,
     activeThreadId,
     setActiveThreadId,
-    sendMessage,
+    sendMessage, changeMessage,
     startConversation,
     updateProposalStatus,
     markAsRead,
@@ -117,7 +106,8 @@ function MessagesContent() {
 
   const [searchThreadsQuery, setSearchThreadsQuery] = useState('');
   const [threadFilter, setThreadFilter] = useState<'all'|'unread'|'pinned'>('all');
-  const [showMetroPicker, setShowMetroPicker] = useState(false);
+  const [edit,setEdit]=useState<{id:string;text:string}|null>(null);
+  const [changing,setChanging]=useState(false);
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
   const layer = useLayer(isNewChatModalOpen, () => setIsNewChatModalOpen(false), 'Yangi suhbat');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
@@ -204,9 +194,9 @@ function MessagesContent() {
   }, [activeThread]);
 
   const tools = useChatTools(currentUserId, activeThreadId, messages);
-  const inputText = activeThreadId ? tools.drafts[activeThreadId] || '' : '';
+  const inputText = edit ? edit.text : activeThreadId ? tools.drafts[activeThreadId] || '' : '';
   const { pinned } = tools;
-  useEffect(()=>{setShowMetroPicker(false);},[activeThreadId]);
+  useEffect(()=>{setEdit(null);},[activeThreadId]);
 
   const userThreads = useMemo(() => {
     let list = threadFilter === 'unread' ? conversations.filter(t => t.messages?.some(m => !m.isRead && m.senderId !== currentUserId)) : conversations;
@@ -227,6 +217,16 @@ function MessagesContent() {
     return [...list.filter(t=>pinned.includes(t.id)), ...list.filter(t=>!pinned.includes(t.id))];
   }, [conversations, currentUserId, searchThreadsQuery, threadFilter,pinned]);
 
+  const closeActions=tools.setActions;
+  const actionsRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if (!tools.actions) return;
+    actionsRef.current?.scrollIntoView({block:'nearest'});
+    const close=(e:KeyboardEvent)=>{if(e.key==='Escape') closeActions('');};
+    document.addEventListener('keydown',close);
+    return ()=>document.removeEventListener('keydown',close);
+  },[tools.actions,closeActions]);
+
   const lastSeen = useRef({ thread: activeThreadId, count: 0 });
   const nearBottom = useRef(true);
   useEffect(() => {
@@ -243,23 +243,28 @@ function MessagesContent() {
     messagesEndRef.current?.scrollIntoView({behavior: instant ? 'instant' : 'smooth', block:'nearest'});
   }, [messages, activeThreadId, currentUserId]);
 
-  const handleSendMessage = (e?: React.FormEvent, customText?: string) => {
-    if (e) e.preventDefault();
-    const textToSend = customText !== undefined ? customText : inputText;
-    if (!textToSend.trim() || !activeThreadId || !activeThread) return;
+  async function change(id:string,text:string|null) {
+    if (!activeThreadId || changing) return;
+    if (text===null && !window.confirm('Xabar ikkala suhbatdosh uchun ham o‘chirilsinmi?')) return;
+    setChanging(true);
+    try {
+      await changeMessage(activeThreadId,id,text);
+      setEdit(prev=>prev?.id===id?null:prev);
+      tools.setActions('');
+      showToast(text===null?'Xabar o‘chirildi':'Xabar tahrirlandi','success');
+    } catch {
+      showToast('O‘zgarish saqlanmadi. Qayta urining.','error');
+    } finally { setChanging(false); }
+  }
 
-    sendMessage(activeThreadId, textToSend.trim(), tools.reply?.id);
+  const handleSendMessage = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!inputText.trim() || !activeThreadId || !activeThread || changing) return;
+    if (edit) { void change(edit.id,inputText.trim()); return; }
+    sendMessage(activeThreadId,inputText.trim(),tools.reply?.id);
     tools.setReply('');
     tools.setActions('');
-    if (customText === undefined) {
-      tools.draft('');
-    }
-  };
-
-  const handleSendMetroSuggestion = (station: string) => {
-    const text = `Uchrashuv joyi taklifi: ${station}`;
-    handleSendMessage(undefined, text);
-    setShowMetroPicker(false);
+    tools.draft('');
   };
 
   const handleAcceptProposal = async (proposalId: string) => {
@@ -536,7 +541,7 @@ function MessagesContent() {
                         </p>
                         {isUnread && (
                           <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500 text-white shrink-0">
-                            {unread}
+                            {unread>99?'99+':unread}
                           </span>
                         )}
                       </div>
@@ -664,7 +669,7 @@ function MessagesContent() {
                             isMe ? 'text-teal-100/90' : 'text-stone-400'
                           }`}
                         >
-                          <span>{msg.createdAt && Number.isFinite(Date.parse(msg.createdAt)) ? clock.format(new Date(msg.createdAt)) : ''}</span>
+                          {msg.editedAt && <span>Tahrirlangan</span>}<span>{msg.createdAt && Number.isFinite(Date.parse(msg.createdAt)) ? clock.format(new Date(msg.createdAt)) : ''}</span>
                           {isMe &&
                             (msg.isRead ? (
                               <CheckCheck className="w-3.5 h-3.5 text-cyan-200 stroke-[2.5]" />
@@ -674,9 +679,13 @@ function MessagesContent() {
                         </div>
                       </div>
                     </div>
-                  )}{tools.actions===msg.id && <div className="message-options">
-                    <button onClick={()=>{tools.setReply(msg.id);tools.setActions('');tools.composer.current?.focus();}}><Reply size={16}/>Javob</button>
+                  )}{tools.actions===msg.id && <div ref={actionsRef} className="message-options" data-mine={isMe}>
+                    <button onClick={()=>{setEdit(null);tools.setReply(msg.id);tools.setActions('');tools.composer.current?.focus();}}><Reply size={16}/>Javob</button>
                     <button onClick={()=>tools.copy(msg.text)}><Copy size={16}/>Nusxalash</button>
+                    {isMe && !msg.proposal && <>
+                      <button disabled={changing} onClick={()=>{tools.setReply('');tools.setActions('');setEdit({id:msg.id,text:msg.text});tools.composer.current?.focus();}}><Pencil size={15}/>Tahrirlash</button>
+                      <button disabled={changing} onClick={()=>void change(msg.id,null)}><Trash2 size={15}/>O‘chirish</button>
+                    </>}
                   </div>}</React.Fragment>;
                 })}
 
@@ -688,60 +697,23 @@ function MessagesContent() {
                 <Reply size={17}/><span>{tools.reply.text}</span>
                 <button aria-label="Javobni bekor qilish" onClick={()=>tools.setReply('')}><X size={18}/></button>
               </div>}
-              {showMetroPicker && (
-                <div className="p-3 bg-teal-50 dark:bg-stone-900 border-t border-teal-200 dark:border-stone-800 animate-in slide-in-from-bottom-2">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-teal-900 dark:text-teal-300 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-teal-600" />
-                      <span>Qulay uchrashuv manzilini tanlang:</span>
-                    </span>
-                    <button
-                      onClick={() => setShowMetroPicker(false)}
-                      className="text-stone-400 hover:text-stone-600"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
-                    {POPULAR_MEETING_PLACES.map((station) => (
-                      <button
-                        key={station}
-                        type="button"
-                        onClick={() => handleSendMetroSuggestion(station)}
-                        className="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-teal-200/80 dark:border-stone-700 hover:border-teal-500 text-[11px] font-semibold transition-all active:scale-95"
-                      >
-                        {station}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {edit && <div className="reply-preview">
+                <Pencil size={16}/><span>Xabarni tahrirlash</span>
+                <button aria-label="Tahrirni bekor qilish" onClick={()=>setEdit(null)}><X size={18}/></button>
+              </div>}
 
               {/* Message Input Form */}
               <form
                 onSubmit={handleSendMessage}
                 className="p-3 sm:p-4 bg-white dark:bg-stone-900 border-t border-stone-200/80 dark:border-stone-800 flex items-center gap-2"
               >
-                <button
-                  type="button"
-                  onClick={() => setShowMetroPicker(!showMetroPicker)}
-                  className={`p-2.5 rounded-xl border transition-all shrink-0 ${
-                    showMetroPicker
-                      ? 'bg-teal-600 text-white border-teal-600'
-                      : 'border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:border-teal-500'
-                  }`}
-                  title="Uchrashuv joyi taklif qilish"
-                >
-                  <MapPin className="w-4 h-4 text-teal-600" />
-                </button>
-
                 <textarea
                   ref={tools.composer} rows={1}
                   value={inputText}
-                  onChange={(e) => tools.draft(e.target.value)}
+                  maxLength={4096} disabled={changing}
+                  onChange={(e) => edit ? setEdit({...edit,text:e.target.value}) : tools.draft(e.target.value)}
                   onKeyDown={e=>{
-                    if(e.key==='Escape') tools.setReply('');
+                    if(e.key==='Escape') { setEdit(null);tools.setReply(''); }
                     if(e.key==='Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !matchMedia('(pointer: coarse)').matches){
                       e.preventDefault();handleSendMessage();
                     }
@@ -751,11 +723,11 @@ function MessagesContent() {
                 />
                 <button
                   type="submit"
-                  disabled={!inputText.trim()}
+                  disabled={changing || !inputText.trim()}
                   className="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white transition-all disabled:opacity-40 shadow-xs shrink-0"
-                  title="Yuborish"
+                  title={edit?'Saqlash':'Yuborish'}
                 >
-                  <Send className="w-4 h-4" />
+                  {edit?<Check size={18}/>:<Send className="w-4 h-4" />}
                 </button>
               </form>
             </React.Fragment>

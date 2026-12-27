@@ -211,6 +211,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (isSupabaseConfigured) {
+      const invalidatePendingProfile = () => { revision.current++; };
       const { data: authListener } = supabase.auth.onAuthStateChange(
         (event, session) => {
           if (!isMounted) return;
@@ -236,7 +237,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return () => {
         isMounted = false;
-        revision.current++;
+        invalidatePendingProfile();
         authListener?.subscription?.unsubscribe();
         if (typeof window !== 'undefined') {
           window.removeEventListener('click', handleActivity);

@@ -18,12 +18,21 @@ export function KittoImage({
   width = 480,
   height = 640,
   onError,
+  avatarFallback,
   ...props
 }: Omit<ImageProps, "src" | "alt"> & {
   src?: string | null;
   alt?: string | null;
+  avatarFallback?: string;
 }) {
   const [failed, setFailed] = useState("");
+  const [unavailable, setUnavailable] = useState('');
+  if (avatarFallback && (!src || src === unavailable)) {
+    return <span role="img" aria-label={avatarFallback} className={props.className}
+      style={{display:'inline-grid',placeItems:'center',background:'var(--wash)',color:'var(--accent)'}}>
+      {avatarFallback.trim().charAt(0).toUpperCase() || 'K'}
+    </span>;
+  }
   if (!src) return null;
   const optimize =
     storage.startsWith("https://") &&
@@ -40,7 +49,7 @@ export function KittoImage({
       unoptimized={!optimize}
       onError={(event) => {
         if (optimize) setFailed(src);
-        else onError?.(event);
+        else { if (avatarFallback) setUnavailable(src); onError?.(event); }
       }}
     />
   );

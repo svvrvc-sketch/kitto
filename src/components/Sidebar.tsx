@@ -237,7 +237,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
             >
               {user.avatar ? (
                 <KittoImage width={80} height={80}
-                  src={user.avatar}
+                  avatarFallback={user.name} src={user.avatar}
                   alt={user.name || 'Kitobxon'}
                   className="w-7 h-7 rounded-full object-cover"
                 />
@@ -384,7 +384,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
               <div className="flex items-center gap-2.5 min-w-0">
                 {user.avatar ? (
                   <KittoImage width={80} height={80}
-                    src={user.avatar}
+                    avatarFallback={user.name} src={user.avatar}
                     alt={user.name || 'Kitobxon'}
                     className="w-8 h-8 rounded-full object-cover border border-stone-200 dark:border-stone-700 shrink-0"
                   />

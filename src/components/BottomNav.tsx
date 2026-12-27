@@ -88,8 +88,8 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
           <div className="relative">
             <NavIcon name="chat_bubble" />
             {unreadChatCount > 0 && (
-              <span className="absolute -top-1 -right-2 px-1.5 min-w-[15px] h-[15px] flex items-center justify-center rounded-full text-[8px] font-bold bg-emerald-500 text-white shadow-xs animate-pulse">
-                {unreadChatCount}
+              <span className="kit-count" aria-label={unreadChatCount + " ta o‘qilmagan xabar"}>
+                {unreadChatCount > 99 ? '99+' : unreadChatCount}
               </span>
             )}
           </div>

@@ -31,6 +31,7 @@ export interface ChatMessage {
   createdAt: string;
   isRead: boolean;
   replyTo?: string;
+  editedAt?: string;
   type?: MessageType;
   proposal?: ExchangeProposalPayload;
   // Optional backward-compatibility

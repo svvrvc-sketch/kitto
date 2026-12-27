@@ -389,7 +389,7 @@ function CabinetContent() {
                 <div className="relative shrink-0 group">
                   {user.avatar ? (
                     <KittoImage width={80} height={80}
-                      src={user.avatar}
+                      avatarFallback={user.name} src={user.avatar}
                       alt={user.name}
                       className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-stone-200 dark:border-zinc-700 shadow-sm"
                     />

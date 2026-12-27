@@ -3,7 +3,7 @@ import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import { useState, useEffect, type FormEvent } from "react";
 import Link from "next/link";
-import { Store, BookOpen, Plus } from "lucide-react";
+import { Store, BookOpen, Plus, ArrowRight, MapPin } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import {
@@ -255,6 +255,7 @@ export function Shops({
   const [editing, edit] = useState(false);
   const [loading, wait] = useState(true);
   const [failed, fail] = useState(false);
+  const [totals,setTotals] = useState<Record<string,number>>({});
   const [shops, set] = useState<Shop[]>([]);
   const [stock, items] = useState<Stock[]>([]);
   const [notice, say] = useState("");
@@ -275,6 +276,10 @@ export function Shops({
         if (error) throw error;
         if (!live) return;
         set(data || []);
+        if (!owner && data?.length) {
+          const counts=await supabase.rpc('kitto_shop_counts');
+          if (live && counts.data) setTotals(Object.fromEntries(counts.data.map((row:{shop_id:string;total:number})=>[row.shop_id,row.total])));
+        }
         if (owner && data?.length) {
           let books = supabase
             .from("books")
@@ -477,10 +482,18 @@ export function Shops({
                   key={s.owner_id}
                   href={url(s.owner_id)}
                 >
-                  <Store size={22} />
-                  <h2>{s.name}</h2>
-                  <p>{[s.city, s.format].filter(Boolean).join(" · ")}</p>
+                  <div className={styles.shopHeading}>
+                    <span><Store size={22}/></span>
+                    <h2>{s.name}</h2>
+                    <ArrowRight size={18}/>
+                  </div>
+                  {(s.city || s.region) && <p><MapPin size={16}/>{Array.from(new Set([s.region,s.city].filter(Boolean))).join(' · ')}</p>}
+                  {s.hours && <p>{s.hours}</p>}
                   {!!s.delivery?.length && <p>{s.delivery.join(" · ")}</p>}
+                  <div className={styles.shopMeta}>
+                    {s.format && <span>{s.format}</span>}
+                    {totals[s.owner_id]!==undefined && <strong>{totals[s.owner_id]} ta kitob</strong>}
+                  </div>
                 </Link>
               ))}
             </div>
