@@ -38,6 +38,8 @@ import { BottomNav } from '@/components/BottomNav';
 
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 
+function ThreadCount({value}:{value:number}) { return value ? <span>{value}</span> : null; }
+
 function ChatAvatar({src,name}:{src?:string,name:string}) {
   const [failed,setFailed] = useState('');
   return <span className="chat-avatar" aria-hidden="true">
@@ -229,6 +231,30 @@ function MessagesContent() {
 
   const lastSeen = useRef({ thread: activeThreadId, count: 0 });
   const nearBottom = useRef(true);
+  const inbox = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const root = inbox.current;
+    const viewport = window.visualViewport;
+    if (!root || !viewport) return;
+    const fit = () => {
+      root.style.setProperty('--visible-height', viewport.height + 'px');
+      root.style.setProperty('--visible-top', viewport.offsetTop + 'px');
+    };
+    fit();
+    viewport.addEventListener('resize', fit);
+    viewport.addEventListener('scroll', fit);
+    const log = root.querySelector('.chat-log');
+    const observer = new ResizeObserver(() => {
+      if (log && nearBottom.current) log.scrollTop = log.scrollHeight;
+    });
+    if (log) observer.observe(log);
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener('resize', fit);
+      viewport.removeEventListener('scroll', fit);
+    };
+  }, [activeThread?.id, currentUserId]);
   useEffect(() => {
     const previous = lastSeen.current;
     const entering = previous.thread !== activeThreadId || previous.count === 0;
@@ -347,7 +373,7 @@ function MessagesContent() {
   });
 
   return (
-    <div data-reading={Boolean(activeThread)} className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
+    <div ref={inbox} data-reading={Boolean(activeThread)} className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
       {/* 1. Dedicated Full-Width Header (Clean & Uncrowded on Mobile & Desktop) */}
       <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
@@ -415,33 +441,20 @@ function MessagesContent() {
           }`}
         >
           {/* List Header + Search */}
-          <div className="chat-search p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-sans text-sm font-bold text-stone-900 dark:text-stone-100">
-                  Suhbatlarim
-                </h2>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Kitobxonlar bilan yozishmalar
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
-                  {userThreads.length} ta
-                </span>
-                {userThreads.length > 0 && (
-                  <button
-                    onClick={handleClearAllChatsConfirm}
-                    className="p-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-red-50 dark:hover:bg-red-950/40 text-stone-400 hover:text-red-500 transition-colors"
-                    title="Barcha suhbatlarni tozalash"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
+          <div className="chat-search p-3.5">
+            <div className="thread-heading">
+              <div><h2>Suhbatlar</h2></div>
+              <div className="flex gap-1">
+                <button className="hidden lg:grid" aria-label="Yangi suhbat" onClick={()=>setIsNewChatModalOpen(true)}><Pencil size={18}/></button>
+                {userThreads.length > 0 && <button aria-label="Suhbatlar menyusi" onClick={()=>menu.current?.showModal()}><Ellipsis size={21}/></button>}
               </div>
             </div>
-
+            <dialog className="kit-actions" ref={menu} aria-label="Suhbatlar menyusi" onClick={e=>{if(e.target===e.currentTarget)menu.current?.close()}}>
+              <div>
+                <button className="danger" onClick={()=>{menu.current?.close();handleClearAllChatsConfirm()}}><Trash2 size={18}/>Barcha suhbatlarni tozalash</button>
+                <button onClick={()=>menu.current?.close()}>Bekor qilish</button>
+              </div>
+            </dialog>
             {/* Search Input */}
             <div className="relative">
               <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-stone-400" />
@@ -464,9 +477,9 @@ function MessagesContent() {
           </div>
 
           <div className="kit-thread-tabs" role="group" aria-label="Suhbat filtrlari">
-            <button type="button" aria-pressed={threadFilter==='all'} onClick={()=>setThreadFilter('all')}>Barchasi <span>{conversations.length}</span></button>
-            <button type="button" aria-pressed={threadFilter==='unread'} onClick={()=>setThreadFilter('unread')}>O‘qilmagan <span>{conversations.filter(t=>t.messages?.some(m=>!m.isRead && m.senderId!==currentUserId)).length}</span></button>
-            <button type="button" aria-label="Mahkamlangan suhbatlar" title="Mahkamlangan suhbatlar" aria-pressed={threadFilter==='pinned'} onClick={()=>setThreadFilter('pinned')}><Pin size={16}/><span>{conversations.filter(t=>pinned.includes(t.id)).length}</span></button>
+            <button type="button" aria-pressed={threadFilter==='all'} onClick={()=>setThreadFilter('all')}>Barchasi <ThreadCount value={conversations.length}/></button>
+            <button type="button" aria-pressed={threadFilter==='unread'} onClick={()=>setThreadFilter('unread')}>O‘qilmagan <ThreadCount value={conversations.filter(t=>t.messages?.some(m=>!m.isRead && m.senderId!==currentUserId)).length}/></button>
+            <button type="button" aria-label="Mahkamlangan suhbatlar" title="Mahkamlangan suhbatlar" aria-pressed={threadFilter==='pinned'} onClick={()=>setThreadFilter('pinned')}><Pin size={16}/><ThreadCount value={conversations.filter(t=>pinned.includes(t.id)).length}/></button>
           </div>
 
           {/* Thread Items List */}
@@ -734,15 +747,16 @@ function MessagesContent() {
           ) : (
             <div className="chat-empty flex-1 flex flex-col items-center justify-center p-8 text-center text-stone-400">
               <div className="chat-art" aria-hidden="true">
-                <MessageSquare size={72} strokeWidth={1.5} />
+                <BookOpen size={72} strokeWidth={1.5} />
                 <MessageSquare size={64} strokeWidth={1.5} />
               </div>
               <h3 className="font-sans text-lg font-bold text-stone-800 dark:text-stone-200">
                 {userThreads.length ? 'Suhbatni tanlang' : 'Yangi suhbat'}
               </h3>
               <p className="text-xs text-stone-500 max-w-sm mt-1 mb-5 leading-relaxed">
-                {userThreads.length ? 'Ro‘yxatdan suhbatni tanlang yoki yangi suhbat boshlang.' : 'Kitobxonni topish uchun yuqoridagi «Yangi suhbat» tugmasini bosing.'}
+                {userThreads.length ? 'Ro‘yxatdan suhbatni tanlang yoki yangi suhbat boshlang.' : 'Kitobxonni toping va kitob haqida yozing.'}
               </p>
+              <button className="start-thread" onClick={()=>setIsNewChatModalOpen(true)}><UserPlus size={18}/> Yangi suhbat</button>
             </div>
           )}
         </div>

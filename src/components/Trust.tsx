@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { Ban, Copy, Ellipsis, Flag, Share2, Star, X, ArrowLeft } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -109,84 +110,98 @@ export function Trust({ target }: { target: string }) {
       active = false;
     };
   }, [target, user?.id, canReview]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [view, switchView] = useState<'menu'|'reviews'|'block'|'report'>('menu');
+  const [busy, setBusy] = useState(false);
+  const [category, choose] = useState('');
+  const blockLabel = blocked ? 'Blokdan chiqarish' : 'Bloklash';
+  const title = {menu:'Profil menyusi',reviews:'Baholar va sharhlar',report:'Shikoyat qilish',block:blockLabel}[view];
+  const close = () => dialog.current?.close();
+  const share = async (native: boolean) => {
+    const url = location.origin + '/user/' + encodeURIComponent(target);
+    try {
+      if (native && navigator.share) await navigator.share({url,title:'Kitto'});
+      else {
+        await navigator.clipboard.writeText(url);
+        showToast('Havola nusxalandi','success');
+      }
+      close();
+    } catch (e) {
+      if (!(e instanceof Error && e.name==='AbortError')) showToast('Havolani ulashib bo‘lmadi','error');
+    }
+  };
+  const submit = async (reason?:string) => {
+    if (busy || !canReview || target===user?.id) return;
+    setBusy(true);
+    try {
+      const result = reason
+        ? await supabase.from('reader_reports').insert({target,reason})
+        : blocked
+          ? await supabase.from('reader_blocks').delete().eq('target',target)
+          : await supabase.from('reader_blocks').insert({target});
+      if (result.error) {
+        showToast(reason && result.error.code==='23505' ? 'Avval murojaat qilgansiz' : 'O‘zgarish saqlanmadi','error');
+        return;
+      }
+      if (!reason) {
+        block(!blocked);
+        window.dispatchEvent(new Event('blocks-changed'));
+      }
+      close();
+      showToast(reason ? 'Shikoyat qabul qilindi' : blocked ? 'Blokdan chiqarildi' : 'Bloklandi','success');
+    } catch { showToast('Qayta urinib ko‘ring','error'); }
+    finally {setBusy(false)}
+  };
   if (!isSupabaseConfigured) return null;
-  return (
-    <details className="reader">
-      <summary>
-        {verified ? 'Telegram orqali tasdiqlangan · ' : ''}
-        {canReview && reviews.length
-          ? (reviews.reduce((n, r) => n + r.stars, 0) / reviews.length).toFixed(
-              1,
-            ) +
-            ' / 5 · ' +
-            reviews.length +
-            ' baho'
-          : 'Baholar va xavfsizlik'}
-      </summary>
-      {!canReview ? <p>Baholarni ko‘rish uchun tizimga kiring.</p> : error ? (
-        <p>Ma’lumot yuklanmadi.</p>
-      ) : (
-        !reviews.length && <p>Hozircha baholar yo‘q.</p>
-      )}
-      {canReview && reviews.map((r, i) => (
-        <p key={i}>
-          {r.stars} / 5 · {r.body}
-        </p>
-      ))}
-      {user && user.id !== target && (
-        <>
-          <button
-            type="button"
-            onClick={async () => {
-              const result = blocked
-                ? await supabase
-                    .from('reader_blocks')
-                    .delete()
-                    .eq('target', target)
-                : await supabase.from('reader_blocks').insert({ target });
-              if (result.error)
-                return showToast('O‘zgarish saqlanmadi', 'error');
-              block(!blocked);
-              window.dispatchEvent(new Event('blocks-changed'));
-              showToast(blocked ? 'Blokdan chiqarildi' : 'Bloklandi', 'info');
-            }}
-          >
-            {blocked ? 'Blokdan chiqarish' : 'Bloklash'}
-          </button>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const form = e.currentTarget;
-              const reason = String(new FormData(form).get('reason')).trim();
-              if (reason.length < 3)
-                return showToast('Sababini yozing', 'error');
-              const { error } = await supabase
-                .from('reader_reports')
-                .insert({ target, reason });
-              if (error)
-                return showToast(
-                  error.code === '23505'
-                    ? 'Avval murojaat qilgansiz'
-                    : 'Yuborilmadi',
-                  'error',
-                );
-              form.reset();
-              showToast('Shikoyat qabul qilindi', 'success');
-            }}
-            className="reader-line"
-          >
-            <input
-              name="reason"
-              required
-              minLength={3}
-              maxLength={500}
-              aria-label="Shikoyat sababi"
-              placeholder="Shikoyat sababi"
-            />
-            <button>Shikoyat qilish</button>
-          </form>
-        </>
-      )}
-    </details>
-  );
+  return <>
+    <button type="button" className="reader-more" aria-label="Profil menyusi" aria-haspopup="dialog" onClick={e=>{
+      const rect=e.currentTarget.getBoundingClientRect();
+      const el=dialog.current!;
+      el.style.setProperty('--anchor-x',Math.max(12,innerWidth-rect.right)+'px');
+      el.style.setProperty('--anchor-y',Math.min(innerHeight*.4,rect.bottom+6)+'px');
+      switchView('menu');choose('');el.showModal();
+    }}><Ellipsis size={21}/></button>
+    <dialog ref={dialog} className="kit-actions" data-view={view} aria-label={title}
+      onClick={e=>{if(e.target===e.currentTarget&&!busy)close()}} onCancel={e=>{if(busy)e.preventDefault()}}>
+      <div>
+        <div className="actions-title">
+          {view!=='menu' && <button disabled={busy} aria-label="Orqaga" onClick={()=>switchView('menu')}><ArrowLeft size={18}/></button>}
+          <strong>{title}</strong>
+          <button disabled={busy} aria-label="Yopish" onClick={close}><X size={18}/></button>
+        </div>
+        {view==='menu' && <>
+          <button onClick={()=>share(true)}><Share2/>Profilni ulashish</button>
+          <button onClick={()=>share(false)}><Copy/>Havolani nusxalash</button>
+          <button onClick={()=>switchView('reviews')}><Star/>Baholar va sharhlar</button>
+          {canReview && user?.id!==target && <>
+            <hr/>
+            <button className="danger" onClick={()=>switchView('report')}><Flag/>Shikoyat qilish</button>
+            <button className="danger" onClick={()=>switchView('block')}><Ban/>{blockLabel}</button>
+          </>}
+        </>}
+        {view==='reviews' && <>
+          {verified && <p>Telegram orqali tasdiqlangan</p>}
+          {!canReview ? <p>Baholarni ko‘rish uchun tizimga kiring.</p> : error ? <p>Ma’lumot yuklanmadi.</p> : reviews.length ?
+            <><p>O‘rtacha baho {(reviews.reduce((n,r)=>n+r.stars,0)/reviews.length).toFixed(1)} / 5 · {reviews.length} baho</p>
+              {reviews.map((r,i)=><p key={i}>{r.stars} / 5 · {r.body}</p>)}</> : <p>Hozircha baholar yo‘q.</p>}
+        </>}
+        {view==='block' && <>
+          <p>{blocked?'Bu kitobxonni blokdan chiqarasizmi?':'Bu kitobxonni bloklaysizmi?'}</p>
+          <button className="danger" disabled={busy} onClick={()=>submit()}><Ban/>{blockLabel}</button>
+          <button disabled={busy} onClick={close}>Bekor qilish</button>
+        </>}
+        {view==='report' && <form onSubmit={e=>{
+          e.preventDefault();
+          const note=String(new FormData(e.currentTarget).get('note')||'').trim();
+          if (category==='Boshqa sabab' && note.length<3) return showToast('Sababini yozing','error');
+          void submit([category,note].filter(Boolean).join(' — '));
+        }}>
+          {['Firibgarlik','Spam va reklama','Haqoratli muomala','Noto‘g‘ri e’lon','Boshqa sabab'].map(item=>
+            <label key={item}><input type="radio" required name="reason" checked={category===item} onChange={()=>choose(item)}/>{item}</label>)}
+          <textarea aria-label="Izoh" name="note" placeholder={category==='Boshqa sabab'?'Sababini yozing':'Izoh (ixtiyoriy)'} maxLength={460}/>
+          <button disabled={!category||busy} type="submit">Shikoyatni yuborish</button>
+        </form>}
+      </div>
+    </dialog>
+  </>;
 }

@@ -153,6 +153,7 @@ function UserProfileContent() {
                   <h1 id="reader-name">{displayName}{isSelf && ' (siz)'}</h1>
                   <p><MapPin size={15}/>{normalizeRegionName(displayCity)}</p>
                 </div>
+                <Trust key={userId} target={userId} />
               </div>
               {!isSelf && (
                 <button type="button" onClick={handleDirectMessage}>
@@ -165,7 +166,7 @@ function UserProfileContent() {
               <div><dt>Almashilgan</dt><dd>{swappedCount}</dd></div>
               <div><dt>Ishonch</dt><dd>{profile?.trustScore ?? 1} ball</dd></div>
             </dl>
-            <Trust target={userId} />
+
           </section>
 
           {/* Wishlist Section (What this owner wants!) */}
