@@ -1161,12 +1161,33 @@ a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
 .reading-tools summary::after {content:"";flex:none;width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-3px 3px 0 2px}
 .reading-tools details[open] summary::after {transform:rotate(225deg);margin-top:3px}
 /* Read-only account fields shared by the profile and sign-in prompts. */
-.contact-fields dl {grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
-.contact-fields dl>div {display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:3px 10px;padding:12px;background:var(--panel);border:1px solid var(--divider-line);border-radius:13px}
-.contact-fields dl svg {grid-row:span 2;padding:7px;width:32px;height:32px;border-radius:10px;color:var(--accent);background:var(--wash)}
-.contact-fields dd {font-size:15px;font-weight:500;overflow-wrap:anywhere}
-.contact-fields p {display:flex;gap:6px;align-items:center}
+.contact-fields {container-type:inline-size;color:var(--foreground)}
+.contact-fields dl {
+  background:color-mix(in srgb,var(--wash) 52%,var(--panel));
+  border:1px solid var(--divider-line);border-radius:14px;padding:0 14px;
+}
+.contact-fields dl>div {
+  display:grid;align-items:center;grid-template-columns:18px auto minmax(0,1fr);
+  gap:3px 9px;min-width:0;min-height:48px;padding:10px 0;
+}
+.contact-fields dl>div+div {border-top:1px solid var(--divider-line)}
+.contact-fields dl svg {color:var(--accent);stroke-width:1.65}
+.contact-fields dt {font-size:13px;color:var(--muted);line-height:1.4}
+.contact-fields dd {font-size:14px;font-weight:500;text-align:right;line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;user-select:text}
+.contact-fields p {display:flex;gap:6px;align-items:center;margin:9px 2px 0;line-height:1.45;font-size:12px;color:var(--muted)}
 .contact-fields p svg {flex:none}
+@container (min-width:520px) {
+  .contact-fields dl {grid-template-columns:1fr 1fr;padding:14px 0}
+  .contact-fields dl>div {grid-template-columns:26px minmax(0,1fr);padding:0 18px}
+  .contact-fields dl>div+div {border-top:0;border-left:1px solid var(--divider-line)}
+  .contact-fields dl svg {grid-row:span 2;justify-self:center}
+  .contact-fields dd {text-align:left;font-size:15px}
+}
+@container (max-width:256px) {
+  .contact-fields dl>div {grid-template-columns:18px minmax(0,1fr)}
+  .contact-fields dl svg {grid-row:span 2}
+  .contact-fields dd {text-align:left}
+}
 .inbox .thread-list {padding:6px;background:var(--panel)}
 .inbox .thread-list [role=button] {padding:12px;border:1px solid transparent;border-radius:14px;margin-bottom:3px;transition:background-color .18s,border-color .18s}
 .inbox .thread-list .selected-thread {background:var(--wash);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}

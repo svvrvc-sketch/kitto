@@ -137,7 +137,7 @@ for(const allow of [false,true]){
 console.log('PASS browser confirmation, deny, wrong Telegram ID, wrong browser, single use');
 await db.close();
 await update({text:'/start'});
-const startKeyboard=[[{text:'Kitto’ni ochish',web_app:{url:'https://kitto-fakv.vercel.app/'}}],[{text:'Support',url:'https://t.me/kitto_admin'}]];
+const startKeyboard=[[{text:'Kitto’ni ochish',web_app:{url:'https://kitto-fakv.vercel.app/'}}],[{text:'Support',url:'https://t.me/kitto_support'}]];
 assert.deepEqual(replies.at(-1).reply_markup.inline_keyboard,startKeyboard);
 await update({text:'/start app'});
 assert.deepEqual(replies.at(-1).reply_markup.inline_keyboard,startKeyboard);

@@ -9,7 +9,7 @@
 .editor summary,.editor button {display:flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;font-size:14px}
 .editor summary {font-weight:500;list-style:none}
 .editor summary::-webkit-details-marker {display:none}
-.editor summary span {margin-left:auto;color:var(--accent)}
+.editor summary span {margin-left:auto;color:var(--accent);background:var(--wash);border-radius:8px;padding:2px 8px;font-size:12px;font-variant-numeric:tabular-nums}
 .editor details[open] summary svg {transform:rotate(180deg)}
 .editor button {padding:6px 15px;background:var(--wash);color:var(--accent);border-radius:10px;justify-content:center}
 .editor button:is([aria-pressed=true],[type=submit]) {background:#24573f;color:white}
@@ -17,9 +17,6 @@
 .actions,.genres {display:flex;gap:8px;flex-wrap:wrap}
 .genres button {font-size:13px;min-height:36px;padding:6px 11px}
 .actions {justify-content:flex-end}
-.editor :global(.contact-fields) {padding:14px 0;border-block:1px solid var(--divider-line)}
-.editor :global(.contact-fields) dl>div {border:none;padding:0;background:transparent}
-.editor :global(.contact-fields) p {margin-top:12px;line-height:1.4}
 @container (max-width:560px) {
  .fields {grid-template-columns:minmax(0,1fr) 92px}
  .fields label:first-child {grid-column:1/-1}

@@ -1,5 +1,6 @@
 'use client';
 
+import { SUPPORT_TELEGRAM } from "@/lib/support";
 import { BackLink } from "@/components/BackLink";
 import { faqs } from '@/faq';
 import React, { useState } from 'react';
@@ -79,7 +80,7 @@ export default function FAQPage() {
             Telegram orqali bizga yozing.
           </p>
           <a
-            href="https://t.me/kitto_admin"
+            href={`https://t.me/${SUPPORT_TELEGRAM}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-all"
