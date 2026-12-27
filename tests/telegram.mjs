@@ -99,6 +99,7 @@ const signed=(age=0)=>{
  return new URLSearchParams({...values,hash}).toString();
 };
 const initData=signed();
+assert.deepEqual(await (await miniLogin(req({initData,verifyOnly:true}))).json(),{id:12});
 assert.equal((await miniLogin(req({initData:initData.replace('Sample','Other')}))).status,401);
 assert.equal((await miniLogin(req({initData:signed(600)}))).status,401);
 assert.equal((await miniLogin(req({initData}))).status,200);

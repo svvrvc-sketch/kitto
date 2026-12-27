@@ -48,6 +48,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearUserStorage = () => {
     try {
+      if (launchData()) return;
       localStorage.removeItem(STORAGE_USER_KEY);
       localStorage.removeItem('bookswap_user');
       localStorage.removeItem(LAST_ACTIVE_KEY);
@@ -66,8 +67,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('bookswap_user', JSON.stringify(u));
       updateLastActive();
       // Set secure cookie for middleware check
-      document.cookie = `kitto_user_id=${encodeURIComponent(u.id)}; path=/; max-age=2592000; SameSite=Lax`;
-      document.cookie = `kitto_user_role=${encodeURIComponent(u.role || 'user')}; path=/; max-age=2592000; SameSite=Lax`;
+      document.cookie = `kitto_user_id=${encodeURIComponent(u.id)}; path=/; max-age=1296000; SameSite=Lax`;
+      document.cookie = `kitto_user_role=${encodeURIComponent(u.role || 'user')}; path=/; max-age=1296000; SameSite=Lax`;
     } catch (e) {
       console.warn('Storage save notice:', e);
     }
@@ -182,81 +183,66 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  // SSR mount guard, 15-day inactivity auto-logout, and Supabase Auth session listener
   useEffect(() => {
-    let isMounted = true;
-
-    // Check if 15 days of inactivity have passed
-    const expired = checkInactivityExpiration();
-    if (expired) {
-      console.info('[Auth] 15 kunlik nofaollik tufayli sessiya avtomatik yakunlandi.');
-      clearUserStorage();
-      if (isSupabaseConfigured) {
-        supabase.auth.signOut({scope:'local'}).catch(() => {});
-      }
-      setUser(null);
-    }
-
-    // User is active: update last active timestamp
-    updateLastActive();
-
-    const handleActivity = () => {
-      updateLastActive();
-    };
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('click', handleActivity, { passive: true });
-      window.addEventListener('keydown', handleActivity, { passive: true });
-      window.addEventListener('touchstart', handleActivity, { passive: true });
-    }
-
-    if (isSupabaseConfigured) {
-      const invalidatePendingProfile = () => { revision.current++; };
-      const { data: authListener } = supabase.auth.onAuthStateChange(
-        (event, session) => {
-          if (!isMounted) return;
-          if (expired && event==='INITIAL_SESSION') {
-            setIsHydrated(true);
-            return;
-          }
-          if (session?.user) {
-            updateLastActive();
-            // Defer database work until Supabase releases its auth lock.
-            const version = ++revision.current;
-            setTimeout(() => {
-              if (isMounted && version === revision.current) void syncSupabaseUser(session.user);
-            }, 0);
-          } else {
-            revision.current++;
-            setUser(null);
-            clearUserStorage();
-          }
-          setIsHydrated(true);
-        }
-      );
-
-      return () => {
-        isMounted = false;
-        invalidatePendingProfile();
-        authListener?.subscription?.unsubscribe();
-        if (typeof window !== 'undefined') {
-          window.removeEventListener('click', handleActivity);
-          window.removeEventListener('keydown', handleActivity);
-          window.removeEventListener('touchstart', handleActivity);
-        }
-      };
-    } else {
-      if (!launchData()) loadFromLocalStorage();
+    if (!isSupabaseConfigured) {
+      if (checkInactivityExpiration()) clearUserStorage();
+      else if (!launchData()) loadFromLocalStorage();
       setIsHydrated(true);
-      return () => {
-        isMounted = false;
-        if (typeof window !== 'undefined') {
-          window.removeEventListener('click', handleActivity);
-          window.removeEventListener('keydown', handleActivity);
-          window.removeEventListener('touchstart', handleActivity);
-        }
-      };
+      return;
     }
+
+    let mounted = true;
+    const invalidateProfile = () => { revision.current++; };
+    let deadline = 0;
+    let timer: number | undefined;
+    const checkDeadline = () => {
+      window.clearTimeout(timer);
+      if (!mounted || !deadline) return;
+      const remaining = deadline - Date.now();
+      if (remaining > 0) {
+        timer = window.setTimeout(checkDeadline, remaining);
+        return;
+      }
+      deadline = 0;
+      revision.current++;
+      setUser(null);
+      clearUserStorage();
+      // Never await auth calls while inside Supabase's auth listener.
+      void supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    };
+    document.addEventListener('visibilitychange', checkDeadline);
+    window.addEventListener('pageshow', checkDeadline);
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      const version = ++revision.current;
+      if (session?.user) {
+        // Token refresh and activity must not extend the original login.
+        const signedIn = Date.parse(session.user.last_sign_in_at || '');
+        deadline = Number.isFinite(signedIn)
+          ? signedIn + FIFTEEN_DAYS_MS
+          : deadline || Date.now() + FIFTEEN_DAYS_MS;
+        checkDeadline();
+        if (deadline) {
+          setTimeout(() => {
+            if (mounted && version === revision.current) void syncSupabaseUser(session.user);
+          }, 0);
+        }
+      } else {
+        deadline = 0;
+        window.clearTimeout(timer);
+        setUser(null);
+        clearUserStorage();
+      }
+      setIsHydrated(true);
+    });
+    return () => {
+      mounted = false;
+      invalidateProfile();
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', checkDeadline);
+      window.removeEventListener('pageshow', checkDeadline);
+      data.subscription.unsubscribe();
+    };
   }, [syncSupabaseUser, loadFromLocalStorage]);
 
   const loginWithProfile = async (profile: {

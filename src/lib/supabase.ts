@@ -1,4 +1,4 @@
-import { launchData } from './telegram-launch';
+import { launchData, telegramStorage } from './telegram-launch';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -51,7 +51,7 @@ function createSupabaseClient(): SupabaseClient {
     return createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         persistSession: !launch || Boolean(isolated),
-        ...(isolated ? {storage: window.sessionStorage, storageKey: 'kitto-tg-' + tag} : {}),
+        ...(isolated ? {storage: telegramStorage(launch, tag), storageKey: 'kitto-tg-' + tag} : {}),
         autoRefreshToken: true,
         detectSessionInUrl: false,
         flowType: 'pkce',

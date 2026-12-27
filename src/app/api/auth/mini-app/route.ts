@@ -48,6 +48,9 @@ export async function POST(req: Request) {
       { error: 'Telegram orqali Kitto’ni qayta oching.' },
       { status: 401 },
     );
+  if (body.verifyOnly === true) {
+    return Response.json({ id: user.id }, { headers: { 'Cache-Control': 'no-store' } });
+  }
   try {
     const db = loginDB();
     const { data, error } = await db
