@@ -71,11 +71,10 @@ export function Terms({
   type,
   select,
   price,
-  setPrice, mode, setMode, duration, setDuration, wanted = false, toggleWanted,
+  setPrice, mode, setMode, duration, setDuration, wanted = false,
 }: {
   type: SwapType;
   wanted?: boolean;
-  toggleWanted?: () => void;
   duration: ExchangeDuration;
   setDuration: (v: ExchangeDuration) => void;
   mode: ExchangeMode;
@@ -86,14 +85,8 @@ export function Terms({
 }) {
   return (
     <>
-      <div className={styles.terms} data-switch={toggleWanted ? true : undefined}>
-        {toggleWanted && (
-          <button type="button" aria-pressed={wanted} onClick={toggleWanted}>
-            <Search size={18} />
-            Menga kerak
-          </button>
-        )}
-        {sections.filter(([key]) => !wanted || key !== 'temporary').map(([key, requestLabel, label, Icon]) => (
+      <div className={styles.terms}>
+        {sections.map(([key, requestLabel, label, Icon]) => (
           <button
             type="button"
             id={'swap-term-' + key + '-btn'}
@@ -102,13 +95,10 @@ export function Terms({
             onClick={() => select(key)}
           >
             <Icon size={18} />
-            {wanted ? requestLabel : label}
+            {wanted ? (key === 'temporary' ? 'Bepul o‘qishga olish' : requestLabel) : label}
           </button>
         ))}
       </div>
-      {wanted && toggleWanted && <p className="text-sm" role="status">
-        So‘rovingiz “Izlanayotgan kitoblar”da ko‘rinadi. Kitob taklif qilishga qaytish uchun “Menga kerak”ni yana bosing.
-      </p>}
       {type==='permanent'  && <fieldset className="exchange-choice">
         <legend>Almashuv turi</legend>
         <div>

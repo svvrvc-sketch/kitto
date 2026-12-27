@@ -61,7 +61,7 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
 
         <Link
           href="/add-book"
-          aria-label="Kitob joylash"
+          aria-label="E’lon joylash"
           className="flex flex-col items-center"
           onClick={(event) => {
             if (publish) {
@@ -69,7 +69,7 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
               publish();
             } else if (!isAuthenticated || !user) {
               event.preventDefault();
-              openAuthModal("Kitob joylash uchun profilingizga kiring");
+              openAuthModal("E’lon joylash uchun profilingizga kiring");
             }
           }}
         >

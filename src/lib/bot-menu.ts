@@ -7,7 +7,7 @@ const button = (text: string, page: string) => ({
 });
 const home = [button('Bosh menyu', 'start')];
 const shortcuts = {
-  add: appButton('Kitob joylash', '/add-book'),
+  add: appButton('E’lon joylash', '/add-book'),
   saved: appButton('Saqlanganlar', '/wishlist'),
   wanted: appButton('Izlanayotgan kitoblar', '/wanted'),
   messages: appButton('Suhbatlar', '/messages?open=inbox'),

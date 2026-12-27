@@ -12,6 +12,7 @@ import React, { useState, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
+  Search,
   Plus,
   BookOpen,
   Camera,
@@ -64,8 +65,8 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
       setTitle(params.get('wantedTitle')?.slice(0,120) || '');
       setAuthor(params.get('wantedAuthor')?.slice(0,90) || '');
     }
-    if (initial && !(initialWanted && initial === 'temporary')) setSwapType(initial);
-  },[initialWanted]);
+    if (initial) setSwapType(initial);
+  },[]);
   const [durationPreset, setDurationPreset] = useState<DurationPreset>('2_weeks');
   const [returnConditionNote, setReturnConditionNote] = useState('');
 
@@ -108,7 +109,7 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
     e.preventDefault();
 
     if (!user) {
-      openAuthModal('Kitob joylash uchun tizimga kiring');
+      openAuthModal('E’lon joylash uchun tizimga kiring');
       return;
     }
 
@@ -254,16 +255,86 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
         {/* Content Body */}
         <main className="guide publisher flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
           {/* Header */}
-          <div className="mb-8">
+          <div className="mb-4">
             <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight">
-              {wanted ? 'Kerakli kitob uchun e’lon' : 'Kitob joylash'}
+              E’lon joylash
             </h1>
-            <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
-              {wanted ? 'Qidirayotgan kitobingizni yozing. E’lon barcha kitobxonlarga ko‘rinadi.' : 'Kitob haqida yozing va e’lon turini tanlang.'}
-            </p>
+            <div className="exchange-choice">
+              <div role="group" aria-label="E’lon maqsadi">
+                {([false, true] as const).map(seeking => {
+                  const Icon = seeking ? Search : BookOpen;
+                  return (
+                    <button key={String(seeking)} type="button" aria-pressed={wanted === seeking}
+                      className="flex items-center justify-center gap-1.5 font-semibold"
+                      disabled={isSubmitting}
+                      onClick={() => {
+                        if (wanted === seeking) return;
+                        setWanted(seeking);
+                        setSwapType(seeking ? 'sale' : 'permanent');
+                        setPrice('');
+                        if (!seeking) {
+                          if (!category) setCategory('Badiiy adabiyot');
+                          if (!condition) setCondition('Yaxshi');
+                        }
+                      }}>
+                      <Icon size={17} aria-hidden="true" />
+                      {seeking ? 'Kitob izlayapman' : 'Kitobim bor'}
+                    </button>
+                  );
+                })}
+              </div>
+              <p role="status">{wanted ? 'So‘rovingiz “Izlanayotgan kitoblar” bo‘limida ko‘rinadi.' : 'Kitobingiz katalogda ko‘rinadi.'}</p>
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-8">
+            {/* Swap Terms Section */}
+            <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
+              <h2 className="font-sans text-base font-bold flex items-center gap-2">
+                <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                <span>E’lon turi *</span>
+              </h2>
+
+              <Terms wanted={wanted} duration={exchangeDuration(durationPreset)} setDuration={setDurationPreset} mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
+              {/* Temporary duration presets */}
+              {swapType === 'temporary' && (
+                <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50 space-y-3 animate-in fade-in duration-150">
+                  <label className="block text-xs font-semibold text-teal-950 dark:text-teal-200">
+                    Mutolaa muddati:
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {DURATION_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        aria-pressed={durationPreset === preset.id} onClick={() => setDurationPreset(preset.id)}
+                        className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                          durationPreset === preset.id
+                            ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
+                            : 'bg-white dark:bg-zinc-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-zinc-700'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {!wanted && <div>
+                    <label className="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">
+                      Qaytarish sharti (ixtiyoriy)
+                    </label>
+                    <input
+                      type="text"
+                      value={returnConditionNote}
+                      onChange={(e) => setReturnConditionNote(e.target.value)}
+                      placeholder="Masalan: Varaqlarini bukmay, toza holda qaytarish sharti bilan"
+                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100"
+                    />
+                  </div>}
+                </div>
+              )}
+            </div>
+
             {/* 1. Real Photo Section */}
             <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-4">
               <div className="flex items-center justify-between">
@@ -430,60 +501,6 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
                   className="w-full px-4 py-2.5 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-stone-900"
                 />
               </div>
-            </div>
-
-            {/* 3. Swap Terms Section */}
-            <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
-              <h2 className="font-sans text-base font-bold flex items-center gap-2">
-                <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                <span>E’lon turi *</span>
-              </h2>
-
-              <Terms wanted={wanted} toggleWanted={initialWanted ? undefined : () => {
-                setWanted(!wanted);
-                if (!wanted && swapType === 'temporary') setSwapType('sale');
-                if (wanted) {
-                  if (!category) setCategory('Badiiy adabiyot');
-                  if (!condition) setCondition('Yaxshi');
-                }
-              }} duration={exchangeDuration(durationPreset)} setDuration={setDurationPreset} mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
-              {/* Temporary duration presets */}
-              {swapType === 'temporary' && (
-                <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50 space-y-3 animate-in fade-in duration-150">
-                  <label className="block text-xs font-semibold text-teal-950 dark:text-teal-200">
-                    Mutolaa muddati:
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {DURATION_PRESETS.map((preset) => (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        aria-pressed={durationPreset === preset.id} onClick={() => setDurationPreset(preset.id)}
-                        className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
-                          durationPreset === preset.id
-                            ? 'bg-teal-600 text-white border-teal-600 shadow-xs'
-                            : 'bg-white dark:bg-zinc-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-zinc-700'
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {!wanted && <div>
-                    <label className="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1">
-                      Qaytarish sharti (ixtiyoriy)
-                    </label>
-                    <input
-                      type="text"
-                      value={returnConditionNote}
-                      onChange={(e) => setReturnConditionNote(e.target.value)}
-                      placeholder="Masalan: Varaqlarini bukmay, toza holda qaytarish sharti bilan"
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100"
-                    />
-                  </div>}
-                </div>
-              )}
             </div>
 
             {/* 4. Location Section */}

@@ -167,10 +167,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 739px) {
   .terms {grid-template-columns:repeat(2,minmax(0,1fr))}
   .terms > button:last-child:nth-child(odd) {grid-column:1/-1;flex-direction:row;align-items:center}
-}
-@media (min-width: 600px) {
-  .terms[data-switch] {grid-template-columns:repeat(3,minmax(0,1fr))}
 }

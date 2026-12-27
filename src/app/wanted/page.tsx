@@ -20,7 +20,7 @@ import s from './wanted.module.css';
 type Wanted = {id:string; title:string; author:string; mine:boolean;
   cover_url?:string;genre?:string;condition?:string;note?:string;region?:string;
   kind?:SwapType;budget?:number;period?:DurationPreset};
-const kinds = {sale:'Sotib olish',gift:'Sovg‘aga olish',permanent:'Almashish',rent:'Ijaraga olish',temporary:'Bepul mutolaa'};
+const kinds = {sale:'Sotib olish',gift:'Sovg‘aga olish',permanent:'Almashish',rent:'Ijaraga olish',temporary:'Bepul o‘qishga olish'};
 const storage = process.env.NEXT_PUBLIC_SUPABASE_URL;
 function RequestInfo({item}:{item:Wanted}){
   const cover = item.cover_url;

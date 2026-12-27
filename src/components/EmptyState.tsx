@@ -81,7 +81,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-95"
         >
           <PlusCircle className="w-4 h-4" />
-          <span>Kitob joylash</span>
+          <span>E’lon joylash</span>
         </button>
       </div>
     );
@@ -136,7 +136,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
               className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-95"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Kitob joylash</span>
+              <span>E’lon joylash</span>
             </button>
           </div>
         ) : onOpenAuthModal ? (
@@ -197,7 +197,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide shadow-md transition-all active:scale-95"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Kitob joylash</span>
+            <span>E’lon joylash</span>
           </button>
         )}
       </div>

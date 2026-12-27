@@ -42,7 +42,7 @@ export function CatalogDirectory() {
         <h2>Bo‘limlar</h2>
         <Link href="/catalog?all=1">
           <Library />
-          Barcha kitoblar
+          Kitoblar
           <ChevronRight />
         </Link>
         <Sections />

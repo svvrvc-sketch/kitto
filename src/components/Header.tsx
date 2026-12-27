@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
   hideLogin = false,
   showSearch = false,
   publish,
-  publishLabel = "Kitob joylash",
+  publishLabel = "E’lon joylash",
   darkMode,
   onToggleTheme,
   myListingsCount = 0,
@@ -93,7 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleAddBookClick = () => {
     if (!isAuthenticated || !user) {
-      openAuthModal("Kitob joylash uchun profilingizga kiring");
+      openAuthModal("E’lon joylash uchun profilingizga kiring");
       return;
     }
     router.push("/add-book");
