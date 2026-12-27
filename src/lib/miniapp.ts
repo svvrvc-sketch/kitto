@@ -8,7 +8,7 @@ export const botCommands = [
   ['catalog', 'Kitob bo‘limlari'],
   ['search', 'Kitob yoki muallif izlash'],
   ['add', 'Kitob joylash'],
-  ['saved', 'Istaklar'],
+  ['saved', 'Saqlanganlar'],
   ['wanted', 'Kerakli kitoblar'],
   ['messages', 'Suhbatlar'],
   ['activity', 'Faoliyat va bildirishnomalar'],

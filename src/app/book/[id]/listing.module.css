@@ -352,5 +352,3 @@
 }
 
 .price {display:block;margin:10px 0;color:var(--accent);font-size:clamp(22px,2vw,28px);line-height:1.25}
-.actions [data-cart-action] > button {width:100%}
-.actions [data-cart-action] > a {flex:1}

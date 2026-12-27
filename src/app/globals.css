@@ -650,13 +650,13 @@ html:has([data-layer]),body:has([data-layer]) {overflow:hidden;overscroll-behavi
 @keyframes swapTurn {from {transform:rotate(-180deg);opacity:.4} to {transform:rotate(0);opacity:1}}
 @media (prefers-reduced-motion:no-preference) {
   main {animation:pageReveal 230ms cubic-bezier(.22,.61,.36,1) backwards}
-  button[aria-pressed] > svg.lucide-heart {
+  button[aria-pressed] > svg.lucide-bookmark {
     fill:currentColor;
     fill-opacity:0;
     transition:fill-opacity 180ms ease,transform 220ms cubic-bezier(.2,1.7,.4,1);
   }
-  button[aria-pressed=true] > svg.lucide-heart {fill-opacity:1;transform:scale(1.09)}
-  button[aria-pressed]:active > svg.lucide-heart {transform:scale(.82);transition-duration:85ms}
+  button[aria-pressed=true] > svg.lucide-bookmark {fill-opacity:1;transform:scale(1.09)}
+  button[aria-pressed]:active > svg.lucide-bookmark {transform:scale(.82);transition-duration:85ms}
   .swap-turn {animation:swapTurn 250ms ease-out}
   .exchange-choice button {
     transition:background-color 200ms,color 200ms,border-color 200ms;

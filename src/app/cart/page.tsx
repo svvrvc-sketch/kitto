@@ -1,4 +1,5 @@
-import { Hub } from "@/components/Hub";
+import { redirect } from 'next/navigation';
+
 export default function Page() {
-  return <Hub cart />;
+  redirect('/wishlist');
 }

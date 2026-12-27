@@ -71,10 +71,11 @@ export function Terms({
   type,
   select,
   price,
-  setPrice, mode, setMode, duration, setDuration, wanted = false,
+  setPrice, mode, setMode, duration, setDuration, wanted = false, toggleWanted,
 }: {
   type: SwapType;
   wanted?: boolean;
+  toggleWanted?: () => void;
   duration: ExchangeDuration;
   setDuration: (v: ExchangeDuration) => void;
   mode: ExchangeMode;
@@ -85,7 +86,13 @@ export function Terms({
 }) {
   return (
     <>
-      <div className={styles.terms}>
+      <div className={styles.terms} data-switch={toggleWanted ? true : undefined}>
+        {toggleWanted && (
+          <button type="button" aria-pressed={wanted} onClick={toggleWanted}>
+            <Search size={18} />
+            Menga kerak
+          </button>
+        )}
         {sections.map(([key, requestLabel, label, Icon]) => (
           <button
             type="button"
@@ -99,7 +106,10 @@ export function Terms({
           </button>
         ))}
       </div>
-      {type==='permanent' && <fieldset className="exchange-choice">
+      {wanted && toggleWanted && <p className="text-sm" role="status">
+        So‘rovingiz “Kerakli kitoblar”da ko‘rinadi. Kitob taklif qilishga qaytish uchun “Menga kerak”ni yana bosing.
+      </p>}
+      {type==='permanent'  && <fieldset className="exchange-choice">
         <legend>Almashuv turi</legend>
         <div>
           <button type="button" aria-pressed={mode==='permanent'} onClick={()=>setMode('permanent')}>Doimiy</button>

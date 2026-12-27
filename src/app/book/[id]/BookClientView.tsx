@@ -3,7 +3,6 @@ import { durationText } from '@/lib/exchangeDuration';
 import { BackLink } from "@/components/BackLink";
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
-import {Toggle} from '@/components/Hub'
 import {ShopLink} from '@/components/Shops'
 
 import {RequestBook} from '@/components/Requests'
@@ -37,7 +36,7 @@ import {
   Gift,
   ChevronRight,
   Send,
-  Heart,
+  Bookmark,
 } from 'lucide-react';
 import styles from './listing.module.css';
 
@@ -251,7 +250,6 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     Egasiga yozish
                   </button>
                 )}
-                {!restricted && !isOwner && !unavailable && book.swapTerm.type==='sale' && <Toggle key={book.id} book={book.id}/>}
                 {!restricted && !isOwner && !unavailable && (paid||gift||temporary) && <RequestBook key={book.id} book={book}/> }
                 {unavailable && (
                   <p>
@@ -301,7 +299,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     }
                     title={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}
                   >
-                    <Heart fill={isSaved ? 'currentColor' : 'none'} size={18} />
+                    <Bookmark strokeWidth={1.55} fill={isSaved ? 'currentColor' : 'none'} size={18} />
                     {!callable && (isSaved ? 'Saqlandi' : 'Saqlash')}
                   </button>
                 </div>

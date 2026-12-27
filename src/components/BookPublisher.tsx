@@ -38,7 +38,8 @@ const DURATION_PRESETS: { id: DurationPreset; label: string; text: string }[] = 
   { id: '1_month', label: '1 oy', text: "1 oyga o'qishga" },
 ];
 
-function AddBookContent({ wanted }: { wanted: boolean }) {
+function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
+  const [wanted, setWanted] = useState(initialWanted);
   const router = useRouter();
   const { user, openAuthModal, openPhonePrompt, hasValidPhone } = useAuth();
   const { showToast } = useToast();
@@ -438,7 +439,13 @@ function AddBookContent({ wanted }: { wanted: boolean }) {
                 <span>E’lon turi *</span>
               </h2>
 
-              <Terms wanted={wanted} duration={exchangeDuration(durationPreset)} setDuration={setDurationPreset} mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
+              <Terms wanted={wanted} toggleWanted={initialWanted ? undefined : () => {
+                setWanted(!wanted);
+                if (wanted) {
+                  if (!category) setCategory('Badiiy adabiyot');
+                  if (!condition) setCondition('Yaxshi');
+                }
+              }} duration={exchangeDuration(durationPreset)} setDuration={setDurationPreset} mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
               {/* Temporary duration presets */}
               {swapType === 'temporary' && (
                 <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50 space-y-3 animate-in fade-in duration-150">

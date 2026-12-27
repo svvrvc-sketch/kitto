@@ -125,7 +125,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/messages'),
         },
         {
-          label: 'Istaklar',
+          label: 'Saqlanganlar',
           href: '/wishlist',
           icon: Bookmark,
           active: isLinkActive('/wishlist'),

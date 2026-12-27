@@ -75,7 +75,7 @@ export function useBookmarks() {
         }
         if (!removeOnly) {
           showToast(
-            removing ? 'E’lon saqlanganlardan olib tashlandi' : 'E’lon Istaklarga saqlandi',
+            removing ? 'E’lon saqlanganlardan olib tashlandi' : 'E’lon saqlandi',
             removing ? 'info' : 'success',
           );
         }

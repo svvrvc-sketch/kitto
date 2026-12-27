@@ -4,7 +4,7 @@ import { KittoImage } from '@/components/KittoImage';
 import { priced, listingNames, priceLabel } from '@/lib/listings';
 import React, { useState, useEffect } from 'react';
 import { Book } from '@/types/book';
-import { Heart, Trash2, RefreshCw, MapPin, BookOpen, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
+import { Bookmark, Trash2, RefreshCw, MapPin, BookOpen, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
 import { calculateDistanceKm, formatDistance, bookAddress, bookCoordinates } from '@/lib/geo-utils';
 import { formatBookCondition } from '@/lib/book-constants';
 
@@ -145,7 +145,7 @@ export const BookCard: React.FC<BookCardProps> = ({
           <button className="tile-save" type="button" id={`save-btn-${book.id}`}
             aria-pressed={isSaved} title={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}
             onClick={e=>{e.stopPropagation();onToggleSave(book.id,e)}}>
-            <Heart size={19} fill={isSaved?'currentColor':'none'}/>
+            <Bookmark strokeWidth={1.55} size={19} fill={isSaved?'currentColor':'none'}/>
           </button>
         )}
         <h3><button type="button" title={book.title} onClick={e=>{e.stopPropagation();onClick(book)}}>{book.title||'Nomsiz kitob'}</button></h3>

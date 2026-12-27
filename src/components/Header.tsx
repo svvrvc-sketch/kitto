@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Bell,
-  Heart,
+  Bookmark,
   Moon,
   Sun,
   User as UserIcon,
@@ -16,7 +16,7 @@ import {
   MessageSquare,
   Plus,
   ArrowLeftRight,
-  ShoppingBag,
+
   Search,
 } from "lucide-react";
 import { AppTab } from "@/types/book";
@@ -135,14 +135,11 @@ export const Header: React.FC<HeaderProps> = ({
             </form>
           )}
           <div className="site-actions">
-            <Link href="/wishlist" title="Istaklar" aria-label="Istaklar">
-              <Heart size={19} />
-              <span>Istaklar</span>
+            <Link href="/wishlist" title="Saqlanganlar" aria-label="Saqlanganlar">
+              <Bookmark strokeWidth={1.55} size={19} />
+              <span>Saqlanganlar</span>
             </Link>
-            <Link href="/cart" title="Savat" aria-label="Savat">
-              <ShoppingBag size={19} />
-              <span>Savat</span>
-            </Link>
+
             {isAuthenticated && user ? (
               <>
                 <Link

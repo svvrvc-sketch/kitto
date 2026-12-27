@@ -1,11 +1,10 @@
 "use client";
 import { durationText } from '@/lib/exchangeDuration';
-import {flushNotices} from "@/lib/flushNotices";
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, ShoppingBag, BookOpen, Heart, ArrowRight, Trash2 } from "lucide-react";
+import { Bell, BookOpen, Bookmark } from "lucide-react";
 import { supabase, isSupabaseConfigured as online } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
@@ -40,24 +39,12 @@ type EventRow = {
   seen: boolean;
   created_at: string;
 };
-type Item = {
-  book: string;
-  books: {
-    title: string;
-    owner_name: string;
-    owner_id: string;
-    status: string;
-    swap_term: { priceUZS: number; type: string };
-  } | null;
-};
-export function Toggle({ book, target }: { book?: string; target?: string }) {
+export function Toggle({ target }: { target: string }) {
   const { user, openAuthModal } = useAuth();
   const [active, set] = useState(false);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
-  const table = book ? "reader_cart" : "reader_follows",
-    field = book ? "book" : "target",
-    id = book || target || "";
+  const table = "reader_follows", field = "target", id = target;
   useEffect(() => {
     set(false);
     if (!online || !user) return;
@@ -74,7 +61,7 @@ export function Toggle({ book, target }: { book?: string; target?: string }) {
       live = false;
     };
   }, [user, id, field, table]);
-  if (target === user?.id && !book) return null;
+  if (target === user?.id ) return null;
   async function toggle() {
     if (!user) return openAuthModal("Davom etish uchun tizimga kiring");
     if (!online) return fail("Server bilan aloqa yo‘q.");
@@ -83,15 +70,13 @@ export function Toggle({ book, target }: { book?: string; target?: string }) {
     const q = supabase.from(table);
     const { error } = await (active
       ? q.delete().eq(field, id)
-      : book
-        ? supabase.from("reader_cart").insert({ book: id })
-        : supabase.from("reader_follows").insert({ target: id }));
+      : supabase.from("reader_follows").insert({ target: id }));
     if (!error || error.code === "23505") set(!active);
     else fail("Saqlanmadi. Qayta urinib ko‘ring.");
     wait(false);
   }
   return (
-    <div className={s.actions} data-cart-action={book ? true : undefined}>
+    <div className={s.actions}>
       <button
         className={s.btn}
         aria-pressed={active}
@@ -99,15 +84,10 @@ export function Toggle({ book, target }: { book?: string; target?: string }) {
         onClick={toggle}
         type="button"
       >
-        {book
-          ? active
-            ? "Savatchadan olish"
-            : "Savatchaga qo‘shish"
-          : active
+        {active
             ? "Obunani bekor qilish"
             : "Obuna bo‘lish"}
       </button>
-      {active && book && <Link href="/cart">Savatcha →</Link>}
       {error && <p role="alert">{error}</p>}
     </div>
   );
@@ -166,7 +146,7 @@ export function Discover() {
                     aria-pressed={savedBookIds.has(b.id)}
                     onClick={() => save(b.id)}
                   >
-                    <Heart
+                    <Bookmark strokeWidth={1.55}
                       size={19}
                       fill={savedBookIds.has(b.id) ? "currentColor" : "none"}
                     />
@@ -177,156 +157,6 @@ export function Discover() {
           </div>
       )}
     </section>
-  );
-}
-
-function Cart() {
-  const [items, set] = useState<Item[]>([]);
-  const [loading, load] = useState(true);
-  const [busy, wait] = useState(false);
-  const [message, say] = useState("");
-  const [retry, refresh] = useState(0);
-  const [sent, done] = useState(false);
-  const blocked = useBlocks();
-  useEffect(() => {
-    let live = true;
-    load(true);
-    supabase
-      .from("reader_cart")
-      .select("book,books(title,owner_name,owner_id,status,swap_term)")
-      .returns<Item[]>()
-      .then(({ data, error }) => {
-        if (!live) return;
-        if (error) say("Savatcha yuklanmadi.");
-        else set(data || []);
-        load(false);
-      });
-    return () => {
-      live = false;
-    };
-  }, [retry]);
-  const valid = (i: Item) =>
-    i.books?.status === "active" &&
-    i.books.swap_term.type === "sale" &&
-    !blocked.includes(i.books.owner_id) &&
-    Number(i.books.swap_term.priceUZS) > 0;
-  const selection = Object.fromEntries(
-    items
-      .filter(valid)
-      .map((i) => [i.book, Number(i.books?.swap_term.priceUZS)]),
-  );
-  const total = Object.values(selection).reduce((a, b) => a + b, 0);
-  async function submit() {
-    wait(true);
-    say("");
-    const { error, data } = await supabase.rpc("checkout_books", { selection });
-    if (error || data !== items.length) {
-      say("Savatchani yangilab, narx va so‘rovlarni tekshiring.");
-      refresh((v) => v + 1);
-    } else {
-      set([]);
-      void flushNotices();
-      done(true);
-    }
-    wait(false);
-  }
-  async function remove(book: string) {
-    wait(true);
-    say("");
-    const { error } = await supabase
-      .from("reader_cart")
-      .delete()
-      .eq("book", book);
-    if (error) say("Olib tashlanmadi.");
-    else set(items.filter((i) => i.book !== book));
-    wait(false);
-  }
-  return (
-    <>
-      {message && (
-        <p role="alert">
-          {message}{" "}
-          <button
-            className={s.btn}
-            onClick={() => {
-              say("");
-              refresh((v) => v + 1);
-            }}
-          >
-            Yangilash
-          </button>
-        </p>
-      )}
-      {loading ? (
-        <p>Yuklanmoqda…</p>
-      ) : sent ? (
-        <Link className={s.card} href="/activity#requests">
-          So‘rovlar yuborildi. Holatini ko‘rish <ArrowRight size={16} />
-        </Link>
-      ) : items.length ? (
-        <>
-          {items.map((i) => (
-            <div key={i.book} className={s.card}>
-              <Link href={path(i.book)}>
-                <div>
-                  <h3>{i.books?.title || "E’lon"}</h3>
-                  <p>{i.books?.owner_name}</p>
-                  <strong>
-                    {valid(i)
-                      ? priceLabel("sale", selection[i.book])
-                      : "Hozir sotuvda yo‘q"}
-                  </strong>
-                </div>
-              </Link>
-              <button
-                className={s.btn}
-                aria-label={(i.books?.title || "Kitob") + "ni olib tashlash"}
-                disabled={busy}
-                onClick={() => remove(i.book)}
-              >
-                <Trash2 size={17} />
-              </button>
-            </div>
-          ))}
-          <h2>Jami {priceLabel("sale", total) || "0 so‘m"}</h2>
-          <p>
-            Har bir kitob uchun egasiga so‘rov yuboriladi. To‘lov va yetkazishni
-            sotuvchi bilan kelishasiz.
-          </p>
-          {items.some((i) => !valid(i)) && (
-            <p>Sotuvda bo‘lmagan kitoblarni olib tashlang.</p>
-          )}
-          <button
-            className={s.primary}
-            disabled={busy || !items.every(valid)}
-            onClick={submit}
-          >
-            Xarid so‘rovlarini yuborish ({items.length})
-          </button>
-        </>
-      ) : (
-        !message && (
-          <div className={s.emptyCart}>
-            <svg viewBox="0 0 180 144" aria-hidden="true" fill="none"
-              stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M34 63 44 117Q46 128 58 128H122Q134 128 136 117L146 63" fill="var(--wash)"/>
-              <path d="M49 77 55 111M131 77 125 111" opacity=".32"/>
-              <rect x="25" y="49" width="130" height="14" rx="7" fill="var(--panel)"/>
-              <path d="M53 55 78 21Q81 17 85 20T86 27L65 55M127 55 102 21Q99 17 95 20T94 27L115 55" fill="var(--panel)"/>
-              <circle cx="59" cy="55" r="2" fill="currentColor" stroke="none"/>
-              <circle cx="121" cy="55" r="2" fill="currentColor" stroke="none"/>
-              <path d="M68 84q5-1 8-5m28 0q3 4 8 5"/>
-              <path d="M73 90v3m34-3v3" strokeWidth="4"/>
-              <path d="M82 108q8-9 16 0" strokeWidth="2.4"/>
-              <path d="M114 95q-7 9 0 10 7-1 0-10Z" fill="currentColor" stroke="none" opacity=".65"/>
-              <path d="M27 36l-7-5m17-3-3-8m119 16 7-5m-17-3 3-8" opacity=".55"/>
-            </svg>
-            <h2>Savatingiz hozircha bo‘sh</h2>
-            <Link href="/catalog/sale">Kitob tanlash <ArrowRight size={17} /></Link>
-          </div>
-        )
-      )}
-    </>
   );
 }
 
@@ -429,25 +259,23 @@ function Activity({ uid }: { uid: string }) {
     </>
   );
 }
-export function Hub({ cart = false }: { cart?: boolean }) {
+export function Hub() {
   const { user, openAuthModal } = useAuth();
   return (
     <>
       <Header hideLogin />
       <main className={s.main}>
-        <div className="menu-title"><BackLink compact /><h1>{cart ? "Savatcha" : "Faoliyatim"}</h1></div>
+        <div className="menu-title"><BackLink compact /><h1>{"Faoliyatim"}</h1></div>
         {!user ? (
           <section className={s.guest}>
-            {cart ? <ShoppingBag size={30} /> : <Bell size={30} />}
-            <h2>{cart ? "Savatdagi kitoblaringiz" : "Takliflar va xabarlar"}</h2>
-            <p>{cart ? "Tanlagan kitoblaringizni ko‘rish va xaridni davom ettirish uchun tizimga kiring." : "Takliflar va almashuvlaringizni kuzatish uchun tizimga kiring."}</p>
+            {<Bell size={30} />}
+            <h2>{"Takliflar va xabarlar"}</h2>
+            <p>{"Takliflar va almashuvlaringizni kuzatish uchun tizimga kiring."}</p>
             <button className={s.primary} onClick={() => openAuthModal("Davom etish uchun tizimga kiring")}>Tizimga kirish</button>
             <Link href="/catalog">Katalogga o‘tish</Link>
           </section>
         ) : !online ? (
           <p>Serverga ulanish sozlanmagan.</p>
-        ) : cart ? (
-          <Cart key={user.id} />
         ) : (
           <Activity uid={user.id} key={user.id} />
         )}
