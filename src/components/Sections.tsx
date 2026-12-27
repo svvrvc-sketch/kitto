@@ -102,7 +102,7 @@ export function Terms({
             onClick={() => select(key)}
           >
             <Icon size={18} />
-            {wanted ? requestLabel : label}
+            {wanted ? (key === 'temporary' ? 'Menga kerakli' : requestLabel) : label}
           </button>
         ))}
       </div>
