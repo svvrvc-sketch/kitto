@@ -27,7 +27,9 @@ with sync_playwright() as pw:
  p.route('https://**/*',lambda r:r.abort())
  p.route('http://127.0.0.1:5557/**',api)
  p.goto(base+'/cart')
- icon=p.get_by_role('img',name='Savatchangiz bo‘sh')
+ heading=p.get_by_role('heading',name='Savatingiz hozircha bo‘sh')
+ expect(heading).to_be_visible()
+ icon=p.locator('main div:has(> h2) > svg[viewBox]')
  expect(icon).to_be_visible()
  link=p.get_by_role('link',name='Kitob tanlash')
  expect(link).to_have_attribute('href','/catalog/sale')
@@ -36,6 +38,7 @@ with sync_playwright() as pw:
   p.wait_for_timeout(300)
   rect=icon.bounding_box()
   assert abs(rect['x']+rect['width']/2-w/2)<6 and abs((rect['y']+link.bounding_box()['y']+44)/2-400)<50,(w,rect)
+  assert rect['y']+rect['height']<=heading.bounding_box()['y']<link.bounding_box()['y']
   if w in (360,1440):
    p.screenshot(path=f'/workspace/empty-cart-{w}.png')
  link.click()

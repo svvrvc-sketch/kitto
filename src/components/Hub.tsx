@@ -307,16 +307,21 @@ function Cart() {
       ) : (
         !message && (
           <div className={s.emptyCart}>
-            <svg viewBox="0 0 160 140" role="img" aria-label="Savatchangiz bo‘sh"
-              fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M46 54 67 21M114 54 93 21" strokeWidth="6"/>
-              <path d="M25 59h110l-10 52a11 11 0 0 1-11 9H46a11 11 0 0 1-11-9Z" fill="var(--wash)"/>
-              <rect x="18" y="46" width="124" height="16" rx="8" fill="var(--panel)"/>
-              <path d="m54 80 8-4m36 0 8 4" strokeWidth="3"/>
-              <path d="M60 87v3m40-3v3" strokeWidth="6"/>
-              <path d="M71 105q9-10 18 0"/>
-              <path d="M109 91q-8 10 0 11 8-1 0-11" stroke="none" fill="currentColor" opacity=".6"/>
+            <svg viewBox="0 0 180 144" aria-hidden="true" fill="none"
+              stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M34 63 44 117Q46 128 58 128H122Q134 128 136 117L146 63" fill="var(--wash)"/>
+              <path d="M49 77 55 111M131 77 125 111" opacity=".32"/>
+              <rect x="25" y="49" width="130" height="14" rx="7" fill="var(--panel)"/>
+              <path d="M53 55 78 21Q81 17 85 20T86 27L65 55M127 55 102 21Q99 17 95 20T94 27L115 55" fill="var(--panel)"/>
+              <circle cx="59" cy="55" r="2" fill="currentColor" stroke="none"/>
+              <circle cx="121" cy="55" r="2" fill="currentColor" stroke="none"/>
+              <path d="M68 84q5-1 8-5m28 0q3 4 8 5"/>
+              <path d="M73 90v3m34-3v3" strokeWidth="4"/>
+              <path d="M82 108q8-9 16 0" strokeWidth="2.4"/>
+              <path d="M114 95q-7 9 0 10 7-1 0-10Z" fill="currentColor" stroke="none" opacity=".65"/>
+              <path d="M27 36l-7-5m17-3-3-8m119 16 7-5m-17-3 3-8" opacity=".55"/>
             </svg>
+            <h2>Savatingiz hozircha bo‘sh</h2>
             <Link href="/catalog/sale">Kitob tanlash <ArrowRight size={17} /></Link>
           </div>
         )
