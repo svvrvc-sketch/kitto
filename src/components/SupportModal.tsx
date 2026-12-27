@@ -3,7 +3,7 @@
 import { useLayer } from '@/components/useLayer';
 import React from 'react';
 import { X, Phone, Send, MessageCircle, HelpCircle } from 'lucide-react';
-import { SUPPORT_PHONE, SUPPORT_TELEGRAM } from '@/lib/telegram-admin';
+import { SUPPORT_PHONE, SUPPORT_TELEGRAM } from '@/lib/support';
 
 interface SupportModalProps {
   isOpen: boolean;

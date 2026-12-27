@@ -40,7 +40,7 @@ let account;
 global.fetch=async (url,init)=>{
  const path=new URL(url).pathname;
  const body=init.body?JSON.parse(init.body):{};
- if(path.endsWith('/sendMessage')) {replies.push(body);return Response.json({ok:true});}
+ if(path.endsWith('/sendMessage')||path.endsWith('/answerCallbackQuery')||path.endsWith('/editMessageText')) {replies.push(body);return Response.json({ok:true});}
  if(path.endsWith('/kitto_begin_login')) {
   const rows=await query('select public.kitto_begin_login($1,$2,$3,$4) ok',body.p_id,body.p_name,body.p_username,body.p_challenge);
   return Response.json(rows[0].ok);
@@ -78,16 +78,43 @@ await update({text:'/start '+payload});
 assert(replies.at(-1).text.includes('<code>'));
 console.log('PASS website → Telegram own contact → OTP → Auth adapter, browser binding and repeat Start');
 await db.close();
+await update({text:'/start'});
+assert(replies.at(-1).reply_markup.inline_keyboard.flat().some(b=>b.web_app?.url.endsWith('/messages')));
+await update({text:'Ufq & <test>'});
+assert(replies.at(-1).text.includes('&amp; &lt;test&gt;'));
+assert.equal(new URL(replies.at(-1).reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get('q'),'Ufq & <test>');
+await update({text:'123456'});
+assert(!JSON.stringify(replies.at(-1)).includes('123456'));
+await update({text:'/stats',from:{id:12,username:'svrvc'}});
+assert(replies.at(-1).text.includes('faqat administrator'));
+const size=replies.length;
+await update({text:'/stats',chat:{type:'group',id:-45}});
+assert.equal(replies.length,size);
+const call = data => hook(req({callback_query:{id:'test',from:message.from,message:{...message,message_id:42},data}},{'x-telegram-bot-api-secret-token':process.env.TELEGRAM_WEBHOOK_SECRET}));
+for(const name of ['catalog','help','support','start']) {
+ assert.equal((await call('menu:'+name)).status,200);
+ assert.equal(replies.at(-2).callback_query_id,'test');
+ assert.equal(replies.at(-1).message_id,42);
+}
+for(const name of ['add','saved','messages','profile','activity','site']) {
+ await update({text:'/'+name});
+ assert(replies.at(-1).reply_markup.inline_keyboard[0][0].web_app.url.startsWith('https://kitto-fakv.vercel.app/'));
+}
+console.log('PASS menus, mini app routes, callback edits, search, OTP privacy and admin boundary');
 
 // Exercise production-only registration without contacting Telegram.
 const {ensureTelegramWebhook}=await import('../src/lib/telegram-webhook-setup.ts');
 process.env.VERCEL_ENV='production';
 let endpoint='https://other.invalid/webhook';
-let registrations=0;
+let registrations=0,commands=[],button={type:"default"};
 global.fetch=async(url,init)=>{
  const method=new URL(url).pathname.split('/').pop();
  if(method==='getMe')return Response.json({ok:true,result:{username:'kittouzbot'}});
- if(method==='getWebhookInfo')return Response.json({ok:true,result:{url:endpoint}});
+ if(method==='getWebhookInfo')return Response.json({ok:true,result:{url:endpoint,allowed_updates:['message','callback_query']}});
+ if(method==='getMyCommands') return Response.json({ok:true,result:commands});
+ if(method==='getChatMenuButton') return Response.json({ok:true,result:button});
+ if(method==='setMyCommands'){commands=JSON.parse(init.body).commands;return Response.json({ok:true});}
+ if(method==='setChatMenuButton'){button=JSON.parse(init.body).menu_button;return Response.json({ok:true});}
  assert.equal(method,'setWebhook');
  const payload=JSON.parse(init.body);
  assert.equal(payload.secret_token,process.env.TELEGRAM_WEBHOOK_SECRET);
@@ -103,5 +130,7 @@ assert.equal(registrations,0);
 endpoint='';
 await Promise.all([ensureTelegramWebhook(prod),ensureTelegramWebhook(prod)]);
 assert.equal(registrations,1);
+assert.equal(commands.length,10);
+assert.equal(button.type,'web_app');
 assert.equal(endpoint,'https://kitto-fakv.vercel.app/api/telegram-webhook?login=v1');
 console.log('PASS production registration, existing-webhook protection, concurrent requests');

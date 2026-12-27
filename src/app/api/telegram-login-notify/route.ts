@@ -1,25 +1,14 @@
-import { NextResponse } from 'next/server';
+import { authenticWebhook } from '@/lib/telegram-login';
 import { notifyAdminNewUser } from '@/lib/telegram-admin';
 
+// Server-only. Never trust a client-provided identity or relay arbitrary text.
 export async function POST(req: Request) {
+  if (!authenticWebhook(req.headers.get('x-telegram-bot-api-secret-token')))
+    return new Response(null, { status: 403 });
   try {
-    const body = await req.json();
-    const { name, contact, telegramUsername, email, city, provider, id } = body;
-
-    // Dispatch rich structured notification to Admin
-    await notifyAdminNewUser({
-      name: name || 'Foydalanuvchi',
-      contact: contact || 'Kiritilmagan',
-      telegramUsername,
-      email,
-      city: city || 'O‘zbekiston',
-      provider: provider || 'Sayt orqali',
-      id,
-    });
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('[Telegram Notify Route Error]:', error);
-    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
+    await notifyAdminNewUser();
+    return Response.json({ success: true });
+  } catch {
+    return Response.json({ success: false }, { status: 503 });
   }
 }

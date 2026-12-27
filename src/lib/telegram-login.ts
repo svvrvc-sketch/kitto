@@ -1,3 +1,4 @@
+import { miniApp } from './miniapp';
 import { createHash, createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { getServiceSupabase, supabaseServiceRoleKey } from './supabase';
 import { TELEGRAM_BOT_TOKEN } from './telegram-auth';
@@ -53,7 +54,7 @@ export async function telegramLogin(message:BotMessage, send:Reply) {
     .eq('telegram_id',id).maybeSingle();
   if (error) throw Error('Login lookup failed');
   if (!row?.challenge || Date.parse(row.expires_at)<=Date.now()) {
-    await send(id,'Kitto saytida «Telegram botga o‘tish» tugmasini bosing.');
+    await send(id,'Kirish so‘rovi topilmadi yoki muddati tugadi. Kitto’da «Kirish»ni tanlang va bot havolasini qayta oching.',{inline_keyboard:[[miniApp]]});
     return true;
   }
   let phone = row.phone;

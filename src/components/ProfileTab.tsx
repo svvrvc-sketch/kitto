@@ -35,7 +35,7 @@ import {
   HelpCircle,
   Bell,
 } from 'lucide-react';
-import { SUPPORT_PHONE, SUPPORT_TELEGRAM } from '@/lib/telegram-admin';
+import { SUPPORT_PHONE, SUPPORT_TELEGRAM } from '@/lib/support';
 
 const GENRE_CHIPS = [
   'Badiiy adabiyot',
