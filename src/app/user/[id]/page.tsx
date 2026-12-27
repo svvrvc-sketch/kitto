@@ -8,7 +8,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  ShieldCheck,
+  MessageCircle,
   MapPin,
   BookOpen,
   ArrowLeftRight,
@@ -18,7 +18,7 @@ import { profilesService, booksService } from '@/services/db';
 import { UserProfile } from '@/types/auth';
 import { Book } from '@/types/book';
 import { normalizeRegionName } from '@/lib/regions';
-import {Toggle} from '@/components/Hub'
+import styles from './profile.module.css'
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
 import { SwapRequestModal } from '@/components/exchange/SwapRequestModal';
@@ -141,76 +141,32 @@ function UserProfileContent() {
         {/* Content Pane */}
         <main className="guide member flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-          {/* User Hero Banner */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <div className="flex items-center gap-4">
-                {displayAvatar ? (
-                  <KittoImage width={80} height={80}
-                    src={displayAvatar}
-                    alt={displayName}
-                    className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-stone-200 dark:border-zinc-700 shadow-sm"
-                  />
-                ) : (
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-600 text-white font-sans font-bold text-2xl flex items-center justify-center shadow-sm">
-                    {displayName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-
+          <section className={styles.card} aria-labelledby="reader-name">
+            <div className={styles.top}>
+              <div className={styles.person}>
+                <div className={styles.avatar}>
+                  {displayAvatar ? (
+                    <KittoImage width={72} height={72} src={displayAvatar} alt="" />
+                  ) : displayName.charAt(0).toUpperCase()}
+                </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="font-sans text-xl sm:text-2xl font-bold truncate">
-                      {displayName}
-                    </h1>
-                    {!isSelf && <Toggle target={userId}/>}
-                    {isSelf && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-stone-200 dark:bg-zinc-800 text-stone-800 dark:text-stone-200">
-                        Siz
-                      </span>
-                    )}
-                    <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold shadow-2xs">
-                      <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                      <span>Ishonch: {profile?.trustScore ?? 1} ball</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 mt-1.5 text-xs text-stone-500">
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                      <span>{normalizeRegionName(displayCity)}</span>
-                    </span>
-                    <span>•</span>
-                    <span>{activeBooks.length} ta faol kitob</span>
-                  </div>
+                  <h1 id="reader-name">{displayName}{isSelf && ' (siz)'}</h1>
+                  <p><MapPin size={15}/>{normalizeRegionName(displayCity)}</p>
                 </div>
               </div>
-
               {!isSelf && (
-                <button
-                  onClick={handleDirectMessage}
-                  className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shadow-xs transition-all active:scale-95 self-start sm:self-center"
-                >
-                  Xabar yozish
+                <button type="button" onClick={handleDirectMessage}>
+                  <MessageCircle size={17}/> Xabar yozish
                 </button>
               )}
             </div>
-
+            <dl className={styles.stats}>
+              <div><dt>Faol kitoblar</dt><dd>{activeBooks.length}</dd></div>
+              <div><dt>Almashilgan</dt><dd>{swappedCount}</dd></div>
+              <div><dt>Ishonch</dt><dd>{profile?.trustScore ?? 1} ball</dd></div>
+            </dl>
             <Trust target={userId} />
-            <div className="grid grid-cols-3 gap-3 pt-4 border-t border-stone-100 dark:border-zinc-800 text-center">
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60">
-                <div className="text-[10px] font-bold uppercase text-stone-500">Faol kitoblari</div>
-                <div className="font-sans text-lg font-bold mt-0.5">{activeBooks.length} ta</div>
-              </div>
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60">
-                <div className="text-[10px] font-bold uppercase text-stone-500">Almashilgan</div>
-                <div className="font-sans text-lg font-bold mt-0.5">{swappedCount} ta</div>
-              </div>
-              <div className="p-3 rounded-2xl bg-stone-50 dark:bg-zinc-800/60">
-                <div className="text-[10px] font-bold uppercase text-stone-500">Ishonchli kitobxon</div>
-                <div className="font-sans text-lg font-bold text-emerald-600 mt-0.5">Faol</div>
-              </div>
-            </div>
-          </div>
+          </section>
 
           {/* Wishlist Section (What this owner wants!) */}
           {wishlist.length > 0 && (
@@ -218,7 +174,7 @@ function UserProfileContent() {
               <div className="flex items-center gap-2">
                 <Bookmark className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <h2 className="font-sans text-base font-bold">
-                  {displayName} qidirayotgan kitoblar (Wishlist)
+                  Izlayotgan kitoblari
                 </h2>
               </div>
               <p className="text-xs text-stone-500">
@@ -262,9 +218,9 @@ function UserProfileContent() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-sans text-lg font-bold">
-                  {displayName}ning kitob javoni ({activeBooks.length})
+                  Kitob javoni
                 </h2>
-                <p className="text-xs text-stone-500">Kitobxonning faol e’lonlari</p>
+
               </div>
             </div>
 
@@ -273,7 +229,7 @@ function UserProfileContent() {
                 {activeBooks.map((book) => (
                   <div
                     key={book.id}
-                    className="bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200/80 dark:border-zinc-800 p-3 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                    className="min-w-0 bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200/80 dark:border-zinc-800 p-3 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
                   >
                     <div>
                       <Link href={`/book/${book.id}`} className="block relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-800 mb-2.5 border border-stone-200/60 dark:border-zinc-700 shadow-2xs">
