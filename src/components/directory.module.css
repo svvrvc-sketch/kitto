@@ -17,6 +17,7 @@
 }
 .directory .sections a,
 .genres a {
+  text-align: left;
 
   display: flex;
   align-items: center;

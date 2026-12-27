@@ -21,7 +21,9 @@ with sync_playwright() as pw:
             if path in ['/','/catalog','/catalog/sale']:
                 tiles=page.get_by_role('navigation',name='Kitob bo‘limlari')
                 tiles.wait_for()
-                assert tiles.evaluate("""e=>e.children.length===6&&[...e.children].every(c=>getComputedStyle(c).borderWidth==='1px'&&getComputedStyle(c.querySelector('span')).borderWidth==='0px')""")
+                # The catalog directory is a link list, not a second grid of outlined cards.
+                border='0px' if path=='/catalog' else '1px'
+                assert tiles.evaluate("""(e,border)=>e.children.length===6&&[...e.children].every(c=>getComputedStyle(c).borderWidth===border&&getComputedStyle(c.querySelector('span')).borderWidth==='0px')""",border)
                 if len(sys.argv)>2 and path=='/':
                     tiles.screenshot(path=sys.argv[2]+'/kitto-lines-'+str(width)+'.png')
                 tile=tiles.locator(':scope > *').first

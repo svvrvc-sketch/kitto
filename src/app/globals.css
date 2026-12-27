@@ -1133,7 +1133,7 @@ details.reader.isbn-lookup {margin:0 0 16px;padding:0;background:none;border:0}
 .directory-page .menu-title {margin-bottom:14px}
 .menu-title h1 {margin:0}
 .directory-page .menu-title h1 {margin:0}
-a.menu-back {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:40px;min-width:40px;padding:0 8px;border-radius:12px;font-size:14px;color:inherit;transition:background-color 160ms ease}
+a.menu-back {display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:44px;min-width:44px;padding:0 8px;border-radius:12px;font-size:14px;color:inherit;transition:background-color 160ms ease}
 a.menu-back.compact {padding:0}
 a.menu-back:hover,a.menu-back:active {background-color:color-mix(in srgb,currentColor 9%, transparent)}
 a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
