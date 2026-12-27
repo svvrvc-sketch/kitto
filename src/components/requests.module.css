@@ -1,0 +1,83 @@
+.shortcut,.inline summary {
+  display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 12px;
+  background:var(--wash);color:var(--accent);border-radius:12px;font-size:14px;cursor:pointer;
+}
+.shortcut {margin-left:auto;white-space:nowrap}
+.shortcut span,.inline summary span {
+  min-width:21px;text-align:center;padding:2px 5px;border-radius:8px;
+  background:var(--accent);color:var(--panel);font-size:12px;
+}
+.inline {max-width:100%;min-width:0}
+.inline[open] {width:100%}
+.inline[open] summary svg:last-child {transform:rotate(90deg)}
+.list {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;container-type:inline-size}
+.tabs {display:flex;align-items:center;gap:clamp(10px,4cqw,32px);border-bottom:1px solid var(--divider-line)}
+.tabs button {
+  min-height:46px;color:var(--muted);font-size:14px;
+  border-bottom:2px solid transparent;display:grid;place-items:center;
+}
+.tabs button[aria-pressed=true] {color:var(--accent);border-color:currentColor}
+.tabs button:last-child {margin-left:auto;width:40px}
+.tabs button:hover,.peer:hover,.book:hover h2 {color:var(--accent)}
+.ticket {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:16px 20px;background:var(--panel);padding:20px;border-radius:18px;
+  border:1px solid var(--divider-line);overflow-wrap:anywhere;
+}
+.book {display:flex;align-items:center;gap:16px;min-width:0}
+.book > img,.book > svg {width:64px;height:90px;object-fit:cover;flex:none;border-radius:5px 9px 9px 5px;box-shadow:0 3px 8px #0001}
+.book > svg {background:var(--wash);color:var(--accent);padding:16px;stroke-width:1.4}
+.book small,.peer {display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.book small svg {color:var(--accent)}
+.ticket .book h2 {font-size:19px;line-height:1.3;margin:6px 0 0;letter-spacing:-.02em}
+.meta {display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.meta span {background:var(--wash);color:var(--accent);padding:5px 10px;border-radius:20px;font-size:13px}
+.meta span[data-state=pending] {background:#d9954920;color:#95520f}
+:global(.dark) .meta span[data-state=pending] {color:#f5bf7d}
+.meta strong {font-size:16px;font-variant-numeric:tabular-nums}
+.meta small {color:var(--muted);font-size:13px}
+.peer {grid-column:1/-1;border-top:1px solid var(--divider-line);padding-top:14px;min-height:42px}
+.peer b {margin-left:auto;color:var(--foreground);text-align:right;font-size:14px;font-weight:500}
+.peer svg {flex:none}
+.ticket p {grid-column:1/-1;color:var(--muted);font-size:14px}
+.actions {grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.actions:empty {display:none}
+.actions button {min-height:42px;padding:0 16px;border-radius:11px;color:var(--panel);background:var(--accent);font-size:14px}
+.actions button[data-secondary=true] {background:var(--wash);color:var(--foreground)}
+.actions button:hover {filter:brightness(.94)}
+.actions button:disabled {opacity:.55}
+.empty {display:grid;gap:16px;justify-items:center;padding:12vh 0;color:var(--muted)}
+.empty svg {color:var(--accent)}
+@container (max-width:560px) {
+  .ticket {grid-template-columns:minmax(0,1fr);padding:15px;gap:14px}
+  .book {gap:12px}
+  .book > img,.book > svg {width:52px;height:74px}
+  .ticket .book h2 {font-size:17px}
+  .meta {flex-direction:row;align-items:center;flex-wrap:wrap}
+  .meta strong {margin-left:auto;font-size:15px}
+  .actions button {flex:1;padding-inline:10px}
+  .tabs button {font-size:13px}
+  .tabs button:last-child {width:32px}
+}
+@container (max-width:330px) {
+  .tabs {gap:7px;flex-wrap:wrap}
+  .tabs button {font-size:12px}
+  .meta span {font-size:12px;padding:5px 8px}
+}
+@media(max-width:370px) {
+  .shortcut {padding-inline:8px;font-size:13px}
+  .shortcut svg {display:none}
+}
+.peer span {white-space:nowrap}
+@container (max-width:380px) {
+  .peer {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 9px}
+  .peer svg {grid-row:1/3}
+  .peer svg:last-child {grid-column:3}
+  .peer b {grid-column:2;text-align:left;margin:0}
+}
+@container (min-width:561px) {
+  .ticket:has(.actions:not(:empty)) .peer {grid-column:1;justify-content:flex-start}
+  .ticket:has(.actions:not(:empty)) .peer b {margin-left:6px}
+  .ticket:has(.actions:not(:empty)) .actions {grid-column:2;grid-row:2;align-self:end}
+  .ticket .peer {border:0;padding-top:0}
+}

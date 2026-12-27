@@ -69,7 +69,7 @@ export async function deliver(sender: string | null) {
           ? '/messages?thread=' + encodeURIComponent(n.ref)
           : book
             ? '/book/' + encodeURIComponent(n.ref)
-            : '/activity#requests');
+            : '/activity/requests');
       let text = labels[n.kind];
       if (n.proposal) {
         const { data: tx, error: txError } = await db

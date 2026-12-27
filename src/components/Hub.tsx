@@ -2,6 +2,7 @@
 import { durationText } from '@/lib/exchangeDuration';
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Bell, BookOpen, Bookmark } from "lucide-react";
@@ -180,7 +181,7 @@ function EmptyNotifications() {
   );
 }
 
-function Activity({ uid }: { uid: string }) {
+function Activity() {
   const [rows, set] = useState<EventRow[]>([]);
   const [error, fail] = useState(false);
   const [loading, wait] = useState(true);
@@ -224,7 +225,7 @@ function Activity({ uid }: { uid: string }) {
   const list = unread ? pending : rows;
   return (
     <>
-      <Requests uid={uid} />
+
       {rows.length > 0 && !error && <div className={s.actions}>
         <h2>Bildirishnomalar</h2>
         {(pending.length > 0 || unread) && (
@@ -262,7 +263,7 @@ function Activity({ uid }: { uid: string }) {
               href={
                 ["wish", "follow"].includes(r.kind)
                   ? path(r.book)
-                  : "/activity#requests"
+                  : "/activity/requests"
               }
               onClick={() => {
                 if (!r.seen) void mark([r.id]);
@@ -283,13 +284,27 @@ function Activity({ uid }: { uid: string }) {
     </>
   );
 }
-export function Hub() {
+export function Hub({requests = false}: {requests?: boolean}) {
+  const router = useRouter();
+  useEffect(() => {
+    if (requests) return;
+    const redirect = () => {
+      if (location.hash === "#requests") router.replace("/activity/requests");
+    };
+    redirect();
+    window.addEventListener("hashchange", redirect);
+    return () => window.removeEventListener("hashchange", redirect);
+  }, [requests, router]);
   const { user, openAuthModal } = useAuth();
   return (
     <>
       <Header hideLogin />
       <main className={s.main}>
-        <div className="menu-title"><BackLink compact /><h1>{"Faoliyatim"}</h1></div>
+        <div className="menu-title">
+          <BackLink compact fallback={requests ? "/activity" : "/"} />
+          <h1>{requests ? "So‘rovlarim" : "Faoliyatim"}</h1>
+          {!requests && user && online && <Requests uid={user.id} shortcut />}
+        </div>
         {!user ? (
           <section className={s.guest}>
             {<Bell size={30} />}
@@ -301,7 +316,7 @@ export function Hub() {
         ) : !online ? (
           <p>Serverga ulanish sozlanmagan.</p>
         ) : (
-          <Activity uid={user.id} key={user.id} />
+          requests ? <Requests uid={user.id} key={user.id} /> : <Activity key={user.id} />
         )}
       </main>
       <BottomNav />

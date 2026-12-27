@@ -1,4 +1,7 @@
 "use client";
+import { ArrowDownLeft, ArrowUpRight, BookOpen, ChevronRight, Inbox, RefreshCw, UserRound } from "lucide-react";
+import { KittoImage } from "./KittoImage";
+import s from "./requests.module.css";
 import {flushNotices} from "@/lib/flushNotices";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
@@ -50,7 +53,7 @@ export function RequestBook({ book }: { book: Book }) {
     (book.swapTerm.priceUZS || 0) * (kind === "rent" ? Number(days) : 1);
   if (sent)
     return (
-      <Link href="/activity#requests">So‘rov yuborildi · So‘rovlarim</Link>
+      <Link href="/activity/requests">So‘rov yuborildi · So‘rovlarim</Link>
     );
   return (
     <form
@@ -116,11 +119,15 @@ export function Requests({
   uid,
   kind,
   incoming,
+  shortcut,
 }: {
   uid: string;
   kind?: SwapType;
   incoming?: boolean;
+  shortcut?: boolean;
 }) {
+  const [count, setCount] = useState(0);
+  const [covers, setCovers] = useState<Record<string,string>>({});
   const [names, setNames] = useState<Record<string, string>>({});
   const [filter, choose] = useState("all");
   const [loading, loadingSet] = useState(true);
@@ -128,6 +135,11 @@ export function Requests({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
+    if (shortcut) {
+      const {data} = await supabase.from("book_requests").select("state").in("state",["pending","reserved","reading"]);
+      setCount(data?.length ?? 0);
+      return;
+    }
     let q = supabase
       .from("book_requests")
       .select("*")
@@ -154,13 +166,14 @@ export function Requests({
       ),
     );
     if (ids.length) {
-      const { data: people } = await supabase
-        .from("profiles")
-        .select("id,name")
-        .in("id", ids);
+      const [{data: people}, {data: books}] = await Promise.all([
+        supabase.from("profiles").select("id,name").in("id", ids),
+        supabase.from("books").select("id,cover_url").in("id", Array.from(new Set(tickets.map(t=>t.book)))),
+      ]);
+      setCovers(Object.fromEntries((books || []).map(b=>[b.id,b.cover_url])));
       setNames(Object.fromEntries((people || []).map((p) => [p.id, p.name])));
     }
-  }, [kind, uid, incoming]);
+  }, [kind, uid, incoming, shortcut]);
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     void load();
@@ -168,6 +181,12 @@ export function Requests({
     return () => window.removeEventListener("focus", load);
   }, [load]);
   if (!isSupabaseConfigured) return null;
+  const active = rows.filter(r=>["pending","reserved","reading"].includes(r.state)).length;
+  if (shortcut) return (
+    <Link className={s.shortcut} href="/activity/requests">
+      <Inbox size={17}/>So‘rovlarim{count > 0 && <span>{count}</span>}
+    </Link>
+  );
   const visible = rows.filter(
     (r) =>
       filter === "all" ||
@@ -200,37 +219,10 @@ export function Requests({
       setBusy(false);
     }
   }
-  return (
-    <details
-      id="requests"
-      className="my-3 rounded-2xl border p-3 text-sm scroll-mt-24"
-      open={
-        (typeof window !== "undefined" &&
-          window.location.hash === "#requests") ||
-        !!error
-      }
-    >
-      <summary className="cursor-pointer">
-        {incoming ? "Xarid so‘rovlari" : "So‘rovlarim"} (
-        {
-          rows.filter((r) =>
-            ["pending", "reserved", "reading"].includes(r.state),
-          ).length
-        }{" "}
-        faol)
-      </summary>
+  const content = (
+    <div className={s.list}>
       {error && <p role="alert">{error}</p>}
-      <button
-        className={btn + " mt-2"}
-        disabled={busy}
-        onClick={() => {
-          setError("");
-          void load();
-        }}
-      >
-        Yangilash
-      </button>
-      <div className="flex flex-wrap gap-2 mt-2">
+      <div className={s.tabs} role="group" aria-label="So‘rovlarni saralash">
         {[
           ["all", "Barchasi"],
           ["active", "Faol"],
@@ -243,25 +235,25 @@ export function Requests({
         ].map(([key, label]) => (
           <button
             key={key}
-            className={
-              btn + " aria-pressed:bg-teal-700 aria-pressed:text-white"
-            }
             aria-pressed={filter === key}
             onClick={() => choose(key)}
           >
             {label}
           </button>
         ))}
+        <button title="Yangilash" aria-label="Yangilash" disabled={busy || loading} onClick={()=>{
+          setError(""); loadingSet(true); void load();
+        }}><RefreshCw size={16}/></button>
       </div>
       {loading && <p role="status">Yuklanmoqda…</p>}
       {!loading && !visible.length && !error && (
-        <p className="mt-2">Hozircha so‘rovlar yo‘q.</p>
+        <div className={s.empty}><Inbox size={40} strokeWidth={1.4}/>Hozircha so‘rovlar yo‘q.</div>
       )}
       {visible.map((r) => {
         const owner = r.owner_id === uid;
         const action = (key: string, label: string) => (
           <button
-            className={btn}
+            data-secondary={key==="cancel" || key==="decline"}
             disabled={busy}
             onClick={() => change(r.id, key)}
           >
@@ -269,26 +261,27 @@ export function Requests({
           </button>
         );
         return (
-          <article
-            className="grid gap-2 mt-3 pt-3 border-t break-words"
-            key={r.id}
-          >
-            <Link href={"/book/" + encodeURIComponent(r.book)}>
-              {r.title} · {listingNames[r.kind]}
+          <article key={r.id} className={s.ticket}>
+            <Link className={s.book} href={"/book/" + encodeURIComponent(r.book)}>
+              {covers[r.book] ? <KittoImage src={covers[r.book]} width={66} height={94} alt=""/> : <BookOpen size={26}/>}
+              <div>
+                <small>{owner ? <ArrowDownLeft size={15}/> : <ArrowUpRight size={15}/>}
+                  {owner ? "Kelgan" : "Yuborilgan"} · {listingNames[r.kind]}
+                </small>
+                <h2>{r.title}</h2>
+              </div>
             </Link>
-            <Link
-              className="underline"
-              href={
-                "/user/" + encodeURIComponent(owner ? r.reader_id : r.owner_id)
-              }
-            >
-              {owner ? "So‘rovchi" : "Kitob egasi"} ·{" "}
-              {names[owner ? r.reader_id : r.owner_id] || "Profilni ochish"}
+            <div className={s.meta}>
+              <span data-state={r.state}>{states[r.state]}</span>
+              {r.total > 0 && <strong>{money(r.total)}</strong>}
+              {!!r.days && <small>{r.days} kun</small>}
+            </div>
+            <Link className={s.peer} href={"/user/"+encodeURIComponent(owner ? r.reader_id : r.owner_id)}>
+              <UserRound size={16}/>
+              <span>{owner ? "So‘rovchi" : "Kitob egasi"}</span>
+              <b>{names[owner ? r.reader_id : r.owner_id] || "Profilni ochish"}</b>
+              <ChevronRight size={15}/>
             </Link>
-            <p>
-              {states[r.state]} {r.days && " · " + r.days + " kun"}{" "}
-              {r.total > 0 && " · " + money(r.total)}
-            </p>
             {r.due_at && r.state === "reading" && (
               <p>
                 {Date.parse(r.due_at) < Date.now()
@@ -299,7 +292,7 @@ export function Requests({
                 · {new Date(r.due_at).toLocaleDateString("uz-UZ")}
               </p>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className={s.actions}>
               {r.state === "pending" && owner && (
                 <>
                   {action("accept", "Qabul qilish")}
@@ -318,6 +311,13 @@ export function Requests({
           </article>
         );
       })}
+    </div>
+  );
+  if (!kind) return <section id="requests">{content}</section>;
+  return (
+    <details id="requests" className={s.inline} open={!!error || (typeof window !== "undefined" && location.hash === "#requests")}>
+      <summary><Inbox size={17}/>{incoming ? "Xarid so‘rovlari" : "So‘rovlarim"}{active > 0 && <span>{active}</span>}<ChevronRight size={16}/></summary>
+      {content}
     </details>
   );
 }

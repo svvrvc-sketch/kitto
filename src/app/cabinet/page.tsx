@@ -75,7 +75,7 @@ function CabinetContent() {
   const { user, isAuthenticated, updateProfile, logout, openAuthModal } = useAuth();
   const { showToast } = useToast();
   useEffect(() => {
-    if (window.location.hash === '#requests') router.replace('/activity#requests');
+    if (window.location.hash === '#requests') router.replace('/activity/requests');
   }, [router]);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
