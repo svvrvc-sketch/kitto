@@ -21,7 +21,7 @@ function page(text: string, ...rows: Button[][]) {
   return { text, reply_markup: { inline_keyboard: rows } };
 }
 
-export function botMenu(command: string, admin = false, query = '') {
+export function botMenu(command: string, query = '') {
   if (command === 'site')
     return page('Kitto ilovasini Telegram ichida oching.', [miniApp], home);
   if (command === 'catalog')
@@ -109,12 +109,5 @@ export function botMenu(command: string, admin = false, query = '') {
   return page(
     '<b>Kitto</b>\nKitob toping, o‘qing va ulashing.\n\nQidirish uchun kitob nomini yoki muallifini yozing.',
     [miniApp],
-    [button('Bo‘limlar', 'catalog'), shortcuts.add],
-    [shortcuts.saved, shortcuts.messages],
-    [shortcuts.profile, shortcuts.activity],
-    [
-      button('Yordam', 'help'),
-      ...(admin ? [button('Statistika', 'stats')] : []),
-    ],
   );
 }

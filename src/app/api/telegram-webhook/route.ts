@@ -19,7 +19,7 @@ async function showMenu(
   messageId?: number,
 ) {
   const admin = String(id) === adminId;
-  const page = botMenu(command, admin, query);
+  const page = botMenu(command, query);
   if (command === 'stats') {
     page.text = admin
       ? await getLiveSiteStats()

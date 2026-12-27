@@ -79,7 +79,10 @@ assert(replies.at(-1).text.includes('<code>'));
 console.log('PASS website → Telegram own contact → OTP → Auth adapter, browser binding and repeat Start');
 await db.close();
 await update({text:'/start'});
-assert(replies.at(-1).reply_markup.inline_keyboard.flat().some(b=>b.web_app?.url.endsWith('/messages')));
+const startKeyboard=[[{text:'Kitto’ni ochish',web_app:{url:'https://kitto-fakv.vercel.app/catalog'}}]];
+assert.deepEqual(replies.at(-1).reply_markup.inline_keyboard,startKeyboard);
+await update({text:'/start app'});
+assert.deepEqual(replies.at(-1).reply_markup.inline_keyboard,startKeyboard);
 await update({text:'Ufq & <test>'});
 assert(replies.at(-1).text.includes('&amp; &lt;test&gt;'));
 assert.equal(new URL(replies.at(-1).reply_markup.inline_keyboard[0][0].web_app.url).searchParams.get('q'),'Ufq & <test>');
@@ -95,6 +98,7 @@ for(const name of ['catalog','help','support','start']) {
  assert.equal((await call('menu:'+name)).status,200);
  assert.equal(replies.at(-2).callback_query_id,'test');
  assert.equal(replies.at(-1).message_id,42);
+ if(name==='start') assert.deepEqual(replies.at(-1).reply_markup.inline_keyboard,startKeyboard);
 }
 for(const name of ['add','saved','messages','profile','activity','site']) {
  await update({text:'/'+name});
