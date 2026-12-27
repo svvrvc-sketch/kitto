@@ -1149,23 +1149,7 @@ a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
 .market-grid h3 {font-weight:550}
 .market-grid strong {font-size:clamp(14px,1.1vw,17px)}
 .market>nav[aria-label="Kitob bo‘limlari"] span svg,.catalog>nav[aria-label="Kitob bo‘limlari"] span svg {width:18px;height:18px}
-.reading-layout {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
-.reading-list,.reading-tools details {background:var(--panel);border:1px solid var(--divider-line);border-radius:16px;min-width:0}
-.reading-list {padding:clamp(12px,2vw,22px);overflow-wrap:anywhere}
-.reading-list header {padding-right:clamp(72px,24%,132px);background:url('/shelf.svg') no-repeat right center / 26% auto}
-.reading-list h2,.saved-heading {font-size:clamp(19px,2vw,23px);letter-spacing:-.025em;line-height:1.3}
-.reading-list header p {margin-top:8px;font-size:13px;color:var(--muted);line-height:1.45}
-.reading-slots {display:flex;gap:4px;align-items:center;color:var(--accent);font-size:13px;margin-top:6px}
-.reading-slots span {margin-right:4px}
-.reading-slots i {width:clamp(12px,4vw,21px);height:6px;border-radius:5px;background:var(--wash)}
-.reading-slots i[data-used=true] {background:var(--accent)}
-.reading-list form input,.reading-list form button {height:44px;border-radius:12px}
-.reading-list form input {width:0;font-size:16px;border-color:var(--divider-line);background:transparent}
-.reading-list li {background:var(--wash);color:var(--accent);font-size:14px;padding-left:10px}
-.reading-list h3,.saved-heading {display:flex;align-items:center;gap:8px}
-.reading-list h3 {font-size:14px;color:var(--accent)}
-.saved-heading {margin:24px 0 4px}
-.saved-heading svg {color:var(--accent)}
+.reading-tools details {background:var(--panel);border:1px solid var(--divider-line);border-radius:16px;min-width:0}
 .reader.reading-tools {margin:0;display:grid;gap:8px;min-width:0}
 .reader.reading-tools details {margin:0;border-color:var(--divider-line)}
 .reading-tools summary {display:flex;gap:9px;align-items:center;min-height:50px;list-style:none}
@@ -1175,10 +1159,6 @@ a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
 .reading-tools summary small {font-size:12px;background:var(--wash);padding:3px 8px;border-radius:9px}
 .reading-tools summary::after {content:"";flex:none;width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-3px 3px 0 2px}
 .reading-tools details[open] summary::after {transform:rotate(225deg);margin-top:3px}
-@media(min-width:900px){
- .reading-layout {grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:20px}
-}
-
 /* Read-only account fields shared by the profile and sign-in prompts. */
 .contact-fields dl {grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
 .contact-fields dl>div {display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:3px 10px;padding:12px;background:var(--panel);border:1px solid var(--divider-line);border-radius:13px}

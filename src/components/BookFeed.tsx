@@ -19,7 +19,6 @@ import { Library,useReader } from './Reader';
 import { useBlocks } from './Trust';
 import { score, norm } from '@/lib/reader';
 import { supabase as readerDb,isSupabaseConfigured as connected } from '@/lib/supabase';
-import { WishlistTitles } from '@/components/WishlistTitles';
 import { useBookmarks } from '@/components/useBookmarks';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -48,7 +47,7 @@ import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Bookmark, Search, X, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, X, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -821,7 +820,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                     <div>
                       <h1 className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
                         {currentTab === 'home' && (kind?sections[kind][0]:effectiveCategory||'Barcha kitoblar')}
-                        {currentTab === 'saved' && 'Kerakli kitoblar'}
+                        {currentTab === 'saved' && 'Saqlangan e’lonlar'}
                         {currentTab === 'my_listings' && 'Eʼlonlarim'}
                       </h1>
                       {currentTab === 'my_listings' && <p className="text-xs sm:text-sm text-stone-500 dark:text-zinc-400 mt-1">
@@ -841,15 +840,6 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                   <button onClick={()=>change(d=>({...d,queries:[]}))}>Tozalash</button>
                 </details>}
               </section>
-              {saved && (
-                <>
-                  <div className="reading-layout"><WishlistTitles books={books.filter(b=>!blocked.includes(b.ownerId))}/>
-                  <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/>
-                  </div>
-                  <h2 className="saved-heading"><Bookmark size={20} aria-hidden />Saqlangan e’lonlar</h2>
-                  <p className="text-sm text-stone-500 mb-4">Xatcho‘plar shu brauzerda saqlanadi.</p>
-                </>
-              )}
               {saved && (savedBookIds.size > 0 || searchQuery) && searchBar}
 
               {!saved && <Sections selected={feedFilter} choose={setFeedFilter} />}
@@ -948,6 +938,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               )}
             </>
           )}
+          {saved && <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/> }
         </main>
 
         {/* Website Footer */}

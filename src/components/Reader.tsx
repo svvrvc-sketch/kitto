@@ -1,5 +1,5 @@
 'use client';
-import { BookOpenCheck, History } from 'lucide-react';
+import { History } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -103,13 +103,8 @@ export function ReadingStatus({ book }: { book: Book }) {
 export function Library({ books }: { books: Book[] }) {
   const { data, change } = useReader();
   const { user } = useAuth();
-  const year = new Date().getFullYear();
-  const goal = data.goals[year] || 0;
-  const done = data.items.filter(
-    (x) => x.year === year && x.stage === stages[2],
-  ).length;
   const pairs = matches(books, user);
-  const [title, setTitle] = useState('');
+  if (!pairs.length && !data.views.length) return null;
   return (
     <div className="reader reading-tools">
       {pairs.length > 0 && (
@@ -125,98 +120,6 @@ export function Library({ books }: { books: Book[] }) {
           ))}
         </details>
       )}
-      <details>
-        <summary>
-          <BookOpenCheck size={19} aria-hidden />
-          <span>Mutolaa · {year}</span> <small>{done}
-          {goal ? ' / ' + goal : ''} ta kitob</small>
-        </summary>
-        <p>Mutolaa va ko‘rish tarixi shu brauzerda saqlanadi.</p>
-        <label className="reader-line">
-          Yillik maqsad
-          <input
-            type="number"
-            min="1"
-            max="999"
-            placeholder="Kitob soni"
-            value={goal || ''}
-            onChange={(e) => {
-              const n = Number(e.target.value);
-              if (Number.isInteger(n) && n >= 0 && n <= 999)
-                change((d) => ({ ...d, goals: { ...d.goals, [year]: n } }));
-            }}
-          />
-        </label>
-        {!!goal && (
-          <progress
-            className="w-full accent-[var(--accent)]"
-            value={Math.min(done, goal)}
-            max={goal}
-          />
-        )}
-        <form
-          className="reader-line"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!title.trim()) return;
-            change((d) =>
-              stageChange(
-                d,
-                { id: crypto.randomUUID(), title: title.trim(), author: '' },
-                stages[0],
-              ),
-            );
-            setTitle('');
-          }}
-        >
-          <input
-            className="flex-1"
-            aria-label="Mutolaa uchun kitob"
-            placeholder="Kitob nomi"
-            maxLength={150}
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <button>Qo‘shish</button>
-        </form>
-        {stages.map((stage) => {
-          const group = data.items.filter((x) => x.stage === stage);
-          return (
-            <div key={stage}>
-              <h3 className="mt-3">
-                {stage} ({group.length})
-              </h3>
-              {group.map((item) => (
-                <label className="reader-line" key={item.id}>
-                  {item.title} {item.author}
-                  <select
-                    value={stage}
-                    onChange={(e) =>
-                      change((d) =>
-                        stageChange(
-                          d,
-                          {
-                            id: item.id,
-                            title: item.title,
-                            author: item.author,
-                          },
-                          e.target.value,
-                        ),
-                      )
-                    }
-                  >
-                    {stages.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                    <option value="">Olib tashlash</option>
-                  </select>
-                </label>
-              ))}
-            </div>
-          );
-        })}
-      </details>
       {!!data.views.length && (
         <details>
           <summary><History size={19} aria-hidden /><span>Oxirgi ko‘rilganlar</span><small>{data.views.length}</small></summary>
