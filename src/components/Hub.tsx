@@ -160,6 +160,26 @@ export function Discover() {
   );
 }
 
+function EmptyNotifications() {
+  return (
+    <div className={s.emptyNotifications} role="status">
+      <svg viewBox="0 0 144 120" width="144" height="120" fill="none" aria-hidden="true">
+        <circle cx="72" cy="59" r="51" fill="currentColor" opacity=".08"/>
+        <circle cx="72" cy="59" r="43" stroke="currentColor" opacity=".18" strokeDasharray="2 6"/>
+        <g transform="rotate(-12 72 58)" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
+          <circle cx="72" cy="31" r="5"/>
+          <path d="M64 82a8 8 0 0 0 16 0" stroke="#d99549"/>
+          <path d="M47 78q-5 0-2-5c5-6 6-10 6-18a21 21 0 0 1 42 0c0 8 1 12 6 18q3 5-2 5Z" fill="var(--panel)"/>
+          <path d="M59 54q1-9 9-12" opacity=".5"/>
+        </g>
+        <path d="M113 17q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M24 70q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="#d99549"/>
+        <circle cx="119" cy="83" r="3" fill="currentColor" opacity=".65"/>
+      </svg>
+      <p>Sizda bildirishnoma mavjud emas</p>
+    </div>
+  );
+}
+
 function Activity({ uid }: { uid: string }) {
   const [rows, set] = useState<EventRow[]>([]);
   const [error, fail] = useState(false);
@@ -205,15 +225,17 @@ function Activity({ uid }: { uid: string }) {
   return (
     <>
       <Requests uid={uid} />
-      <div className={s.actions}>
+      {rows.length > 0 && !error && <div className={s.actions}>
         <h2>Bildirishnomalar</h2>
+        {(pending.length > 0 || unread) && (
         <button
           className={s.btn}
           aria-pressed={unread}
           onClick={() => filter(!unread)}
         >
-          O‘qilmagan ({pending.length})
+          {unread ? 'Barchasi' : `O‘qilmagan (${pending.length})`}
         </button>
+        )}
         {!!pending.length && (
           <button
             className={s.btn}
@@ -222,15 +244,17 @@ function Activity({ uid }: { uid: string }) {
             O‘qildi deb belgilash
           </button>
         )}
-      </div>
+      </div>}
       {loading ? (
         <p>Yuklanmoqda…</p>
       ) : error ? (
         <button className={s.btn} onClick={() => refresh((v) => v + 1)}>
           Yuklanmadi. Qayta urinish
         </button>
+      ) : !rows.length ? (
+        <EmptyNotifications />
       ) : !list.length ? (
-        <p>Bildirishnomalar yo‘q.</p>
+        <p>O‘qilmagan bildirishnomalar yo‘q.</p>
       ) : (
         list.map((r) => (
           <div className={s.card} key={r.id}>

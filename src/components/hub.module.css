@@ -132,3 +132,26 @@
 .guest a {display:flex;align-items:center;min-height:40px}
 .guest button {width:min(100%,260px)}
 .main .guest h2 {margin:0}
+
+.main > details {
+  margin: 0;
+  border-color: var(--divider-line);
+  background: var(--panel);
+}
+.emptyNotifications {
+  min-height: max(210px, calc(100dvh - 300px - var(--kit-top) - var(--kit-bottom)));
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--accent);
+}
+.emptyNotifications svg {width: clamp(108px, 18vmin, 144px); height: auto}
+.emptyNotifications p {
+  color: var(--foreground);
+  font-size: clamp(16px, 2vw, 20px);
+  line-height: 1.4;
+  text-wrap: balance;
+  letter-spacing: -.02em;
+}
