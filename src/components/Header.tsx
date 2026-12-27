@@ -28,6 +28,7 @@ import { CatalogMenu } from "./Market";
 import { Logo } from "./Logo";
 
 interface HeaderProps {
+  hideLogin?: boolean;
   showSearch?: boolean;
   publish?: () => void;
   publishLabel?: string;
@@ -41,6 +42,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  hideLogin = false,
   showSearch = false,
   publish,
   publishLabel = "Kitob joylash",
@@ -270,7 +272,7 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </div>
               </>
-            ) : (
+            ) : !hideLogin && (
               <button
                 id="header-login-btn"
                 onClick={() => openAuthModal()}

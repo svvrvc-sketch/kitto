@@ -28,18 +28,15 @@ import { bookAddress, bookCoordinates } from '@/lib/geo-utils';
 import { booksService } from '@/services/db';
 import { SwapRequestModal } from '@/components/exchange/SwapRequestModal';
 import { BottomNav } from '@/components/BottomNav';
-import { Logo } from '@/components/Logo';
+import { Header } from '@/components/Header';
 import { Trust, useBlocks } from '@/components/Trust';
 import {
-  Menu,
-  Search,
   Phone,
   MessageCircle,
   Gift,
   ChevronRight,
   Send,
   Heart,
-  X,
 } from 'lucide-react';
 import styles from './listing.module.css';
 
@@ -56,30 +53,8 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
 }) => {
   const router = useRouter();
   const blocked = useBlocks();
-  const [menu, setMenu] = useState(false);
   const [broken, setBroken] = useState(false);
   const [loaded, setLoaded] = useState(Boolean(initialBook));
-  const menuRef = React.useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!menu) return;
-    function dismiss(e: Event) {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
-    }
-    function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setMenu(false);
-        menuRef.current?.querySelector('button')?.focus();
-      }
-    }
-    document.addEventListener('pointerdown', dismiss);
-    document.addEventListener('focusin', dismiss);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('pointerdown', dismiss);
-      document.removeEventListener('focusin', dismiss);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [menu]);
   const { user, isAuthenticated, openAuthModal } = useAuth();
   const { startConversation } = useChat();
   const { showToast } = useToast();
@@ -207,58 +182,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
     'https://kitto-fakv.vercel.app/book/' + encodeURIComponent(bookId);
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.bar}>
-          <Link href="/" aria-label="Kitto bosh sahifasi">
-            <Logo size={30} showTagline={false} />
-          </Link>
-          <form action="/catalog" role="search" className={styles.search}>
-            <button aria-label="Qidirish">
-              <Search size={18} />
-            </button>
-            <input
-              name="q"
-              required
-              maxLength={100}
-              aria-label="Kitob yoki muallif"
-              placeholder="Kitob yoki muallifni qidiring"
-            />
-          </form>
-          <Link className={styles.icon} href="/wishlist" aria-label="Istaklar">
-            <Heart size={20} />
-          </Link>
-          <div ref={menuRef} className="relative">
-            <button
-              className={styles.icon}
-              aria-expanded={menu}
-              aria-label="Menyu"
-              onClick={() => setMenu(!menu)}
-            >
-              {menu ? <X size={21} /> : <Menu size={21} />}
-            </button>
-            {menu && (
-              <nav className={styles.dropdown}>
-                <Link href="/catalog">Katalog</Link>
-                <Link href="/add-book">Kitob joylash</Link>
-                <Link href="/messages">Suhbatlar</Link>
-                {isAuthenticated ? (
-                  <Link href="/cabinet">Shaxsiy kabinet</Link>
-                ) : (
-                  <button
-                    onClick={() => {
-                      setMenu(false);
-                      openAuthModal();
-                    }}
-                  >
-                    Kirish
-                  </button>
-                )}
-                <Link href="/safety">Xavfsizlik</Link>
-              </nav>
-            )}
-          </div>
-        </div>
-      </header>
+      <Header showSearch />
       <main className={styles.main}>
         <BackLink fallback={back} />
         {!loaded ? (
@@ -293,9 +217,9 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               </div>
               <h1>{book.title}</h1>
               <p className={styles.author}>{book.author}</p>
+              {paid && <strong className={styles.price}>{priceLabel(book.swapTerm.type,book.swapTerm.priceUZS)}</strong>}
               <div className={styles.tags}>
                 {book.category && <span>{book.category}</span>}
-                {paid && <strong>{priceLabel(book.swapTerm.type,book.swapTerm.priceUZS)}</strong>}
                 {temporary && book.swapTerm.durationLabel && (
                   <span>{book.swapTerm.durationLabel}</span>
                 )}
@@ -383,7 +307,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               </div>
               <p className={styles.note}>
                 <ShieldCheck size={16} />
-                Kitobni jamoat joyida uchrashib, holatini tekshirgach oling.
+                <Link href="/safety" className="underline underline-offset-4">Kitobni jamoat joyida uchrashib, holatini tekshirgach oling.</Link>
               </p>
               <a
                 className={styles.telegram}

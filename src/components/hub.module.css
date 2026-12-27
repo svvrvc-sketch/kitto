@@ -125,3 +125,10 @@
     font-size: 13px;
   }
 }
+
+.guest {display:grid;justify-items:center;gap:12px;text-align:center;max-width:440px;margin:clamp(12px,6vh,60px) auto;padding:24px;background:var(--panel);border:1px solid var(--divider-line);border-radius:18px}
+.guest p {color:var(--muted);line-height:1.55}
+.guest svg,.guest a {color:var(--accent)}
+.guest a {display:flex;align-items:center;min-height:40px}
+.guest button {width:min(100%,260px)}
+.main .guest h2 {margin:0}

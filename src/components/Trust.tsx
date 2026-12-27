@@ -82,6 +82,7 @@ export function Trust({ target }: { target: string }) {
   const { showToast } = useToast();
   const [verified, verify] = useState(false),
     [blocked, block] = useState(false);
+  const canReview = Boolean(user?.id && user.provider !== "guest");
   const [reviews, set] = useState<{ stars: number; body: string }[]>([]);
   const [error, fail] = useState(false);
   useEffect(() => {
@@ -89,31 +90,31 @@ export function Trust({ target }: { target: string }) {
     let active = true;
     Promise.all([
       supabase.rpc('kitto_verified', { account: target }),
-      supabase
+      canReview ? supabase
         .from('reader_reviews')
         .select('stars,body')
         .eq('target', target)
-        .order('created_at', { ascending: false }),
-      user?.id
+        .order('created_at', { ascending: false }) : null,
+      canReview
         ? supabase.from('reader_blocks').select('target').eq('target', target)
         : null,
     ]).then(([v, r, b]) => {
       if (!active) return;
       verify(!!v.data);
-      set(r.data || []);
+      set(r?.data || []);
       block(!!b?.data?.length);
-      fail(!!(v.error || r.error || b?.error));
+      fail(!!(v.error || r?.error || b?.error));
     });
     return () => {
       active = false;
     };
-  }, [target, user?.id]);
+  }, [target, user?.id, canReview]);
   if (!isSupabaseConfigured) return null;
   return (
     <details className="reader">
       <summary>
         {verified ? 'Telegram orqali tasdiqlangan · ' : ''}
-        {reviews.length
+        {canReview && reviews.length
           ? (reviews.reduce((n, r) => n + r.stars, 0) / reviews.length).toFixed(
               1,
             ) +
@@ -122,12 +123,12 @@ export function Trust({ target }: { target: string }) {
             ' baho'
           : 'Baholar va xavfsizlik'}
       </summary>
-      {error ? (
+      {!canReview ? <p>Baholarni ko‘rish uchun tizimga kiring.</p> : error ? (
         <p>Ma’lumot yuklanmadi.</p>
       ) : (
         !reviews.length && <p>Hozircha baholar yo‘q.</p>
       )}
-      {reviews.map((r, i) => (
+      {canReview && reviews.map((r, i) => (
         <p key={i}>
           {r.stars} / 5 · {r.body}
         </p>

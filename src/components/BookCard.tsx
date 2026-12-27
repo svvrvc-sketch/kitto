@@ -69,6 +69,8 @@ export const BookCard: React.FC<BookCardProps> = ({
     ? calculateDistanceKm(effectiveCoords.lat, effectiveCoords.lng, coords.lat, coords.lng)
     : null;
   const address = bookAddress(book);
+  const area = address.match(/^.{1,44}?\b(?:shahri|tumani)\b/i)?.[0]
+    || address.split(',')[0].trim() || address;
   const isSwapped = book.status === 'swapped' || Boolean(book.isCompleted);
 
   const isTemporary = book.swapTerm?.type === 'temporary';
@@ -153,10 +155,10 @@ export const BookCard: React.FC<BookCardProps> = ({
         <div className="book-location">
           <div className="flex items-center gap-1 min-w-0">
             <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-            <span className="truncate">
+            <span className="tile-area" title={address}>
               {distanceKm !== null
-                ? `Sizdan ${formatDistance(distanceKm)} • ${address}`
-                : address}
+                ? `Sizdan ${formatDistance(distanceKm)} • ${area}`
+                : area}
             </span>
           </div>
           <div className="tile-owner">

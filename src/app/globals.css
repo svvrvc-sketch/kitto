@@ -1245,3 +1245,9 @@ a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
 .inbox .chat-peer h2 {font-size:15px;font-weight:600;line-height:20px}
 .inbox .chat-peer p {font-size:12px;line-height:17px;color:var(--muted)}
 .chat-peer:hover h2 {text-decoration:underline}
+
+.kit-header .market-row input[type="search"]::placeholder {color:var(--muted);opacity:1}
+.catalog .tile-info h3 button,.tile-area {white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.catalog .tile-info h3 button {line-height:1.3;min-height:2.6em}
+.tile-area {min-width:0}
+.catalog .book-exchange {margin-top:auto}

@@ -396,6 +396,7 @@ function CabinetContent() {
           >
             <span>Kirish</span>
           </button>
+          <Link className="inline-flex items-center min-h-11 mt-2 text-sm underline underline-offset-4" href="/">Bosh sahifaga qaytish</Link>
 
 
           <div className="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">

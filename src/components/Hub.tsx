@@ -4,7 +4,7 @@ import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, Heart, ArrowRight, Trash2 } from "lucide-react";
+import { Bell, ShoppingBag, BookOpen, Heart, ArrowRight, Trash2 } from "lucide-react";
 import { supabase, isSupabaseConfigured as online } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
@@ -90,7 +90,7 @@ export function Toggle({ book, target }: { book?: string; target?: string }) {
     wait(false);
   }
   return (
-    <div className={s.actions}>
+    <div className={s.actions} data-cart-action={book ? true : undefined}>
       <button
         className={s.btn}
         aria-pressed={active}
@@ -417,16 +417,17 @@ export function Hub({ cart = false }: { cart?: boolean }) {
   const { user, openAuthModal } = useAuth();
   return (
     <>
-      <Header />
+      <Header hideLogin />
       <main className={s.main}>
         <div className="menu-title"><BackLink compact /><h1>{cart ? "Savatcha" : "Faoliyatim"}</h1></div>
         {!user ? (
-          <button
-            className={s.primary}
-            onClick={() => openAuthModal("Davom etish uchun tizimga kiring")}
-          >
-            Tizimga kirish
-          </button>
+          <section className={s.guest}>
+            {cart ? <ShoppingBag size={30} /> : <Bell size={30} />}
+            <h2>{cart ? "Savatdagi kitoblaringiz" : "Takliflar va xabarlar"}</h2>
+            <p>{cart ? "Tanlagan kitoblaringizni ko‘rish va xaridni davom ettirish uchun tizimga kiring." : "Takliflar va almashuvlaringizni kuzatish uchun tizimga kiring."}</p>
+            <button className={s.primary} onClick={() => openAuthModal("Davom etish uchun tizimga kiring")}>Tizimga kirish</button>
+            <Link href="/catalog">Katalogga o‘tish</Link>
+          </section>
         ) : !online ? (
           <p>Serverga ulanish sozlanmagan.</p>
         ) : cart ? (

@@ -89,10 +89,10 @@ export const AuthModal: React.FC = () => {
         <div className="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 text-left space-y-1.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300">
             <ShieldCheck className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-            <span>15 kun kirmasangiz, hisobingizdan avtomatik chiqiladi.</span>
+            <span>Hisob xavfsizligi</span>
           </div>
           <p className="text-[11px] text-stone-600 dark:text-zinc-400 leading-snug">
-            15 kun kirmasangiz, hisobingizdan xavfsiz chiqiladi, lekin barcha kitob va xabarlaringiz saqlanadi.
+            15 kun kirmasangiz, hisobdan avtomatik chiqasiz. Kitob va xabarlaringiz saqlanadi.
           </p>
         </div>
       </div>
