@@ -1,5 +1,4 @@
 'use client';
-import { History } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -10,11 +9,10 @@ type Item = { id: string; title: string; author: string };
 type Entry = Item & { stage: string; year: number };
 type Data = {
   items: Entry[];
-  views: Item[];
   queries: string[];
   goals: Record<number, number>;
 };
-const empty: Data = { items: [], views: [], queries: [], goals: {} };
+const empty: Data = { items: [], queries: [], goals: {} };
 const stages = ['O‘qimoqchiman', 'O‘qiyapman', 'O‘qib bo‘ldim'];
 function read(key: string): Data {
   try {
@@ -74,15 +72,6 @@ function stageChange(d: Data, item: Item, stage: string): Data {
 export function ReadingStatus({ book }: { book: Book }) {
   const { data, change } = useReader();
   const { id, title, author } = book;
-  useEffect(() => {
-    change((d) => ({
-      ...d,
-      views: [
-        { id, title, author },
-        ...d.views.filter((x) => x.id !== id),
-      ].slice(0, 12),
-    }));
-  }, [id, title, author, change]);
   return (
     <label className="reader-line">
       Mutolaa
@@ -101,10 +90,9 @@ export function ReadingStatus({ book }: { book: Book }) {
   );
 }
 export function Library({ books }: { books: Book[] }) {
-  const { data, change } = useReader();
   const { user } = useAuth();
   const pairs = matches(books, user);
-  if (!pairs.length && !data.views.length) return null;
+  if (!pairs.length) return null;
   return (
     <div className="reader reading-tools">
       {pairs.length > 0 && (
@@ -118,19 +106,6 @@ export function Library({ books }: { books: Book[] }) {
               {book.title} uchun «{offer.title}»ni taklif qiling
             </a>
           ))}
-        </details>
-      )}
-      {!!data.views.length && (
-        <details>
-          <summary><History size={19} aria-hidden /><span>Oxirgi ko‘rilganlar</span><small>{data.views.length}</small></summary>
-          {data.views.map((x) => (
-            <a key={x.id} href={'/book/' + encodeURIComponent(x.id)}>
-              {x.title} · {x.author}
-            </a>
-          ))}
-          <button onClick={() => change((d) => ({ ...d, views: [] }))}>
-            Tarixni tozalash
-          </button>
         </details>
       )}
     </div>
