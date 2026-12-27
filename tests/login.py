@@ -21,7 +21,7 @@ with sync_playwright() as pw:
   if not mini:
    page.locator('a[href*="t.me/kittouzbot"]').evaluate("e=>e.addEventListener('click',ev=>ev.preventDefault())")
   action.click()
-  expect(page.get_by_role('alert')).to_contain_text('Raqam ulashilmadi' if mini else 'Kirish rad etildi.',timeout=12000)
+  expect(page.locator('[role=alert]:not(#__next-route-announcer__)')).to_contain_text('Raqam ulashilmadi' if mini else 'Kirish rad etildi.',timeout=12000)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.close()
   print('PASS',mini,width)

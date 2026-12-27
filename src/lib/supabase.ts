@@ -1,3 +1,4 @@
+import { launchData } from './telegram-launch';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
@@ -43,9 +44,14 @@ if (!isSupabaseConfigured && typeof window !== 'undefined') {
  */
 function createSupabaseClient(): SupabaseClient {
   if (isSupabaseConfigured) {
+    const launch = launchData();
+    const tag = new URLSearchParams(launch).get('hash');
+    // Never reuse the browser's Supabase storage or broadcast channel inside Telegram.
+    const isolated = launch && tag && /^[a-f0-9]{64}$/.test(tag);
     return createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
-        persistSession: true,
+        persistSession: !launch || Boolean(isolated),
+        ...(isolated ? {storage: window.sessionStorage, storageKey: 'kitto-tg-' + tag} : {}),
         autoRefreshToken: true,
         detectSessionInUrl: false,
         flowType: 'pkce',

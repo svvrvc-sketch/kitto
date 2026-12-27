@@ -632,7 +632,7 @@ export const profilesService = {
    */
   async upsertProfile(profile: UserProfile): Promise<void> {
     // 1. Cache to local storage
-    if (typeof window !== 'undefined') {
+    if (!isSupabaseConfigured && typeof window !== 'undefined') {
       try {
         localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(profile));
       } catch (e) {
@@ -709,13 +709,6 @@ export const chatsService = {
 
         if (!error && Array.isArray(data)) {
           const mappedChats = data.map(mapRowToChat);
-          if (typeof window !== 'undefined') {
-            try {
-              localStorage.setItem(STORAGE_CHATS_KEY, JSON.stringify(mappedChats));
-            } catch (e) {
-              console.warn('LocalStorage chat cache error:', e);
-            }
-          }
           return mappedChats;
         }
       } catch (err) {
@@ -723,6 +716,7 @@ export const chatsService = {
       }
     }
 
+    if (isSupabaseConfigured || !userId) return [];
     // Fallback to localStorage
     if (typeof window !== 'undefined') {
       try {
@@ -732,7 +726,7 @@ export const chatsService = {
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed)) {
-            return parsed.map(mapRowToChat);
+            return parsed.map(mapRowToChat).filter(chat => chat.ownerId === userId || chat.initiatorId === userId);
           }
         }
       } catch (e) {
@@ -747,7 +741,7 @@ export const chatsService = {
    */
   async saveChat(chat: ChatThread): Promise<void> {
     // 1. Cache to local storage
-    if (typeof window !== 'undefined') {
+    if (!isSupabaseConfigured && typeof window !== 'undefined') {
       try {
         const stored =
           localStorage.getItem(STORAGE_CHATS_KEY) ||

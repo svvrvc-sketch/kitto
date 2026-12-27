@@ -2,6 +2,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { matchesLaunch, launchData } from '@/lib/telegram-launch';
 import { UserProfile, AuthContextType } from '@/types/auth';
 import { Book } from '@/types/book';
 import { profilesService, booksService, STORAGE_USER_KEY } from '@/services/db';
@@ -37,6 +38,7 @@ const updateLastActive = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const revision = React.useRef(0);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -59,6 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const persistUserStorage = (u: UserProfile) => {
     try {
+      if (launchData()) return;
       localStorage.setItem(STORAGE_USER_KEY, JSON.stringify(u));
       localStorage.setItem('bookswap_user', JSON.stringify(u));
       updateLastActive();
@@ -72,7 +75,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const syncSupabaseUser = useCallback(async (authUser: { id: string; email?: string; phone?: string; app_metadata?: Record<string, unknown>; user_metadata?: Record<string, any> }) => {
     try {
+      const current = ++revision.current;
+      if (!matchesLaunch(authUser.app_metadata)) {
+        setUser(null);
+        clearUserStorage();
+        void supabase.auth.signOut({scope:'local'});
+        return;
+      }
+      setUser(previous => previous?.id === authUser.id ? previous : null);
       const existing = await profilesService.getProfile(authUser.id);
+      if (current !== revision.current) return;
       const fullName =
         existing?.name ||
         authUser.user_metadata?.full_name ||
@@ -175,15 +187,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let isMounted = true;
 
     // Check if 15 days of inactivity have passed
-    if (checkInactivityExpiration()) {
+    const expired = checkInactivityExpiration();
+    if (expired) {
       console.info('[Auth] 15 kunlik nofaollik tufayli sessiya avtomatik yakunlandi.');
       clearUserStorage();
       if (isSupabaseConfigured) {
-        supabase.auth.signOut().catch(() => {});
+        supabase.auth.signOut({scope:'local'}).catch(() => {});
       }
       setUser(null);
-      setIsHydrated(true);
-      return;
     }
 
     // User is active: update last active timestamp
@@ -200,36 +211,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (isSupabaseConfigured) {
-      supabase.auth.getSession().then(({ data: { session } }) => {
-        if (!isMounted) return;
-        if (session?.user) {
-          syncSupabaseUser(session.user);
-        } else {
-          loadFromLocalStorage();
-        }
-        setIsHydrated(true);
-      }).catch(() => {
-        if (isMounted) {
-          loadFromLocalStorage();
-          setIsHydrated(true);
-        }
-      });
-
       const { data: authListener } = supabase.auth.onAuthStateChange(
-        async (event, session) => {
+        (event, session) => {
           if (!isMounted) return;
-          if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+          if (expired && event==='INITIAL_SESSION') {
+            setIsHydrated(true);
+            return;
+          }
+          if (session?.user) {
             updateLastActive();
-            syncSupabaseUser(session.user);
-          } else if (event === 'SIGNED_OUT') {
+            // Defer database work until Supabase releases its auth lock.
+            const version = ++revision.current;
+            setTimeout(() => {
+              if (isMounted && version === revision.current) void syncSupabaseUser(session.user);
+            }, 0);
+          } else {
+            revision.current++;
             setUser(null);
             clearUserStorage();
           }
+          setIsHydrated(true);
         }
       );
 
       return () => {
         isMounted = false;
+        revision.current++;
         authListener?.subscription?.unsubscribe();
         if (typeof window !== 'undefined') {
           window.removeEventListener('click', handleActivity);
@@ -238,7 +245,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       };
     } else {
-      loadFromLocalStorage();
+      if (!launchData()) loadFromLocalStorage();
       setIsHydrated(true);
       return () => {
         isMounted = false;
@@ -431,11 +438,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    revision.current++;
     setUser(null);
     clearUserStorage();
     if (isSupabaseConfigured) {
       try {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({scope:'local'});
       } catch (e) {
         console.warn('Supabase signOut error:', e);
       }
@@ -508,7 +516,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         savePhoneNumber,
       }}
     >
-      {children}
+      <React.Fragment key={user?.id || 'anonymous'}>{children}</React.Fragment>
     </AuthContext.Provider>
   );
 };

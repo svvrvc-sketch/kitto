@@ -27,7 +27,7 @@ with sync_playwright() as pw:
   p.set_default_timeout(15000)
   p.route('https://**/*',lambda r:r.abort())
   p.route('http://127.0.0.1:5557/**',lambda r:api(r,uid))
-  p.add_init_script("""localStorage.kitto_geo_prompt_dismissed='true';localStorage.kitto_user=JSON.stringify({id:'UID',name:'Kitobxon',provider:'telegram',contact:'+998900000000'})""".replace('UID',uid))
+  p.add_init_script("""localStorage.kitto_geo_prompt_dismissed='true';localStorage.setItem('sb-127-auth-token',JSON.stringify({access_token:'test',refresh_token:'test',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'UID',app_metadata:{kitto_telegram:'UID',kitto_phone:'+998900000000'}}}))""".replace('UID',uid))
   p.goto(base+'/catalog',wait_until='domcontentloaded')
   expect(p.locator('header a[href="/wishlist"]')).to_be_visible()
   p.get_by_text('Izlanayotgan kitoblar',exact=True).first.click()

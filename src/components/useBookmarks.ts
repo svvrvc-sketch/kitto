@@ -1,5 +1,6 @@
 'use client';
 
+import { launchData } from '@/lib/telegram-launch';
 import { useAuth } from '@/context/AuthContext';
 import { supabase,isSupabaseConfigured } from '@/lib/supabase';
 import { useCallback, useEffect, useState } from 'react';
@@ -7,7 +8,7 @@ import { useToast } from '@/context/ToastContext';
 import { STORAGE_SAVED_KEY } from '@/services/db';
 
 const changed = 'kitto:bookmarks';
-const migrated = 'kitto_bookmarks_merged_v1';
+
 
 function readIds(key: string): string[] {
   const raw = localStorage.getItem(key);
@@ -20,51 +21,51 @@ function readIds(key: string): string[] {
   }
 }
 
-function load() {
-  const ids = new Set(readIds(STORAGE_SAVED_KEY));
-  if (!localStorage.getItem(migrated)) {
-    for (const key of ['kitto_saved_books', 'bookswap_saved_ids']) {
-      readIds(key).forEach((id) => ids.add(id));
-    }
-    localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(Array.from(ids)));
-    localStorage.setItem(migrated, '1');
-  }
-  return ids;
-}
-
 export function useBookmarks() {
   const [savedBookIds, setIds] = useState<Set<string>>(() => new Set());
   const {user}=useAuth();
+  const key = STORAGE_SAVED_KEY + ':' + (user?.id || (launchData() ? 'telegram-guest' : 'guest'));
   const { showToast } = useToast();
 
   useEffect(() => {
+    let active = true;
     const sync = () => {
       try {
-        setIds(load());
+        setIds(new Set(readIds(key)));
       } catch {
         setIds(new Set());
       }
     };
     sync();
+    if (isSupabaseConfigured && user?.id) {
+      const initial = localStorage.getItem(key);
+      void supabase.from('reader_saves').select('book').eq('reader',user.id).then(({data,error})=>{
+        if (!active || error || !data || initial !== localStorage.getItem(key)) return;
+        const saved = data.map(row=>String(row.book));
+        setIds(new Set(saved));
+        try { localStorage.setItem(key,JSON.stringify(saved)); } catch {}
+      });
+    }
     window.addEventListener('storage', sync);
     window.addEventListener(changed, sync);
     window.addEventListener('pageshow', sync);
     return () => {
+      active=false;
       window.removeEventListener('storage', sync);
       window.removeEventListener(changed, sync);
       window.removeEventListener('pageshow', sync);
     };
-  }, []);
+  }, [key,user?.id]);
 
   const save = useCallback(
     (id: string, removeOnly = false) => {
       try {
-        const next = load();
+        const next = new Set(readIds(key));
         const removing = next.has(id);
         if (removeOnly && !removing) return;
         if (removing) next.delete(id);
         else next.add(id);
-        localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(Array.from(next)));
+        localStorage.setItem(key, JSON.stringify(Array.from(next)));
         window.dispatchEvent(new Event(changed));
         if(user && isSupabaseConfigured) {
           const table=supabase.from('reader_saves');
@@ -83,7 +84,7 @@ export function useBookmarks() {
         showToast('Bu brauzerda xatcho‘pni saqlab bo‘lmadi', 'error');
       }
     },
-    [showToast,user],
+    [showToast,user,key],
   );
 
   return { savedBookIds, save };

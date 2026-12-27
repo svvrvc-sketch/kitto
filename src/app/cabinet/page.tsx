@@ -462,7 +462,8 @@ function CabinetContent() {
                 </button>
                 <button
                   onClick={() => logout()}
-                  className="lg:hidden p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                  aria-label="Chiqish"
+                  className="p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                   title="Chiqish"
                 >
                   <LogOut className="w-4 h-4" />

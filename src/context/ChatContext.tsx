@@ -51,6 +51,12 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Load threads from chatsService (Supabase with localStorage fallback)
   useEffect(() => {
     let isMounted = true;
+    setThreads([]);
+    setActiveThreadId(null);
+    if (!user?.id) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
 
     chatsService
@@ -95,7 +101,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const persistThreads = (updated: ChatThread[]) => {
     setThreads(updated);
     try {
-      localStorage.setItem(STORAGE_CHATS_KEY, JSON.stringify(updated));
+      if (!isSupabaseConfigured) localStorage.setItem(STORAGE_CHATS_KEY, JSON.stringify(updated));
     } catch (e) {
       console.error('Failed to persist chats locally:', e);
     }
@@ -131,7 +137,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (changed && targetUpdated) {
           try {
-            localStorage.setItem(STORAGE_CHATS_KEY, JSON.stringify(updated));
+            if (!isSupabaseConfigured) localStorage.setItem(STORAGE_CHATS_KEY, JSON.stringify(updated));
           } catch {
             // ignore
           }

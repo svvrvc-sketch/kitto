@@ -75,24 +75,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
     return list;
   }, [allBooks, userId]);
 
-  const isSelf = Boolean(
-    (currentUser && currentUser.id === userId) ||
-      (typeof window !== 'undefined' &&
-        (() => {
-          try {
-            const stored =
-              localStorage.getItem('kitto_user') ||
-              localStorage.getItem('bookswap_user');
-            if (stored) {
-              const parsed = JSON.parse(stored);
-              return parsed?.id === userId;
-            }
-          } catch {
-            // ignore
-          }
-          return false;
-        })())
-  );
+  const isSelf = Boolean(currentUser && currentUser.id === userId);
 
   const layer = useLayer(isOpen, onClose, 'Kitobxon profili');
   if (!layer.visible || !userId) return null;
