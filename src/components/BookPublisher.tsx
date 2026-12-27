@@ -255,7 +255,6 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
         {/* Content Body */}
         <main className="guide publisher flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
           {/* Header */}
-          <div className="mb-4">
             <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight">
               E’lon joylash
             </h1>
@@ -285,7 +284,6 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
               </div>
               <p role="status">{wanted ? 'So‘rovingiz “Izlanayotgan kitoblar” bo‘limida ko‘rinadi.' : 'Kitobingiz katalogda ko‘rinadi.'}</p>
             </div>
-          </div>
 
           <form onSubmit={handleSubmit} className="space-y-8">
             {/* Swap Terms Section */}
