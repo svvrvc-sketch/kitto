@@ -129,7 +129,7 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
         });
         if (error?.code === '23505') return showToast('Bu kitob uchun e’lon bergansiz.', 'info');
         if (error) throw error;
-        showToast('E’lon Kerakli kitoblar bo‘limiga joylandi');
+        showToast('E’lon “Izlanayotgan kitoblar” bo‘limiga joylandi');
         router.replace('/wanted');
       } catch {
         showToast('E’lon saqlanmadi. Qayta urinib ko‘ring.', 'error');

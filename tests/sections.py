@@ -34,7 +34,7 @@ with sync_playwright() as pw:
             assert not page.locator('[id^=book-swap-btn-]').count()
     page.locator('#filter-all').click()
     expect(cards).to_have_count(5)
-    page.get_by_role('navigation',name='Kitob bo‘limlari').get_by_text('Kerakli kitoblar').click()
+    page.get_by_role('navigation',name='Kitob bo‘limlari').get_by_text('Izlanayotgan kitoblar').click()
     page.wait_for_url('**/wanted')
     for kind in ['sale','rent']:
         go('/book/'+kind)

@@ -30,7 +30,7 @@ with sync_playwright() as pw:
   p.add_init_script("""localStorage.kitto_geo_prompt_dismissed='true';localStorage.kitto_user=JSON.stringify({id:'UID',name:'Kitobxon',provider:'telegram',contact:'+998900000000'})""".replace('UID',uid))
   p.goto(base+'/catalog',wait_until='domcontentloaded')
   expect(p.locator('header a[href="/wishlist"]')).to_be_visible()
-  p.get_by_text('Kerakli kitoblar',exact=True).first.click()
+  p.get_by_text('Izlanayotgan kitoblar',exact=True).first.click()
   p.wait_for_url('**/wanted')
   return p
  def btn(p,label):p.get_by_role('button',name=label,exact=True).click()

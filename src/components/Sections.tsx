@@ -61,7 +61,7 @@ export function Sections({
         <span>
           <Search size={21} />
         </span>
-        Kerakli kitoblar
+        Izlanayotgan kitoblar
       </Link>
     </nav>
   );
@@ -107,7 +107,7 @@ export function Terms({
         ))}
       </div>
       {wanted && toggleWanted && <p className="text-sm" role="status">
-        So‘rovingiz “Kerakli kitoblar”da ko‘rinadi. Kitob taklif qilishga qaytish uchun “Menga kerak”ni yana bosing.
+        So‘rovingiz “Izlanayotgan kitoblar”da ko‘rinadi. Kitob taklif qilishga qaytish uchun “Menga kerak”ni yana bosing.
       </p>}
       {type==='permanent'  && <fieldset className="exchange-choice">
         <legend>Almashuv turi</legend>

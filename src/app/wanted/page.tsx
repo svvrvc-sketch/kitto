@@ -91,7 +91,7 @@ export default function WantedPage() {
   return <>
     <Header/>
     <main className={s.board}>
-      <div className="menu-title"><BackLink compact fallback="/catalog"/><h1>Kerakli kitoblar</h1></div>
+      <div className="menu-title"><BackLink compact fallback="/catalog"/><h1>Izlanayotgan kitoblar</h1></div>
       <div className={s.toolbar}>
         <div className={s.search}>
           <Search size={18}/>
