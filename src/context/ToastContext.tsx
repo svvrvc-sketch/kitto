@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 export type ToastType = 'success' | 'error' | 'info';
@@ -23,25 +23,28 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const showToast = useCallback((message: string, type: ToastType = 'success') => {
     const id = `${Date.now()}-${Math.random()}`;
     setToasts((prev) => [...prev, { id, message, type }]);
-
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
   }, []);
 
-  const removeToast = (id: string) => {
+  const toast = toasts[0];
+  const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => removeToast(toast.id), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toast, removeToast]);
 
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
       {/* Toast Render Container */}
-      <div aria-live="polite" className="fixed top-4 right-4 left-4 sm:left-auto sm:w-80 z-[90] pointer-events-none flex flex-col gap-2">
-        {toasts.map((toast) => (
+      <div aria-live="polite" className="kit-toast-region">
+        {toast && (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-2xl shadow-editorial backdrop-blur-xl border toast-animate transition-all ${
+            className={`pointer-events-auto flex items-center justify-between gap-2 pl-4 pr-2 py-2 rounded-2xl border toast-animate ${
               toast.type === 'success'
                 ? 'bg-[#1B241D]/95 text-stone-100 border-amber-600/50'
                 : toast.type === 'error'
@@ -61,12 +64,12 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             </div>
             <button
               aria-label="Bildirishnomani yopish" onClick={() => removeToast(toast.id)}
-              className="text-stone-400 hover:text-white p-1 rounded-lg"
+              className="shrink-0 text-inherit p-1 rounded-lg"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-        ))}
+        )}
       </div>
     </ToastContext.Provider>
   );
