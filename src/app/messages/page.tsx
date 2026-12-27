@@ -359,7 +359,7 @@ function MessagesContent() {
       {/* 2. Main Two-Column Layout (Zero Squishing, Wide & Dignified) */}
       <div className="chat-layout flex-1 min-w-0 flex overflow-hidden">
         {/* Collapsible Sidebar for Desktop (>= 1024px) */}
-        <div className="hidden lg:flex shrink-0">
+        <div className={`chat-rail hidden lg:flex shrink-0 ${isSidebarCollapsed ? "" : "w-64"}`}>
           <Sidebar
             standalone
             isCollapsed={isSidebarCollapsed}
@@ -369,12 +369,12 @@ function MessagesContent() {
 
         {/* Left Pane: Conversations List */}
         <div
-          className={`w-full md:w-80 lg:w-96 border-r border-stone-200/80 dark:border-stone-800 flex flex-col bg-white dark:bg-stone-900 shrink-0 ${
+          className={`w-full md:w-80 lg:w-96 flex flex-col bg-white dark:bg-stone-900 shrink-0 ${
             activeThread ? 'max-md:hidden md:flex' : 'flex'
           }`}
         >
           {/* List Header + Search */}
-          <div className="chat-search p-3.5 border-b border-stone-100 dark:border-stone-800 space-y-2.5">
+          <div className="chat-search p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-sans text-sm font-bold text-stone-900 dark:text-stone-100">

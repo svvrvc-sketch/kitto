@@ -307,8 +307,10 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .publisher form > div > div h2::before {counter-increment:step;content:counter(step);background:var(--wash);color:var(--accent);padding:7px 11px;border-radius:12px}
 .publisher form > div > div h2 svg {display:none}
 .inbox > header button {background:#17291e66;color:white}
-.chat-layout {gap:14px;padding:14px}
-.chat-layout > :is(div,aside,section) {border-radius:24px;border:1px solid var(--line);box-shadow:none}
+.chat-layout {min-height:0}
+.chat-layout > div {min-height:0;overflow:hidden}
+.chat-layout > .chat-rail > aside {border:0}
+.inbox .chat-layout .chat-search {border-bottom:0;padding-bottom:0;background:var(--panel)}
 .chat-layout .overflow-y-auto.space-y-3 {background:radial-gradient(ellipse at top,var(--wash),transparent),var(--background)}
 .access-screen > div:first-child,.fixed.inset-0 :is(.rounded-3xl,.rounded-t-3xl).bg-white,.min-h-screen > .max-w-md.bg-white {
   border:1px solid var(--line);box-shadow:none;border-radius:28px;
@@ -326,7 +328,6 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
   .stats > div {padding:12px}
   .library > div:first-child {flex-wrap:wrap;gap:10px}
   .chat-layout {padding:0;gap:0}
-  .chat-layout > :is(div,aside,section) {border-radius:0;border:none}
   .book-tile {padding:4px;border-radius:18px}
   .kit-header > div:first-child {height:60px}
 }
@@ -355,7 +356,6 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 @media(min-width:768px){
  .access-screen > .max-w-md {max-width:860px;padding-left:420px;position:relative}
  .access-screen > .max-w-md::before {content:"";position:absolute;inset:18px 55% 18px 18px;background:url(/mutolaa.svg) center/95% auto no-repeat,var(--wash);border-radius:22px}
- .chat-layout > :first-child {border-radius:22px}
  .empty-panel:has(.shelf-art) {display:grid;grid-template-columns:35% 1fr;column-gap:6%;text-align:left;justify-items:start;padding:44px 8%}
  .empty-panel .shelf-art {grid-row:1/4;width:100%;height:100%;min-height:152px;margin:0}
  .empty-panel:has(.shelf-art) button {max-width:220px}
@@ -692,7 +692,7 @@ aside.h-full > div {flex-shrink:0}
 .inbox [data-layer] button {min-height:40px}
 @media(min-width:768px) {
  .chat-layout {max-width:1800px;width:100%;margin-inline:auto;gap:12px;padding:12px}
- .chat-layout > div {border-radius:18px}
+ .inbox .chat-layout > div {border:1px solid var(--divider-line);border-radius:18px;background-clip:padding-box}
  .catalog-heading h1 {font-size:clamp(28px,2.6vw,38px)}
  .catalog .discover {padding:clamp(22px,2.3vw,32px);margin-bottom:16px}
  .catalog .catalog-heading p {margin-top:6px}

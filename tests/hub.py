@@ -96,6 +96,28 @@ with sync_playwright() as pw:
     assert not follows
     check('profile')
     go('/messages')
+    p.locator('.thread-list [role=button]').first.wait_for()
+    for theme in ('dark','light'):
+        p.evaluate("theme=>document.documentElement.classList.toggle('dark',theme==='dark')",theme)
+        for w in (360,768,1024,1920):
+            p.set_viewport_size({'width':w,'height':900})
+            p.wait_for_timeout(250)
+            panels=p.locator('.chat-layout > div:visible')
+            assert panels.count()==(3 if w>=1024 else 2 if w>=768 else 1)
+            assert panels.evaluate_all('''els=>els.every(el=>{
+              const css=getComputedStyle(el), box=el.getBoundingClientRect()
+              const first=els[0].getBoundingClientRect()
+              return css.overflow==='hidden' && box.top===first.top && box.bottom===first.bottom &&
+                css.borderRadius===(innerWidth>=768?'18px':'0px') &&
+                css.borderRightWidth===(innerWidth>=768?'1px':'0px') &&
+                css.borderColor===getComputedStyle(els[0]).borderColor
+            })'''), (theme,w)
+            if w==1920:
+                p.screenshot(path='/workspace/chat-lines-'+theme+'.png')
+                p.locator('.chat-rail [title^="Menyuni kengaytirish"]').click()
+                assert p.locator('.chat-rail aside').evaluate("el=>getComputedStyle(el).borderRightWidth==='0px'")
+                p.locator('.chat-rail [title^="Menyuni ixchamlash"]').click()
+    p.set_viewport_size({'width':390,'height':844})
     p.get_by_label('Suhbat qidirish').fill('dokon ochiq')
     expect(p.locator('.thread-list').get_by_text('Ufq')).to_be_visible()
     p.get_by_label('Suhbat qidirish').fill('missing')
