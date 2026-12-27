@@ -90,7 +90,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   // 2. Saved Tab Empty State
   if (isSavedTab && !searchQuery?.trim()) {
     return (
-      <div className="empty-panel flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
+      <div className="empty-panel saved-empty flex flex-col items-center justify-center py-10 px-5 text-center animate-in fade-in duration-200">
         <div className="relative flex items-center justify-center w-20 h-20 mb-6 rounded-2xl bg-stone-100/90 dark:bg-zinc-800 border border-stone-200/80 dark:border-zinc-700 shadow-book">
           <Bookmark className="w-9 h-9 text-amber-600 dark:text-amber-400 stroke-[1.25]" />
         </div>

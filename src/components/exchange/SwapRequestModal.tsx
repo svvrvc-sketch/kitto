@@ -95,7 +95,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
     }
   }, [isOpen, myAvailableBooks, selectedMyBookId]);
 
-  const layer = useLayer(isOpen, onClose, 'Almashuv taklifi');
+  const layer = useLayer(isOpen && !!targetBook && exchangeable(targetBook), onClose, 'Almashuv taklifi');
   // Reset after exit, not while the closing panel is still visible.
   useEffect(() => {
     if (!layer.visible) {
@@ -104,7 +104,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
       setSwapAgreementType('permanent');
     }
   }, [layer.visible, targetBook]);
-  if (!layer.visible || !targetBook) return null;
+  if (!layer.visible || !targetBook || !exchangeable(targetBook)) return null;
 
   const selectedMyBook = myAvailableBooks.find((b) => b.id === selectedMyBookId) || null;
 
@@ -131,7 +131,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
       return;
     }
 
-    if (!selectedTargetBook) {
+    if (!selectedTargetBook || !exchangeable(selectedTargetBook)) {
       showToast('Iltimos, almashmoqchi boʻlgan kitobni tanlang', 'info');
       return;
     }
@@ -221,7 +221,8 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
     if (book.swapTerm?.type === 'gift') {
       return "Hadya qilinadi";
     }
-    return book.swapTerm?.exchangeMode==='temporary'?durationText(book.swapTerm.durationPreset) + 'ga almashish':'Doimiy almashish';
+    if (!book.swapTerm?.exchangeMode) return 'Almashuv';
+    return book.swapTerm.exchangeMode==='temporary'?durationText(book.swapTerm.durationPreset) + 'ga almashish':'Doimiy almashish';
   };
 
   return (
@@ -476,11 +477,11 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
           </div>
 
           {conflict && <p role="alert" className="text-sm">{periodConflict ? 'Muddatlar mos emas. ' + durationText(requestedPeriod) + 'lik kitob tanlang.' : 'Almashuv turlari mos kelmaydi. Boshqa kitob tanlang.'}</p>}
-          {selectedTargetBook && (
+          {selectedTargetBook && requiredMode && (
             <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/25 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <span>
-                Diqqat: E&#39;lon egasi kitobni <b>{getSwapTermLabel(selectedTargetBook)}</b> bermoqchi.
+                E’londagi shart — <b>{getSwapTermLabel(selectedTargetBook)}</b>
               </span>
             </div>
           )}

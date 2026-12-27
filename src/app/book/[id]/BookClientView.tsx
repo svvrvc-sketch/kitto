@@ -6,7 +6,7 @@ import { KittoImage } from '@/components/KittoImage';
 import {ShopLink} from '@/components/Shops'
 
 import {RequestBook} from '@/components/Requests'
-import { priced, listingNames, priceLabel } from '@/lib/listings';
+import { exchangeable, priced, listingNames, priceLabel } from '@/lib/listings';
 import { ReadingStatus } from '@/components/Reader';
 import { useBookmarks } from '@/components/useBookmarks';
 
@@ -210,7 +210,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     ? 'Bepul hadya'
                     : temporary
                       ? 'Vaqtincha mutolaa'
-                      : book.swapTerm.exchangeMode==='temporary'?'Vaqtinchalik almashuv · ' + durationText(book.swapTerm.durationPreset):'Doimiy almashuv'}
+                      : book.swapTerm.exchangeMode==='temporary'?'Vaqtinchalik almashuv · ' + durationText(book.swapTerm.durationPreset):book.swapTerm.exchangeMode === 'permanent' ? 'Doimiy almashuv' : 'Almashuv'}
                 </strong>
                 <span>{book.condition}</span>
                 {isCatalogCover(book.coverUrl)&&<span>Katalog muqovasi</span>}
@@ -258,7 +258,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                       : 'E’lon faol emas'}
                   </p>
                 )}
-                {!restricted && !isOwner && !paid && !gift && !unavailable && (
+                {!restricted && !isOwner && exchangeable(book) && !unavailable && (
                   <button
                     onClick={() =>
                       isAuthenticated

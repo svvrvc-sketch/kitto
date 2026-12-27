@@ -1346,3 +1346,4 @@ footer.site-footer,main.catalog + footer.site-footer {
   .inbox .message-options button {justify-content:center}
   .inbox .chat-log {padding-inline:10px}
 }
+.empty-panel.saved-empty {border:0;background:none;box-shadow:none}

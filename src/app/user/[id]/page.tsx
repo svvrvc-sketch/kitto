@@ -2,7 +2,7 @@
 
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
-import { listingNames } from '@/lib/listings';
+import { exchangeable, listingNames, priceLabel } from '@/lib/listings';
 import { Trust } from '@/components/Trust';
 import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -264,7 +264,7 @@ function UserProfileContent() {
                 <h2 className="font-sans text-lg font-bold">
                   {displayName}ning kitob javoni ({activeBooks.length})
                 </h2>
-                <p className="text-xs text-stone-500">Ushbu kitobxon bilan almashishingiz mumkin boʻlgan kitoblar</p>
+                <p className="text-xs text-stone-500">Kitobxonning faol e’lonlari</p>
               </div>
             </div>
 
@@ -289,7 +289,7 @@ function UserProfileContent() {
                           </div>
                         )}
                         <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/70 text-white backdrop-blur-xs">
-                          {listingNames[book.swapTerm?.type || 'permanent']}
+                          {book.swapTerm?.type ? listingNames[book.swapTerm.type] : 'Kitob'}
                         </div>
                       </Link>
 
@@ -305,6 +305,7 @@ function UserProfileContent() {
 
                     {!isSelf && (
                       <div className="mt-3 pt-2.5 border-t border-stone-100 dark:border-zinc-800">
+                        {exchangeable(book) ? (
                         <button
                           onClick={() => handleStartSwap(book)}
                           className="w-full py-1.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
@@ -312,6 +313,12 @@ function UserProfileContent() {
                           <ArrowLeftRight className="w-3.5 h-3.5" />
                           <span>Almashish</span>
                         </button>
+                        ) : (
+                          <Link href={`/book/${book.id}`} className="flex flex-col gap-2 text-center text-xs font-semibold">
+                            {book.swapTerm && priceLabel(book.swapTerm.type, book.swapTerm.priceUZS)}
+                            <span className="rounded-xl bg-amber-600 py-2 text-white">Ko‘rish</span>
+                          </Link>
+                        )}
                       </div>
                     )}
                   </div>

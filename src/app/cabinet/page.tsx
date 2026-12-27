@@ -42,7 +42,6 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { BottomNav } from '@/components/BottomNav';
-import { Footer } from '@/components/Footer';
 import { Book } from '@/types/book';
 import { booksService, exchangeTransactionsService, profilesService } from '@/services/db';
 import { uploadImageToStorage } from '@/utils/storage';
@@ -1204,8 +1203,6 @@ function CabinetContent() {
           )}
         </main>
 
-        {/* Footer */}
-        <Footer />
 
         {/* Mobile Bottom Navigation */}
         <BottomNav />

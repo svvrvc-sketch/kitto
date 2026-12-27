@@ -1,5 +1,6 @@
 'use client';
 
+import { SUPPORT_TELEGRAM } from '@/lib/support';
 import { KittoImage } from '@/components/KittoImage';
 import { useLayer } from '@/components/useLayer';
 import React, { Suspense } from 'react';
@@ -159,6 +160,12 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: pathname === '/safety' || isLinkActive('/cabinet', 'safety'),
         },
         {
+          label: 'Yordam',
+          href: `https://t.me/${SUPPORT_TELEGRAM}`,
+          icon: MessageSquare,
+          active: false,
+        },
+        {
           label: 'Kitto haqida & Missiya',
           href: '/about',
           icon: BookOpen,
@@ -210,6 +217,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                 <Link
                   key={idx}
                   href={item.href}
+                  {...(item.href.startsWith('https://') ? {target: '_blank', rel: 'noreferrer'} : {})}
                   className={`relative p-2.5 rounded-xl transition-all ${
                     active
                       ? 'bg-amber-600 text-white shadow-xs'
@@ -351,6 +359,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                     <Link
                       key={itemIdx}
                       href={item.href}
+                  {...(item.href.startsWith('https://') ? {target: '_blank', rel: 'noreferrer'} : {})}
                       onClick={onCloseMobile}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                         active

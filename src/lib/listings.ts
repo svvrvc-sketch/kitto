@@ -16,11 +16,7 @@ export function priced(type?: string) {
   return type === 'sale' || type === 'rent';
 }
 export function exchangeable(book: Book) {
-  return (
-    !priced(book.swapTerm?.type) &&
-    book.swapTerm?.type !== 'gift' &&
-    book.type !== 'gift'
-  );
+  return book.swapTerm?.type === 'permanent' && book.type !== 'gift' && !book.isCompleted;
 }
 export function priceLabel(type: SwapType, price?: number) {
   if (!priced(type) || !Number.isSafeInteger(price) || !price || price < 1)
