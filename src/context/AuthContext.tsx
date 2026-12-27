@@ -315,9 +315,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthModalReason(null);
   };
 
-  const updateProfile = useCallback((updates: Partial<UserProfile>) => {
+  const updateProfile = useCallback((updates: Partial<UserProfile>, savedFor?: string) => {
     setUser((prev) => {
       if (!prev) return null;
+      if (savedFor && savedFor !== prev.id) return prev;
       const avatarVal = updates.avatar || updates.avatar_url || prev.avatar;
       const updated: UserProfile = {
         ...prev,
@@ -337,7 +338,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updated.avatar_url = generated;
       }
 
-      profilesService.upsertProfile(updated).catch((err) => {
+      if (!savedFor) profilesService.upsertProfile(updated).catch((err) => {
         console.warn('Could not update profile on cloud:', err);
       });
 

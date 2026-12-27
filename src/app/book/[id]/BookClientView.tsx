@@ -1,4 +1,5 @@
 'use client';
+import { durationText } from '@/lib/exchangeDuration';
 import { BackLink } from "@/components/BackLink";
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
@@ -210,7 +211,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     ? 'Bepul hadya'
                     : temporary
                       ? 'Vaqtincha mutolaa'
-                      : book.swapTerm.exchangeMode==='temporary'?'Vaqtinchalik almashuv · 14 kun':'Doimiy almashuv'}
+                      : book.swapTerm.exchangeMode==='temporary'?'Vaqtinchalik almashuv · ' + durationText(book.swapTerm.durationPreset):'Doimiy almashuv'}
                 </strong>
                 <span>{book.condition}</span>
                 {isCatalogCover(book.coverUrl)&&<span>Katalog muqovasi</span>}

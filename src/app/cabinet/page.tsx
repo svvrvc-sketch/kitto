@@ -4,7 +4,7 @@ import {isSupabaseConfigured,supabase} from '@/lib/supabase'
 
 import { listingNames } from '@/lib/listings';
 import { Review } from '@/components/Trust';
-import { TelegramContact } from '@/components/TelegramContact';
+import { ProfileEditor } from './ProfileEditor';
 
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -46,8 +46,7 @@ import { Footer } from '@/components/Footer';
 import { Book } from '@/types/book';
 import { booksService, exchangeTransactionsService, profilesService } from '@/services/db';
 import { uploadImageToStorage } from '@/utils/storage';
-import { isValidUzbekPhone, formatLocalPhone, getUzbekOperator, extractUzbek9Digits } from '@/utils/phone';
-import { UZBEKISTAN_REGIONS, normalizeRegionName } from '@/lib/regions';
+import { normalizeRegionName } from '@/lib/regions';
 import { Sidebar } from '@/components/Sidebar';
 
 
@@ -87,13 +86,6 @@ function CabinetContent() {
 
   // Edit Profile States
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [editName, setEditName] = useState('');
-  const [editContact, setEditContact] = useState('');
-  const [editCity, setEditCity] = useState('O‘zbekiston');
-  const [editTelegram, setEditTelegram] = useState('');
-  const [editAge, setEditAge] = useState('');
-  const [editBio, setEditBio] = useState('');
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   // Wishlist state
@@ -146,22 +138,6 @@ function CabinetContent() {
   }, [myBooks.length]);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
-
-  // Initialize edit form when user loads
-  useEffect(() => {
-    if (user) {
-      setEditName(user.name || '');
-      if (user.contact && !user.contact.includes('@')) {
-        setEditContact(extractUzbek9Digits(user.contact));
-      } else {
-        setEditContact('');
-      }
-      setEditCity(user.city ? normalizeRegionName(user.city) : 'O‘zbekiston');
-      setEditTelegram(user.telegramUsername ? user.telegramUsername.replace(/^@/, '') : '');
-      setEditAge(user.age ? String(user.age) : '');
-      setEditBio(user.bio || '');
-    }
-  }, [user]);
 
   // Load books & transactions
   useEffect(() => {
@@ -262,57 +238,6 @@ function CabinetContent() {
       showToast('Profil rasmi tozalandi', 'info');
     } catch {
       showToast('Rasmni tozalashda xatolik yuz berdi', 'error');
-    }
-  };
-
-  const handleSaveProfile = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!user) return;
-
-    if (!editName.trim()) {
-      showToast('Iltimos, ismingizni kiriting', 'error');
-      return;
-    }
-
-    const rawDigits = editContact.replace(/\D/g, '');
-    if (user?.provider !== 'telegram' && (!rawDigits || rawDigits.length !== 9)) {
-      showToast('Iltimos, 9 xonali telefon raqamingizni toʻliq kiriting', 'error');
-      return;
-    }
-
-    const fullPhone = `+998 ${rawDigits.substring(0, 2)} ${rawDigits.substring(2, 5)} ${rawDigits.substring(5, 7)} ${rawDigits.substring(7, 9)}`;
-    if (user?.provider !== 'telegram' && !isValidUzbekPhone(fullPhone)) {
-      showToast('Notoʻgʻri Oʻzbekiston operator kodi (masalan: 90, 91, 93, 94, 97, 98, 99, 33, 88, 77, 50, 20)', 'error');
-      return;
-    }
-
-    const cleanAge = editAge.trim() ? parseInt(editAge.trim(), 10) : undefined;
-    if (cleanAge !== undefined && (isNaN(cleanAge) || cleanAge < 7 || cleanAge > 110)) {
-      showToast('Iltimos, haqiqiy yoshingizni kiriting (7-110)', 'error');
-      return;
-    }
-
-    setIsSavingProfile(true);
-    try {
-      const updatedUser = {
-        ...user,
-        name: editName.trim(),
-        contact: user?.provider === 'telegram' ? user.contact : fullPhone,
-        city: editCity,
-        telegramUsername: user?.provider === 'telegram' ? user.telegramUsername : editTelegram.trim() ? `@${editTelegram.trim().replace(/^@/, '')}` : undefined,
-        age: cleanAge,
-        bio: editBio.trim() || undefined,
-      };
-
-      await profilesService.upsertProfile(updatedUser);
-      updateProfile(updatedUser);
-      setIsEditingProfile(false);
-      showToast('Profil maʼlumotlari muvaffaqiyatli saqlandi!', 'success');
-    } catch (err) {
-      console.error('Failed to save profile:', err);
-      showToast('Profilni saqlashda xatolik yuz berdi', 'error');
-    } finally {
-      setIsSavingProfile(false);
     }
   };
 
@@ -503,7 +428,7 @@ function CabinetContent() {
                     </div>
                   </div>
 
-                  <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
+                  {!isEditingProfile && activeTab !== "profile" && <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
                     <span className="font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5 text-stone-400" />
                       <span>{user.contact || 'Telefon kiritilmagan'}</span>
@@ -518,17 +443,21 @@ function CabinetContent() {
                       <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                       <span>{user.city ? normalizeRegionName(user.city) : 'O‘zbekiston'}</span>
                     </span>
-                  </div>
+                  </div>}
                 </div>
               </div>
 
               {/* Action buttons */}
               <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                 <button
-                  aria-label={isEditingProfile ? "Yopish" : "Tahrirlash"} aria-expanded={isEditingProfile} onClick={() => setIsEditingProfile(!isEditingProfile)}
+                  aria-label={isEditingProfile ? "Yopish" : "Tahrirlash"} aria-expanded={isEditingProfile} onClick={() => {
+                    if (activeTab === 'profile' && !isEditingProfile) {
+                      document.querySelector<HTMLInputElement>('form[aria-label="Profilni tahrirlash"] input')?.focus();
+                    } else setIsEditingProfile(!isEditingProfile);
+                  }}
                   className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl border border-stone-200 dark:border-zinc-700 text-stone-800 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-zinc-800 text-xs font-semibold transition-all active:scale-95 shadow-2xs"
                 >
-                  <Edit3 className="w-3.5 h-3.5" />
+                  {isEditingProfile ? <X size={18} /> : <Edit3 size={16} />}
                   <span>{isEditingProfile ? 'Yopish' : 'Tahrirlash'}</span>
                 </button>
                 <button
@@ -541,97 +470,7 @@ function CabinetContent() {
               </div>
             </div>
 
-            {/* Inline Profile Edit Form */}
-            {isEditingProfile && (
-              <form onSubmit={handleSaveProfile} className="mt-6 pt-5 border-t border-stone-100 dark:border-zinc-800 space-y-4 animate-in fade-in duration-150">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
-                      Ism va familiya *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-stone-900"
-                    />
-                  </div>
-
-                  {user?.provider === 'telegram' ? <TelegramContact user={user} /> : (<>
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
-                        Telefon raqami *
-                      </label>
-                      <div className="flex items-center rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 overflow-hidden focus-within:ring-1 focus-within:ring-stone-900 transition-all">
-                        <div className="px-3 py-2 bg-stone-100 dark:bg-zinc-700/60 text-xs font-bold text-stone-600 dark:text-stone-300 border-r border-stone-200 dark:border-zinc-700 shrink-0 select-none">
-                          +998
-                        </div>
-                        <input
-                          type="tel"
-                          required
-                          value={formatLocalPhone(editContact)}
-                          onChange={(e) => {
-                            setEditContact(extractUzbek9Digits(e.target.value));
-                          }}
-                          placeholder="90 123 45 67"
-                          maxLength={12}
-                          className="w-full px-3 py-2 bg-transparent text-xs text-stone-900 dark:text-stone-100 focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
-                        Telegram nomi (ixtiyoriy)
-                      </label>
-                      <input
-                        type="text"
-                        value={editTelegram}
-                        onChange={(e) => setEditTelegram(e.target.value)}
-                        placeholder="@username"
-                        className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-stone-900"
-                      />
-                    </div>
-                  </>)}
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-800 dark:text-stone-200 mb-1">
-                      Hudud *
-                    </label>
-                    <select
-                      value={editCity}
-                      onChange={(e) => setEditCity(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-50 dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-stone-900"
-                    >
-                      {UZBEKISTAN_REGIONS.map((r) => (
-                        <option key={r.id} value={r.name}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsEditingProfile(false)}
-                    className="px-4 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-50"
-                  >
-                    Bekor qilish
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSavingProfile}
-                    className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50"
-                  >
-                    {isSavingProfile ? 'Saqlanmoqda...' : 'Saqlash'}
-                  </button>
-                </div>
-              </form>
-            )}
-
+            {isEditingProfile && <ProfileEditor key={user.id} genres={GENRE_CHIPS} close={() => setIsEditingProfile(false)} />}
           </div>
 
           {/* Navigation Sub-Tabs Bar */}
@@ -1055,7 +894,7 @@ function CabinetContent() {
                   <span>Sozlamalar</span>
                 </h3>
                 <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-                  Ism, surat va aloqa ma’lumotlarini o‘zgartiring.
+                  Profil surati va kitobxonlik ma’lumotlari.
                 </p>
               </div>
 
@@ -1088,13 +927,6 @@ function CabinetContent() {
                     Bu suratni boshqa kitobxonlar ham ko‘radi.
                   </p>
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-                    <input
-                      type="file"
-                      ref={avatarInputRef}
-                      onChange={handleAvatarUpload}
-                      accept="image/*"
-                      className="hidden"
-                    />
                     <button
                       type="button"
                       onClick={() => avatarInputRef.current?.click()}
@@ -1130,140 +962,7 @@ function CabinetContent() {
                 </div>
               </div>
 
-              {/* Form */}
-              <form onSubmit={handleSaveProfile} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Ism familiya */}
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      Ism va familiyangiz <span className="text-teal-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      placeholder="Masalan: Zuxriddin Hasanov"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
-                    />
-                  </div>
-
-                  {user?.provider === 'telegram' ? <TelegramContact user={user} /> : (<>
-                    {/* Telefon */}
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                          Telefon raqam <span className="text-teal-500">*</span>
-                        </label>
-                        {getUzbekOperator(editContact) && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300">
-                            {getUzbekOperator(editContact)?.name}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
-                        <div className="px-3.5 py-2.5 bg-stone-100 dark:bg-stone-700/60 text-xs sm:text-sm font-bold text-stone-700 dark:text-stone-300 border-r border-stone-200 dark:border-stone-700 shrink-0 select-none">
-                          +998
-                        </div>
-                        <input
-                          type="tel"
-                          required
-                          value={formatLocalPhone(editContact)}
-                          onChange={(e) => {
-                            setEditContact(extractUzbek9Digits(e.target.value));
-                          }}
-                          placeholder="90 123 45 67"
-                          maxLength={12}
-                          className="w-full px-3.5 py-2.5 bg-transparent text-xs sm:text-sm font-medium text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Telegram */}
-                    <div>
-                      <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                        Telegram nomi
-                      </label>
-                      <div className="flex items-center rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 focus-within:ring-2 focus-within:ring-teal-500/40 focus-within:border-teal-500 overflow-hidden transition-all">
-                        <span className="pl-3.5 text-stone-400 font-bold text-xs select-none">@</span>
-                        <input
-                          type="text"
-                          value={editTelegram}
-                          onChange={(e) => setEditTelegram(e.target.value.replace(/^@/, ''))}
-                          placeholder="username"
-                          className="w-full px-2 py-2.5 bg-transparent text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  </>)}
-
-                  {/* Yoshi */}
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      Yoshingiz
-                    </label>
-                    <input
-                      type="number"
-                      min={7}
-                      max={110}
-                      value={editAge}
-                      onChange={(e) => setEditAge(e.target.value)}
-                      placeholder="Masalan: 22"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
-                    />
-                  </div>
-
-                  {/* Viloyat */}
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      Viloyat / Shahar <span className="text-teal-500">*</span>
-                    </label>
-                    <select
-                      value={editCity}
-                      onChange={(e) => setEditCity(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all cursor-pointer"
-                    >
-                      {UZBEKISTAN_REGIONS.map((r) => (
-                        <option key={r.id} value={r.name} className="bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100">
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Bio */}
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
-                      O‘zingiz haqingizda
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={editBio}
-                      onChange={(e) => setEditBio(e.target.value)}
-                      placeholder="Kitoblar, sevimli mualliflaringiz yoki mutolaa maqsadlaringiz haqida qisqacha yozing..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all resize-none"
-                    />
-                  </div>
-                </div>
-
-                {/* Save Button */}
-                <div className="pt-2 flex justify-end">
-                  <button
-                    type="submit"
-                    disabled={isSavingProfile}
-                    className="py-3 px-8 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all flex items-center gap-2 disabled:opacity-50"
-                  >
-                    {isSavingProfile ? (
-                      <span className="animate-pulse">Saqlanmoqda...</span>
-                    ) : (
-                      <>
-                        <Check className="w-4 h-4 stroke-[2.5]" />
-                        <span>Oʻzgarishlarni saqlash</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
+              {!isEditingProfile && <ProfileEditor key={user.id} genres={GENRE_CHIPS} />}
             </div>
           )}
 

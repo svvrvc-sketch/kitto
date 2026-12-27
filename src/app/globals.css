@@ -532,8 +532,8 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .identity-row .group > div.absolute {display:none}
   .identity-row h1 {font-size:16px;font-weight:450;line-height:1.3}
   .identity-row .rounded-full.border {background:none;border:0;padding:0;box-shadow:none;font-size:11px;font-weight:450;gap:4px}
-  .identity-row .rounded-full.border:first-of-type span:first-child {display:none}
-  .identity-row .rounded-full.border + div {border-left:1px solid #ffffff55;border-radius:0;padding-left:8px}
+  .identity-row .rounded-full.border:first-of-type {display:none}
+  .identity-row .rounded-full.border + div {border:0;padding:0}
   .identity-row .profile-contacts {overflow-wrap:anywhere}
   .identity-row[data-editing=false] .profile-contacts {display:none}
   .identity-row > div:last-child {align-self:center}

@@ -1,5 +1,6 @@
 'use client';
 
+import { exchangeDuration, durationText } from '@/lib/exchangeDuration';
 import { BackLink } from "@/components/BackLink";
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
@@ -142,8 +143,8 @@ function AddBookContent() {
         type: swapType,
       exchangeMode: swapType==='permanent'?mode:undefined,
         priceUZS: priced(swapType) ? Number(price) : undefined,
-        durationPreset: swapType==='permanent' && mode==='temporary' ? '2_weeks' : swapType === 'temporary' ? durationPreset : undefined,
-        durationLabel: swapType==='permanent' && mode==='temporary' ? 'Vaqtinchalik · 14 kun' : priceLabel(swapType, Number(price)) || durationLabel,
+        durationPreset: swapType==='permanent' && mode==='temporary' ? exchangeDuration(durationPreset) : swapType === 'temporary' ? durationPreset : undefined,
+        durationLabel: swapType==='permanent' && mode==='temporary' ? 'Vaqtinchalik · ' + durationText(durationPreset) : priceLabel(swapType, Number(price)) || durationLabel,
         returnConditionNote: swapType === 'temporary' ? returnConditionNote.trim() || undefined : undefined,
       };
 
@@ -403,7 +404,7 @@ function AddBookContent() {
                 <span>E’lon turi *</span>
               </h2>
 
-              <Terms mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
+              <Terms duration={exchangeDuration(durationPreset)} setDuration={setDurationPreset} mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
               {/* Temporary duration presets */}
               {swapType === 'temporary' && (
                 <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50 space-y-3 animate-in fade-in duration-150">

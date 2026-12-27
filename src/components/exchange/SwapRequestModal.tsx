@@ -1,5 +1,6 @@
 'use client';
 
+import { exchangeDuration, durationText } from '@/lib/exchangeDuration';
 import { KittoImage } from '@/components/KittoImage';
 import { exchangeable } from '@/lib/listings';
 import { useLayer } from '@/components/useLayer';
@@ -109,7 +110,12 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
 
   const requiredMode=selectedTargetBook?.swapTerm?.exchangeMode;
   const offeredMode=selectedMyBook?.swapTerm?.exchangeMode;
-  const conflict=!!requiredMode && !!offeredMode && requiredMode!==offeredMode;
+  const requestedPeriod = selectedTargetBook?.swapTerm?.durationPreset;
+  const offeredPeriod = selectedMyBook?.swapTerm?.durationPreset;
+  const period = requestedPeriod ?? offeredPeriod;
+  const periodConflict = requiredMode==='temporary' && offeredMode==='temporary'
+    && exchangeDuration(requestedPeriod)!==exchangeDuration(offeredPeriod);
+  const conflict=periodConflict || (!!requiredMode && !!offeredMode && requiredMode!==offeredMode);
   const swapAgreementType=requiredMode ?? offeredMode ?? choice;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -174,6 +180,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
       };
 
       const requestedBookMeta = {
+        durationPreset: swapAgreementType === "temporary" ? exchangeDuration(period) : undefined,
         id: selectedTargetBook.id,
         title: selectedTargetBook.title,
         author: selectedTargetBook.author,
@@ -214,7 +221,7 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
     if (book.swapTerm?.type === 'gift') {
       return "Hadya qilinadi";
     }
-    return book.swapTerm?.exchangeMode==='temporary'?'14 kunga almashish':'Doimiy almashish';
+    return book.swapTerm?.exchangeMode==='temporary'?durationText(book.swapTerm.durationPreset) + 'ga almashish':'Doimiy almashish';
   };
 
   return (
@@ -461,14 +468,14 @@ export const SwapRequestModal: React.FC<SwapRequestModalProps> = ({
               >
                 <div>
                   <span className="block font-bold">Vaqtinchalik almashish</span>
-                  <span className="text-[10px] text-stone-400 block">14 kunga o&#39;qishga beriladi</span>
+                  <span className="text-[10px] text-stone-400 block">{durationText(period)}ga almashiladi</span>
                 </div>
                 {swapAgreementType === 'temporary' && <Check className="w-4 h-4 text-amber-600 shrink-0" />}
               </button>
             </div>
           </div>
 
-          {conflict && <p role="alert" className="text-sm">Almashuv turlari mos kelmaydi. Boshqa kitob tanlang.</p>}
+          {conflict && <p role="alert" className="text-sm">{periodConflict ? 'Muddatlar mos emas. ' + durationText(requestedPeriod) + 'lik kitob tanlang.' : 'Almashuv turlari mos kelmaydi. Boshqa kitob tanlang.'}</p>}
           {selectedTargetBook && (
             <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-950/40 border border-amber-500/25 text-[11px] text-amber-900 dark:text-amber-200 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />

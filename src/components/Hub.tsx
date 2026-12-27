@@ -1,4 +1,5 @@
 "use client";
+import { durationText } from '@/lib/exchangeDuration';
 import {flushNotices} from "@/lib/flushNotices";
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
@@ -153,7 +154,7 @@ export function Discover() {
                     </div>
                     <strong>
                       {priceLabel(type, b.swapTerm?.priceUZS) ||
-                        (b.swapTerm?.exchangeMode==='temporary'?'Almashuv · 14 kun':listingNames[type])}
+                        (b.swapTerm?.exchangeMode==='temporary'?'Almashuv · ' + durationText(b.swapTerm.durationPreset):listingNames[type])}
                     </strong>
                     <h3>{b.title}</h3>
                     <p>{b.author}</p>
@@ -305,9 +306,19 @@ function Cart() {
         </>
       ) : (
         !message && (
-          <Link className={s.card} href="/catalog/sale">
-            Savatchangiz bo‘sh. Kitob tanlash <ArrowRight size={16} />
-          </Link>
+          <div className={s.emptyCart}>
+            <svg viewBox="0 0 160 140" role="img" aria-label="Savatchangiz bo‘sh"
+              fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M46 54 67 21M114 54 93 21" strokeWidth="6"/>
+              <path d="M25 59h110l-10 52a11 11 0 0 1-11 9H46a11 11 0 0 1-11-9Z" fill="var(--wash)"/>
+              <rect x="18" y="46" width="124" height="16" rx="8" fill="var(--panel)"/>
+              <path d="m54 80 8-4m36 0 8 4" strokeWidth="3"/>
+              <path d="M60 87v3m40-3v3" strokeWidth="6"/>
+              <path d="M71 105q9-10 18 0"/>
+              <path d="M109 91q-8 10 0 11 8-1 0-11" stroke="none" fill="currentColor" opacity=".6"/>
+            </svg>
+            <Link href="/catalog/sale">Kitob tanlash <ArrowRight size={17} /></Link>
+          </div>
         )
       )}
     </>

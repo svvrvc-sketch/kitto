@@ -2,6 +2,7 @@ export type MessageType = 'text' | 'exchange_proposal';
 export type ProposalStatus = 'pending' | 'accepted' | 'declined' | 'completed';
 
 export interface BookMiniMeta {
+  durationPreset?: import('./book').DurationPreset;
   id: string;
   title: string;
   author: string;

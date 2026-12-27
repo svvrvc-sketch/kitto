@@ -1,5 +1,6 @@
 'use client';
 
+import { durationText } from '@/lib/exchangeDuration';
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import { priced, listingNames, priceLabel } from '@/lib/listings';
@@ -472,7 +473,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               ? 'Ushbu kitob bepul hadya qilinadi.'
               : termType === 'temporary'
               ? "Belgilangan muddatda o'qib bo'lgach, kitobni egasiga butun holatda qaytarish lozim."
-              : book.swapTerm?.exchangeMode==='temporary'?'Kitoblar 14 kundan keyin egalariga qaytariladi.' : 'Kitob boshqa bir kitobga doimiy almashtiriladi, qaytarish talab etilmaydi.'}
+              : book.swapTerm?.exchangeMode==='temporary'?'Kitoblar ' + durationText(book.swapTerm.durationPreset) + 'dan keyin egalariga qaytariladi.' : 'Kitob boshqa bir kitobga doimiy almashtiriladi, qaytarish talab etilmaydi.'}
           </p>
 
           {book.swapTerm?.returnConditionNote && (

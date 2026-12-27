@@ -1,5 +1,6 @@
 'use client';
 
+import { exchangeDuration, durationText } from '@/lib/exchangeDuration';
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import { priced, priceLabel } from '@/lib/listings';
@@ -189,8 +190,8 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
       type: swapType,
       exchangeMode: swapType==='permanent'?mode:undefined,
       priceUZS: priced(swapType) ? Number(price) : undefined,
-      durationPreset: swapType==='permanent' && mode==='temporary' ? '2_weeks' : swapType === 'temporary' ? durationPreset : undefined,
-      durationLabel: swapType==='permanent' && mode==='temporary' ? 'Vaqtinchalik · 14 kun' : priceLabel(swapType, Number(price)) || durationLabel,
+      durationPreset: swapType==='permanent' && mode==='temporary' ? exchangeDuration(durationPreset) : swapType === 'temporary' ? durationPreset : undefined,
+      durationLabel: swapType==='permanent' && mode==='temporary' ? 'Vaqtinchalik · ' + durationText(durationPreset) : priceLabel(swapType, Number(price)) || durationLabel,
       returnConditionNote: returnConditionNote.trim() || undefined,
     };
 
@@ -511,7 +512,7 @@ export const AddBookModal: React.FC<AddBookModalProps> = ({
               <label className="block text-xs font-semibold text-stone-900 dark:text-stone-100 mb-1">
                 Kitobni qanday shartda berasiz?
               </label>
-              <Terms mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
+              <Terms duration={exchangeDuration(durationPreset)} setDuration={setDurationPreset} mode={mode} setMode={setMode} type={swapType} select={setSwapType} price={price} setPrice={setPrice} />
             </div>
 
             {/* Conditional Duration Selector (when swapType === 'temporary') */}

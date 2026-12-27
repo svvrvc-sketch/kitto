@@ -1,4 +1,5 @@
 'use client';
+import { exchangeDurations, type ExchangeDuration } from '@/lib/exchangeDuration';
 import Link from 'next/link';
 import {
   ShoppingCart,
@@ -70,9 +71,11 @@ export function Terms({
   type,
   select,
   price,
-  setPrice, mode, setMode,
+  setPrice, mode, setMode, duration, setDuration,
 }: {
   type: SwapType;
+  duration: ExchangeDuration;
+  setDuration: (v: ExchangeDuration) => void;
   mode: ExchangeMode;
   setMode: (mode:ExchangeMode)=>void;
   select: (type: SwapType) => void;
@@ -101,7 +104,17 @@ export function Terms({
           <button type="button" aria-pressed={mode==='permanent'} onClick={()=>setMode('permanent')}>Doimiy</button>
           <button type="button" aria-pressed={mode==='temporary'} onClick={()=>setMode('temporary')}>Vaqtinchalik</button>
         </div>
-        <p>{mode==='temporary'?'Ikkala kitob 14 kundan so‘ng egalariga qaytariladi.':'Kitoblar yangi egalarida qoladi.'}</p>
+        {mode === 'temporary' ? <>
+          <p id="exchange-duration-label">Almashuv muddati</p>
+          <div role="group" aria-labelledby="exchange-duration-label">
+            {(Object.keys(exchangeDurations) as ExchangeDuration[]).map(value =>
+              <button key={value} type="button" aria-pressed={duration===value} onClick={()=>setDuration(value)}>
+                {exchangeDurations[value]}
+              </button>
+            )}
+          </div>
+          <p>Ikkala kitob {exchangeDurations[duration]}dan so‘ng qaytariladi.</p>
+        </> : <p>Kitoblar yangi egalarida qoladi.</p>}
       </fieldset>}
       {priced(type) && (
         <div className={styles.price}>

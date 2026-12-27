@@ -642,6 +642,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           <div className="space-y-2.5 pt-1">
             {temporarilyGivenBooks.map((book) => {
               const daysLeft = getDaysRemaining(book.loanInfo?.dueAt);
+              const period = book.loanInfo && Math.round((Date.parse(book.loanInfo.dueAt) - Date.parse(book.loanInfo.lentAt)) / 86400000);
 
               return (
                 <div
@@ -679,7 +680,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                           <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                           <span>
                             {daysLeft > 0
-                              ? `Qolgan vaqt: ${daysLeft} kun (14 kundan)`
+                              ? `Qolgan vaqt: ${daysLeft} kun`
                               : `Qaytarish muddati yetib keldi!`}
                           </span>
                         </span>
@@ -689,7 +690,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                           <div
                             className="h-full bg-amber-500 rounded-full transition-all duration-300"
                             style={{
-                              width: `${Math.min(100, Math.max(10, ((14 - Math.max(0, daysLeft)) / 14) * 100))}%`,
+                              width: `${Math.min(100, Math.max(10, period && period>0 ? (1 - Math.max(0,daysLeft)/period)*100 : 0))}%`,
                             }}
                           />
                         </div>

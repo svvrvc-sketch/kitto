@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import { durationText } from '@/lib/exchangeDuration';
 import {isSupabaseConfigured} from '@/lib/supabase'
 import { useBlocks } from '@/components/Trust';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
@@ -252,7 +253,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
       id: `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       senderId: currentUserId,
       senderName: user?.name || 'Kitobxon',
-      text: `${user?.name || 'Kitobxon'} ushbu kitobni almashishni taklif qilmoqda (${swapAgreementType === 'temporary' ? 'Vaqtinchalik almashuv · 14 kun' : 'Doimiy almashish'})`,
+      text: `${user?.name || 'Kitobxon'} ushbu kitobni almashishni taklif qilmoqda (${swapAgreementType === 'temporary' ? 'Vaqtinchalik almashuv · ' + durationText(requestedBook.durationPreset) : 'Doimiy almashish'})`,
       createdAt: new Date().toISOString(),
       isRead: false,
       type: 'exchange_proposal',
