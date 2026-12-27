@@ -21,7 +21,7 @@ def api(route):
     if name=='book_requests':
         result=[dict(id='req',owner_id='seller',reader_id='buyer',book='two',title='Ijara kitobi',kind='rent',state='reading',due_at='2020-01-01',total=6000,days=3)]
     if name=='profiles' and 'in.' in path.query:
-        result=[dict(id='seller',name='Kitobxon')]
+        result=[dict(id='seller',name='Kitobxon',avatar_url='/icon.png')]
     elif name=='profiles':
         result=user if q.get('id')==['eq.buyer'] else dict(user,id='seller',name='Kitobxon')
     if name=='books':result=books
@@ -129,6 +129,11 @@ with sync_playwright() as pw:
     expect(p.locator('.chat-day')).to_have_text(['1 yanvar 2026','2 yanvar 2026'])
     expect(p.locator('.chat-log')).to_have_css('animation-name','pageReveal')
     check('chat')
+    expect(p.locator('.chat-peer')).to_have_attribute('href','/user/seller')
+    expect(p.locator('.chat-peer img')).to_be_visible()
+    p.wait_for_function("document.querySelector('.chat-peer img')?.naturalWidth > 0")
+    expect(p.locator('.thread-list .chat-avatar img')).to_have_count(1)
+    p.screenshot(path='/workspace/chat-compact.png')
     btn('Suhbatni mahkamlash')
     btn('Xabarlardan izlash')
     p.get_by_label('Suhbat ichida qidirish').fill('o')

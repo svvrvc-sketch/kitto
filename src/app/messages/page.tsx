@@ -36,6 +36,17 @@ import { Book } from '@/types/book';
 import { useToast } from '@/context/ToastContext';
 import { BottomNav } from '@/components/BottomNav';
 
+import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+
+function ChatAvatar({src,name}:{src?:string,name:string}) {
+  const [failed,setFailed] = useState('');
+  return <span className="chat-avatar" aria-hidden="true">
+    {src && src !== failed
+      ? <KittoImage src={src} alt="" width={44} height={44} onError={()=>setFailed(src)} />
+      : (name || 'K').charAt(0).toUpperCase()}
+  </span>;
+}
+
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
 const months = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
 function dayLabel(value: string) {
@@ -162,6 +173,31 @@ function MessagesContent() {
   const activeThread = useMemo(() => {
     return conversations.find((t) => t.id === activeThreadId) || null;
   }, [conversations, activeThreadId]);
+
+  const peerId = activeThread?.initiatorId === currentUserId ? activeThread?.ownerId : activeThread?.initiatorId;
+  const peerName = (activeThread?.initiatorId === currentUserId ? activeThread?.ownerName : activeThread?.initiatorName) || 'Kitobxon';
+  const peerKey = JSON.stringify(Array.from(new Set(conversations.map(t =>
+    t.ownerId === currentUserId ? t.initiatorId : t.ownerId
+  ).filter(Boolean))).sort());
+  const [avatars,setAvatars] = useState<Record<string,string>>({});
+  useEffect(() => {
+    const ids: string[] = JSON.parse(peerKey);
+    if (!isSupabaseConfigured || !ids.length) return;
+    const controller = new AbortController();
+    async function loadPhotos() {
+      const photos: Record<string,string> = {};
+      for (let i=0; i<ids.length; i+=50) {
+        const {data,error} = await supabase.from('profiles').select('id,avatar,avatar_url')
+          .in('id',ids.slice(i,i+50)).abortSignal(controller.signal);
+        if (controller.signal.aborted) return;
+        if (error) { console.warn('Chat avatars',error.message); break; }
+        for (const row of data || []) photos[row.id] = row.avatar || row.avatar_url || '';
+      }
+      setAvatars(photos);
+    }
+    void loadPhotos();
+    return () => controller.abort();
+  },[peerKey]);
 
   const messages = useMemo(() => {
     return activeThread?.messages ?? [];
@@ -464,9 +500,7 @@ function MessagesContent() {
                   >
                     {/* User Avatar */}
                     <div className="relative shrink-0">
-                      <div className="w-11 h-11 rounded-full bg-[#24573f] text-white font-bold text-sm flex items-center justify-center shadow-xs">
-                        {(otherPartyName || 'K').charAt(0).toUpperCase()}
-                      </div>
+                      <ChatAvatar src={avatars[thread.ownerId === currentUserId ? thread.initiatorId : thread.ownerId]} name={otherPartyName || 'Kitobxon'} />
                       {isUnread && (
                         <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-teal-500 border-2 border-white dark:border-stone-900" />
                       )}
@@ -546,25 +580,14 @@ function MessagesContent() {
                     <ArrowLeft className="w-5 h-5" />
                   </button>
 
-                  {/* Partner Avatar */}
-                  <div className="relative shrink-0">
-                    <div className="w-10 h-10 rounded-full bg-[#24573f] text-white font-bold text-xs flex items-center justify-center shadow-xs">
-                      {((activeThread.initiatorId === currentUserId
-                        ? activeThread.ownerName
-                        : activeThread.initiatorName) || 'K').charAt(0).toUpperCase()}
+                  <Link className="chat-peer" href={peerId ? `/user/${encodeURIComponent(peerId)}` : '/messages'}
+                    aria-label={peerName + ' profilini ochish'}>
+                    <ChatAvatar src={avatars[peerId || '']} name={peerName} />
+                    <div className="min-w-0">
+                      <h2 className="truncate">{peerName}</h2>
+                      <p className="md:hidden truncate">{activeThread.bookTitle}</p>
                     </div>
-                  </div>
-
-                  {/* Name + Live Status */}
-                  <div className="min-w-0">
-                    <h2 className="font-sans text-sm sm:text-base font-bold text-stone-900 dark:text-stone-100 truncate">
-                      {activeThread.initiatorId === currentUserId
-                        ? activeThread.ownerName
-                        : activeThread.initiatorName}
-                    </h2>
-
-                    <p className="md:hidden truncate text-sm">{activeThread.bookTitle}</p>
-                  </div>
+                  </Link>
                 </div>
 
                 <div className="conversation-actions">
