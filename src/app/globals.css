@@ -609,6 +609,7 @@ body button:enabled:active,body [role=button]:active {opacity:.82}
   pointer-events:none;
 }
 .kit-toast-region .toast-animate {
+  pointer-events:auto;
   background:var(--panel);
   color:var(--foreground);
   border-color:var(--divider-line);

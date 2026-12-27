@@ -44,7 +44,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         {toast && (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center justify-between gap-2 pl-4 pr-2 py-2 rounded-2xl border toast-animate ${
+            className={`flex items-center justify-between gap-2 pl-4 pr-2 py-2 rounded-2xl border toast-animate ${
               toast.type === 'success'
                 ? 'bg-[#1B241D]/95 text-stone-100 border-amber-600/50'
                 : toast.type === 'error'
