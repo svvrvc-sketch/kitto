@@ -18,7 +18,7 @@ import {
   CheckCheck,
   Search,
   X,
-  MapPin,
+  FileText, ChevronRight,
   Compass,
   UserPlus,
   Trash2, Pencil,
@@ -107,13 +107,19 @@ function MessagesContent() {
 
 
   const [searchThreadsQuery, setSearchThreadsQuery] = useState('');
-  const [threadFilter, setThreadFilter] = useState<'all'|'unread'|'pinned'>('all');
+  const [threadFilter, setThreadFilter] = useState<'all'|'unread'|'pinned'|'drafts'>('all');
   const [edit,setEdit]=useState<{id:string;text:string}|null>(null);
   const [changing,setChanging]=useState(false);
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
   const layer = useLayer(isNewChatModalOpen, () => setIsNewChatModalOpen(false), 'Yangi suhbat');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [newChatSearch, setNewChatSearch] = useState('');
+  const [recipient, setRecipient] = useState('');
+  const openReaderSearch = () => {
+    setRecipient('');
+    setNewChatSearch('');
+    setIsNewChatModalOpen(true);
+  };
   const [allBooks, setAllBooks] = useState<Book[]>([]);
 
   // Global theme
@@ -197,11 +203,12 @@ function MessagesContent() {
 
   const tools = useChatTools(currentUserId, activeThreadId, messages);
   const inputText = edit ? edit.text : activeThreadId ? tools.drafts[activeThreadId] || '' : '';
-  const { pinned } = tools;
+  const { pinned, drafts } = tools;
   useEffect(()=>{setEdit(null);},[activeThreadId]);
 
   const userThreads = useMemo(() => {
     let list = threadFilter === 'unread' ? conversations.filter(t => t.messages?.some(m => !m.isRead && m.senderId !== currentUserId)) : conversations;
+    if (threadFilter==='drafts') list = list.filter(t=>drafts[t.id]?.trim());
     if (threadFilter==='pinned') list = list.filter(t=>pinned.includes(t.id));
     if (searchThreadsQuery.trim()) {
       const q = norm(searchThreadsQuery);
@@ -209,6 +216,7 @@ function MessagesContent() {
         const otherParty =
           t.initiatorId === currentUserId ? t.ownerName : t.initiatorName;
         return (
+          norm(drafts[t.id] || '').includes(q) ||
           (t.bookTitle && norm(t.bookTitle).includes(q)) ||
           (otherParty && norm(otherParty).includes(q)) ||
           t.messages?.some(m=>norm(m.text||'').includes(q))
@@ -217,7 +225,7 @@ function MessagesContent() {
     }
 
     return [...list.filter(t=>pinned.includes(t.id)), ...list.filter(t=>!pinned.includes(t.id))];
-  }, [conversations, currentUserId, searchThreadsQuery, threadFilter,pinned]);
+  }, [conversations, currentUserId, searchThreadsQuery, threadFilter,pinned,drafts]);
 
   const closeActions=tools.setActions;
   const actionsRef=useRef<HTMLDivElement>(null);
@@ -322,6 +330,9 @@ function MessagesContent() {
 
   const handleStartNewChatWithBook = (book: Book) => {
     const threadId = startConversation(book);
+    if (!threadId) return showToast('Bu kitobxonga yozib bo‘lmaydi', 'error');
+    setThreadFilter('all');
+    setSearchThreadsQuery('');
     setActiveThreadId(threadId);
     setIsNewChatModalOpen(false);
   };
@@ -364,13 +375,21 @@ function MessagesContent() {
     );
   }
 
-  // Filter books for the "New Chat" search modal
-  const searchableBooks = allBooks.filter((b) => {
-    if (b.ownerId === currentUserId || b.status!=='active') return false;
-    if (!newChatSearch.trim()) return true;
-    const text=norm([b.title,b.author,b.ownerName].join(' '))
-    return norm(newChatSearch).split(' ').every(word=>text.includes(word))
-  });
+  // Threads belong to a book. Choose its owner before asking for the title.
+  const words = norm(newChatSearch).split(' ').filter(Boolean);
+  const matchesByOwner = new Map<string, Book[]>();
+  if (isNewChatModalOpen && words.join('').length >= 2) {
+    for (const book of allBooks) {
+      if (!book.ownerId || book.ownerId === currentUserId || book.status !== 'active' || book.isCompleted) continue;
+      const name = norm(book.ownerName || '');
+      if (!words.every(word => name.includes(word))) continue;
+      const group = matchesByOwner.get(book.ownerId);
+      if (group) group.push(book);
+      else matchesByOwner.set(book.ownerId, [book]);
+    }
+  }
+  const selectedBooks = matchesByOwner.get(recipient);
+  const draftMode = threadFilter === 'drafts';
 
   return (
     <div ref={inbox} data-reading={Boolean(activeThread)} className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
@@ -404,7 +423,7 @@ function MessagesContent() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* New Chat Button */}
           <button
-            onClick={() => setIsNewChatModalOpen(true)}
+            onClick={openReaderSearch}
             className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1.5"
             aria-label="Yangi suhbat" title="Yangi kitobxon bilan suhbat ochish"
           >
@@ -443,14 +462,18 @@ function MessagesContent() {
           {/* List Header + Search */}
           <div className="chat-search p-3.5">
             <div className="thread-heading">
-              <div><h2>Suhbatlar</h2></div>
+              <div><h2>{draftMode?'Qoralamalar':'Suhbatlar'}</h2></div>
               <div className="flex gap-1">
-                <button className="hidden lg:grid" aria-label="Yangi suhbat" onClick={()=>setIsNewChatModalOpen(true)}><Pencil size={18}/></button>
-                {userThreads.length > 0 && <button aria-label="Suhbatlar menyusi" onClick={()=>menu.current?.showModal()}><Ellipsis size={21}/></button>}
+                <button className="draft-toggle" title="Qoralamalar" aria-label="Qoralamalar" aria-pressed={draftMode}
+                  onClick={()=>{ setThreadFilter(draftMode?'all':'drafts'); setSearchThreadsQuery(''); }}>
+                  <FileText size={18}/>
+                </button>
+                {conversations.length > 0 && <button aria-label="Suhbatlar menyusi" onClick={()=>menu.current?.showModal()}><Ellipsis size={21}/></button>}
               </div>
             </div>
             <dialog className="kit-actions" ref={menu} aria-label="Suhbatlar menyusi" onClick={e=>{if(e.target===e.currentTarget)menu.current?.close()}}>
               <div>
+                <button onClick={()=>{menu.current?.close();openReaderSearch()}}><UserPlus size={18}/>Yangi suhbat</button>
                 <button className="danger" onClick={()=>{menu.current?.close();handleClearAllChatsConfirm()}}><Trash2 size={18}/>Barcha suhbatlarni tozalash</button>
                 <button onClick={()=>menu.current?.close()}>Bekor qilish</button>
               </div>
@@ -568,10 +591,10 @@ function MessagesContent() {
                   <MessageSquare className="w-6 h-6 stroke-[1.8]" />
                 </div>
                 <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : threadFilter==='pinned' ? 'Mahkamlangan suhbat yo‘q' : threadFilter==='unread' ? 'O‘qilmagan suhbatlar yo‘q' : 'Hozircha suhbatlar yo‘q'}
+                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : draftMode ? 'Qoralamalar yo‘q' : threadFilter==='pinned' ? 'Mahkamlangan suhbat yo‘q' : threadFilter==='unread' ? 'O‘qilmagan suhbatlar yo‘q' : 'Hozircha suhbatlar yo‘q'}
                 </p>
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                  {searchThreadsQuery.trim() ? 'Boshqa so‘z bilan qidiring.' : threadFilter==='pinned' ? 'Suhbatni oching va yuqoridagi mahkamlash belgisini bosing.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
+                  {searchThreadsQuery.trim() ? 'Boshqa so‘z bilan qidiring.' : draftMode ? 'Yozib, yubormagan xabarlaringiz shu yerda ko‘rinadi.' : threadFilter==='pinned' ? 'Suhbatni oching va yuqoridagi mahkamlash belgisini bosing.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
                 </p>
               </div>
             )}
@@ -603,7 +626,7 @@ function MessagesContent() {
                     <ChatAvatar src={avatars[peerId || '']} name={peerName} />
                     <div className="min-w-0">
                       <h2 className="truncate">{peerName}</h2>
-                      <p className="md:hidden truncate">{activeThread.bookTitle}</p>
+                      <p className="truncate">{activeThread.bookTitle}</p>
                     </div>
                   </Link>
                 </div>
@@ -620,7 +643,7 @@ function MessagesContent() {
                     className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 dark:text-stone-200 transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-teal-600" />
-                    <span className="hidden md:inline truncate max-w-[18ch]">Kitob: {activeThread.bookTitle}</span>
+                    <span className="hidden md:inline">Kitobni ochish</span>
 
                   </Link>
                 </div>
@@ -756,7 +779,7 @@ function MessagesContent() {
               <p className="text-xs text-stone-500 max-w-sm mt-1 mb-5 leading-relaxed">
                 {userThreads.length ? 'Ro‘yxatdan suhbatni tanlang yoki yangi suhbat boshlang.' : 'Kitobxonni toping va kitob haqida yozing.'}
               </p>
-              <button className="start-thread" onClick={()=>setIsNewChatModalOpen(true)}><UserPlus size={18}/> Yangi suhbat</button>
+              <button className="start-thread" onClick={openReaderSearch}><UserPlus size={18}/> Yangi suhbat</button>
             </div>
           )}
         </div>
@@ -772,7 +795,7 @@ function MessagesContent() {
                   Yangi suhbat boshlash
                 </h3>
                 <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                  Kitobxonlar va ularning kitoblari
+                  {selectedBooks ? selectedBooks[0].ownerName : "Kitobxonni ismi bo‘yicha toping"}
                 </p>
               </div>
               <button
@@ -790,60 +813,30 @@ function MessagesContent() {
                 <input
                   type="text"
                   value={newChatSearch}
-                  onChange={(e) => setNewChatSearch(e.target.value)}
-                  aria-label="Kitobxon yoki kitob qidirish" placeholder="Ism yoki kitob nomi"
+                  onChange={(e) => {setRecipient('');setNewChatSearch(e.target.value)}}
+                  aria-label="Kitobxon ismi" placeholder="Ism yoki familiya"
                   className="w-full pl-9 pr-4 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
                   autoFocus
                 />
               </div>
             </div>
 
-            {/* Books & Readers list */}
-            <div className="flex-1 overflow-y-auto p-2 divide-y divide-stone-100 dark:divide-stone-800">
-              {searchableBooks.length > 0 ? (
-                searchableBooks.map((b) => (
-                  <div
-                    key={b.id}
-                    onClick={() => handleStartNewChatWithBook(b)}
-                    className="p-3 rounded-2xl hover:bg-stone-50 dark:hover:bg-stone-800/60 cursor-pointer flex items-center justify-between gap-3 transition-colors group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-13 rounded-lg overflow-hidden bg-stone-100 dark:bg-stone-800 shrink-0 border border-stone-200 dark:border-stone-700">
-                        {b.coverUrl ? (
-                          <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px" src={b.coverUrl} alt={b.title} className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-stone-400">
-                            <BookOpen className="w-4 h-4" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100 truncate group-hover:text-teal-600 transition-colors">
-                          {b.ownerName || 'Kitobxon'}
-                        </h4>
-                        <p className="text-xs text-teal-700 dark:text-teal-400 font-semibold truncate mt-0.5">
-                          {b.title} ({b.author})
-                        </p>
-                        <p className="text-[10px] text-stone-400 flex items-center gap-1 mt-0.5">
-                          <MapPin className="w-2.5 h-2.5" />
-                          <span>{b.location?.addressText || b.exactLocation || 'O‘zbekiston'}</span>
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="px-3 py-1.5 rounded-xl bg-teal-600 group-hover:bg-teal-700 text-white font-bold text-[11px] shadow-2xs shrink-0"
-                    >
-                      Yozish
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <div className="p-8 text-center text-stone-400 text-xs">
-                  Kitobxon topilmadi. Boshqa ismni sinab ko‘ring.
-                </div>
-              )}
+            <div className="reader-results overflow-y-auto p-2">
+              {selectedBooks ? <>
+                <button onClick={()=>setRecipient('')}><ArrowLeft size={17}/>Kitobxonlarga qaytish</button>
+                <p>Qaysi kitob haqida yozmoqchisiz?</p>
+                {selectedBooks.map(book=><button key={book.id} onClick={()=>handleStartNewChatWithBook(book)}>
+                  <BookOpen size={18}/><span>{book.title}<small>{book.author}</small></span><MessageSquare size={17}/>
+                </button>)}
+              </> : words.join('').length < 2 ? <p>Kamida ikki harf kiriting.</p> :
+                !matchesByOwner.size ? <p>Faol e’loni bor kitobxon topilmadi.</p> :
+                Array.from(matchesByOwner, ([id, books]) => (
+                  <button key={id} onClick={()=>setRecipient(id)}>
+                    <ChatAvatar src={avatars[id]} name={books[0].ownerName}/>
+                    <span>{books[0].ownerName}<small>{books.length} ta faol kitob</small></span>
+                    <ChevronRight size={18}/>
+                  </button>
+                ))}
             </div>
           </div>
         </div>
