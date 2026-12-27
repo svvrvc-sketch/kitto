@@ -232,6 +232,7 @@ export function mapRowToChat(row: any): ChatThread {
           text: String(m.text || ''),
           createdAt: String(m.createdAt || m.created_at || new Date().toISOString()),
           isRead: Boolean(m.isRead ?? m.is_read ?? false),
+          replyTo: typeof m.replyTo === 'string' ? m.replyTo : undefined,
           type: m.type || 'text',
           proposal: m.proposal && typeof m.proposal === 'object' ? m.proposal : undefined,
         }))

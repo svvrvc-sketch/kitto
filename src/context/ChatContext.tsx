@@ -19,7 +19,7 @@ interface ChatContextType {
   setActiveConversationId: (id: string | null) => void; // alias
   getMessages: (threadId: string) => ChatMessage[];
   startConversation: (book: Book, initialMessage?: string) => string;
-  sendMessage: (threadId: string, text: string) => void;
+  sendMessage: (threadId: string, text: string, replyTo?: string) => void;
   sendExchangeProposal: (
     threadId: string,
     offeredBook: BookMiniMeta,
@@ -204,7 +204,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return threadId;
   };
 
-  const sendMessage = (threadId: string, text: string) => {
+  const sendMessage = (threadId: string, text: string, replyTo?: string) => {
     if (!text.trim()) return;
 
     const currentUserId = user?.id || 'guest_user';
@@ -212,6 +212,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const newMsg: ChatMessage = {
       id: `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       senderId: currentUserId,
+      ...(replyTo ? { replyTo } : {}),
       text: text.trim(),
       createdAt: new Date().toISOString(),
       isRead: false,

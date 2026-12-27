@@ -1189,3 +1189,48 @@ a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
  .chat-row:has(+div:last-child),.inbox .chat-layout form button[type=submit]:enabled {animation:messageEnter 210ms ease-out}
 }
 @keyframes messageEnter {from {opacity:.3;transform:translateY(6px)}}
+
+/* Conversation tools */
+.inbox .kit-thread-tabs {grid-template-columns:1fr 1.2fr auto;gap:5px;padding:9px}
+.inbox .kit-thread-tabs button {border:1px solid var(--divider-line);padding:0 7px;gap:4px;transition:background-color .17s}
+.inbox .kit-thread-tabs button[aria-pressed=true] {background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.inbox .kit-thread-tabs button span {padding:2px 4px;background:color-mix(in srgb,currentColor 10%,transparent);border-radius:6px}
+.inbox .thread-list {background:var(--background);padding:9px}
+.inbox .thread-list [role=button] {border-color:var(--divider-line);background:var(--panel);margin-bottom:7px}
+.inbox .thread-list [aria-current=true] {background:var(--wash);border-color:var(--accent)}
+.inbox .thread-list [role=button]:hover {border-color:var(--accent)}
+.inbox .thread-list strong {color:var(--accent)}
+.conversation-actions,.message-options,.reply-preview,.conversation-find,.to-latest {display:flex;align-items:center;gap:6px;flex:none}
+.conversation-actions :is(a,button),.conversation-find button,.reply-preview button,.message-more {
+ display:grid;place-items:center;flex:none;width:39px;height:40px;border-radius:12px;color:var(--accent)
+}
+.conversation-actions :is(a,button) {background:var(--wash);border:1px solid var(--divider-line)}
+.conversation-actions a {width:auto;display:flex;justify-content:center;min-width:39px}
+.conversation-actions button[aria-pressed=true] {background:var(--accent);color:var(--panel)}
+.conversation-find,.reply-preview {padding:6px 10px;border-bottom:1px solid var(--divider-line);background:var(--panel);color:var(--accent)}
+.conversation-find input {min-width:0;flex:1;background:var(--wash);padding:9px;border-radius:10px;font-size:16px}
+.conversation-find button:disabled {opacity:.45}
+.chat-log [data-match=true]>div,.chat-log [tabindex]:focus-visible>div {outline:2px solid #ba832f;outline-offset:2px}
+.chat-log [tabindex]:focus {outline:none}
+.chat-log .chat-row {align-items:center}
+.chat-row[data-mine=false] .message-more {order:2}
+.message-more {color:var(--muted)}
+.message-more:hover,.message-more[aria-expanded=true],.conversation-find button:enabled:hover {background:var(--wash);color:var(--accent)}
+.message-options {justify-content:center;margin:6px 0 12px}
+.message-options button,.to-latest {display:flex;align-items:center;gap:7px;font-size:14px;padding:0 12px;min-height:40px;background:var(--panel);color:var(--accent);border-radius:12px;border:1px solid var(--divider-line)}
+.to-latest {align-self:center;margin:5px}
+.message-quote {display:grid;max-width:100%;text-align:left;font-size:13px;background:color-mix(in srgb,currentColor 10%,transparent);border-left:3px solid currentColor;border-radius:6px;padding:6px 9px;margin-bottom:6px}
+.message-quote span,.reply-preview span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.reply-preview span {flex:1;font-size:14px}
+.inbox .chat-layout form textarea {field-sizing:content;resize:none;min-height:44px;max-height:120px;width:0;line-height:22px;font-size:16px;border-radius:15px;background:var(--background);color:var(--foreground)}
+@media(max-width:1023px){
+ .conversation-actions a {width:39px;padding:0}
+ .conversation-actions a span {display:none}
+ .conversation-actions a svg {width:18px;height:18px}
+ .conversation-head {padding:10px;gap:4px}
+ .conversation-head>div:first-child {gap:6px}
+ .conversation-actions,.conversation-find {gap:3px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .conversation-find,.message-options,.reply-preview,.to-latest {animation:messageEnter .18s ease-out}
+}

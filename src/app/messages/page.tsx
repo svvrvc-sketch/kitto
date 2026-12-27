@@ -1,5 +1,6 @@
 'use client';
 
+import { useChatTools } from '@/components/chat/useChatTools';
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import {norm} from '@/lib/reader'
@@ -8,6 +9,7 @@ import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
+  Pin, PinOff, Reply, Copy, ChevronUp, ChevronDown, ArrowDown, Ellipsis,
   MessageSquare,
   ArrowLeft,
   Send,
@@ -101,9 +103,9 @@ function MessagesContent() {
     clearAllChats,
   } = useChat();
 
-  const [inputText, setInputText] = useState('');
+
   const [searchThreadsQuery, setSearchThreadsQuery] = useState('');
-  const [threadFilter, setThreadFilter] = useState<'all'|'unread'>('all');
+  const [threadFilter, setThreadFilter] = useState<'all'|'unread'|'pinned'>('all');
   const [showMetroPicker, setShowMetroPicker] = useState(false);
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
   const layer = useLayer(isNewChatModalOpen, () => setIsNewChatModalOpen(false), 'Yangi suhbat');
@@ -157,8 +159,22 @@ function MessagesContent() {
     );
   }, [threads, currentUserId]);
 
+  const activeThread = useMemo(() => {
+    return conversations.find((t) => t.id === activeThreadId) || null;
+  }, [conversations, activeThreadId]);
+
+  const messages = useMemo(() => {
+    return activeThread?.messages ?? [];
+  }, [activeThread]);
+
+  const tools = useChatTools(currentUserId, activeThreadId, messages);
+  const inputText = activeThreadId ? tools.drafts[activeThreadId] || '' : '';
+  const { pinned } = tools;
+  useEffect(()=>{setShowMetroPicker(false);},[activeThreadId]);
+
   const userThreads = useMemo(() => {
     let list = threadFilter === 'unread' ? conversations.filter(t => t.messages?.some(m => !m.isRead && m.senderId !== currentUserId)) : conversations;
+    if (threadFilter==='pinned') list = list.filter(t=>pinned.includes(t.id));
     if (searchThreadsQuery.trim()) {
       const q = norm(searchThreadsQuery);
       list = list.filter((t) => {
@@ -172,16 +188,8 @@ function MessagesContent() {
       });
     }
 
-    return list;
-  }, [conversations, currentUserId, searchThreadsQuery, threadFilter]);
-
-  const activeThread = useMemo(() => {
-    return conversations.find((t) => t.id === activeThreadId) || null;
-  }, [conversations, activeThreadId]);
-
-  const messages = useMemo(() => {
-    return activeThread?.messages ?? [];
-  }, [activeThread]);
+    return [...list.filter(t=>pinned.includes(t.id)), ...list.filter(t=>!pinned.includes(t.id))];
+  }, [conversations, currentUserId, searchThreadsQuery, threadFilter,pinned]);
 
   const lastSeen = useRef({ thread: activeThreadId, count: 0 });
   const nearBottom = useRef(true);
@@ -204,9 +212,11 @@ function MessagesContent() {
     const textToSend = customText !== undefined ? customText : inputText;
     if (!textToSend.trim() || !activeThreadId || !activeThread) return;
 
-    sendMessage(activeThreadId, textToSend.trim());
+    sendMessage(activeThreadId, textToSend.trim(), tools.reply?.id);
+    tools.setReply('');
+    tools.setActions('');
     if (customText === undefined) {
-      setInputText('');
+      tools.draft('');
     }
   };
 
@@ -252,6 +262,7 @@ function MessagesContent() {
   const handleClearAllChatsConfirm = () => {
     if (window.confirm('Barcha yozishmalar tarixini tozalashni tasdiqlaysizmi? Yangi toza suhbatlar boshlash mumkin bo\'ladi.')) {
       clearAllChats();
+      tools.reset();
       showToast('Suhbatlar tarixi tozalandi', 'info');
     }
   };
@@ -402,7 +413,7 @@ function MessagesContent() {
               />
               {searchThreadsQuery && (
                 <button
-                  onClick={() => setSearchThreadsQuery('')}
+                  aria-label="Qidiruvni tozalash" onClick={() => setSearchThreadsQuery('')}
                   className="absolute right-2.5 top-2.5 text-stone-400 hover:text-stone-600"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -414,16 +425,18 @@ function MessagesContent() {
           <div className="kit-thread-tabs" role="group" aria-label="Suhbat filtrlari">
             <button type="button" aria-pressed={threadFilter==='all'} onClick={()=>setThreadFilter('all')}>Barchasi <span>{conversations.length}</span></button>
             <button type="button" aria-pressed={threadFilter==='unread'} onClick={()=>setThreadFilter('unread')}>O‘qilmagan <span>{conversations.filter(t=>t.messages?.some(m=>!m.isRead && m.senderId!==currentUserId)).length}</span></button>
+            <button type="button" aria-label="Mahkamlangan suhbatlar" title="Mahkamlangan suhbatlar" aria-pressed={threadFilter==='pinned'} onClick={()=>setThreadFilter('pinned')}><Pin size={16}/><span>{conversations.filter(t=>pinned.includes(t.id)).length}</span></button>
           </div>
 
           {/* Thread Items List */}
-          <div className="thread-list flex-1 overflow-y-auto divide-y divide-stone-100 dark:divide-stone-800/60">
+          <div className="thread-list flex-1 overflow-y-auto">
             {userThreads.length > 0 ? (
               userThreads.map((thread) => {
                 const isSelected = thread.id === activeThreadId;
                 const otherPartyName =
                   thread.initiatorId === currentUserId ? thread.ownerName : thread.initiatorName;
-                const isUnread = Boolean(thread.messages?.some(m => !m.isRead && m.senderId !== currentUserId));
+                const unread = thread.messages?.filter(m => !m.isRead && m.senderId !== currentUserId).length || 0;
+                const isUnread = unread>0;
                 const lastMsg =
                   thread.messages && thread.messages.length > 0
                     ? thread.messages[thread.messages.length - 1]
@@ -466,6 +479,7 @@ function MessagesContent() {
                           {otherPartyName || 'Kitobxon'}
                         </h3>
                         <span className="text-[10px] text-stone-400 shrink-0">
+                          {pinned.includes(thread.id) && <Pin size={13} className="inline mr-1" aria-label="Mahkamlangan" />}
                           {thread.updatedAt
                             ? new Date(thread.updatedAt).toLocaleTimeString('uz-UZ', {
                                 hour: '2-digit',
@@ -484,11 +498,11 @@ function MessagesContent() {
                       {/* Last message text */}
                       <div className="flex items-center justify-between gap-1">
                         <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
-                          {lastMsg?.text || thread.lastMessage || 'Yangi suhbat'}
+                          {tools.drafts[thread.id] ? <><strong>Qoralama · </strong>{tools.drafts[thread.id]}</> : lastMsg?.text || thread.lastMessage || 'Yangi suhbat'}
                         </p>
                         {isUnread && (
                           <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500 text-white shrink-0">
-                            Yangi
+                            {unread}
                           </span>
                         )}
                       </div>
@@ -502,10 +516,10 @@ function MessagesContent() {
                   <MessageSquare className="w-6 h-6 stroke-[1.8]" />
                 </div>
                 <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : threadFilter==='unread' ? 'O‘qilmagan suhbatlar yo‘q' : 'Hozircha suhbatlar yo‘q'}
+                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : threadFilter==='pinned' ? 'Mahkamlangan suhbat yo‘q' : threadFilter==='unread' ? 'O‘qilmagan suhbatlar yo‘q' : 'Hozircha suhbatlar yo‘q'}
                 </p>
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                  {searchThreadsQuery.trim() ? 'Boshqa so‘z bilan qidiring.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
+                  {searchThreadsQuery.trim() ? 'Boshqa so‘z bilan qidiring.' : threadFilter==='pinned' ? 'Suhbatni oching va yuqoridagi mahkamlash belgisini bosing.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
                 </p>
               </div>
             )}
@@ -521,7 +535,7 @@ function MessagesContent() {
           {activeThread ? (
             <React.Fragment key={activeThread.id}>
               {/* Telegram Top Bar */}
-              <div className="px-4 py-3 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 shadow-2xs z-10">
+              <div className="conversation-head px-4 py-3 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 shadow-2xs z-10">
                 <div className="flex items-center gap-3 min-w-0">
                   {/* Back to list on mobile */}
                   <button
@@ -553,32 +567,46 @@ function MessagesContent() {
                   </div>
                 </div>
 
-                {/* Actions & Book details */}
-                <div className="flex items-center gap-2">
+                <div className="conversation-actions">
+                  <button aria-label="Xabarlardan izlash" aria-pressed={tools.query!==null}
+                    onClick={()=>tools.search(tools.query===null?'':null)}><Search size={18}/></button>
+                  <button aria-label={pinned.includes(activeThread.id)?'Mahkamlashni bekor qilish':'Suhbatni mahkamlash'}
+                    aria-pressed={pinned.includes(activeThread.id)} onClick={()=>tools.pin(activeThread.id)}>
+                    {pinned.includes(activeThread.id)?<PinOff size={18}/>:<Pin size={18}/>}
+                  </button>
                   <Link
-                    href={`/book/${activeThread.bookId}`}
+                    aria-label="Kitobni ochish" href={`/book/${activeThread.bookId}`}
                     className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-stone-100 text-[11px] font-semibold text-stone-700 dark:text-stone-200 transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-teal-600" />
                     <span className="hidden md:inline truncate max-w-[18ch]">Kitob: {activeThread.bookTitle}</span>
-                    <span className="md:hidden">Kitob</span>
+
                   </Link>
                 </div>
               </div>
 
-              {/* Messages Body (Telegram aesthetic) */}
+              {tools.query!==null && <div className="conversation-find">
+                <input autoFocus type="search" aria-label="Suhbat ichida qidirish" placeholder="Xabarni izlash"
+                  value={tools.query} onChange={e=>tools.search(e.target.value)}
+                  onKeyDown={e=>{if(e.key==='Enter')tools.move(e.shiftKey?-1:1);if(e.key==='Escape')tools.search(null);}}/>
+                <small aria-live="polite">{tools.count ? (tools.index+1)+' / '+tools.count : '0'}</small>
+                <button disabled={!tools.count} aria-label="Oldingi natija" onClick={()=>tools.move(-1)}><ChevronUp size={18}/></button>
+                <button disabled={!tools.count} aria-label="Keyingi natija" onClick={()=>tools.move(1)}><ChevronDown size={18}/></button>
+                <button aria-label="Izlashni yopish" onClick={()=>tools.search(null)}><X size={18}/></button>
+              </div>}
               <div className="chat-log flex-1 min-h-0 overflow-y-auto" role="log" aria-label="Xabarlar"
-                onScroll={({currentTarget: el}) => { nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90; }}>
+                onScroll={({currentTarget: el}) => { nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90; tools.setAway(!nearBottom.current); }}>
                 {messages.map((msg, i) => {
                   const isMe = msg.senderId === currentUserId;
 
+                  const quoted = msg.replyTo ? tools.byId.get(msg.replyTo) : undefined;
                   const previous = messages[i-1];
                   const date = msg.createdAt ? dayLabel(msg.createdAt) : '';
                   const newDay = date && (!previous || date !== dayLabel(previous.createdAt));
                   return <React.Fragment key={msg.id}>
                     {newDay && <div className="chat-day"><span>{date}</span></div>}
                     {msg.type === 'exchange_proposal' && msg.proposal ? (
-                      <div key={msg.id} className="flex justify-center my-4">
+                      <div id={'chat-msg-'+msg.id} tabIndex={-1} data-match={tools.current===msg.id} className="flex justify-center my-4">
                         <ExchangeProposalCard
                           proposal={msg.proposal}
                           messageId={msg.id}
@@ -593,7 +621,9 @@ function MessagesContent() {
                         />
                       </div>
                     ) : (
-                    <div className={`chat-row flex ${isMe ? 'justify-end' : 'justify-start'}`} data-mine={isMe}>
+                    <div className={`chat-row flex ${isMe ? 'justify-end' : 'justify-start'}`} data-mine={isMe} id={'chat-msg-'+msg.id} tabIndex={-1} data-match={tools.current===msg.id}>
+                      <button className="message-more" aria-expanded={tools.actions===msg.id} aria-label="Xabar amallari"
+                        onClick={()=>tools.setActions(tools.actions===msg.id?'':msg.id)}><Ellipsis size={18}/></button>
                       <div
                         className={`max-w-[85%] sm:max-w-md px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs relative ${
                           isMe
@@ -601,6 +631,10 @@ function MessagesContent() {
                             : 'bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800 rounded-tl-xs'
                         }`}
                       >
+                        {quoted && <button className="message-quote" onClick={()=>tools.jump(quoted.id)}>
+                          <b>{quoted.senderId===currentUserId?'Siz':activeThread.ownerId===currentUserId?activeThread.initiatorName:activeThread.ownerName}</b>
+                          <span>{quoted.text}</span>
+                        </button>}
                         <p className="message-body whitespace-pre-wrap select-text">{msg.text}</p>
                         <div
                           className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
@@ -617,13 +651,20 @@ function MessagesContent() {
                         </div>
                       </div>
                     </div>
-                  )}</React.Fragment>;
+                  )}{tools.actions===msg.id && <div className="message-options">
+                    <button onClick={()=>{tools.setReply(msg.id);tools.setActions('');tools.composer.current?.focus();}}><Reply size={16}/>Javob</button>
+                    <button onClick={()=>tools.copy(msg.text)}><Copy size={16}/>Nusxalash</button>
+                  </div>}</React.Fragment>;
                 })}
 
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Meeting Point Picker Dropdown */}
+              {tools.away && <button className="to-latest" onClick={()=>messagesEndRef.current?.scrollIntoView({block:'nearest'})}><ArrowDown size={16}/>Oxirgi xabar</button>}
+              {tools.reply && <div className="reply-preview">
+                <Reply size={17}/><span>{tools.reply.text}</span>
+                <button aria-label="Javobni bekor qilish" onClick={()=>tools.setReply('')}><X size={18}/></button>
+              </div>}
               {showMetroPicker && (
                 <div className="p-3 bg-teal-50 dark:bg-stone-900 border-t border-teal-200 dark:border-stone-800 animate-in slide-in-from-bottom-2">
                   <div className="flex items-center justify-between mb-2">
@@ -672,10 +713,16 @@ function MessagesContent() {
                   <MapPin className="w-4 h-4 text-teal-600" />
                 </button>
 
-                <input
-                  type="text"
+                <textarea
+                  ref={tools.composer} rows={1}
                   value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
+                  onChange={(e) => tools.draft(e.target.value)}
+                  onKeyDown={e=>{
+                    if(e.key==='Escape') tools.setReply('');
+                    if(e.key==='Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !matchMedia('(pointer: coarse)').matches){
+                      e.preventDefault();handleSendMessage();
+                    }
+                  }}
                   aria-label="Xabar yozing" placeholder="Xabar yozing..."
                   className="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-xs sm:text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition-all"
                 />

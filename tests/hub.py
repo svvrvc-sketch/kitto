@@ -17,6 +17,7 @@ def api(route):
     result=[]
     if name=='chats':
         result=[dict(id='test',owner_id='seller',initiator_id='buyer',book_title='Ufq',owner_name='Sinov',messages=[dict(id='m',text='Do‘kon ochiq',senderId='seller',createdAt='2026-01-01T09:00:00',isRead=False),dict(id='m2',text='Kitobni ertaga olsam bo‘ladimi?',senderId='buyer',createdAt='2026-01-01T09:03:00',isRead=True),dict(id='m3',text='Albatta. Soat o‘nda kutaman.',senderId='seller',createdAt='2026-01-02T09:07:00',isRead=True)])]
+        result.append(dict(id='second',owner_id='other',initiator_id='buyer',book_title='Dunyoning ishlari',owner_name='Malika',messages=[]))
     if name=='book_requests':
         result=[dict(id='req',owner_id='seller',reader_id='buyer',book='two',title='Ijara kitobi',kind='rent',state='reading',due_at='2020-01-01',total=6000,days=3)]
     if name=='profiles' and 'in.' in path.query:
@@ -101,15 +102,51 @@ with sync_playwright() as pw:
     expect(p.locator('.thread-list').get_by_text('Ufq')).to_have_count(0)
     check('messages')
     p.get_by_label('Suhbat qidirish').fill('')
-    p.locator('.thread-list [role=button]').first.click()
+    p.locator('.thread-list').get_by_text('Ufq').click()
     expect(p.locator('.chat-row')).to_have_count(3)
     expect(p.locator('.chat-day')).to_have_text(['1 yanvar 2026','2 yanvar 2026'])
     expect(p.locator('.chat-log')).to_have_css('animation-name','pageReveal')
     check('chat')
+    btn('Suhbatni mahkamlash')
+    btn('Xabarlardan izlash')
+    p.get_by_label('Suhbat ichida qidirish').fill('o')
+    expect(p.locator('[data-match=true]')).to_have_id('chat-msg-m')
+    btn('Keyingi natija')
+    expect(p.locator('[data-match=true]')).to_have_id('chat-msg-m2')
+    btn('Izlashni yopish')
+    composer=p.get_by_label('Xabar yozing',exact=True)
+    composer.fill('Rahmat, soat o‘nda boraman.')
+    btn('Suhbatlarga qaytish')
+    expect(p.locator('.thread-list')).to_contain_text('Qoralama')
+    p.screenshot(path='/workspace/chat-list.png')
+    p.locator('.thread-list').get_by_text('Malika').click()
+    expect(composer).to_have_value('')
+    btn('Suhbatlarga qaytish')
+    p.reload()
+    btn('Mahkamlangan suhbatlar')
+    expect(p.locator('.thread-list [role=button]')).to_have_count(1)
+    p.locator('.thread-list').get_by_text('Ufq').click()
+    expect(composer).to_have_value('Rahmat, soat o‘nda boraman.')
+    p.context.grant_permissions(['clipboard-read','clipboard-write'])
+    p.locator('.message-more').first.click()
+    btn('Nusxalash')
+    p.wait_for_timeout(350)
+    assert p.evaluate('navigator.clipboard.readText()')=='Do‘kon ochiq'
+    p.locator('.message-more').last.click()
+    btn('Javob')
+    expect(p.locator('.reply-preview')).to_contain_text('Albatta')
+    with p.expect_request(lambda r:r.method=='POST' and '/rest/v1/chats' in r.url) as write:
+        btn('Yuborish')
+    assert write.value.post_data_json['messages'][-1]['replyTo']=='m3'
+    expect(p.locator('.message-quote')).to_contain_text('Albatta')
+    expect(composer).to_have_value('')
+    p.locator('.message-quote').click()
+    expect(p.locator('#chat-msg-m3')).to_be_focused()
+    print('PASS reply, pin, draft isolation, reload, search, clipboard',flush=True)
     for w in [390,1440]:
         p.set_viewport_size({'width':w,'height':844})
         p.wait_for_timeout(450)
-        p.screenshot(path='/workspace/suhbat-'+str(w)+'.png')
+        p.screenshot(path='/workspace/chat-tools-'+str(w)+'.png')
     p.emulate_media(reduced_motion='reduce')
     expect(p.locator('.chat-log')).to_have_css('animation-name','none')
     assert not errors,errors

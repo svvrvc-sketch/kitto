@@ -29,6 +29,7 @@ export interface ChatMessage {
   text: string;
   createdAt: string;
   isRead: boolean;
+  replyTo?: string;
   type?: MessageType;
   proposal?: ExchangeProposalPayload;
   // Optional backward-compatibility
