@@ -2,7 +2,6 @@
 
 import { BackLink } from "@/components/BackLink";
 import React from 'react';
-import Link from 'next/link';
 import { Shield, CheckCircle, AlertTriangle, MapPin, PhoneCall, UserCheck } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { BottomNav } from '@/components/BottomNav';
@@ -16,12 +15,6 @@ export default function SafetyPage() {
         {/* Breadcrumbs */}
         <div className="mb-6 flex items-center justify-between">
           <BackLink fallback="/catalog" />
-          <Link
-            href="/cabinet?tab=safety"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 transition-colors"
-          >
-            <span>Kabinet ichida ko‘rish &rarr;</span>
-          </Link>
         </div>
 
         {/* Hero */}

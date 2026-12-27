@@ -47,12 +47,6 @@ export default function HowItWorksPage() {
         {/* Breadcrumbs */}
         <div className="mb-6 flex items-center justify-between">
           <BackLink fallback="/catalog" />
-          <Link
-            href="/cabinet?tab=guide"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 hover:text-amber-700 transition-colors"
-          >
-            <span>Kabinet ichida ko‘rish &rarr;</span>
-          </Link>
         </div>
 
         {/* Hero Header */}
