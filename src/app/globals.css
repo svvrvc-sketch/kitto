@@ -1346,3 +1346,14 @@ footer.site-footer,main.catalog + footer.site-footer {
   .inbox .chat-log {padding-inline:10px}
 }
 .empty-panel.saved-empty {border:0;background:none;box-shadow:none}
+
+.dashboard .account-tabs {scroll-margin-top:calc(var(--kit-top, 0px) + 66px)}
+.swap-panel {background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 clamp(12px,3vw,20px) 14px;min-width:0}
+.swap-heading {min-height:61px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.swap-heading h3,.swap-heading a {display:flex;align-items:center;gap:6px;margin:0}
+.swap-heading h3 {font-size:clamp(14px,3.8vw,17px);line-height:1.35;letter-spacing:-.02em}
+.swap-heading svg {flex:none;color:var(--accent)}
+.swap-heading > :is(span,a) {white-space:nowrap;flex:none;color:var(--accent);font-size:13px}
+.swap-heading > span {background:var(--wash);border-radius:20px;padding:4px 10px}
+.swap-heading > a {min-height:40px}
+.swap-panel .swap-empty {font-size:14px;color:var(--muted);text-align:center;padding:8px 0}

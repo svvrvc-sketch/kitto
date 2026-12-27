@@ -168,6 +168,7 @@ function CabinetContent() {
   }, [user?.id]);
 
   const setTab = (newTab: string) => {
+    document.querySelector('.account-tabs')?.scrollIntoView({block: 'nearest'});
     router.push(`/cabinet?tab=${newTab}`, { scroll: false });
   };
 
@@ -714,21 +715,10 @@ function CabinetContent() {
           {/* TAB 2: ALMASHUVLAR & MUTOLAA */}
           {activeTab === 'swaps' && (
             <div className="space-y-6 animate-in fade-in duration-200">
-              {/* Vaqtincha mutolaadagi kitoblar */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-sans text-base font-bold flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                      <span>Vaqtincha berilgan kitoblar (Lending Tracker)</span>
-                    </h3>
-                    <p className="text-xs text-stone-500 mt-0.5">
-                      Siz vaqtincha bergan kitoblar.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300">
-                    {lentBooks.length} ta
-                  </span>
+              <div className="swap-panel">
+                <div className="swap-heading">
+                  <h3><Clock size={17}/>Vaqtincha berilgan kitoblar</h3>
+                  <span>{lentBooks.length} ta</span>
                 </div>
 
                 {lentBooks.length > 0 ? (
@@ -776,31 +766,16 @@ function CabinetContent() {
                     })}
                   </div>
                 ) : (
-                  <p className="text-xs text-stone-400 italic py-3 text-center">
+                  <p className="swap-empty">
                     Hali kitob bermagansiz.
                   </p>
                 )}
               </div>
 
-              {/* Tranzaksiyalar tarixi */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-sans text-base font-bold flex items-center gap-2">
-                      <ArrowLeftRight className="w-4 h-4 text-stone-600 dark:text-stone-400" />
-                      <span>Almashuv takliflari tarixi</span>
-                    </h3>
-                    <p className="text-xs text-stone-500 mt-0.5">
-                      Yuborgan va olgan takliflaringiz.
-                    </p>
-                  </div>
-                  <Link
-                    href="/messages"
-                    className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
-                  >
-                    <span>Suhbatlar</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </Link>
+              <div className="swap-panel">
+                <div className="swap-heading">
+                  <h3><ArrowLeftRight size={17}/>Almashuv takliflari</h3>
+                  <Link href="/messages">Suhbatlar <ExternalLink size={13}/></Link>
                 </div>
 
                 {allExchangeTransactions.length > 0 ? (
@@ -841,8 +816,8 @@ function CabinetContent() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-stone-400 italic py-3 text-center">
-                    Hozircha almashuv takliflari yo&#39;q.
+                  <p className="swap-empty">
+                    Hozircha almashuv takliflari yo‘q.
                   </p>
                 )}
               </div>
