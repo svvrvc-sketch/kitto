@@ -71,9 +71,10 @@ export function Terms({
   type,
   select,
   price,
-  setPrice, mode, setMode, duration, setDuration,
+  setPrice, mode, setMode, duration, setDuration, wanted = false,
 }: {
   type: SwapType;
+  wanted?: boolean;
   duration: ExchangeDuration;
   setDuration: (v: ExchangeDuration) => void;
   mode: ExchangeMode;
@@ -85,7 +86,7 @@ export function Terms({
   return (
     <>
       <div className={styles.terms}>
-        {sections.map(([key, , label, Icon]) => (
+        {sections.map(([key, requestLabel, label, Icon]) => (
           <button
             type="button"
             id={'swap-term-' + key + '-btn'}
@@ -94,7 +95,7 @@ export function Terms({
             onClick={() => select(key)}
           >
             <Icon size={18} />
-            {label}
+            {wanted ? requestLabel : label}
           </button>
         ))}
       </div>
@@ -119,12 +120,12 @@ export function Terms({
       {priced(type) && (
         <div className={styles.price}>
           <label>
-            {type === 'rent' ? 'Bir kunlik ijara narxi' : 'Sotuv narxi'} (so‘m)
+            {wanted ? (type==='rent'?'Kunlik byudjet (ixtiyoriy)':'Byudjet (ixtiyoriy)') : type === 'rent' ? 'Bir kunlik ijara narxi' : 'Sotuv narxi'} (so‘m)
             <input
               inputMode="numeric"
               placeholder={type === 'rent' ? '5 000' : '80 000'}
               value={price}
-              required
+              required={!wanted}
               pattern="[1-9][0-9]{0,11}"
               title="Musbat butun son kiriting"
               onChange={(e) => setPrice(e.target.value.replace(/\s/g, ''))}

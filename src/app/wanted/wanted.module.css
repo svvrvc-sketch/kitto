@@ -10,12 +10,7 @@
 .board button.primary,.tabs button[aria-pressed=true] {background:#24573f;color:white;min-height:44px}
 .board button:disabled {opacity:.5}
 .board button:enabled:hover,.actions a:hover {filter:brightness(.93)}
-.board form,.board ul {background:var(--panel);border:1px solid var(--divider-line);border-radius:16px}
-.board form {display:grid;gap:14px;padding:18px}
-.board form button {justify-self:end;min-width:130px}
-.inputs {display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.inputs label {display:grid;gap:6px;min-width:0}
-.inputs input {border:1px solid var(--divider-line);background:var(--background);color:var(--foreground);font-size:16px;width:100%;min-width:0;padding:10px;border-radius:10px}
+.board ul {background:var(--panel);border:1px solid var(--divider-line);border-radius:16px}
 .board li {padding:16px;justify-content:space-between;gap:12px}
 .board li+li {border-top:1px solid var(--divider-line)}
 .actions {flex:none;flex-wrap:wrap}
@@ -26,9 +21,12 @@
  .board li {align-items:stretch;flex-direction:column;padding:14px}
  .actions>* {flex:auto}
  .board button,.actions a {padding-inline:9px;font-size:13px}
- .inputs {grid-template-columns:100%}
- .board form button {width:100%}
  .tabs button {flex:1}
 }
 .board .search:focus-within {border-color:var(--accent);outline:1px solid var(--accent)}
 .board .search input[type=search]:focus {outline:none;box-shadow:none}
+.info {display:flex;gap:14px;min-width:0;align-items:flex-start}
+.info strong {display:block;color:var(--accent);font-size:14px;margin-top:4px}
+.cover {flex:none;display:grid;place-items:center;width:68px;aspect-ratio:3/4;overflow:hidden;border-radius:10px;background:var(--wash);color:var(--accent)}
+.cover img {width:100%;height:100%;object-fit:cover}
+@media (min-width:640px) {.actions {max-width:44%;justify-content:flex-end}}
