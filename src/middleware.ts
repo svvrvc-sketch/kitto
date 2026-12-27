@@ -4,6 +4,18 @@ import type { NextRequest } from 'next/server';
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // A bare inbox shortcut can reopen the guest login screen on launch.
+  // Leave in-app navigation, explicit inbox links and notifications alone.
+  if (
+    pathname === '/messages' &&
+    !request.nextUrl.search &&
+    request.headers.get('sec-fetch-mode') === 'navigate' &&
+    request.headers.get('sec-fetch-site') === 'none' &&
+    !request.headers.has('referer')
+  ) {
+    return NextResponse.redirect(new URL('/', request.url));
+  }
+
   // Protect all /admin routes
   if (pathname.startsWith('/admin')) {
     const userIdCookie = request.cookies.get('kitto_user_id')?.value;
@@ -29,5 +41,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/messages'],
 };

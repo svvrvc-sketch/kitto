@@ -10,7 +10,7 @@ const shortcuts = {
   add: appButton('Kitob joylash', '/add-book'),
   saved: appButton('Saqlanganlar', '/wishlist'),
   wanted: appButton('Kerakli kitoblar', '/wanted'),
-  messages: appButton('Suhbatlar', '/messages'),
+  messages: appButton('Suhbatlar', '/messages?open=inbox'),
   activity: appButton('Faoliyat', '/activity'),
   profile: appButton('Shaxsiy kabinet', '/cabinet'),
 };
