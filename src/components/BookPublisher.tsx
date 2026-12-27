@@ -64,8 +64,8 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
       setTitle(params.get('wantedTitle')?.slice(0,120) || '');
       setAuthor(params.get('wantedAuthor')?.slice(0,90) || '');
     }
-    if (initial) setSwapType(initial);
-  },[]);
+    if (initial && !(initialWanted && initial === 'temporary')) setSwapType(initial);
+  },[initialWanted]);
   const [durationPreset, setDurationPreset] = useState<DurationPreset>('2_weeks');
   const [returnConditionNote, setReturnConditionNote] = useState('');
 
@@ -441,6 +441,7 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
 
               <Terms wanted={wanted} toggleWanted={initialWanted ? undefined : () => {
                 setWanted(!wanted);
+                if (!wanted && swapType === 'temporary') setSwapType('sale');
                 if (wanted) {
                   if (!category) setCategory('Badiiy adabiyot');
                   if (!condition) setCondition('Yaxshi');

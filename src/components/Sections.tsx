@@ -93,7 +93,7 @@ export function Terms({
             Menga kerak
           </button>
         )}
-        {sections.map(([key, requestLabel, label, Icon]) => (
+        {sections.filter(([key]) => !wanted || key !== 'temporary').map(([key, requestLabel, label, Icon]) => (
           <button
             type="button"
             id={'swap-term-' + key + '-btn'}
@@ -102,7 +102,7 @@ export function Terms({
             onClick={() => select(key)}
           >
             <Icon size={18} />
-            {wanted ? (key === 'temporary' ? 'Menga kerakli' : requestLabel) : label}
+            {wanted ? requestLabel : label}
           </button>
         ))}
       </div>
