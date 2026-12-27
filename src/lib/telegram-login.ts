@@ -24,6 +24,22 @@ export function codeDigest(id: string, code: string) {
   return createHmac('sha256',secret).update(id + ':' + code).digest('hex');
 }
 
+export function loginSymbols(challenge:string) {
+  const icons=['🍎','🌙','⭐','🍋','🐱','🎁','🌷','⚽','📚','🚲','☀️','🐟','🍒','🌳','🎈','🚗'];
+  return codeDigest(challenge,'symbols').slice(0,4).split('').map(c=>icons[parseInt(c,16)]).join(' ');
+}
+
+export async function approveBrowser(id:number,challenge:string,approve:boolean) {
+  const now=new Date().toISOString();
+  const {data,error}=await loginDB().from(table)
+    .update(approve ? {digest:codeDigest(challenge,'approved'),sent_at:now} :
+      {challenge:'deny:'+challenge.slice(4),expires_at:null})
+    .eq('telegram_id',id).eq('challenge',challenge).is('digest',null)
+    .not('phone','is',null).gt('expires_at',now).select('telegram_id');
+  if (error) throw Error('Approval unavailable');
+  return Boolean(data?.length);
+}
+
 interface BotMessage {
   text?: string;
   chat: {type:string; id:number};
@@ -34,19 +50,20 @@ type Reply = (id:number,text:string,keyboard?:object)=>Promise<void>;
 
 export async function telegramLogin(message:BotMessage, send:Reply) {
   const start = message.text?.trim().match(/^\/start(?:@kittouzbot)? login_([\w-]{43})$/);
+  const web = message.text?.trim().match(/^\/start(?:@kittouzbot)? web_([\w-]{43})$/);
   const contact = message.contact;
-  if (!start && !contact) return false;
+  if (!start && !web && !contact) return false;
   const user = message.from;
   if (!user || message.chat.type !== 'private' || user.id !== message.chat.id) return true;
   const id = user.id;
   const db = loginDB();
-  if (start) {
+  if (start || web) {
     const {data:started,error} = await db.rpc('kitto_begin_login',{
-      p_id:id,p_name:user.first_name || 'Kitobxon',p_username:user.username || null,p_challenge:start[1]
+      p_id:id,p_name:user.first_name || 'Kitobxon',p_username:user.username || null,p_challenge:web ? 'web:'+web[1] : start![1]
     });
     if (error) throw Error('Login start failed');
     if (!started) {
-      await send(id,'Oxirgi kod hali amal qilishi mumkin. Yangi kod uchun 30 soniya kuting.');
+      await send(id,'Qayta kirish uchun 30 soniya kuting.');
       return true;
     }
   }
@@ -70,6 +87,29 @@ export async function telegramLogin(message:BotMessage, send:Reply) {
     await send(id,'Kitto hisobingiz uchun telefon raqamingizni tasdiqlang.',{
       keyboard:[[{text:'Raqamni ulashish',request_contact:true}]],resize_keyboard:true,one_time_keyboard:true
     });
+    return true;
+  }
+  if (row.challenge.startsWith('web:')) {
+    if (!row.phone) {
+      const saved=await db.from(table).update({phone})
+        .eq('telegram_id',id).eq('challenge',row.challenge).select('telegram_id');
+      if (saved.error) throw Error('Contact unavailable');
+      if (!saved.data?.length) return true;
+    }
+    const key=row.challenge.slice(4);
+    await send(id,'<b>Kitto saytiga kirish</b>\n\n'+loginSymbols(key)+
+      '\n\nFaqat o‘zingiz ochgan kitto-fakv.vercel.app sahifasidagi belgilar mos kelsa tasdiqlang. Boshqadan kelgan havolani tasdiqlamang.',{
+      inline_keyboard:[[{text:'Tasdiqlash',callback_data:'allow:'+key},{text:'Rad etish',callback_data:'deny:'+key}]]
+    });
+    return true;
+  }
+  if (row.challenge.startsWith('mini:')) {
+    // Only an authenticated private webhook can confirm the phone.
+    const {error:writeError} = await db.from(table)
+      .update({phone,challenge:null,expires_at:null})
+      .eq('telegram_id',id).eq('challenge',row.challenge)
+      .gt('expires_at',new Date().toISOString());
+    if (writeError) throw Error('Contact confirmation failed');
     return true;
   }
   const code = String(randomInt(100000,1000000));

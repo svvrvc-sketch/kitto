@@ -1,6 +1,6 @@
 import { botMenu } from '@/lib/bot-menu';
 import { deliver, telegramRequest } from '@/lib/notices';
-import { authenticWebhook, telegramLogin, loginDB } from '@/lib/telegram-login';
+import { approveBrowser, authenticWebhook, telegramLogin, loginDB } from '@/lib/telegram-login';
 import { adminId, getLiveSiteStats } from '@/lib/telegram-admin';
 
 const ok = () => Response.json({ ok: true });
@@ -50,6 +50,19 @@ export async function POST(req: Request) {
           callback_query_id: callback.id,
           ...(text ? { text, show_alert: true } : {}),
         });
+      const approval=/^(allow|deny):([\w-]{43})$/.exec(callback.data || '');
+      if (approval) {
+        const allow=approval[1]==='allow';
+        const okNow=await approveBrowser(chat.id,'web:'+approval[2],allow);
+        const text=!okNow ? 'So‘rov eskirgan yoki yakunlangan.' :
+          allow ? 'Tasdiqlandi. Kirishni boshlagan brauzer oynasiga qayting.' : 'Kirish rad etildi.';
+        await answer(text);
+        await telegramRequest('editMessageText',{
+          chat_id:chat.id,message_id:callback.message.message_id,text,
+          reply_markup:{inline_keyboard:[]}
+        });
+        return ok();
+      }
       const page = /^menu:([a-z]+)$/.exec(callback.data)?.[1];
       if (page) {
         await answer();

@@ -32,6 +32,9 @@ console.log('PASS cooldown, expiry, five attempts, one-time use, restricted data
 Object.assign(process.env,{NEXT_PUBLIC_SUPABASE_URL:'https://unit.invalid',NEXT_PUBLIC_SUPABASE_ANON_KEY:'local-only-anon-placeholder',
  SUPABASE_SERVICE_ROLE_KEY:'local-only-service-placeholder',TELEGRAM_BOT_TOKEN:'local-test',TELEGRAM_WEBHOOK_SECRET:'x'.repeat(48)});
 const {NextRequest}=createRequire(import.meta.url)('next/server');
+const {POST:browserLogin}=await import('../src/app/api/auth/browser-login/route.ts');
+const {POST:miniLogin}=await import('../src/app/api/auth/mini-app/route.ts');
+const {createHmac}=await import('node:crypto');
 const {POST:start}=await import('../src/app/api/auth/send-telegram-code/route.ts');
 const {POST:verify}=await import('../src/app/api/auth/verify-telegram-code/route.ts');
 const {POST:hook}=await import('../src/app/api/telegram-webhook/route.ts');
@@ -47,10 +50,22 @@ global.fetch=async (url,init)=>{
  }
  if(path.endsWith('/kitto_consume_code')) return Response.json(await query('select * from public.kitto_consume_code($1,$2)',body.p_challenge,body.p_digest));
  if(path.endsWith('/kitto_telegram_login')) {
+  if(init.method==='PATCH' && !body.phone && (body.digest||body.challenge?.startsWith('deny:'))){
+   const params=new URL(url).searchParams;
+   return Response.json(await query('update public.kitto_telegram_login set digest=$1,challenge=coalesce($2,challenge) where telegram_id=$3 and challenge=$4 and digest is null and phone is not null and expires_at>now() returning telegram_id',body.digest||null,body.challenge||null,params.get('telegram_id').slice(3),params.get('challenge').slice(3)));
+  }
+  if(init.method==='PATCH' && body.phone && Object.keys(body).length===1)
+   return Response.json(await query('update public.kitto_telegram_login set phone=$1 where telegram_id=12 returning telegram_id',body.phone));
+  if(init.method==='PATCH' && body.challenge===null){
+   await query('update public.kitto_telegram_login set phone=$1,challenge=null,expires_at=null where telegram_id=12',body.phone);
+   return new Response(null,{status:204});
+  }
   if(init.method==='PATCH')return Response.json(await query('update public.kitto_telegram_login set phone=$1,digest=$2,sent_at=now() where telegram_id=12 returning telegram_id',body.phone,body.digest));
+  if(new URL(url).searchParams.has('challenge')) return Response.json(await query('select * from public.kitto_telegram_login where telegram_id=12 and challenge is not null'));
   return Response.json(await query('select * from public.kitto_telegram_login where telegram_id=12'));
  }
  if(path.includes('/admin/users/') && init.method==='GET')return account?Response.json(account):Response.json({message:'Not found'},{status:404});
+ if(path.includes('/admin/users/') && init.method==='PUT')return Response.json({...account,...body});
  if(path.endsWith('/admin/users')) {account=body;return Response.json(body);}
  if(path.endsWith('/admin/generate_link'))return Response.json({...account,hashed_token:'test-only'});
  throw Error('Unexpected request '+path);
@@ -77,6 +92,49 @@ await db.exec("update public.kitto_telegram_login set sent_at=null where telegra
 await update({text:'/start '+payload});
 assert(replies.at(-1).text.includes('<code>'));
 console.log('PASS website → Telegram own contact → OTP → Auth adapter, browser binding and repeat Start');
+const signed=(age=0)=>{
+ const values={auth_date:String(Math.floor(Date.now()/1000)-age),user:JSON.stringify({id:12,first_name:'Sample'})};
+ const secret=createHmac('sha256','WebAppData').update('local-test').digest();
+ const hash=createHmac('sha256',secret).update('auth_date='+values.auth_date+'\nuser='+values.user).digest('hex');
+ return new URLSearchParams({...values,hash}).toString();
+};
+const initData=signed();
+assert.equal((await miniLogin(req({initData:initData.replace('Sample','Other')}))).status,401);
+assert.equal((await miniLogin(req({initData:signed(600)}))).status,401);
+assert.equal((await miniLogin(req({initData}))).status,200);
+await db.exec('update public.kitto_telegram_login set phone=null,sent_at=null where telegram_id=12');
+account=undefined;
+assert.equal((await miniLogin(req({initData}))).status,202);
+await update({contact:{user_id:13,phone_number:'998900000000'}});
+assert.equal((await miniLogin(req({initData,poll:true}))).status,202);
+const count=replies.length;
+await update({contact:{user_id:12,phone_number:'998900000000'}});
+assert.equal(replies.length,count);
+const done=await miniLogin(req({initData,poll:true}));
+assert.equal(done.status,200);
+assert.equal((await done.json()).token_hash,'test-only');
+console.log('PASS Mini App verified login, own contact, no code, stale and altered data');
+await db.exec('update public.kitto_telegram_login set phone=null where telegram_id=12');
+for(const allow of [false,true]){
+ const webStart=await start(new NextRequest('https://example.invalid/api/auth/send-telegram-code?mode=browser',{method:'POST',headers:{'x-kitto-login':'1'}}));
+ const webCookie=webStart.headers.get('set-cookie').split(';')[0];
+ const {challenge,link,symbols}=await webStart.json();
+ const poll=()=>browserLogin(req({challenge},{cookie:webCookie}));
+ await update({text:'/start '+new URL(link).searchParams.get('start')});
+ if(!allow) await update({contact:{user_id:12,phone_number:'998900000000'}});
+ const prompt=replies.at(-1);
+ assert(prompt.text.includes(symbols));
+ assert.equal((await poll()).status,202);
+ const action=prompt.reply_markup.inline_keyboard[0][allow?0:1].callback_data;
+ const answer=async id=>hook(req({callback_query:{id:'a',from:{id},message:{chat:{id,type:'private'},message_id:1},data:action}},{'x-telegram-bot-api-secret-token':process.env.TELEGRAM_WEBHOOK_SECRET}));
+ await answer(33);
+ assert.equal((await poll()).status,202);
+ await answer(12);
+ assert.equal((await browserLogin(req({challenge},{cookie:'kitto_browser=wrong'}))).status,410);
+ assert.equal((await poll()).status,allow?200:403);
+ if(allow) assert.equal((await poll()).status,202);
+}
+console.log('PASS browser confirmation, deny, wrong Telegram ID, wrong browser, single use');
 await db.close();
 await update({text:'/start'});
 const startKeyboard=[[{text:'Kitto’ni ochish',web_app:{url:'https://kitto-fakv.vercel.app/'}}],[{text:'Support',url:'https://t.me/kitto_admin'}]];

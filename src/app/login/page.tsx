@@ -15,7 +15,8 @@ import Link from 'next/link';
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTarget = searchParams.get('redirect') || '/cabinet';
+  const target = searchParams.get('redirect') || '';
+  const redirectTarget = /^\/[a-zA-Z0-9_-]/.test(target) ? target : '/cabinet';
 
   const { isAuthenticated, user } = useAuth();
 

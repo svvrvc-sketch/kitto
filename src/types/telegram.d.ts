@@ -15,6 +15,7 @@ export interface TelegramWebApp {
   isVersionAtLeast?: (version: string) => boolean;
   disableVerticalSwipes?: () => void;
   initData: string;
+  requestContact?: (callback: (shared: boolean) => void) => void;
   colorScheme: 'light' | 'dark';
   themeParams: {
     bg_color?: string;
