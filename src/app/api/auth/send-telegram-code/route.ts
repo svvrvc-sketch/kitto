@@ -6,7 +6,6 @@ import {
 import { NextRequest, NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
 import {
-  loginSymbols,
   challengeFor,
   cookieName,
   loginDB,
@@ -32,7 +31,6 @@ export async function POST(req: NextRequest) {
             : { status: menuStatus },
         ...(browser
           ? {
-              symbols: loginSymbols(challengeFor(nonce)),
               challenge: challengeFor(nonce),
             }
           : {}),

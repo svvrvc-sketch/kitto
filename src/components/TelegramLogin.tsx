@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Send } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 const headers = { 'Content-Type': 'application/json', 'X-Kitto-Login': '1' };
@@ -15,7 +14,6 @@ export function TelegramLogin({
 }) {
   const [link, setLink] = useState('');
   const [retry, setRetry] = useState(0);
-  const [symbols, setSymbols] = useState('');
   const [challenge, setChallenge] = useState('');
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState('');
@@ -42,7 +40,6 @@ export function TelegramLogin({
         if (response.ok && data.link && data.challenge) {
           setLink(data.link);
           setChallenge(data.challenge);
-          setSymbols(data.symbols);
         } else setError(data.error || 'Botga ulanish imkoni bo‘lmadi.');
       })
       .catch(() => {
@@ -197,17 +194,8 @@ export function TelegramLogin({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-stone-600 dark:text-stone-300">
-        {waiting
-          ? 'Botda belgilar mosligini tekshiring va kirishni tasdiqlang. So‘ng shu oynaga qayting.'
-          : 'Telegramda «Start»ni bosing. Birinchi kirishda telefon raqamingizni botga ulashing.'}
-      </p>
       {link ? (
         <>
-          <div className="rounded-xl border py-2 text-center">
-            <span className="text-xs">Botdagi belgilar bilan solishtiring</span>
-            <div className="text-xl mt-1">{symbols}</div>
-          </div>
           <a
             href={disabled ? undefined : link}
             target="_blank"
@@ -218,11 +206,11 @@ export function TelegramLogin({
             aria-disabled={disabled}
             className="flex items-center justify-center gap-2 rounded-xl bg-teal-700 text-white text-sm font-semibold min-h-11 aria-disabled:opacity-50"
           >
-            <Send size={17} /> {waiting ? 'Botni qayta ochish' : 'Davom etish'}
+            {waiting ? 'Botni qayta ochish' : 'Davom etish'}
           </a>
           {waiting && (
             <p role="status" className="text-sm">
-              Tasdiq kutilmoqda…
+              Botda kirishni tasdiqlang va shu oynaga qayting.
             </p>
           )}
         </>

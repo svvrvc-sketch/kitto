@@ -9,7 +9,7 @@ with sync_playwright() as pw:
   page=b.new_page(viewport={'width':width,'height':800})
   page.route('https://telegram.org/**',lambda r:r.abort())
   page.route('https://t.me/**',lambda r:r.abort())
-  page.route('**/api/auth/send-telegram-code?mode=browser',lambda r:r.fulfill(json={'link':'https://t.me/kittouzbot?start=web_test','challenge':'test','symbols':'⭐ 🍎 🌙 🍒'}))
+  page.route('**/api/auth/send-telegram-code?mode=browser',lambda r:r.fulfill(json={'link':'https://t.me/kittouzbot?start=web_test','challenge':'test'}))
   page.route('**/api/auth/browser-login',lambda r:r.fulfill(status=403,json={'error':'Kirish rad etildi.'}))
   if mini:
    page.add_init_script("""window.Telegram={WebApp:{initData:'mock',ready(){},requestContact(cb){cb(false)}}}""")
@@ -18,6 +18,7 @@ with sync_playwright() as pw:
   action=page.get_by_text('Davom etish',exact=True)
   expect(action).to_be_visible(timeout=15000)
   assert not page.locator('#telegram-code').count()
+  expect(page.get_by_text('Botdagi belgilar',exact=False)).to_have_count(0)
   if not mini:
    page.locator('a[href*="t.me/kittouzbot"]').evaluate("e=>e.addEventListener('click',ev=>ev.preventDefault())")
   action.click()

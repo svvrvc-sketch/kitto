@@ -42,7 +42,7 @@ export function botMenu(command: string, query = '') {
     );
   if (command === 'help')
     return page(
-      '<b>Kitto’dan foydalanish</b>\n\nKitob izlash uchun nomini yoki muallifini shu yerga yozing.\n\nKirish uchun ilovada «Kirish»ni tanlang va bot havolasini oching. Birinchi safar o‘z raqamingizni tugma bilan ulashing. Saytdan kirishda belgilarni solishtirib, botda tasdiqlang va brauzerga qayting.',
+      '<b>Kitto’dan foydalanish</b>\n\nKitob izlash uchun nomini yoki muallifini shu yerga yozing.\n\nKirish uchun ilovada «Kirish»ni tanlang va bot havolasini oching. Birinchi safar o‘z raqamingizni tugma bilan ulashing. Saytdan kirishda «Davom etish»ni bosing, botda kirishni tasdiqlang va brauzerga qayting.',
       [
         appButton('Qo‘llanma', '/how-it-works'),
         appButton('Xavfsizlik', '/safety'),

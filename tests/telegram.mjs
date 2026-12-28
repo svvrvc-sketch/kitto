@@ -124,7 +124,9 @@ for(const allow of [false,true]){
  await update({text:'/start '+new URL(link).searchParams.get('start')});
  if(!allow) await update({contact:{user_id:12,phone_number:'998900000000'}});
  const prompt=replies.at(-1);
- assert(prompt.text.includes(symbols));
+ assert.equal(symbols,undefined);
+ assert(prompt.text.includes('o‘zingiz boshlagan'));
+ assert(!prompt.text.includes('belgilar'));
  assert.equal((await poll()).status,202);
  const action=prompt.reply_markup.inline_keyboard[0][allow?0:1].callback_data;
  const answer=async id=>hook(req({callback_query:{id:'a',from:{id},message:{chat:{id,type:'private'},message_id:1},data:action}},{'x-telegram-bot-api-secret-token':process.env.TELEGRAM_WEBHOOK_SECRET}));

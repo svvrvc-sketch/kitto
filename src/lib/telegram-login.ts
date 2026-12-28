@@ -24,11 +24,6 @@ export function codeDigest(id: string, code: string) {
   return createHmac('sha256',secret).update(id + ':' + code).digest('hex');
 }
 
-export function loginSymbols(challenge:string) {
-  const icons=['🍎','🌙','⭐','🍋','🐱','🎁','🌷','⚽','📚','🚲','☀️','🐟','🍒','🌳','🎈','🚗'];
-  return codeDigest(challenge,'symbols').slice(0,4).split('').map(c=>icons[parseInt(c,16)]).join(' ');
-}
-
 export async function approveBrowser(id:number,challenge:string,approve:boolean) {
   const now=new Date().toISOString();
   const {data,error}=await loginDB().from(table)
@@ -97,8 +92,7 @@ export async function telegramLogin(message:BotMessage, send:Reply) {
       if (!saved.data?.length) return true;
     }
     const key=row.challenge.slice(4);
-    await send(id,'<b>Kitto saytiga kirish</b>\n\n'+loginSymbols(key)+
-      '\n\nFaqat o‘zingiz ochgan kitto-fakv.vercel.app sahifasidagi belgilar mos kelsa tasdiqlang. Boshqadan kelgan havolani tasdiqlamang.',{
+    await send(id,'<b>Kitto saytiga kirish</b>\n\nFaqat kitto-fakv.vercel.app saytida o‘zingiz boshlagan kirishni tasdiqlang. Havolani boshqa kishi yuborgan bo‘lsa, «Rad etish»ni bosing.',{
       inline_keyboard:[[{text:'Tasdiqlash',callback_data:'allow:'+key},{text:'Rad etish',callback_data:'deny:'+key}]]
     });
     return true;
