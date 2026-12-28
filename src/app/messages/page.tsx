@@ -376,8 +376,16 @@ function MessagesContent() {
   // Threads belong to a book. Choose its owner before asking for the title.
   const words = norm(newChatSearch).split(' ').filter(Boolean);
   const matchesByOwner = new Map<string, Book[]>();
-  const enoughLetters = (norm(newChatSearch).match(new RegExp('\\p{L}', 'gu'))?.length ?? 0) >= 3 && words.length > 0;
-  if (isNewChatModalOpen && enoughLetters) {
+  const recent = new Map<string, (typeof conversations)[number]>();
+  if (isNewChatModalOpen) {
+    for (const thread of [...conversations].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt))) {
+      const owner = thread.ownerId !== currentUserId;
+      const id = owner ? thread.ownerId : thread.initiatorId;
+      const name = owner ? thread.ownerName : thread.initiatorName;
+      if (id && !recent.has(id) && words.every(word=>norm(name || '').includes(word))) recent.set(id, thread);
+    }
+  }
+  if (isNewChatModalOpen && words.length) {
     for (const book of allBooks) {
       if (!book.ownerId || book.ownerId === currentUserId || book.status !== 'active' || book.isCompleted) continue;
       const name = norm(book.ownerName || '');
@@ -387,6 +395,11 @@ function MessagesContent() {
       else matchesByOwner.set(book.ownerId, [book]);
     }
   }
+  const readers = Array.from(matchesByOwner).sort(([a, booksA], [b, booksB]) =>
+    Number(recent.has(b))-Number(recent.has(a)) ||
+    Number(norm(booksB[0].ownerName).startsWith(words[0]))-Number(norm(booksA[0].ownerName).startsWith(words[0]))
+  );
+  const contacts = Array.from(recent).filter(([id])=>!matchesByOwner.has(id)).slice(0,8);
   const selectedBooks = matchesByOwner.get(recipient);
 
   return (
@@ -783,54 +796,45 @@ function MessagesContent() {
       {layer.visible && (
         <div {...layer.props} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
           <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="p-4 sm:p-5 border-b border-stone-100 dark:border-stone-800 flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-base text-stone-900 dark:text-stone-100">
-                  Yangi suhbat boshlash
-                </h3>
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-                  {selectedBooks ? selectedBooks[0].ownerName : "Kitobxonni ismi bo‘yicha toping"}
-                </p>
-              </div>
-              <button
-                aria-label="Yopish" onClick={() => setIsNewChatModalOpen(false)}
-                className="p-1.5 rounded-lg text-stone-400 hover:text-stone-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
+            <div className="picker-title">
+              {selectedBooks && <button aria-label="Orqaga" onClick={()=>setRecipient('')}><ArrowLeft size={20}/></button>}
+              <h3>{selectedBooks ? selectedBooks[0].ownerName : 'Yangi suhbat'}</h3>
+              <button aria-label="Yopish" onClick={()=>setIsNewChatModalOpen(false)}><X size={20}/></button>
             </div>
-
-            {/* Search Input */}
-            <div className="p-3.5 border-b border-stone-100 dark:border-stone-800">
-              <div className="relative">
-                <Search className="absolute left-3 top-2.5 w-4 h-4 text-stone-400" />
-                <input
-                  type="text"
-                  value={newChatSearch}
-                  onChange={(e) => {setRecipient('');setNewChatSearch(e.target.value)}}
-                  aria-label="Kitobxon ismi" placeholder="Ism yoki familiya"
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500/40"
-                  autoFocus
-                />
-              </div>
-            </div>
-
+            {!selectedBooks && <label className="picker-search">
+              <Search size={18}/>
+              <input type="search" value={newChatSearch} onChange={e=>setNewChatSearch(e.target.value)}
+                aria-label="Kitobxon ismi" placeholder="Ism yoki familiya" autoFocus/>
+            </label>}
             <div className="reader-results overflow-y-auto p-2">
               {selectedBooks ? <>
-                <button onClick={()=>setRecipient('')}><ArrowLeft size={17}/>Kitobxonlarga qaytish</button>
                 <p>Qaysi kitob haqida yozmoqchisiz?</p>
                 {selectedBooks.map(book=><button key={book.id} onClick={()=>handleStartNewChatWithBook(book)}>
                   <BookOpen size={18}/><span>{book.title}<small>{book.author}</small></span><MessageSquare size={17}/>
                 </button>)}
-              </> : !enoughLetters ? <p>Kamida uchta harf kiriting.</p> :
-                !matchesByOwner.size ? <p>Faol e’loni bor kitobxon topilmadi.</p> :
-                Array.from(matchesByOwner, ([id, books]) => (
+              </> : <>
+                {!words.length && contacts.length > 0 && <h4>Oxirgi suhbatlar</h4>}
+                {contacts.map(([id, thread])=>{
+                  const name = (thread.ownerId===id ? thread.ownerName : thread.initiatorName) || 'Kitobxon';
+                  return <button key={id} onClick={()=>{
+                    setActiveThreadId(thread.id);
+                    markAsRead(thread.id);
+                    setIsNewChatModalOpen(false);
+                  }}>
+                    <ChatAvatar src={avatars[id]} name={name}/>
+                    <span>{name}<small>{thread.bookTitle}</small></span>
+                    <MessageSquare size={17}/>
+                  </button>;
+                })}
+                {!contacts.length && !readers.length && words.length > 0 && <p role="status">Kitobxon topilmadi</p>}
+                {readers.map(([id, books]) => (
                   <button key={id} onClick={()=>setRecipient(id)}>
                     <ChatAvatar src={avatars[id]} name={books[0].ownerName}/>
                     <span>{books[0].ownerName}<small>{books.length} ta faol kitob</small></span>
                     <ChevronRight size={18}/>
                   </button>
                 ))}
+              </>}
             </div>
           </div>
         </div>
