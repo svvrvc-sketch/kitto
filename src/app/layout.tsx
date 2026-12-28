@@ -1,3 +1,4 @@
+import { Workspace } from '@/components/Workspace';
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "@fontsource-variable/inter";
@@ -90,7 +91,7 @@ export default function RootLayout({
           <ToastProvider>
             <AuthProvider>
               <ChatProvider>
-                {children}
+                <Workspace>{children}</Workspace>
                 <AuthModal />
                 <PhonePromptModal />
               </ChatProvider>

@@ -301,7 +301,7 @@ export function Hub({requests = false}: {requests?: boolean}) {
       <Header hideLogin />
       <main className={s.main}>
         <div className="menu-title">
-          <BackLink compact fallback={requests ? "/activity" : "/"} />
+          <BackLink compact fallback={requests ? "/activity" : "/store"} />
           <h1>{requests ? "So‘rovlarim" : "Faoliyatim"}</h1>
           {!requests && user && online && <Requests uid={user.id} shortcut />}
         </div>
@@ -311,7 +311,7 @@ export function Hub({requests = false}: {requests?: boolean}) {
             <h2>{"Takliflar va xabarlar"}</h2>
             <p>{"Takliflar va almashuvlaringizni kuzatish uchun tizimga kiring."}</p>
             <button className={s.primary} onClick={() => openAuthModal("Davom etish uchun tizimga kiring")}>Tizimga kirish</button>
-            <Link href="/catalog">Katalogga o‘tish</Link>
+            <Link href="/store">Katalogga o‘tish</Link>
           </section>
         ) : !online ? (
           <p>Serverga ulanish sozlanmagan.</p>

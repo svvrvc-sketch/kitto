@@ -14,7 +14,7 @@ export default function SafetyPage() {
       <main className="guide flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Breadcrumbs */}
         <div className="mb-6 flex items-center justify-between">
-          <BackLink fallback="/catalog" />
+          <BackLink fallback="/store" />
         </div>
 
         {/* Hero */}

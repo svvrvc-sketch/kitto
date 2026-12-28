@@ -11,6 +11,7 @@ import {
   ArrowLeftRight,
   MessageSquare,
   Bookmark,
+  Heart,
   Bell,
   User as UserIcon,
   Plus,
@@ -18,12 +19,11 @@ import {
   ShieldCheck,
   HelpCircle,
   X,
-  PanelLeftClose,
-  PanelLeftOpen,
   Sun,
   Moon,
   Compass,
-  Sparkles,
+  Search,
+  Tags,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
@@ -33,17 +33,11 @@ import { LogoIcon } from './Logo';
 export interface SidebarProps {
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
-  isCollapsed?: boolean;
-  onToggleCollapse?: () => void;
-  standalone?: boolean;
 }
 
 const SidebarInner: React.FC<SidebarProps> = ({
   mobileOpen = false,
   onCloseMobile,
-  isCollapsed = false,
-  onToggleCollapse,
-  standalone = false,
 }) => {
   const drawer = useLayer(mobileOpen, onCloseMobile, 'Menyu');
   React.useEffect(() => {
@@ -80,24 +74,24 @@ const SidebarInner: React.FC<SidebarProps> = ({
     }>;
   }> = [
     {
-      group: 'ASOSIY SAHIFALAR',
+      group: 'KITOBLAR',
       items: [
         {
           label: 'Kitoblar katalogi',
-          href: '/catalog',
+          href: '/store',
           icon: Compass,
-          active: pathname === '/catalog' || pathname?.startsWith('/catalog'),
+          active: pathname === '/store' || pathname === '/catalog' || pathname?.startsWith('/catalog'),
         },
         {
-          label: 'Bosh sahifa',
-          href: '/',
-          icon: Sparkles,
-          active: pathname === '/',
+          label: 'Izlanayotgan kitoblar',
+          href: '/wanted',
+          icon: Search,
+          active: pathname.startsWith('/wanted'),
         },
       ],
     },
     {
-      group: 'SHAXSIY JAVON',
+      group: 'SHAXSIY KABINET',
       items: [
         {
           label: 'Mening javonim',
@@ -106,7 +100,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/cabinet', 'my_books'),
         },
         {
-          label: 'Almashuvlar & Mutolaa',
+          label: 'Almashuvlar',
           href: '/cabinet?tab=swaps',
           icon: ArrowLeftRight,
           active: isLinkActive('/cabinet', 'swaps'),
@@ -126,6 +120,12 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/messages'),
         },
         {
+          label: "Istaklar",
+          href: "/cabinet?tab=wishes",
+          icon: Heart,
+          active: isLinkActive("/cabinet", "wishes"),
+        },
+        {
           label: 'Saqlanganlar',
           href: '/wishlist',
           icon: Bookmark,
@@ -134,10 +134,16 @@ const SidebarInner: React.FC<SidebarProps> = ({
       ],
     },
     {
-      group: 'SOZLAMALAR',
+      group: 'PROFIL',
       items: [
         {
-          label: 'Profil sozlamalari',
+          label: 'Janrlar',
+          href: '/cabinet?tab=genres',
+          icon: Tags,
+          active: isLinkActive('/cabinet', 'genres'),
+        },
+        {
+          label: 'Sozlamalar',
           href: '/cabinet?tab=profile',
           icon: UserIcon,
           active: isLinkActive('/cabinet', 'profile'),
@@ -145,7 +151,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
       ],
     },
     {
-      group: pathname === '/cabinet' ? 'KITTO' : "QO'LLANMA & XAVFSIZLIK",
+      group: 'YORDAM',
       items: [
         {
           label: 'Qo‘llanma',
@@ -154,7 +160,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: pathname === '/how-it-works' || isLinkActive('/cabinet', 'guide'),
         },
         {
-          label: 'Xavfsizlik qoidalari',
+          label: 'Xavfsizlik',
           href: '/safety',
           icon: ShieldCheck,
           active: pathname === '/safety' || isLinkActive('/cabinet', 'safety'),
@@ -166,7 +172,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: false,
         },
         {
-          label: 'Kitto haqida & Missiya',
+          label: 'Kitto haqida',
           href: '/about',
           icon: BookOpen,
           active: pathname === '/about',
@@ -175,125 +181,14 @@ const SidebarInner: React.FC<SidebarProps> = ({
     },
   ];
 
-  const sections = pathname === '/cabinet'
-    ? navItems.map(section => ({
-        ...section,
-        items: section.items.filter(item => !item.href.startsWith('/cabinet?') &&
-          !['/how-it-works', '/safety'].includes(item.href)),
-      })).filter(section => section.items.length)
-    : navItems;
 
-  // Collapsed (Slim 64px Icon Rail) Mode
-  if (isCollapsed) {
-    return (
-      <aside className="h-full w-16 flex flex-col justify-between py-3.5 px-2 bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200 z-30">
-        {/* Top: Logo & Quick Links */}
-        <div className="flex flex-col items-center gap-3">
-          <Link
-            href="/"
-            className="p-2 rounded-xl bg-amber-600 text-white shadow-xs hover:bg-amber-700 active:scale-95 transition-all"
-            title="Kitto — Bosh sahifa"
-          >
-            <LogoIcon size={20} />
-          </Link>
 
-          <Link
-            href="/add-book"
-            className="p-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 border border-amber-500/30 transition-colors"
-            title="Kitob qo‘shish"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-          </Link>
-
-          <div className="w-8 h-px bg-stone-200 dark:bg-stone-800 my-1" />
-
-          {/* Navigation Icon List */}
-          <nav className="flex flex-col items-center gap-1.5 w-full">
-            {navItems.flatMap((sec) => sec.items).filter(item => item.href !== '/' && item.href !== '/cabinet?tab=my_books').map((item, idx) => {
-              const Icon = item.icon;
-              const active = item.active;
-
-              return (
-                <Link
-                  key={idx}
-                  href={item.href}
-                  {...(item.href.startsWith('https://') ? {target: '_blank', rel: 'noreferrer'} : {})}
-                  className={`relative p-2.5 rounded-xl transition-all ${
-                    active
-                      ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-800/80 hover:text-stone-900 dark:hover:text-stone-100'
-                  }`}
-                  title={item.label}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  {item.badge && (
-                    <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-stone-900 animate-pulse" />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Bottom: User Avatar & Expand Toggle */}
-        <div className="flex flex-col items-center gap-2 pt-2 border-t border-stone-200/80 dark:border-stone-800">
-          {isAuthenticated && user ? (
-            <Link
-              href="/cabinet"
-              className="relative rounded-full ring-2 ring-stone-200 dark:ring-stone-700 hover:ring-amber-500 transition-all"
-              title={`${user.name || 'Kitobxon'} — Shaxsiy kabinet`}
-            >
-              {user.avatar ? (
-                <KittoImage width={80} height={80}
-                  avatarFallback={user.name} src={user.avatar}
-                  alt={user.name || 'Kitobxon'}
-                  className="w-7 h-7 rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-xs flex items-center justify-center">
-                  {(user.name || 'K').charAt(0).toUpperCase()}
-                </div>
-              )}
-            </Link>
-          ) : (
-            <button
-              onClick={() => openAuthModal()}
-              className="p-2 rounded-xl text-amber-600 hover:bg-amber-500/10 transition-colors"
-              title="Kirish"
-            >
-              <UserIcon className="w-4 h-4" />
-            </button>
-          )}
-
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 dark:text-stone-400 hover:text-amber-500 transition-colors"
-            title="Mavzuni almashtirish"
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          {onToggleCollapse && (
-            <button
-              onClick={onToggleCollapse}
-              className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 dark:text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
-              title="Menyuni kengaytirish (Yozuvlar bilan ko‘rish)"
-            >
-              <PanelLeftOpen className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-      </aside>
-    );
-  }
-
-  // Expanded (Full 256px) Mode
   const content = (
     <aside className="account-rail h-full w-full max-w-full flex flex-col justify-between p-4 bg-white dark:bg-[#222820] border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200">
       <div className="space-y-4">
         {/* 2. Brand Header: Shaxsiy Kabinet & Collapse Toggle */}
         <div className="flex items-center justify-between px-2 pt-1 pb-1">
-          <Link href="/" aria-label="Kitto — Bosh sahifa" onClick={onCloseMobile} className="flex min-h-11 items-center gap-2.5 rounded-xl">
+          <Link href="/store" aria-label="Kitto — Kitoblar" onClick={onCloseMobile} className="flex min-h-11 items-center gap-2.5 rounded-xl">
             <div className="p-1.5 rounded-xl bg-amber-600 text-white shadow-xs">
               <LogoIcon size={20} />
             </div>
@@ -303,22 +198,12 @@ const SidebarInner: React.FC<SidebarProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block mb-1" />
               </div>
               <p className="text-[10px] text-amber-700 dark:text-amber-400 font-bold uppercase tracking-wider">
-                {pathname?.startsWith('/cabinet') ? 'Shaxsiy Kabinet' : 'Kitobxon Tarmog‘i'}
+                {'Kitobxonlar tarmog‘i'}
               </p>
             </div>
           </Link>
 
           <div className="flex items-center gap-1">
-            {onToggleCollapse && (
-              <button
-                onClick={onToggleCollapse}
-                className="hidden lg:flex p-1.5 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
-                title="Menyuni ixchamlash (faqat iconlar)"
-              >
-                <PanelLeftClose className="w-4 h-4" />
-              </button>
-            )}
-
             {onCloseMobile && (
               <button
                 onClick={onCloseMobile}
@@ -339,13 +224,13 @@ const SidebarInner: React.FC<SidebarProps> = ({
             className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Kitob qo&#39;shish</span>
+            <span>E’lon joylash</span>
           </Link>
         </div>
 
         {/* 4. Navigation Sections */}
         <nav className="space-y-4 pt-1">
-          {sections.map((section) => (
+          {navItems.map((section) => (
             <div key={section.group} className="space-y-1">
               <div className="px-3 text-[10px] font-bold tracking-wider uppercase text-stone-500 dark:text-stone-400">
                 {section.group}
@@ -359,6 +244,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                     <Link
                       key={itemIdx}
                       href={item.href}
+                      aria-current={item.active ? 'page' : undefined}
                   {...(item.href.startsWith('https://') ? {target: '_blank', rel: 'noreferrer'} : {})}
                       onClick={onCloseMobile}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
@@ -368,7 +254,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-stone-500 dark:text-stone-400'}`} />
+                        <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-current' : 'text-stone-500 dark:text-stone-400'}`} />
                         <span className="truncate">{item.label}</span>
                       </div>
                       {item.badge && (
@@ -408,11 +294,10 @@ const SidebarInner: React.FC<SidebarProps> = ({
                   </div>
                   <div className="flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
                     <ShieldCheck className="w-3 h-3 stroke-[2.5]" />
-                    <span>Ishonchli kitobxon</span>
+                    <span>Shaxsiy kabinet</span>
                   </div>
                 </div>
               </div>
-
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={toggleTheme}
@@ -452,10 +337,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
     </aside>
   );
 
-  if (standalone) {
-    return content;
-  }
-
   return (
     <>
       {/* Desktop Persistent Sidebar */}
@@ -483,7 +364,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   return (
     <Suspense
       fallback={
-        <div className={`hidden lg:block ${props.isCollapsed ? 'w-16' : 'w-64'} bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800`} />
+        <div className={`hidden lg:block w-64 bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800`} />
       }
     >
       <SidebarInner {...props} />

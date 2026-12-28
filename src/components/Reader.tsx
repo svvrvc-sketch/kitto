@@ -101,7 +101,7 @@ export function Library({ books }: { books: Book[] }) {
           {pairs.map(({ book, offer }) => (
             <a
               key={book.id}
-              href={'/catalog?book=' + encodeURIComponent(book.id)}
+              href={'/store?book=' + encodeURIComponent(book.id)}
             >
               {book.title} uchun «{offer.title}»ni taklif qiling
             </a>

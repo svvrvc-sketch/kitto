@@ -106,7 +106,7 @@ export default function AdminPage() {
         <p className="text-sm text-stone-600 dark:text-zinc-400 max-w-md mt-2 mb-6">
           Ushbu sahifaga faqat administratorlar kirishi mumkin. Sizning hisobingizda administrator huquqi mavjud emas.
         </p>
-        <BackLink fallback="/" />
+        <BackLink fallback="/store" />
       </div>
     );
   }
@@ -119,7 +119,7 @@ export default function AdminPage() {
       <header className="sticky top-0 z-20 editorial-glass border-b border-stone-200/80 dark:border-zinc-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/" className="cursor-pointer">
+            <Link href="/store" className="cursor-pointer">
               <Logo showTagline={false} />
             </Link>
             <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] font-bold tracking-wider uppercase">
@@ -131,7 +131,7 @@ export default function AdminPage() {
             <span className="text-xs text-stone-500 dark:text-zinc-400 hidden sm:inline">
               Admin: <strong className="text-stone-900 dark:text-stone-100">{user.name}</strong>
             </span>
-            <BackLink fallback="/" />
+            <BackLink fallback="/store" />
           </div>
         </div>
       </header>

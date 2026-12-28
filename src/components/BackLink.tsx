@@ -9,7 +9,7 @@ type NavigationHistory = {
   entries(): { url: string | null }[];
 };
 
-export function BackLink({ fallback = "/", compact = false }: { fallback?: string; compact?: boolean }) {
+export function BackLink({ fallback = "/store", compact = false }: { fallback?: string; compact?: boolean }) {
   const router = useRouter();
   return (
     <Link

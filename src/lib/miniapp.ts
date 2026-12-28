@@ -2,7 +2,7 @@ const site = 'https://kitto-fakv.vercel.app';
 export function appButton(text: string, path: string) {
   return { text, web_app: { url: site + path } };
 }
-export const miniApp = appButton('Kitto’ni ochish', '/');
+export const miniApp = appButton('Kitto’ni ochish', '/store');
 export const botCommands = [
   ['start', 'Bosh menyu'],
   ['catalog', 'Kitob bo‘limlari'],

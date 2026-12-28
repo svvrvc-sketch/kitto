@@ -1,6 +1,7 @@
 'use client';
 
-import {House, Plus} from 'lucide-react';
+import { useWorkspaceMenu } from './Workspace';
+import {House, Plus, Menu} from 'lucide-react';
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -38,27 +39,16 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
 
   const unreadChatCount = propUnreadCount ?? (chatContext?.totalUnreadCount || 0);
 
-  const isCatalog = pathname?.startsWith('/catalog') || pathname?.startsWith('/book/');
+  const openMenu = useWorkspaceMenu();
   const isMessages = pathname === '/messages' || pathname?.startsWith('/messages');
   const isCabinet = pathname === '/cabinet';
 
   return (
     <nav className="kit-dock fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/95 dark:bg-[#1B241D]/95 backdrop-blur-xl border-t border-black/5 dark:border-white/5 safe-bottom shadow-[0_-8px_30px_rgba(15,45,75,0.08)]">
       <div className="max-w-md mx-auto flex items-center justify-around px-2 py-2">
-        <Link href="/" aria-current={pathname==='/'?'page':undefined} className="flex flex-col items-center"><House size={22}/><span>Bosh sahifa</span></Link>
-        {/* 1. Do'kon / Katalog */}
-        <Link
-          href="/catalog" aria-current={isCatalog ? 'page' : undefined}
-          className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-2xl transition-all ${
-            isCatalog
-              ? 'bg-teal-500/15 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400 font-bold'
-              : 'text-zinc-500 dark:text-zinc-400 hover:text-teal-600 dark:hover:text-teal-300 font-medium'
-          }`}
-        >
-          <NavIcon name="menu_book" />
-          <span className="text-[10px] tracking-tight mt-0.5">Katalog</span>
-        </Link>
-
+        <Link href="/store" aria-current={pathname==='/store'?'page':undefined} className="flex flex-col items-center"><House size={22}/><span>Bosh sahifa</span></Link>
+        {openMenu ? <button onClick={openMenu} className="flex flex-col items-center justify-center gap-1 min-h-11 text-xs"><Menu size={22}/>Menyu</button>
+          : <Link href="/wanted" className="flex flex-col items-center"><NavIcon name="menu_book"/><span>Izlanmoqda</span></Link>}
         <Link
           href="/add-book"
           aria-label="E’lon joylash"

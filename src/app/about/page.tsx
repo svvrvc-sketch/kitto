@@ -16,7 +16,7 @@ export default function AboutPage() {
       <main className="guide flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Breadcrumb */}
         <div className="mb-6">
-          <BackLink fallback="/" />
+          <BackLink fallback="/store" />
         </div>
 
         {/* Hero */}
