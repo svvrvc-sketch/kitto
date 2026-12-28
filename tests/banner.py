@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         assert abs(active.bounding_box()['x'] - window.bounding_box()['x']) < 1
     change(p.get_by_label('Keyingi banner'),'/catalog/permanent',1)
     change(p.get_by_label('Oldingi banner'),'/catalog',-1)
-    change(p.get_by_label('Oldingi banner'),'/add-book?section=gift',-1)
+    change(p.get_by_label('Oldingi banner'),'https://t.me/kitto_support',-1)
     change(p.locator('.market-dots button').first,'/catalog',1)
     p.set_viewport_size({'width':390,'height':844})
     p.wait_for_timeout(200)

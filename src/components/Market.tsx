@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Grid2X2, X, Library, Search } from "lucide-r
 import { sections } from "./Sections";
 import { BOOK_CATEGORIES } from "@/lib/book-constants";
 import styles from "./catalogMenu.module.css";
+import { SUPPORT_TELEGRAM } from "@/lib/support";
 const slides = [
   [
     "Kitob toping.",
@@ -30,6 +31,14 @@ const slides = [
     "/add-book?section=gift",
     "shelf",
     "#394d36",
+  ],
+  [
+    "Bu yerda sizning",
+    "reklamangiz bo‘lishi mumkin\u00a0edi.",
+    "Bog‘lanish",
+    `https://t.me/${SUPPORT_TELEGRAM}`,
+    "advertise",
+    "#214c49",
   ],
 ];
 const menuItems = [
@@ -193,12 +202,14 @@ export function MarketBanner() {
           const active = i === index;
           // Keep the next and previous slides on opposite sides, even at wraparound.
           const offset = ((i - index + slides.length + 1) % slides.length) - 1;
+          const adjacent = previous === -1 || Math.abs(index - previous) === 1 ||
+            Math.abs(index - previous) === slides.length - 1;
           return (
             <div
               key={art}
-              className="banner-slide"
+              className="banner-slide" data-art={art}
               aria-hidden={!active}
-              data-moving={active || i === previous || previous === -1}
+              data-moving={adjacent && (active || i === previous || previous === -1)}
               style={{
                 backgroundColor,
                 transform: `translate3d(calc(${offset * 100}% + var(--drag, 0px)),0,0)`,
@@ -215,6 +226,7 @@ export function MarketBanner() {
                   id={active ? "landing-hero-catalog-btn" : undefined}
                   tabIndex={active ? 0 : -1}
                   href={href}
+                  {...(art === "advertise" ? {target:"_blank", rel:"noopener noreferrer"} : {})}
                 >
                   {label}
                 </Link>
