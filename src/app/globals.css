@@ -1526,3 +1526,14 @@ html:not(.dark) .dashboard .reader-card {
   --divider-line: #b8ae9b;
   border: 1px solid var(--line);
 }
+#cabinet-profile {scroll-margin-top:calc(var(--kit-top) + 60px)}
+.settings-back {
+  display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:44px;
+  padding:0 12px;border-radius:12px;background:var(--wash);color:var(--accent);
+  font-size:14px;font-weight:500;letter-spacing:normal;
+}
+.settings-back:hover {background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+@media(max-width:360px){
+  #profile-settings h3 > svg {display:none}
+  .settings-back {padding-inline:8px}
+}

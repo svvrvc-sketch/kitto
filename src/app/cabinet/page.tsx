@@ -12,6 +12,7 @@ import Link from 'next/link';
 import {
   BookOpen,
   ArrowLeftRight,
+  ArrowLeft,
   Compass,
   User as UserIcon,
   Plus,
@@ -344,7 +345,7 @@ function CabinetContent() {
 
         {/* Hero Section */}
         <main className="dashboard flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-          <section className="identity reader-card" aria-label="Profil">
+          <section id="cabinet-profile" className="identity reader-card" aria-label="Profil">
             <div className="reader-heading">
               <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} hidden />
               <div className="reader-picture">
@@ -695,6 +696,9 @@ function CabinetContent() {
                 <h3 className="font-sans text-lg sm:text-xl font-bold flex items-center gap-2.5 text-stone-900 dark:text-stone-100">
                   <UserIcon className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                   <span>Sozlamalar</span>
+                  <Link href="/cabinet#cabinet-profile" replace className="settings-back">
+                    <ArrowLeft size={17} aria-hidden /> Orqaga
+                  </Link>
                 </h3>
                 <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
                   Profil surati va kitobxonlik ma’lumotlari.
