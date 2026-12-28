@@ -122,10 +122,17 @@ export const Header: React.FC<HeaderProps> = ({
             </form>
           )}
           <div className="site-actions">
-            <Link href="/wishlist" title="Saqlanganlar" aria-label="Saqlanganlar">
-              <Bookmark strokeWidth={1.55} size={19} />
-              <span>Saqlanganlar</span>
-            </Link>
+            {isAuthenticated && user ? (
+              <Link href="/activity" title="Faoliyat va bildirishnomalar" aria-label="Faoliyat va bildirishnomalar">
+                <Bell size={19} />
+                <span>Bildirishnomalar</span>
+              </Link>
+            ) : (
+              <Link href="/wishlist" title="Saqlanganlar" aria-label="Saqlanganlar">
+                <Bookmark strokeWidth={1.55} size={19} />
+                <span>Saqlanganlar</span>
+              </Link>
+            )}
 
             {isAuthenticated && user ? (
               <>
@@ -213,12 +220,12 @@ export const Header: React.FC<HeaderProps> = ({
                         </Link>
 
                         <Link
-                          href="/activity"
+                          href="/wishlist"
                           onClick={() => setShowProfileMenu(false)}
                           className="flex items-center gap-2 px-3 py-2 text-xs rounded-xl"
                         >
-                          <Bell size={14} />
-                          Faoliyat va bildirishnomalar
+                          <Bookmark size={14} />
+                          Saqlanganlar
                         </Link>
                         {isAdmin && (
                           <Link
