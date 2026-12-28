@@ -3,7 +3,7 @@ import { KittoImage } from '@/components/KittoImage';
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
 
 import { listingNames } from '@/lib/listings';
-import { Review } from '@/components/Trust';
+import { Review, Trust, shareProfile } from '@/components/Trust';
 import { ProfileEditor } from './ProfileEditor';
 
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
@@ -16,7 +16,7 @@ import {
   User as UserIcon,
   Plus,
   ShieldCheck,
-  Eye,
+  Share2,
   MapPin,
   Phone,
   Send,
@@ -359,21 +359,28 @@ function CabinetContent() {
                 <button type="button" disabled={isUploadingAvatar} onClick={() => avatarInputRef.current?.click()}>
                   <Camera size={21}/>{isUploadingAvatar ? 'Yuklanmoqda' : 'Surat'}
                 </button>
-                <Link className="public-profile-link" href={`/user/${encodeURIComponent(user.id)}`} aria-label="Ommaviy profilni ko‘rish">
-                  <Eye size={21}/>Profilni ko‘rish
-                </Link>
+                <button type="button" aria-label="Profilni ulashish" onClick={() => shareProfile(user.id, true, showToast)}>
+                  <Share2 size={21}/>Ulashish
+                </button>
                 <Link href="/cabinet?tab=profile#profile-settings">
                   <Pencil size={20}/>Sozlamalar
                 </Link>
               </div>
             </div>
-            {activeTab !== 'profile' && (user.contact || user.telegramUsername || user.bio?.trim()) && (
+            {activeTab !== 'profile' && (user.contact || user.telegramUsername || user.bio?.trim() || !!user.favoriteGenres?.length || !!user.wishlistBooks?.length) && (
               <dl className="reader-details">
                 {user.contact && <div><dt><Phone size={18}/>Telefon raqami</dt><dd>{user.contact}</dd></div>}
                 {user.telegramUsername && <div><dt><Send size={18}/>Telegram</dt><dd>@{user.telegramUsername.replace(/^@/, '')}</dd></div>}
                 {user.bio?.trim() && <div><dt><BookOpen size={18}/>Men haqimda</dt><dd>{user.bio.trim()}</dd></div>}
+                {!!user.favoriteGenres?.length && <div><dt><Compass size={18}/>Sevimli janrlar</dt><dd>{user.favoriteGenres.join(' · ')}</dd></div>}
+                {!!user.wishlistBooks?.length && <div><dt><Search size={18}/>Izlayotgan kitoblarim</dt><dd>{user.wishlistBooks.join(' · ')}</dd></div>}
               </dl>
             )}
+            <div className="reader-totals">
+              <div><strong>{loading ? '…' : activeCount}</strong>Faol kitoblar</div>
+              <div><strong>{loading ? '…' : swappedCount}</strong>Almashilgan</div>
+              <Trust key={user.id} target={user.id} summary />
+            </div>
           </section>
 
           {/* TAB 1: MENING JAVONIM */}

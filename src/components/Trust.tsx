@@ -78,7 +78,21 @@ export function Review({
     </details>
   );
 }
-export function Trust({ target }: { target: string }) {
+export async function shareProfile(target: string, native: boolean, showToast: ReturnType<typeof useToast>["showToast"]) {
+    const url = location.origin + '/user/' + encodeURIComponent(target);
+    try {
+      if (native && navigator.share) await navigator.share({url,title:'Kitto'});
+      else {
+        await navigator.clipboard.writeText(url);
+        showToast('Havola nusxalandi','success');
+      }
+      return true;
+    } catch (e) {
+      if (!(e instanceof Error && e.name==='AbortError')) showToast('Havolani ulashib bo‘lmadi','error');
+    }
+}
+
+export function Trust({ target, summary = false }: { target: string; summary?: boolean }) {
   const { user } = useAuth();
   const { showToast } = useToast();
   const [verified, verify] = useState(false),
@@ -96,7 +110,7 @@ export function Trust({ target }: { target: string }) {
         .select('stars,body')
         .eq('target', target)
         .order('created_at', { ascending: false }) : null,
-      canReview
+      canReview && !summary
         ? supabase.from('reader_blocks').select('target').eq('target', target)
         : null,
     ]).then(([v, r, b]) => {
@@ -109,7 +123,7 @@ export function Trust({ target }: { target: string }) {
     return () => {
       active = false;
     };
-  }, [target, user?.id, canReview]);
+  }, [target, user?.id, canReview, summary]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [view, switchView] = useState<'menu'|'reviews'|'block'|'report'>('menu');
   const [busy, setBusy] = useState(false);
@@ -118,17 +132,7 @@ export function Trust({ target }: { target: string }) {
   const title = {menu:'Profil menyusi',reviews:'Baholar va sharhlar',report:'Shikoyat qilish',block:blockLabel}[view];
   const close = () => dialog.current?.close();
   const share = async (native: boolean) => {
-    const url = location.origin + '/user/' + encodeURIComponent(target);
-    try {
-      if (native && navigator.share) await navigator.share({url,title:'Kitto'});
-      else {
-        await navigator.clipboard.writeText(url);
-        showToast('Havola nusxalandi','success');
-      }
-      close();
-    } catch (e) {
-      if (!(e instanceof Error && e.name==='AbortError')) showToast('Havolani ulashib bo‘lmadi','error');
-    }
+    if (await shareProfile(target, native, showToast)) close();
   };
   const submit = async (reason?:string) => {
     if (busy || !canReview || target===user?.id) return;
@@ -152,20 +156,23 @@ export function Trust({ target }: { target: string }) {
     } catch { showToast('Qayta urinib ko‘ring','error'); }
     finally {setBusy(false)}
   };
-  if (!isSupabaseConfigured) return null;
+  if (!isSupabaseConfigured && !summary) return null;
   return <>
-    <button type="button" className="reader-more" aria-label="Profil menyusi" aria-haspopup="dialog" onClick={e=>{
+    {summary ? <button type="button" aria-label="Ishonch, baholar va sharhlar" aria-haspopup="dialog"
+      onClick={() => {switchView('reviews');dialog.current?.showModal()}}>
+      <strong>{user?.trustScore ?? 1} ball</strong><span>Ishonch <Star size={13}/></span>
+    </button> : <button type="button" className="reader-more" aria-label="Profil menyusi" aria-haspopup="dialog" onClick={e=>{
       const rect=e.currentTarget.getBoundingClientRect();
       const el=dialog.current!;
       el.style.setProperty('--anchor-x',Math.max(12,innerWidth-rect.right)+'px');
       el.style.setProperty('--anchor-y',Math.min(innerHeight*.4,rect.bottom+6)+'px');
       switchView('menu');choose('');el.showModal();
-    }}><Ellipsis size={21}/></button>
+    }}><Ellipsis size={21}/></button>}
     <dialog ref={dialog} className="kit-actions" data-view={view} aria-label={title}
       onClick={e=>{if(e.target===e.currentTarget&&!busy)close()}} onCancel={e=>{if(busy)e.preventDefault()}}>
       <div>
         <div className="actions-title">
-          {view!=='menu' && <button disabled={busy} aria-label="Orqaga" onClick={()=>switchView('menu')}><ArrowLeft size={18}/></button>}
+          {!summary && view!=='menu' && <button disabled={busy} aria-label="Orqaga" onClick={()=>switchView('menu')}><ArrowLeft size={18}/></button>}
           <strong>{title}</strong>
           <button disabled={busy} aria-label="Yopish" onClick={close}><X size={18}/></button>
         </div>

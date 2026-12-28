@@ -1515,3 +1515,9 @@ html:has(#kit-directory[open]) {overflow:hidden;scrollbar-gutter:stable}
   .reader-heading {padding-inline:9px}
   .reader-actions :is(button,a) {font-size:12px}
 }
+.reader-totals {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--divider-line);padding:12px 0}
+.reader-totals > :is(div,button) {display:grid;justify-items:center;align-content:center;gap:3px;min-height:48px;color:var(--muted);font-size:clamp(12px,2.9vw,14px);line-height:1.35}
+.reader-totals > :not(:first-child) {border-left:1px solid var(--divider-line)}
+.reader-totals strong {color:var(--foreground);font-size:17px;font-weight:600}
+.reader-totals button span {display:flex;align-items:center;gap:4px;color:var(--accent)}
+.reader-totals button:hover span {text-decoration:underline}
