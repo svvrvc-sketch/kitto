@@ -1,0 +1,27 @@
+.contacts {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-top:12px;
+  container-type:inline-size;
+}
+.contacts :is(a,button) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:46px;
+  background:var(--wash);
+  color:var(--accent);
+  font-size:14px;
+  font-weight:550;
+  border-radius:12px;
+  text-decoration:none;
+  transition:box-shadow .15s,transform .15s;
+}
+.contacts button {grid-column:1/-1;background:var(--panel);user-select:text}
+.contacts :is(a,button):hover {box-shadow:inset 0 0 0 1px var(--accent)}
+.contacts :is(a,button):active {transform:scale(.97)}
+@container (max-width: 390px) {
+  .contacts a {flex-direction:column;min-height:60px;font-size:13px;gap:5px}
+}

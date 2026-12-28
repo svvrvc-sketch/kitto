@@ -24,12 +24,13 @@ import {
   Camera,
   Clock,
   ShieldCheck,
-  Send,
   Copy,
   MessageCircle,
   ArrowLeftRight,
   Gift,
 } from 'lucide-react';
+import { OwnerContact } from '@/components/OwnerContact';
+import { useBlocks } from '@/components/Trust';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { YandexMapPicker } from './YandexMapPicker';
@@ -65,6 +66,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   isSaved = false,
   userCoordinates = null,
 }) => {
+  const blocked = useBlocks();
   const { user, openAuthModal } = useAuth();
   const { showToast } = useToast();
   const [copied, setCopied] = useState(false);
@@ -555,7 +557,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
         {/* Primary CTA Buttons */}
         <div className="mt-6 pt-2">
-          {!isOwner ? (
+          {!isOwner ? (<>
             <div className="flex flex-col sm:flex-row gap-2.5">
               {priced(termType) ? null : isGift ? (
                 <button
@@ -622,6 +624,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 <span>Xabar</span>
               </button>
             </div>
+            {!blocked.includes(book.ownerId) && <OwnerContact key={book.id} book={book}/>}
+          </>
           ) : (
             <button
               type="button"
@@ -738,17 +742,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
             {/* Quick Share Buttons */}
             <div className="space-y-2">
-              {/* Telegram 1-Click Share */}
-              <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(getShareUrl())}&text=${encodeURIComponent(`"${book.title}" (${book.author}) — Kitto.uz orqali kitob almashing!`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-sky-500 hover:bg-sky-600 active:scale-[0.98] text-white font-bold text-xs shadow-tactile transition-all"
-              >
-                <Send className="w-4 h-4" />
-                <span>Telegram orqali yuborish</span>
-              </a>
-
               {/* WhatsApp 1-Click Share */}
               <a
                 href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`"${book.title}" (${book.author}) — Kitto.uz orqali ko'rish: ${getShareUrl()}`)}`}

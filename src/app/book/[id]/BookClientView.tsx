@@ -4,6 +4,7 @@ import { BackLink } from "@/components/BackLink";
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 
+import { OwnerContact } from '@/components/OwnerContact';
 import {RequestBook} from '@/components/Requests'
 import { exchangeable, priced, listingNames, priceLabel } from '@/lib/listings';
 import { ReadingStatus } from '@/components/Reader';
@@ -31,11 +32,10 @@ import { BottomNav } from '@/components/BottomNav';
 import { Header } from '@/components/Header';
 import { Trust, useBlocks } from '@/components/Trust';
 import {
-  Phone,
+
   MessageCircle,
   Gift,
   ChevronRight,
-  Send,
   Bookmark,
 } from 'lucide-react';
 import styles from './listing.module.css';
@@ -128,12 +128,6 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
   const temporary = book?.swapTerm?.type === 'temporary';
   const unavailable = book?.status !== 'active' || book?.isCompleted;
   const restricted = !!book && blocked.includes(book.ownerId);
-  const phone = book?.ownerContact?.replace(/[ ()-]/g, '') || '';
-  const callable =
-    isAuthenticated &&
-    !restricted &&
-    !isOwner &&
-    /^\+?[1-9]\d{7,14}$/.test(phone);
   const related = React.useMemo(() => {
     if (!book) return [];
     const priority = (item: Book) =>
@@ -170,6 +164,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               <div>
                 <strong>{item.title}</strong>
                 <span>{item.author}</span>
+                {priced(item.swapTerm?.type) && <b>{priceLabel(item.swapTerm.type,item.swapTerm.priceUZS)}</b>}
               </div>
             </Link>
           </li>
@@ -178,8 +173,6 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
     </section>
   );
   const back = fromWishlist ? '/wishlist' : '/catalog';
-  const shareUrl =
-    'https://kitto-fakv.vercel.app/book/' + encodeURIComponent(bookId);
   return (
     <div className={styles.page}>
       <Header showSearch />
@@ -203,6 +196,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               )}
             </figure>
             <section className={styles.info}>
+              <div className={styles.heading}>
               <div className={styles.meta}>
                 {paid ? <ShoppingBag size={17} /> : gift ? <Gift size={17} /> : <ArrowLeftRight size={17} />}
                 <strong>
@@ -214,6 +208,15 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                 </strong>
                 <span>{book.condition}</span>
                 {isCatalogCover(book.coverUrl)&&<span>Katalog muqovasi</span>}
+              </div>
+              <div className={styles.tools}>
+                <button onClick={handleShare} aria-label="Ulashish" title="Ulashish"><Share2 size={18}/></button>
+                <button onClick={toggleSave} aria-pressed={isSaved}
+                  aria-label={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}
+                  title={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}>
+                  <Bookmark size={19} fill={isSaved ? 'currentColor' : 'none'}/>
+                </button>
+              </div>
               </div>
               <h1>{book.title}</h1>
               <p className={styles.author}>{book.author}</p>
@@ -246,7 +249,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                   <p>Suhbat mavjud emas</p>
                 ) : (
                   <button className={styles.primary} onClick={handleStartChat}>
-                    <Send size={18} />
+                    <MessageCircle size={18} />
                     Egasiga yozish
                   </button>
                 )}
@@ -270,48 +273,8 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     Almashuvni taklif qilish
                   </button>
                 )}
-                <div className={styles.row}>
-                  {callable && (
-                    <>
-                      <a href={'tel:' + phone}>
-                        <Phone size={16} />
-                        Qo‘ng‘iroq
-                      </a>
-                      <a href={'sms:' + phone}>
-                        <MessageCircle size={16} />
-                        SMS
-                      </a>
-                    </>
-                  )}
-                  <button
-                    onClick={handleShare}
-                    aria-label="Ulashish"
-                    title="Ulashish"
-                  >
-                    <Share2 size={17} />
-                    Ulashish
-                  </button>
-                  <a
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Telegram’da ulashish"
-                    href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(book.title)}`}
-                  >
-                    <Send size={17} /> Telegram
-                  </a>
-                  <button
-                    onClick={toggleSave}
-                    aria-pressed={isSaved}
-                    aria-label={
-                      isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'
-                    }
-                    title={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}
-                  >
-                    <Bookmark strokeWidth={1.55} fill={isSaved ? 'currentColor' : 'none'} size={18} />
-                    {isSaved ? 'Saqlandi' : 'Saqlash'}
-                  </button>
-                </div>
               </div>
+              {!restricted && <OwnerContact key={book.id} book={book}/>}
             </section>
             <div className={styles.details}>
               {book.ownerId && (
@@ -333,7 +296,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               <div className={styles.description}>
                 {book.description && (
                   <>
-                    <h2>Kitob haqida</h2>
+                    <h2><BookOpen size={18}/>Kitob haqida</h2>
                     <p>{book.description}</p>
                   </>
                 )}
