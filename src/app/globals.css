@@ -1477,3 +1477,21 @@ dialog.kit-actions button[type=submit] {background:#245740;color:white;justify-c
 .inbox .picker-search input {flex:1;min-width:0;height:46px;background:transparent;border:0;color:var(--foreground);padding:0;outline:none;box-shadow:none}
 .reader-results h4 {font-size:13px;color:var(--muted);margin:0 12px 4px}
 .reader-results:empty {padding:0 0 10px}
+
+/* Shared disclosure and empty-result treatments */
+:is(details.reader,.kit-disclosure) > summary {
+  display:flex;align-items:center;gap:10px;list-style:none;min-height:46px;cursor:pointer;
+}
+:is(details.reader,.kit-disclosure) > summary::-webkit-details-marker {display:none}
+:is(details.reader,.kit-disclosure) > summary:not(:has(svg))::after {
+  content:"";flex:none;margin-left:auto;margin-right:5px;width:7px;height:7px;
+  border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .18s;
+}
+:is(details.reader,.kit-disclosure)[open] > summary:not(:has(svg))::after {transform:rotate(225deg)}
+.kit-no-results {
+  display:grid;justify-items:center;align-content:center;gap:14px;
+  min-height:clamp(180px,36dvh,360px);text-align:center;color:var(--accent);
+}
+.kit-no-results>svg {width:68px;height:68px;stroke-width:1.45;padding:15px;border-radius:50%;background:var(--wash)}
+.kit-no-results :is(h2,p) {text-wrap:balance;line-height:1.5}
+.kit-no-results p {font-size:16px}

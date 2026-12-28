@@ -282,8 +282,8 @@ function UserProfileContent() {
                 ))}
               </div>
             ) : (
-              <div className="p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 text-center text-stone-400">
-                <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-40" />
+              <div className="kit-no-results">
+                <BookOpen aria-hidden />
                 <p className="text-xs">Ushbu foydalanuvchida hozircha faol kitoblar yoʻq.</p>
               </div>
             )}

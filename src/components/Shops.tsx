@@ -3,7 +3,7 @@ import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import { useState, useEffect, type FormEvent } from "react";
 import Link from "next/link";
-import { Store, BookOpen, Plus, ArrowRight, MapPin } from "lucide-react";
+import { Store, BookOpen, Plus, ChevronRight, MapPin, Search, SlidersHorizontal, Clock, Truck, Tags, UserRound } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import {
@@ -194,7 +194,7 @@ function Editor({ shop, done }: { shop?: Shop; done: (shop: Shop) => void }) {
           ))}
         </div>
       </fieldset>
-      <details>
+      <details className="kit-disclosure">
         <summary>Kitob yo‘nalishlari</summary>
         <div className={styles.controls}>
           {BOOK_CATEGORIES.map((g) => (
@@ -250,6 +250,7 @@ export function Shops({
   const { user, openAuthModal } = useAuth();
   const owner = seller ? user?.id : id;
   const blocked = useBlocks();
+  const [filtersOpen, showFilters] = useState(false);
   const [query, setQuery] = useState("");
   const [version, refresh] = useState(0);
   const [editing, edit] = useState(false);
@@ -350,32 +351,20 @@ export function Shops({
     </label>
   );
   const search = (
-    <>
-      <input
-        type="search"
-        aria-label="Qidirish"
-        placeholder={owner ? "Kitob yoki muallif" : "Do‘kon nomi yoki shahar"}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      <div className={styles.row}>
-        <span aria-live="polite">
-          {owner ? books.length : list.length} ta natija
-        </span>
-        {(count > 0 || query) && (
-          <button
-            type="button"
-            onClick={() => {
-              setFilters({});
-              setQuery("");
-            }}
-          >
-            Tozalash
-          </button>
-        )}
+    <div className={styles.toolbar}>
+      <div className={styles.bar}>
+        <label className={styles.search}>
+          <Search size={19}/>
+          <input type="search" aria-label="Qidirish"
+            placeholder={owner ? "Kitob yoki muallif" : "Do‘kon yoki shahar"}
+            value={query} onChange={e=>setQuery(e.target.value)}/>
+        </label>
+        <button type="button" aria-expanded={filtersOpen} aria-controls="shop-filters"
+          onClick={()=>showFilters(!filtersOpen)}>
+          <SlidersHorizontal size={17}/><span>Filtrlar</span>{count > 0 && <b>{count}</b>}
+        </button>
       </div>
-      <details>
-        <summary>Filtrlar{count ? " (" + count + ")" : ""}</summary>
+      <div id="shop-filters" hidden={!filtersOpen}>
         <div className={styles.controls}>
           {owner ? (
             <>
@@ -427,20 +416,23 @@ export function Shops({
             </>
           )}
         </div>
-      </details>
+      </div>
+      {(count > 0 || query) && <div className={styles.results}>
+        <span role="status">{owner ? books.length : list.length} ta natija</span>
+        <button type="button" onClick={()=>{setFilters({});setQuery("")}}>Tozalash</button>
+      </div>}
       {f("max") && Number(f("min")) > Number(f("max")) && (
         <p role="alert">Eng kam narx yuqori chegaradan oshmasin.</p>
       )}
-    </>
+    </div>
   );
   return (
     <>
       <Header />
       <main className={styles.main}>
-        <div className={styles.row}>
-          <BackLink fallback={owner || seller ? "/shops" : "/catalog/sale"} />
-        </div>
-        <h1>
+        <div className="menu-title">
+          <BackLink compact fallback={owner || seller ? "/shops" : "/catalog/sale"} />
+          <h1>
           {seller
             ? "Sotuvchi kabineti"
             : id
@@ -448,7 +440,8 @@ export function Shops({
                 ? shop.name
                 : "Kitob do‘koni"
               : "Kitob do‘konlari"}
-        </h1>
+          </h1>
+        </div>
         {notice && <p role="status">{notice}</p>}
         {seller && !user ? (
           <div className={styles.panel}>
@@ -475,34 +468,28 @@ export function Shops({
         ) : !owner ? (
           <>
             {search}
-            <div className={styles.grid}>
-              {list.map((s) => (
-                <Link
-                  className={styles.panel}
-                  key={s.owner_id}
-                  href={url(s.owner_id)}
-                >
-                  <div className={styles.shopHeading}>
-                    <span><Store size={22}/></span>
-                    <h2>{s.name}</h2>
-                    <ArrowRight size={18}/>
+            {list.length ? <div className={styles.directory}>
+              {list.map(shop => (
+                <Link className={styles.shop} key={shop.owner_id} href={url(shop.owner_id)}>
+                  <span className={styles.sign}><Store size={29} strokeWidth={1.5}/></span>
+                  <div className={styles.identity}>
+                    <h2>{shop.name}</h2>
+                    {(shop.city || shop.region) && <p><MapPin size={15}/>{Array.from(new Set([shop.region, shop.city].filter(Boolean))).join(' · ')}</p>}
+                    {shop.hours && <p><Clock size={15}/>{shop.hours}</p>}
+                    {!!shop.delivery?.length && <p><Truck size={15}/>{shop.delivery.join(' · ')}</p>}
                   </div>
-                  {(s.city || s.region) && <p><MapPin size={16}/>{Array.from(new Set([s.region,s.city].filter(Boolean))).join(' · ')}</p>}
-                  {s.hours && <p>{s.hours}</p>}
-                  {!!s.delivery?.length && <p>{s.delivery.join(" · ")}</p>}
-                  <div className={styles.shopMeta}>
-                    {s.format && <span>{s.format}</span>}
-                    {totals[s.owner_id]!==undefined && <strong>{totals[s.owner_id]} ta kitob</strong>}
+                  <div className={styles.meta}>
+                    {shop.format && <span>{shop.format}</span>}
+                    {totals[shop.owner_id] !== undefined && <span><BookOpen size={15}/>{totals[shop.owner_id]} ta kitob</span>}
                   </div>
+                  <ChevronRight size={19}/>
                 </Link>
               ))}
-            </div>
-            {!list.length && (
-              <p>
-                {query || count
-                  ? "Mos do‘kon topilmadi."
-                  : "Hozircha ochiq do‘kon yo‘q."}
-              </p>
+            </div> : (
+              <div className="kit-no-results" role="status">
+                <Store aria-hidden/>
+                <p>{query || count ? "Mos do‘kon topilmadi." : "Hozircha ochiq do‘kon yo‘q."}</p>
+              </div>
             )}
           </>
         ) : seller && (!shop || editing) ? (
@@ -520,23 +507,23 @@ export function Shops({
             />
           </>
         ) : !shop || blocked.includes(owner) ? (
-          <p>Do‘kon topilmadi yoki yashirilgan.</p>
+          <div className="kit-no-results"><Store aria-hidden/><p>Do‘kon topilmadi yoki yashirilgan.</p></div>
         ) : (
           <>
-            <section className={styles.panel}>
+            <section className={styles.profile}>
               {seller && (
                 <h2>
                   {shop.name} · {shop.published ? "Ochiq" : "Yashirilgan"}
                 </h2>
               )}
-              <p>
+              <p><MapPin size={17}/>
                 {[shop.region, shop.city, shop.format]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              {shop.hours && <p>Ish vaqti · {shop.hours}</p>}
-              {!!shop.delivery?.length && <p>{shop.delivery.join(" · ")}</p>}
-              {!!shop.genres?.length && <p>{shop.genres.join(" · ")}</p>}
+              {shop.hours && <p><Clock size={17}/>{shop.hours}</p>}
+              {!!shop.delivery?.length && <p><Truck size={17}/>{shop.delivery.join(" · ")}</p>}
+              {!!shop.genres?.length && <p><Tags size={17}/>{shop.genres.join(" · ")}</p>}
               {shop.description && <p>{shop.description}</p>}
               {seller ? (
                 <div className={styles.row}>
@@ -561,7 +548,7 @@ export function Shops({
                 </div>
               ) : (
                 <Link href={"/user/" + encodeURIComponent(owner)}>
-                  Sotuvchi profili
+                  <UserRound size={17}/>Sotuvchi profili<ChevronRight size={16}/>
                 </Link>
               )}
             </section>
@@ -574,9 +561,9 @@ export function Shops({
             </h2>
             {!!stock.length && search}
             {!books.length && (
-              <p>
-                {query || count ? "Kitob topilmadi." : "Hozircha kitob yo‘q."}
-              </p>
+              <div className="kit-no-results" role="status">
+                <BookOpen aria-hidden/><p>{query || count ? "Kitob topilmadi." : "Hozircha kitob yo‘q."}</p>
+              </div>
             )}
             <div className={styles.grid}>
               {books.map((b) => (

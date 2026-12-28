@@ -107,8 +107,8 @@ export default function WantedPage() {
           onClick={()=>{setMine(!!i);setPage(0);setClosing('')}}>{label}</button>)}
       </div>}
       {loading ? <p role="status">Yuklanmoqda…</p> : failed ?
-        <div className={s.empty}><p role="alert">E’lonlarni yuklab bo‘lmadi.</p><button onClick={()=>reload(v=>v+1)}>Qayta urinish</button></div> :
-        !entries.length ? <div className={s.empty}>
+        <div className={s.empty+" kit-no-results"}><BookOpen aria-hidden/><p role="alert">E’lonlarni yuklab bo‘lmadi.</p><button onClick={()=>reload(v=>v+1)}>Qayta urinish</button></div> :
+        !entries.length ? <div className={s.empty+" kit-no-results"}>
           <BookOpen size={48} strokeWidth={1.4}/>
           <h2>{query?'Mos e’lon yo‘q':mine?'Faol e’loningiz yo‘q':'Hozircha e’lonlar yo‘q'}</h2>
           {query?<button onClick={()=>setQuery('')}>Qidiruvni tozalash</button>:<p>Izlayotgan kitobingizni yozing. Kitob topilsa, Telegram orqali xabar beramiz.</p>}

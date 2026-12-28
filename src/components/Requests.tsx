@@ -247,7 +247,7 @@ export function Requests({
       </div>
       {loading && <p role="status">Yuklanmoqda…</p>}
       {!loading && !visible.length && !error && (
-        <div className={s.empty}><Inbox size={40} strokeWidth={1.4}/>Hozircha so‘rovlar yo‘q.</div>
+        <div className={s.empty+" kit-no-results"}><Inbox size={40} strokeWidth={1.4}/>Hozircha so‘rovlar yo‘q.</div>
       )}
       {visible.map((r) => {
         const owner = r.owner_id === uid;

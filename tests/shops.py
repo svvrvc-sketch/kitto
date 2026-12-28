@@ -21,6 +21,7 @@ def api(route):
         result=[dict(id='b',title='Ufq',author='Said Ahmad',category='Badiiy adabiyot',condition='yangi',status='active',swap_term=dict(type='sale',priceUZS=50000))]
         if 'status' not in q:
             result.append(dict(result[0],id='old',title='Nomus',status='swapped',category='Boshqa',condition='yaxshi',swap_term=dict(type='sale',priceUZS=25000)))
+    if u.path.endswith('/kitto_shop_counts'):result=[dict(shop_id='seller',total=1)]
     if u.path.endswith('/profiles'):
         result=dict(id='seller',name='Sinov',contact='+998900000000')
     route.fulfill(json=result,headers={'Access-Control-Allow-Origin':'*'})
@@ -32,6 +33,7 @@ with sync_playwright() as pw:
     p.route('https://**/*',lambda r:r.abort())
     p.route('http://127.0.0.1:5557/**',api)
     p.add_init_script("localStorage.kitto_geo_prompt_dismissed='true';localStorage.kitto_user=JSON.stringify({id:'seller',name:'Sinov',contact:'+998900000000',provider:'guest'})")
+    p.add_init_script("""localStorage.setItem('sb-127-auth-token',JSON.stringify({access_token:'test',refresh_token:'test',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'seller',app_metadata:{kitto_telegram:'77',kitto_phone:'+998900000000'}}}));""")
     def visit(path):
         p.goto(base+path,wait_until='domcontentloaded')
     def button(name):
@@ -63,11 +65,11 @@ with sync_playwright() as pw:
     p.get_by_label('Eng kam narx').fill('45000')
     expect(p.get_by_text('Ufq')).to_be_visible()
     widths()
-    if len(sys.argv)>2:p.locator('main details').last.screenshot(path=sys.argv[2]+'/shop-stock.png')
+    if len(sys.argv)>2:p.locator('#shop-filters').screenshot(path=sys.argv[2]+'/shop-stock.png')
     p.get_by_label('Eng yuqori narx').fill('40000')
     expect(p.locator('main [role=alert]')).to_be_visible()
     button('Tozalash')
-    p.get_by_label('Saralash').select_option('Avval arzonlari')
+    p.locator('#shop-filters').get_by_label('Saralash').select_option('Avval arzonlari')
     expect(p.locator('main h3').first).to_have_text('Nomus')
     button('Tozalash')
     button('Tahrirlash')
@@ -88,6 +90,7 @@ with sync_playwright() as pw:
     visit('/shops')
     expect(p.get_by_text('Ziyo kitoblari')).to_be_visible()
     widths()
+    expect(p.get_by_text('1 ta kitob',exact=True)).to_be_visible()
     p.get_by_text('Filtrlar').click()
     p.get_by_label('Viloyat').select_option('Toshkent shahri')
     p.get_by_label('Do‘kon turi').select_option('Onlayn')

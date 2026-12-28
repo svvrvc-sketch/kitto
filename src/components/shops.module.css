@@ -143,14 +143,71 @@
   width: 16px;
   height: 16px;
 }
-.main:has(.grid) {width:min(1120px,calc(100% - 32px))}
-.grid {grid-template-columns:repeat(auto-fit,minmax(min(335px,100%),1fr));gap:16px}
-.grid a.panel {display:flex;flex-direction:column;align-items:stretch;padding:clamp(16px,2vw,24px);gap:12px;min-height:174px;line-height:1.45}
-.grid a.panel:hover {border-color:var(--accent);text-decoration:none}
-.shopHeading,.shopMeta,.grid .panel p {display:flex;gap:10px;align-items:center}
-.shopHeading>span {display:grid;place-items:center;background:var(--wash);color:var(--accent);width:44px;height:44px;border-radius:12px;flex:none}
-.shopHeading h2 {font-size:20px;line-height:1.25;flex:1;min-width:0}
-.shopHeading svg,.grid .panel p svg {flex:none;color:var(--accent)}
-.shopMeta {flex-wrap:wrap;justify-content:space-between;margin-top:auto;padding-top:12px;border-top:1px solid var(--divider-line)}
-.shopMeta strong {color:var(--accent);font-size:14px}
 @media(max-width:639px){.main {padding-bottom:var(--dock-clearance)}}
+
+.main {width:min(880px,calc(100% - 32px));align-content:start}
+.main h1 {font-size:clamp(22px,2.3vw,28px)}
+.bar,.search,.bar button,.results,.shop,.identity p,.meta,.meta span,.profile p,.profile>a {
+  display:flex;align-items:center;gap:9px;
+}
+.bar {gap:12px}
+.search {
+  flex:1;min-width:0;background:var(--panel);padding:0 14px;
+  border-radius:14px;border:1px solid var(--divider-line);color:var(--muted);
+}
+.main svg {flex:none}
+.main .search input[type=search] {
+  border:0;margin:0;padding:0;height:46px;background:transparent;
+  outline:none;box-shadow:none;color:var(--foreground);
+}
+.search:focus-within {outline:2px solid var(--accent);outline-offset:2px}
+.bar button,.profile>a {
+  padding:0 16px;min-height:48px;border-radius:14px;
+  color:var(--accent);background:var(--wash);font-weight:500;
+}
+.bar button[aria-expanded=true] {background:var(--accent);color:var(--panel)}
+.bar button b {font-size:12px}
+.toolbar .controls {
+  padding:16px;margin-top:12px;background:var(--panel);
+  border-radius:16px;border:1px solid var(--divider-line);
+  grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));
+}
+.controls label {font-size:13px;color:var(--muted)}
+.main .controls :is(select,input[type=text]) {background:var(--background);color:var(--foreground)}
+.results {justify-content:space-between;color:var(--muted);margin-top:6px}
+.results button {color:var(--accent)}
+.directory {display:grid;gap:12px}
+.shop,.profile {border:1px solid var(--divider-line);background:var(--panel);border-radius:18px;padding:20px;min-width:0}
+.shop {gap:16px;transition:border-color .18s}
+.main .shop:hover {border-color:var(--accent);text-decoration:none}
+.sign {display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:16px;background:var(--wash);color:var(--accent)}
+.identity {display:grid;gap:5px;min-width:0;flex:1}
+.identity h2 {font-size:19px;line-height:1.25;letter-spacing:-.02em}
+.identity p,.profile p {font-size:14px;line-height:1.5}
+.identity svg,.profile svg,.shop>svg {color:var(--accent)}
+.meta {flex-wrap:wrap;gap:8px}
+.meta span {font-size:13px;gap:6px;background:var(--wash);color:var(--accent);border-radius:9px;padding:6px 10px}
+.meta span:has(svg) {background:transparent;color:var(--muted)}
+.profile {display:grid;gap:12px}
+.profile>a {justify-self:start;min-height:42px}
+.profile .row {padding-top:12px;border-top:1px solid var(--divider-line)}
+.item img {flex:none}
+.item div {display:grid;gap:4px}
+@media(max-width:639px){
+  .main {margin-top:12px;width:calc(100% - 24px);gap:14px}
+  .bar {gap:8px}
+  .bar button,.search {padding-inline:10px;gap:6px}
+  .shop {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;padding:15px}
+  .sign {width:46px;height:46px;border-radius:13px;align-self:start}
+  .sign svg {width:24px}
+  .identity h2 {font-size:17px}
+  .identity p {font-size:13px;gap:5px}
+  .meta {grid-area:2/2/3/4}
+  .shop>svg {grid-area:1/3}
+  .meta span {font-size:12px;padding:5px 7px}
+}
+.main .search input::placeholder {color:var(--muted);opacity:1}
+@media(max-width:374px){
+  .bar button {min-width:46px;justify-content:center;position:relative}
+  .bar button span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
