@@ -64,3 +64,8 @@ export function regionFromLocation(value?: string | null): string {
   }
   return '';
 }
+
+export function profileRegion(raw?: string | null): string {
+  const region = normalizeRegionName(raw);
+  return /^(?:o['‘’ʻʼ`]?zbekiston|uzbekistan)$/i.test(region) ? '' : region;
+}

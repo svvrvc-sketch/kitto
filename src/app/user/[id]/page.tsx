@@ -18,7 +18,7 @@ import {
 import { profilesService, booksService } from '@/services/db';
 import { UserProfile } from '@/types/auth';
 import { Book } from '@/types/book';
-import { normalizeRegionName } from '@/lib/regions';
+import { profileRegion } from '@/lib/regions';
 import styles from './profile.module.css'
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
@@ -98,7 +98,7 @@ function UserProfileContent() {
   }
 
   const displayName = profile?.name || userBooks[0]?.ownerName || 'Kitobxon';
-  const displayCity = profile?.city || userBooks[0]?.city || 'O‘zbekiston';
+  const displayCity = profileRegion(profile?.city || userBooks[0]?.city);
   const displayAvatar = profile?.avatar || profile?.avatar_url;
   const wishlist = profile?.wishlistBooks || userBooks[0]?.ownerWishlist || [];
   const genres = profile?.favoriteGenres || userBooks[0]?.ownerFavoriteGenres || [];
@@ -149,7 +149,7 @@ function UserProfileContent() {
                 {displayAvatar ? <KittoImage width={192} height={192} src={displayAvatar} alt="" /> : displayName.charAt(0).toUpperCase()}
               </div>
               <h1 id="reader-name">{displayName}{isSelf && ' (siz)'}</h1>
-              <p><MapPin size={14} aria-hidden />{normalizeRegionName(displayCity)}</p>
+              {displayCity && <p><MapPin size={14} aria-hidden />{displayCity}</p>}
               <div className="reader-actions">
                 {isSelf ? <Link href="/cabinet"><BookOpen size={21}/>Kabinetim</Link> :
                   <button type="button" onClick={handleDirectMessage}><MessageCircle size={21}/>Xabar yozish</button>}
@@ -207,7 +207,7 @@ function UserProfileContent() {
                       </Link>
 
                       <Link href={`/book/${book.id}`} className="block">
-                        <h3 className="font-sans text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 truncate group-hover:text-amber-700 dark:group-hover:text-amber-400">
+                        <h3 className="font-sans text-xs sm:text-sm font-bold text-stone-900 dark:text-stone-100 line-clamp-2 min-h-[2lh] group-hover:text-[var(--accent)]">
                           {book.title}
                         </h3>
                         <p className="text-[11px] text-stone-500 dark:text-zinc-400 truncate mt-0.5">

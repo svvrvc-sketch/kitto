@@ -43,7 +43,7 @@ import { BottomNav } from '@/components/BottomNav';
 import { Book } from '@/types/book';
 import { booksService, exchangeTransactionsService, profilesService } from '@/services/db';
 import { uploadImageToStorage } from '@/utils/storage';
-import { normalizeRegionName } from '@/lib/regions';
+import { profileRegion } from '@/lib/regions';
 import { Sidebar } from '@/components/Sidebar';
 
 
@@ -311,6 +311,7 @@ function CabinetContent() {
     );
   }
 
+  const displayCity = profileRegion(user.city);
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
       {/* Sidebar Navigation */}
@@ -362,7 +363,7 @@ function CabinetContent() {
                 ) : (user.name || 'K').charAt(0).toUpperCase()}
               </div>
               <h1>{user.name}</h1>
-              <p><MapPin size={14} aria-hidden />{user.city ? normalizeRegionName(user.city) : 'O‘zbekiston'}</p>
+              {displayCity && <p><MapPin size={14} aria-hidden />{displayCity}</p>}
               <div className="reader-actions">
                 <button type="button" disabled={isUploadingAvatar} onClick={() => avatarInputRef.current?.click()}>
                   <Camera size={21}/>{isUploadingAvatar ? 'Yuklanmoqda' : 'Surat'}
