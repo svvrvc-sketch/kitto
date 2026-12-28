@@ -18,7 +18,7 @@ import {
   CheckCheck,
   Search,
   X,
-  FileText, ChevronRight,
+  ChevronRight,
   Compass,
   UserPlus,
   Trash2, Pencil,
@@ -107,7 +107,7 @@ function MessagesContent() {
 
 
   const [searchThreadsQuery, setSearchThreadsQuery] = useState('');
-  const [threadFilter, setThreadFilter] = useState<'all'|'unread'|'pinned'|'drafts'>('all');
+  const [threadFilter, setThreadFilter] = useState<'all'|'unread'|'pinned'>('all');
   const [edit,setEdit]=useState<{id:string;text:string}|null>(null);
   const [changing,setChanging]=useState(false);
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
@@ -203,12 +203,11 @@ function MessagesContent() {
 
   const tools = useChatTools(currentUserId, activeThreadId, messages);
   const inputText = edit ? edit.text : activeThreadId ? tools.drafts[activeThreadId] || '' : '';
-  const { pinned, drafts } = tools;
+  const { pinned } = tools;
   useEffect(()=>{setEdit(null);},[activeThreadId]);
 
   const userThreads = useMemo(() => {
     let list = threadFilter === 'unread' ? conversations.filter(t => t.messages?.some(m => !m.isRead && m.senderId !== currentUserId)) : conversations;
-    if (threadFilter==='drafts') list = list.filter(t=>drafts[t.id]?.trim());
     if (threadFilter==='pinned') list = list.filter(t=>pinned.includes(t.id));
     if (searchThreadsQuery.trim()) {
       const q = norm(searchThreadsQuery);
@@ -216,7 +215,6 @@ function MessagesContent() {
         const otherParty =
           t.initiatorId === currentUserId ? t.ownerName : t.initiatorName;
         return (
-          norm(drafts[t.id] || '').includes(q) ||
           (t.bookTitle && norm(t.bookTitle).includes(q)) ||
           (otherParty && norm(otherParty).includes(q)) ||
           t.messages?.some(m=>norm(m.text||'').includes(q))
@@ -225,7 +223,7 @@ function MessagesContent() {
     }
 
     return [...list.filter(t=>pinned.includes(t.id)), ...list.filter(t=>!pinned.includes(t.id))];
-  }, [conversations, currentUserId, searchThreadsQuery, threadFilter,pinned,drafts]);
+  }, [conversations, currentUserId, searchThreadsQuery, threadFilter,pinned]);
 
   const closeActions=tools.setActions;
   const actionsRef=useRef<HTMLDivElement>(null);
@@ -378,7 +376,8 @@ function MessagesContent() {
   // Threads belong to a book. Choose its owner before asking for the title.
   const words = norm(newChatSearch).split(' ').filter(Boolean);
   const matchesByOwner = new Map<string, Book[]>();
-  if (isNewChatModalOpen && words.join('').length >= 2) {
+  const enoughLetters = (norm(newChatSearch).match(new RegExp('\\p{L}', 'gu'))?.length ?? 0) >= 3 && words.length > 0;
+  if (isNewChatModalOpen && enoughLetters) {
     for (const book of allBooks) {
       if (!book.ownerId || book.ownerId === currentUserId || book.status !== 'active' || book.isCompleted) continue;
       const name = norm(book.ownerName || '');
@@ -389,7 +388,6 @@ function MessagesContent() {
     }
   }
   const selectedBooks = matchesByOwner.get(recipient);
-  const draftMode = threadFilter === 'drafts';
 
   return (
     <div ref={inbox} data-reading={Boolean(activeThread)} className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
@@ -462,12 +460,8 @@ function MessagesContent() {
           {/* List Header + Search */}
           <div className="chat-search p-3.5">
             <div className="thread-heading">
-              <div><h2>{draftMode?'Qoralamalar':'Suhbatlar'}</h2></div>
+              <div><h2>Suhbatlar</h2></div>
               <div className="flex gap-1">
-                <button className="draft-toggle" title="Qoralamalar" aria-label="Qoralamalar" aria-pressed={draftMode}
-                  onClick={()=>{ setThreadFilter(draftMode?'all':'drafts'); setSearchThreadsQuery(''); }}>
-                  <FileText size={18}/>
-                </button>
                 {conversations.length > 0 && <button aria-label="Suhbatlar menyusi" onClick={()=>menu.current?.showModal()}><Ellipsis size={21}/></button>}
               </div>
             </div>
@@ -573,7 +567,7 @@ function MessagesContent() {
                       {/* Last message text */}
                       <div className="flex items-center justify-between gap-1">
                         <p className="text-xs text-stone-500 dark:text-stone-400 truncate">
-                          {tools.drafts[thread.id] ? <><strong>Qoralama · </strong>{tools.drafts[thread.id]}</> : lastMsg?.text || thread.lastMessage || 'Yangi suhbat'}
+                          {lastMsg?.text || thread.lastMessage || 'Yangi suhbat'}
                         </p>
                         {isUnread && (
                           <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500 text-white shrink-0">
@@ -591,10 +585,10 @@ function MessagesContent() {
                   <MessageSquare className="w-6 h-6 stroke-[1.8]" />
                 </div>
                 <p className="text-xs font-bold text-stone-700 dark:text-stone-300">
-                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : draftMode ? 'Qoralamalar yo‘q' : threadFilter==='pinned' ? 'Mahkamlangan suhbat yo‘q' : threadFilter==='unread' ? 'O‘qilmagan suhbatlar yo‘q' : 'Hozircha suhbatlar yo‘q'}
+                  {searchThreadsQuery.trim() ? 'Suhbat topilmadi' : threadFilter==='pinned' ? 'Mahkamlangan suhbat yo‘q' : threadFilter==='unread' ? 'O‘qilmagan suhbatlar yo‘q' : 'Hozircha suhbatlar yo‘q'}
                 </p>
                 <p className="text-[11px] text-stone-500 mt-1 max-w-xs mx-auto leading-relaxed">
-                  {searchThreadsQuery.trim() ? 'Boshqa so‘z bilan qidiring.' : draftMode ? 'Yozib, yubormagan xabarlaringiz shu yerda ko‘rinadi.' : threadFilter==='pinned' ? 'Suhbatni oching va yuqoridagi mahkamlash belgisini bosing.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
+                  {searchThreadsQuery.trim() ? 'Boshqa so‘z bilan qidiring.' : threadFilter==='pinned' ? 'Suhbatni oching va yuqoridagi mahkamlash belgisini bosing.' : threadFilter==='unread' ? 'Barcha xabarlaringiz o‘qilgan.' : 'Kitob egasiga birinchi bo‘lib yozing.'}
                 </p>
               </div>
             )}
@@ -828,7 +822,7 @@ function MessagesContent() {
                 {selectedBooks.map(book=><button key={book.id} onClick={()=>handleStartNewChatWithBook(book)}>
                   <BookOpen size={18}/><span>{book.title}<small>{book.author}</small></span><MessageSquare size={17}/>
                 </button>)}
-              </> : words.join('').length < 2 ? <p>Kamida ikki harf kiriting.</p> :
+              </> : !enoughLetters ? <p>Kamida uchta harf kiriting.</p> :
                 !matchesByOwner.size ? <p>Faol e’loni bor kitobxon topilmadi.</p> :
                 Array.from(matchesByOwner, ([id, books]) => (
                   <button key={id} onClick={()=>setRecipient(id)}>
