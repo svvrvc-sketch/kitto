@@ -154,7 +154,7 @@ function UserProfileContent() {
                 {isSelf ? <Link href="/cabinet"><BookOpen size={21}/>Kabinetim</Link> :
                   <button type="button" onClick={handleDirectMessage}><MessageCircle size={21}/>Xabar yozish</button>}
                 <button type="button" onClick={() => shareProfile(userId, true, showToast)}><Share2 size={21}/>Ulashish</button>
-                <Trust key={userId} target={userId} actionLabel="Yana" />
+                <Trust key={userId} target={userId} actionLabel="Yana" hasShareButton />
               </div>
             </div>
             {(genres.length > 0 || wishlist.length > 0) && (

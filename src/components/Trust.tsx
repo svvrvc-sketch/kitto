@@ -92,7 +92,8 @@ export async function shareProfile(target: string, native: boolean, showToast: R
     }
 }
 
-export function Trust({ target, summary = false, actionLabel }: { target: string; summary?: boolean; actionLabel?: string }) {
+export function Trust({ target, summary = false, actionLabel, hasShareButton = false }: { target: string; summary?: boolean; actionLabel?: string; hasShareButton?: boolean }) {
+  const [nativeShare, setNativeShare] = useState(false);
   const { user } = useAuth();
   const { showToast } = useToast();
   const [verified, verify] = useState(false),
@@ -162,6 +163,7 @@ export function Trust({ target, summary = false, actionLabel }: { target: string
       onClick={() => {switchView('reviews');dialog.current?.showModal()}}>
       <strong><Star size={17} aria-hidden />{user?.trustScore ?? 1} ball</strong><span>Ishonch</span>
     </button> : <button type="button" className="reader-more" aria-label="Profil menyusi" aria-haspopup="dialog" onClick={e=>{
+      setNativeShare(typeof navigator.share === "function");
       const rect=e.currentTarget.getBoundingClientRect();
       const el=dialog.current!;
       el.style.setProperty('--anchor-x',Math.max(12,innerWidth-rect.right)+'px');
@@ -177,8 +179,8 @@ export function Trust({ target, summary = false, actionLabel }: { target: string
           <button disabled={busy} aria-label="Yopish" onClick={close}><X size={18}/></button>
         </div>
         {view==='menu' && <>
-          <button onClick={()=>share(true)}><Share2/>Profilni ulashish</button>
-          <button onClick={()=>share(false)}><Copy/>Havolani nusxalash</button>
+          {!hasShareButton && nativeShare && <button onClick={()=>share(true)}><Share2/>Profilni ulashish</button>}
+          {(!hasShareButton || nativeShare) && <button onClick={()=>share(false)}><Copy/>Havolani nusxalash</button>}
           <button onClick={()=>switchView('reviews')}><Star/>Baholar va sharhlar</button>
           {canReview && user?.id!==target && <>
             <hr/>
