@@ -3,7 +3,6 @@
 
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
-import {Store} from 'lucide-react'
 import {Requests} from './Requests'
 import type {SwapType as SectionKind} from '@/types/book'
 const sections = {
@@ -828,7 +827,6 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                           'Joylangan barcha faol, vaqtincha berilgan va almashilgan kitoblar'}
                       </p>}
                     </div>
-                    {kind==="sale" && <Link className="shop-directory-link" href="/shops"><Store size={17}/>Do‘konlar</Link>}
                   </div>
                 </div>
 

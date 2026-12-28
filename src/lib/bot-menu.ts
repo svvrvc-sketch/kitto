@@ -37,7 +37,7 @@ export function botMenu(command: string, query = '') {
         appButton('Ijaraga olish', '/catalog/rent'),
       ],
       [appButton('Bepul mutolaa', '/catalog/temporary'), shortcuts.wanted],
-      [appButton('Kitob do‘konlari', '/shops'), shortcuts.saved],
+      [shortcuts.saved],
       home,
     );
   if (command === 'help')

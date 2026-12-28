@@ -48,8 +48,6 @@ with sync_playwright() as pw:
   assert menu.evaluate('e=>e.getBoundingClientRect().left>=0 && e.getBoundingClientRect().right<=innerWidth+1'),platform
   p.keyboard.press('Escape')
   p.screenshot(path='/tmp/home-'+platform+'.png',full_page=True)
-  go('/shops')
-  expect(p.get_by_text('15 ta kitob')).to_be_visible()
   go('/wishlist')
   expect(p.get_by_text("Oxirgi ko‘rilganlar",exact=False)).to_have_count(0)
   go('/cabinet')

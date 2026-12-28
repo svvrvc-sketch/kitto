@@ -13,7 +13,6 @@ import {
   Languages,
   Library,
   ChevronRight,
-  Store,
   BookMarked,
 } from "lucide-react";
 import { BOOK_CATEGORIES } from "@/lib/book-constants";
@@ -46,11 +45,6 @@ export function CatalogDirectory() {
           <ChevronRight />
         </Link>
         <Sections />
-        <Link href="/shops">
-          <Store />
-          Kitob do‘konlari
-          <ChevronRight />
-        </Link>
       </div>
       <div>
         <h2>Janrlar</h2>

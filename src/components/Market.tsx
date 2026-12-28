@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Grid2X2, X, Library, Store, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Grid2X2, X, Library, Search } from "lucide-react";
 import { sections } from "./Sections";
 import { BOOK_CATEGORIES } from "@/lib/book-constants";
 import styles from "./catalogMenu.module.css";
@@ -36,7 +36,6 @@ const menuItems = [
   ["/catalog?all=1", "Kitoblar", Library],
   ...sections.map(([kind,label,,Icon])=>[`/catalog/${kind}`,label,Icon] as const),
   ["/wanted","Izlanayotgan kitoblar",Search],
-  ["/shops","Kitob do‘konlari",Store],
 ] as const;
 const groups = [
   ["Adabiyot",[0,1,9,7]],
@@ -91,10 +90,10 @@ export function CatalogMenu({current}: {current: boolean}) {
         </nav>
         <section className={styles.content}>
           <Link className={styles.title} href={href}>{title}<ChevronRight size={19}/></Link>
-          {href==='/shops' || href==='/wanted' ?
+          {href==='/wanted' ?
             <div className={styles.shortcuts}>
-              <Link href={href}>{href==='/shops'?'Do‘konlarni ko‘rish':'E’lonlarni ko‘rish'}</Link>
-              <Link href={href==='/shops'?'/seller':'/wanted/new'}>{href==='/shops'?'Sotuvchi kabineti':'E’lon berish'}</Link>
+              <Link href={href}>E’lonlarni ko‘rish</Link>
+              <Link href="/wanted/new">E’lon berish</Link>
             </div> :
             <nav aria-label="Kitob janrlari" className={styles.columns}>
               {groups.map(([heading,ids])=><div key={heading}>

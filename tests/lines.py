@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':360,'height':820})
     page.route('https://**/*',lambda r:r.abort())
     page.add_init_script("localStorage.kitto_geo_prompt_dismissed='true';localStorage.kitto_theme='light'")
-    for path in ['/','/catalog','/catalog/sale','/cart','/activity','/wishlist','/shops','/seller','/add-book']:
+    for path in ['/','/catalog','/catalog/sale','/cart','/activity','/wishlist','/add-book']:
         page.goto(base+path,wait_until='domcontentloaded')
         page.wait_for_timeout(550)
         for width,dark in [(360,False),(390,True),(768,False),(1440,False)]:

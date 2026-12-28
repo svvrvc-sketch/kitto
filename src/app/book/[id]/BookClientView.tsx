@@ -3,7 +3,6 @@ import { durationText } from '@/lib/exchangeDuration';
 import { BackLink } from "@/components/BackLink";
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
-import {ShopLink} from '@/components/Shops'
 
 import {RequestBook} from '@/components/Requests'
 import { exchangeable, priced, listingNames, priceLabel } from '@/lib/listings';
@@ -325,7 +324,6 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               {related.length === 1 && suggestions}
             </section>
             <div className={styles.details}>
-              {book.swapTerm.type==="sale" && !restricted && <ShopLink owner={book.ownerId}/>}
               {book.ownerId && (
                 <div className={styles.owner}>
                   <Link href={'/user/' + encodeURIComponent(book.ownerId)}>

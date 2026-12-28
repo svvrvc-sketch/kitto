@@ -67,7 +67,7 @@ with sync_playwright() as p:
  assert m.locator('.account-tabs button[aria-pressed=true]').evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
  m.locator('.library').get_by_role('button',name='Faol (1)').click();m.locator('.library').wait_for();assert m.get_by_text('Javon faol',exact=True).is_visible();assert not m.get_by_text('Javon almashilgan',exact=True).is_visible()
  snap('mobile-cabinet')
- assert m.locator('a[href="/seller"]:visible').count()==1
+ assert m.locator('a[href="/seller"]:visible').count()==0
  print('PASS compact cabinet without duplicated shortcuts',flush=True)
  go('/messages');m.locator('.thread-list [role="button"]').first.wait_for();assert m.locator('.thread-list [role="button"]').count()==2
  m.locator('.kit-thread-tabs button').nth(1).click();assert m.locator('.thread-list [role="button"]').count()==1
