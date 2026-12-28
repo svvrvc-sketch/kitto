@@ -30,7 +30,7 @@ import {
   Menu,
   Bell,
   Search,
-  Pencil,
+  Pencil, Copy, ArrowUpRight,
   ExternalLink,
   MessageSquare,
   Repeat,
@@ -312,6 +312,7 @@ function CabinetContent() {
     );
   }
 
+  const telegram = user.telegramUsername?.trim().replace(/^@/, '');
   const displayCity = profileRegion(user.city);
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
@@ -379,11 +380,42 @@ function CabinetContent() {
             </div>
             {activeTab !== 'profile' && (user.contact || user.telegramUsername || user.bio?.trim() || !!user.favoriteGenres?.length || !!user.wishlistBooks?.length) && (
               <dl className="reader-details">
-                {user.contact && <div><dt><Phone size={18}/>Telefon raqami</dt><dd>{user.contact}</dd></div>}
-                {user.telegramUsername && <div><dt><Send size={18}/>Telegram</dt><dd>@{user.telegramUsername.replace(/^@/, '')}</dd></div>}
-                {user.bio?.trim() && <div><dt><BookOpen size={18}/>Men haqimda</dt><dd>{user.bio.trim()}</dd></div>}
+                {user.contact && (
+                  <div className="personal-action">
+                    <dt><Phone size={18}/>Telefon raqami</dt>
+                    <dd><button type="button" title="Raqamni nusxalash" aria-label={user.contact + ' raqamini nusxalash'}
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(user.contact!);
+                          showToast('Raqam nusxalandi', 'success');
+                        } catch { showToast('Raqamni nusxalab bo‘lmadi', 'error'); }
+                      }}>
+                      <bdi>{user.contact}</bdi><Copy size={17}/>
+                    </button></dd>
+                  </div>
+                )}
+                {telegram && (
+                  <div className="personal-action">
+                    <dt><Send size={18}/>Telegram</dt>
+                    <dd><a href={'https://t.me/' + encodeURIComponent(telegram)} target="_blank" rel="noopener noreferrer"
+                      title="Telegram profilini ochish">@{telegram}<ArrowUpRight size={19}/></a></dd>
+                  </div>
+                )}
+                {user.bio?.trim() && (
+                  <div className="personal-action">
+                    <dt><BookOpen size={18}/>Men haqimda</dt>
+                    <dd><Link href="/cabinet?tab=profile#profile-settings" title="Ma’lumotni tahrirlash">
+                      {user.bio.trim()}<Pencil size={16}/>
+                    </Link></dd>
+                  </div>
+                )}
                 {!!user.favoriteGenres?.length && <ProfileGenres genres={user.favoriteGenres} />}
-                {!!user.wishlistBooks?.length && <div><dt><Search size={18}/>Izlayotgan kitoblarim</dt><dd>{user.wishlistBooks.join(' · ')}</dd></div>}
+                {!!user.wishlistBooks?.length && (
+                  <div className="profile-genres">
+                    <dt><Search size={18}/>Izlayotgan kitoblarim</dt>
+                    <dd>{user.wishlistBooks.map(title => <span key={title}>{title}</span>)}</dd>
+                  </div>
+                )}
               </dl>
             )}
             <div className="reader-totals">
