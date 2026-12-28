@@ -8,7 +8,6 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
   BookOpen,
-  ArrowLeftRight,
   MessageSquare,
   Bookmark,
   Bell,
@@ -104,12 +103,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
           href: '/cabinet?tab=my_books',
           icon: BookOpen,
           active: isLinkActive('/cabinet', 'my_books'),
-        },
-        {
-          label: 'Almashuvlar',
-          href: '/cabinet?tab=swaps',
-          icon: ArrowLeftRight,
-          active: isLinkActive('/cabinet', 'swaps'),
         },
         {
           label: 'Faoliyatim',

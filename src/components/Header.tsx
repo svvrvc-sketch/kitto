@@ -15,7 +15,6 @@ import {
   Shield,
   MessageSquare,
   Plus,
-  ArrowLeftRight,
 
   Search,
 } from "lucide-react";
@@ -211,17 +210,6 @@ export const Header: React.FC<HeaderProps> = ({
                               {myListingsCount}
                             </span>
                           )}
-                        </Link>
-
-                        <Link
-                          href="/cabinet?tab=swaps"
-                          onClick={() => setShowProfileMenu(false)}
-                          className="w-full text-left px-3 py-2 rounded-xl text-xs text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 font-medium flex items-center justify-between"
-                        >
-                          <span className="flex items-center gap-2">
-                            <ArrowLeftRight className="w-3.5 h-3.5 text-stone-500" />
-                            <span>Almashuvlarim</span>
-                          </span>
                         </Link>
 
                         <Link

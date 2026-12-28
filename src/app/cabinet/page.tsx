@@ -378,7 +378,10 @@ function CabinetContent() {
             )}
             <div className="reader-totals">
               <div><strong>{loading ? '…' : activeCount}</strong>Faol kitoblar</div>
-              <div><strong>{loading ? '…' : swappedCount}</strong>Almashilgan</div>
+              <Link href="/cabinet?tab=swaps#exchanges" aria-current={activeTab === 'swaps' ? 'page' : undefined}>
+                <strong>{loading ? '…' : swappedCount}</strong>
+                <span>Almashuvlar <ArrowLeftRight size={13} aria-hidden /></span>
+              </Link>
               <Trust key={user.id} target={user.id} summary />
             </div>
           </section>
@@ -539,7 +542,7 @@ function CabinetContent() {
 
           {/* TAB 2: ALMASHUVLAR & MUTOLAA */}
           {activeTab === 'swaps' && (
-            <div className="space-y-6 animate-in fade-in duration-200">
+            <div id="exchanges" className="space-y-6 animate-in fade-in duration-200">
               <div className="swap-panel">
                 <div className="swap-heading">
                   <h3><Clock size={17}/>Vaqtincha berilgan kitoblar</h3>
