@@ -2,8 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Grid2X2 } from "lucide-react";
-import { CatalogDirectory } from "./CatalogDirectory";
+import { ChevronLeft, ChevronRight, Grid2X2, X, Library, Store, Search } from "lucide-react";
+import { sections } from "./Sections";
+import { BOOK_CATEGORIES } from "@/lib/book-constants";
+import styles from "./catalogMenu.module.css";
 const slides = [
   [
     "Kitob toping.",
@@ -30,44 +32,82 @@ const slides = [
     "#394d36",
   ],
 ];
-export function CatalogMenu() {
+const menuItems = [
+  ["/catalog?all=1", "Kitoblar", Library],
+  ...sections.map(([kind,label,,Icon])=>[`/catalog/${kind}`,label,Icon] as const),
+  ["/wanted","Izlanayotgan kitoblar",Search],
+  ["/shops","Kitob do‘konlari",Store],
+] as const;
+const groups = [
+  ["Adabiyot",[0,1,9,7]],
+  ["Bilim va rivojlanish",[2,3,4,6]],
+  ["Fan va tillar",[5,8,10,11]],
+] as const;
+
+export function CatalogMenu({current}: {current: boolean}) {
+  const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  return (
-    <>
-      {" "}
-      <button
-        className="market-menu"
-        aria-haspopup="dialog"
-        onClick={() => {
-          setMenuOpen(true);
-          menu.current?.showModal();
-        }}
-      >
-        <Grid2X2 size={18} />
-        Katalog
-      </button>
-      <dialog
-        className="directory-menu"
-        ref={menu}
-        onClose={() => setMenuOpen(false)}
-        aria-label="Katalog"
-        onClick={(e) => {
-          if (e.target === e.currentTarget) menu.current?.close();
-        }}
-      >
-        <div>
-          <button
-            aria-label="Katalogni yopish"
-            onClick={() => menu.current?.close()}
-          >
-            ×
-          </button>
-          {menuOpen && <CatalogDirectory />}
-        </div>
-      </dialog>
-    </>
-  );
+  const [open, toggle] = useState(false);
+  const [index, select] = useState(0);
+  const [href,title] = menuItems[index];
+  useEffect(()=>{
+    if (!open) return;
+    const close = () => toggle(false);
+    const outside = (e:Event) => {
+      if (e.target instanceof Node && !trigger.current?.contains(e.target) && !menu.current?.contains(e.target)) close();
+    };
+    const escape = (e:KeyboardEvent) => {
+      if (e.key==='Escape') {close();trigger.current?.focus({preventScroll:true});}
+    };
+    const mobile = matchMedia('(max-width:639px)');
+    mobile.addEventListener('change',close);
+    document.addEventListener('keydown',escape);
+    document.addEventListener('pointerdown',outside);
+    document.addEventListener('focusin',outside);
+    window.addEventListener('popstate',close);
+    return ()=>{
+      mobile.removeEventListener('change',close);
+      document.removeEventListener('keydown',escape);
+      document.removeEventListener('pointerdown',outside);
+      document.removeEventListener('focusin',outside);
+      window.removeEventListener('popstate',close);
+    };
+  },[open]);
+  return <>
+    <button ref={trigger} aria-current={current ? "page" : undefined} className="market-menu" aria-expanded={open} aria-controls="kit-directory"
+      aria-haspopup="dialog" onClick={()=>{select(0);toggle(!open)}}>
+      {open ? <X size={18}/> : <Grid2X2 size={18}/>} Katalog
+    </button>
+    <dialog ref={menu} id="kit-directory" open={open} className={styles.panel} aria-label="Katalog"
+      onClick={e=>{if ((e.target as Element).closest('a')) toggle(false)}}>
+      {open && <div className={styles.inner}>
+        <nav className={styles.side} aria-label="Kitob bo‘limlari">
+          {menuItems.map(([url,label,Icon],i)=>(
+            <Link key={url} href={url} onMouseEnter={()=>select(i)} onFocus={()=>select(i)}
+              data-selected={i===index}>
+              <Icon size={20}/>{label}<ChevronRight size={15}/>
+            </Link>
+          ))}
+        </nav>
+        <section className={styles.content}>
+          <Link className={styles.title} href={href}>{title}<ChevronRight size={19}/></Link>
+          {href==='/shops' || href==='/wanted' ?
+            <div className={styles.shortcuts}>
+              <Link href={href}>{href==='/shops'?'Do‘konlarni ko‘rish':'E’lonlarni ko‘rish'}</Link>
+              <Link href={href==='/shops'?'/seller':'/wanted/new'}>{href==='/shops'?'Sotuvchi kabineti':'E’lon berish'}</Link>
+            </div> :
+            <nav aria-label="Kitob janrlari" className={styles.columns}>
+              {groups.map(([heading,ids])=><div key={heading}>
+                <h3>{heading}</h3>
+                {ids.map(id=><Link key={id} href={(index ? href : '/catalog')+'?genre='+encodeURIComponent(BOOK_CATEGORIES[id])}>
+                  {BOOK_CATEGORIES[id]}
+                </Link>)}
+              </div>)}
+            </nav>}
+        </section>
+      </div>}
+    </dialog>
+  </>;
 }
 export function MarketBanner() {
   const horizontal = useRef(false);

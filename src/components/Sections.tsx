@@ -14,7 +14,7 @@ import { priced, priceLabel } from '@/lib/listings';
 import type { ExchangeMode, SwapType, FeedFilterType } from '@/types/book';
 import styles from './sections.module.css';
 
-const sections = [
+export const sections = [
   ['sale', 'Sotib olish', 'Sotish', ShoppingCart],
   ['gift', 'Sovg‘aga olish', 'Hadya qilish', Gift],
   ['permanent', 'Almashish', 'Almashish', ArrowLeftRight],

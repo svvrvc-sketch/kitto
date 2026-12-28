@@ -12,9 +12,20 @@ with sync_playwright() as pw:
     p.add_init_script("""localStorage.kitto_geo_prompt_dismissed='true';localStorage.kitto_theme='light';
     localStorage.kitto_books=JSON.stringify(['Psixologiya','Tarix va falsafa'].map((category,i)=>({category,id:String(i+1),ownerId:'other',status:'active',title:i?'Psixologiya':'Sinov',author:'Test'})))""")
     p.goto(base+'/',wait_until='domcontentloaded')
+    p.wait_for_function("""() => Object.keys(document.querySelector('.market-menu')).some(k=>k.startsWith('__reactProps'))""")
     p.locator('.market-menu').click()
     p.locator('dialog[open] a').first.wait_for()
+    panel=p.locator('#kit-directory')
+    p.wait_for_timeout(300)
     p.screenshot(path=str(out/'menu.png'))
+    box=panel.bounding_box()
+    assert abs(box['y']-p.locator('.kit-header').first.evaluate('h=>h.getBoundingClientRect().bottom'))<2,box
+    assert box['x']==0 and abs(box['y']+box['height']-880)<2,box
+    panel.locator('a[href="/catalog/sale"]').hover()
+    expect(panel.locator('a[href^="/catalog/sale?genre="]')).to_have_count(12)
+    p.locator('.market-menu').click()
+    expect(panel).to_be_hidden()
+    p.locator('.market-menu').click()
     p.keyboard.press('Escape')
     expect(p.locator('.market-menu')).to_be_focused()
     p.locator('.market-menu').click()

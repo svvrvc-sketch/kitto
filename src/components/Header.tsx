@@ -106,19 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
           <Link href="/" aria-label="Kitto" className="brand">
             <Logo showTagline={false} />
           </Link>
-          {pathname === "/" ? (
-            <CatalogMenu />
-          ) : (
-            <Link
-              className="market-menu"
-              href="/catalog"
-              aria-current={
-                pathname.startsWith("/catalog") ? "page" : undefined
-              }
-            >
-              Katalog
-            </Link>
-          )}
+          <CatalogMenu current={pathname.startsWith("/catalog")} />
           {showSearch && (
             <form action="/catalog" role="search">
               <input

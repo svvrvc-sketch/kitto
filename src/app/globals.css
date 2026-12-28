@@ -1029,12 +1029,6 @@ main.market {padding-top:14px}
 .kit-dock a>span {margin-top:0}
 .directory-page {width:min(1240px,calc(100% - 40px));margin:24px auto 48px}
 .directory-page h1 {font-size:28px;letter-spacing:-.035em;margin-bottom:20px}
-.directory-menu {width:min(1190px,94vw);max-height:80dvh;margin:clamp(68px,12vh,108px) auto auto;background:var(--panel);color:inherit;border-radius:18px;padding:0}
-.directory-menu::backdrop {background:rgb(8 23 15/.4)}
-.directory-menu>div {position:relative;padding:28px}
-.directory-menu>div>button {position:absolute;right:16px;top:14px;width:40px;height:40px;font-size:24px}
-.directory-menu nav {white-space:normal;overflow:visible}
-body:has(.directory-menu[open]) {overflow:hidden}
 @media(max-width:760px){
  .directory-page {width:calc(100% - 24px);margin:14px auto 26px}
  .directory-page h1 {font-size:22px;margin-bottom:12px}
@@ -1495,3 +1489,5 @@ dialog.kit-actions button[type=submit] {background:#245740;color:white;justify-c
 .kit-no-results>svg {width:68px;height:68px;stroke-width:1.45;padding:15px;border-radius:50%;background:var(--wash)}
 .kit-no-results :is(h2,p) {text-wrap:balance;line-height:1.5}
 .kit-no-results p {font-size:16px}
+
+html:has(#kit-directory[open]) {overflow:hidden;scrollbar-gutter:stable}
