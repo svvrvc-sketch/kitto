@@ -29,7 +29,7 @@ import {
   Menu,
   Bell,
   Search,
-  LogOut,
+  Pencil,
   ExternalLink,
   MessageSquare,
   Repeat,
@@ -69,7 +69,7 @@ function CabinetContent() {
     ? rawTab
     : 'my_books';
 
-  const { user, isAuthenticated, updateProfile, logout, openAuthModal } = useAuth();
+  const { user, isAuthenticated, updateProfile, openAuthModal } = useAuth();
   const { showToast } = useToast();
   useEffect(() => {
     if (window.location.hash === '#requests') router.replace('/activity/requests');
@@ -344,73 +344,37 @@ function CabinetContent() {
 
         {/* Hero Section */}
         <main className="dashboard flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-          {/* Identity Header Card */}
-          <div className="identity p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial relative overflow-hidden">
-            <div data-editing={false} className="identity-row flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-              <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
-                <div className="relative shrink-0 group">
-                  {user.avatar ? (
-                    <KittoImage width={80} height={80}
-                      avatarFallback={user.name} src={user.avatar}
-                      alt={user.name}
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-stone-200 dark:border-zinc-700 shadow-sm"
-                    />
-                  ) : (
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-teal-600 text-white font-sans font-bold text-2xl sm:text-3xl flex items-center justify-center shadow-sm">
-                      {(user.name || 'K').charAt(0).toUpperCase()}
-                    </div>
-                  )}
-
-                </div>
-
-                {/* Name & Contact Info */}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="font-sans text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 truncate">
-                      {user.name}
-                    </h1>
-                  </div>
-                  {user.bio?.trim() ? (
-                    <p className="reader-bio">{user.bio.trim()}</p>
-                  ) : (
-                    <p className="reader-bio"><MapPin size={14} aria-hidden />
-                      {user.city ? normalizeRegionName(user.city) : 'O‘zbekiston'}
-                    </p>
-                  )}
-
-                  {activeTab !== "profile" && <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
-                    <span className="font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-stone-400" />
-                      <span>{user.contact || 'Telefon kiritilmagan'}</span>
-                    </span>
-                    {user.telegramUsername && (
-                      <span className="text-sky-700 dark:text-sky-400 flex items-center gap-1">
-                        <Send className="w-3.5 h-3.5 text-sky-500" />
-                        <span>@{user.telegramUsername.replace(/^@/, '')}</span>
-                      </span>
-                    )}
-                  </div>}
-                </div>
+          <section className="identity reader-card" aria-label="Profil">
+            <div className="reader-heading">
+              <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} hidden />
+              <div className="reader-picture">
+                {user.avatar || user.avatar_url ? (
+                  <KittoImage width={192} height={192} src={user.avatar || user.avatar_url || ''}
+                    avatarFallback={user.name} alt={user.name} />
+                ) : (user.name || 'K').charAt(0).toUpperCase()}
               </div>
-
-              {/* Action buttons */}
-              <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                <Link className="public-profile-link" href={`/user/${encodeURIComponent(user.id)}`}
-                  aria-label="Ommaviy profilni ko‘rish" title="Ommaviy profilni ko‘rish">
-                  <Eye size={19} aria-hidden /><span>Profilni ko‘rish</span>
-                </Link>
-                <button
-                  onClick={() => logout()}
-                  aria-label="Chiqish"
-                  className="p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
-                  title="Chiqish"
-                >
-                  <LogOut className="w-4 h-4" />
+              <h1>{user.name}</h1>
+              <p><MapPin size={14} aria-hidden />{user.city ? normalizeRegionName(user.city) : 'O‘zbekiston'}</p>
+              <div className="reader-actions">
+                <button type="button" disabled={isUploadingAvatar} onClick={() => avatarInputRef.current?.click()}>
+                  <Camera size={21}/>{isUploadingAvatar ? 'Yuklanmoqda' : 'Surat'}
                 </button>
+                <Link className="public-profile-link" href={`/user/${encodeURIComponent(user.id)}`} aria-label="Ommaviy profilni ko‘rish">
+                  <Eye size={21}/>Profilni ko‘rish
+                </Link>
+                <Link href="/cabinet?tab=profile#profile-settings">
+                  <Pencil size={20}/>Sozlamalar
+                </Link>
               </div>
             </div>
-
-          </div>
+            {activeTab !== 'profile' && (user.contact || user.telegramUsername || user.bio?.trim()) && (
+              <dl className="reader-details">
+                {user.contact && <div><dt><Phone size={18}/>Telefon raqami</dt><dd>{user.contact}</dd></div>}
+                {user.telegramUsername && <div><dt><Send size={18}/>Telegram</dt><dd>@{user.telegramUsername.replace(/^@/, '')}</dd></div>}
+                {user.bio?.trim() && <div><dt><BookOpen size={18}/>Men haqimda</dt><dd>{user.bio.trim()}</dd></div>}
+              </dl>
+            )}
+          </section>
 
           {/* TAB 1: MENING JAVONIM */}
           {activeTab === 'my_books' && (
@@ -716,7 +680,7 @@ function CabinetContent() {
 
           {/* TAB 5: PROFIL SOZLAMALARI */}
           {activeTab === 'profile' && (
-            <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-sm space-y-8 animate-in fade-in duration-200">
+            <div id="profile-settings" className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-sm space-y-8 animate-in fade-in duration-200">
               <div>
                 <h3 className="font-sans text-lg sm:text-xl font-bold flex items-center gap-2.5 text-stone-900 dark:text-stone-100">
                   <UserIcon className="w-5 h-5 text-teal-600 dark:text-teal-400" />
@@ -727,7 +691,7 @@ function CabinetContent() {
                 </p>
               </div>
 
-              <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} hidden />
+
               <div className="p-5 sm:p-6 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-700/80 flex flex-col sm:flex-row items-center gap-6">
                 <div className="relative group shrink-0">
                   <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-teal-500 shadow-md bg-stone-200 dark:bg-stone-700">
