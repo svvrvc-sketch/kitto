@@ -230,14 +230,14 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
       <header className="sticky top-0 z-30 w-full bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/store" className="flex items-center gap-2 group">
+            <Link href="/" className="flex items-center gap-2 group">
               <div className="p-1.5 rounded-xl bg-teal-600 text-white shadow-xs">
                 <LogoIcon size={20} />
               </div>
               <span className="font-sans text-lg font-bold">Kitto</span>
             </Link>
             <span className="text-stone-300 dark:text-stone-700">/</span>
-            <BackLink fallback={wanted ? "/wanted" : "/store"} />
+            <BackLink fallback={wanted ? "/wanted" : "/catalog"} />
           </div>
 
           <div className="flex items-center gap-2">
@@ -543,7 +543,7 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
             {/* Submit Button */}
             <div className="flex items-center justify-end gap-3 pt-2">
               <Link
-                href={wanted ? "/wanted" : "/store"}
+                href={wanted ? "/wanted" : "/catalog"}
                 className="px-5 py-3 rounded-2xl border border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-stone-300 font-semibold text-xs hover:bg-stone-50"
               >
                 Bekor qilish

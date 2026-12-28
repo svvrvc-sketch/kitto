@@ -24,8 +24,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useChat } from "@/context/ChatContext";
-import { Menu } from 'lucide-react';
-import { useWorkspaceMenu } from './Workspace';
 import { CatalogMenu } from "./Market";
 import { Logo } from "./Logo";
 
@@ -56,7 +54,6 @@ export const Header: React.FC<HeaderProps> = ({
   const router = useRouter();
   const { totalUnreadCount } = useChat();
   const unreadChatCount = suppliedCount ?? totalUnreadCount;
-  const openMenu = useWorkspaceMenu();
   const pathname = usePathname();
   const { user, isAuthenticated, isAdmin, openAuthModal, logout } = useAuth();
   const { showToast } = useToast();
@@ -106,13 +103,12 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header className="kit-header unified">
         <div className="market-row">
-          {openMenu && <button className="hidden sm:grid lg:hidden place-items-center w-11 h-11" onClick={openMenu} aria-label="Menyu"><Menu size={20}/></button>}
-          <Link href="/store" aria-label="Kitto" className="brand">
+          <Link href="/" aria-label="Kitto" className="brand">
             <Logo showTagline={false} />
           </Link>
           <CatalogMenu current={pathname.startsWith("/catalog")} />
           {showSearch && (
-            <form action="/store" role="search">
+            <form action="/catalog" role="search">
               <input
                 type="search"
                 name="q"
@@ -272,7 +268,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {pathname !== "/add-book" && (
               <button
-                className={publish ? "publish" : "publish general-publish"}
+                className="publish"
                 title={publishLabel}
                 aria-label={publishLabel}
                 onClick={publish || handleAddBookClick}

@@ -4,7 +4,6 @@ import {isSupabaseConfigured,supabase} from '@/lib/supabase'
 
 import { listingNames } from '@/lib/listings';
 import { Review } from '@/components/Trust';
-import { WishlistTitles } from "@/components/WishlistTitles";
 import { ProfileEditor } from './ProfileEditor';
 
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
@@ -20,6 +19,7 @@ import {
   MapPin,
   Phone,
   Send,
+  Edit3,
   Camera,
   Trash2,
   RotateCcw,
@@ -34,6 +34,7 @@ import {
   MessageSquare,
   Repeat,
   Shield,
+  HelpCircle,
   CheckCircle,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -43,7 +44,7 @@ import { Book } from '@/types/book';
 import { booksService, exchangeTransactionsService, profilesService } from '@/services/db';
 import { uploadImageToStorage } from '@/utils/storage';
 import { normalizeRegionName } from '@/lib/regions';
-import { useWorkspaceMenu } from '@/components/Workspace';
+import { Sidebar } from '@/components/Sidebar';
 
 
 const GENRE_CHIPS = [
@@ -65,7 +66,7 @@ function CabinetContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawTab = searchParams.get('tab') || 'my_books';
-  const activeTab = ['my_books', 'wishes', 'swaps', 'genres', 'profile', 'guide', 'safety'].includes(rawTab)
+  const activeTab = ['my_books', 'swaps', 'genres', 'profile', 'guide', 'safety'].includes(rawTab)
     ? rawTab
     : 'my_books';
 
@@ -75,13 +76,13 @@ function CabinetContent() {
     if (window.location.hash === '#requests') router.replace('/activity/requests');
   }, [router]);
 
-  const openMenu = useWorkspaceMenu();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [myBooks, setMyBooks] = useState<Book[]>([]);
-  const [catalogBooks, setCatalogBooks] = useState<Book[]>([]);
   const [allExchangeTransactions, setAllExchangeTransactions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Edit Profile States
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   // Wishlist state
@@ -148,7 +149,6 @@ function CabinetContent() {
           if (!isMounted) return;
           const userBooks = books.filter((b) => b.ownerId === user.id);
           setMyBooks(userBooks);
-          setCatalogBooks(books);
           setAllExchangeTransactions(txns);
         })
         .catch((err) => {
@@ -164,6 +164,11 @@ function CabinetContent() {
       isMounted = false;
     };
   }, [user?.id]);
+
+  const setTab = (newTab: string) => {
+    document.querySelector('.account-tabs')?.scrollIntoView({block: 'nearest'});
+    router.push(`/cabinet?tab=${newTab}`, { scroll: false });
+  };
 
   // Avatar upload
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -314,7 +319,7 @@ function CabinetContent() {
           >
             <span>Kirish</span>
           </button>
-          <Link className="inline-flex items-center min-h-11 mt-2 text-sm underline underline-offset-4" href="/store">Bosh sahifaga qaytish</Link>
+          <Link className="inline-flex items-center min-h-11 mt-2 text-sm underline underline-offset-4" href="/">Bosh sahifaga qaytish</Link>
 
 
           <div className="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
@@ -328,12 +333,15 @@ function CabinetContent() {
 
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
+      {/* Sidebar Navigation */}
+      <Sidebar mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)} />
+
       {/* Main Content Pane */}
-      <div className="flex flex-col min-h-screen">
+      <div className="lg:pl-64 flex flex-col min-h-screen">
         <div className="cabinet-bar lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => openMenu?.()}
+              onClick={() => setMobileMenuOpen(true)}
               className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200"
               title="Menyu"
             >
@@ -346,7 +354,7 @@ function CabinetContent() {
           </Link>
           <div className="hidden sm:flex items-center gap-2">
             <Link
-              href="/store"
+              href="/catalog"
               className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300"
               title="Katalogga qaytish"
             >
@@ -366,7 +374,7 @@ function CabinetContent() {
         <main className="dashboard flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
           {/* Identity Header Card */}
           <div className="identity p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial relative overflow-hidden">
-            <div className="identity-row flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div data-editing={isEditingProfile} className="identity-row flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
                 {/* Avatar with live upload button */}
                 <input
@@ -418,7 +426,7 @@ function CabinetContent() {
                     </div>
                   </div>
 
-                  {activeTab !== "profile" && <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
+                  {!isEditingProfile && activeTab !== "profile" && <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
                     <span className="font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5 text-stone-400" />
                       <span>{user.contact || 'Telefon kiritilmagan'}</span>
@@ -440,6 +448,17 @@ function CabinetContent() {
               {/* Action buttons */}
               <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                 <button
+                  aria-label={isEditingProfile ? "Yopish" : "Tahrirlash"} aria-expanded={isEditingProfile} onClick={() => {
+                    if (activeTab === 'profile' && !isEditingProfile) {
+                      document.querySelector<HTMLInputElement>('form[aria-label="Profilni tahrirlash"] input')?.focus();
+                    } else setIsEditingProfile(!isEditingProfile);
+                  }}
+                  className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl border border-stone-200 dark:border-zinc-700 text-stone-800 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-zinc-800 text-xs font-semibold transition-all active:scale-95 shadow-2xs"
+                >
+                  {isEditingProfile ? <X size={18} /> : <Edit3 size={16} />}
+                  <span>{isEditingProfile ? 'Yopish' : 'Tahrirlash'}</span>
+                </button>
+                <button
                   onClick={() => logout()}
                   aria-label="Chiqish"
                   className="p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
@@ -450,6 +469,88 @@ function CabinetContent() {
               </div>
             </div>
 
+            {isEditingProfile && <ProfileEditor key={user.id} genres={GENRE_CHIPS} close={() => setIsEditingProfile(false)} />}
+          </div>
+
+          {/* Navigation Sub-Tabs Bar */}
+          <div className="account-tabs flex items-center gap-1.5 p-1 rounded-2xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 overflow-x-auto scrollbar-none">
+            <button
+              aria-pressed={activeTab === 'my_books'}
+              onClick={() => {setMyBooksFilterStatus('all');setTab('my_books');}}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeTab === 'my_books'
+                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+              }`}
+            >
+              <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <span>Javon<span className="hidden sm:inline"> ({myBooks.length})</span></span>
+            </button>
+
+            <button
+              aria-pressed={activeTab === 'swaps'}
+              onClick={() => setTab('swaps')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeTab === 'swaps'
+                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+              }`}
+            >
+              <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <span>Almashuvlar<span className="hidden sm:inline"> {lentBooks.length > 0 && `(${lentBooks.length})`}</span></span>
+            </button>
+
+            <button
+              aria-pressed={activeTab === 'genres'}
+              onClick={() => setTab('genres')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeTab === 'genres'
+                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+              }`}
+            >
+              <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <span>Janrlar</span>
+            </button>
+
+            <button
+              aria-pressed={activeTab === 'profile'}
+              onClick={() => setTab('profile')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeTab === 'profile'
+                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+              }`}
+            >
+              <UserIcon className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <span>Sozlamalar</span>
+            </button>
+
+            <button
+              aria-pressed={activeTab === 'guide'}
+              onClick={() => setTab('guide')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeTab === 'guide'
+                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+              }`}
+            >
+              <HelpCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <span>Qo‘llanma</span>
+            </button>
+
+            <button
+              aria-pressed={activeTab === 'safety'}
+              onClick={() => setTab('safety')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                activeTab === 'safety'
+                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+              }`}
+            >
+              <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+              <span>Xavfsizlik</span>
+            </button>
           </div>
 
           {/* TAB 1: MENING JAVONIM */}
@@ -719,7 +820,6 @@ function CabinetContent() {
           )}
 
           {/* TAB 4: QIZIQQAN JANRLAR */}
-          {activeTab === "wishes" && <WishlistTitles key={user.id} books={catalogBooks} />}
           {activeTab === 'genres' && (
             <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-4 animate-in fade-in duration-200">
               <div>
@@ -832,7 +932,7 @@ function CabinetContent() {
                 </div>
               </div>
 
-              <ProfileEditor key={user.id} genres={GENRE_CHIPS} />
+              {!isEditingProfile && <ProfileEditor key={user.id} genres={GENRE_CHIPS} />}
             </div>
           )}
 

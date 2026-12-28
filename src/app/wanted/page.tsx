@@ -91,7 +91,7 @@ export default function WantedPage() {
   return <>
     <Header/>
     <main className={s.board}>
-      <div className="menu-title"><BackLink compact fallback="/store"/><h1>Izlanayotgan kitoblar</h1></div>
+      <div className="menu-title"><BackLink compact fallback="/catalog"/><h1>Izlanayotgan kitoblar</h1></div>
       <div className={s.toolbar}>
         <div className={s.search}>
           <Search size={18}/>
@@ -120,7 +120,7 @@ export default function WantedPage() {
               <button disabled={busy} onClick={()=>setClosing('')}>Bekor qilish</button>
               <button disabled={busy} onClick={()=>finish(item.id)}>E’lonni yopish</button>
             </> : <>
-              <Link href={'/store?q='+encodeURIComponent(item.title)}>Katalogdan izlash</Link>
+              <Link href={'/catalog?q='+encodeURIComponent(item.title)}>Katalogdan izlash</Link>
               <button onClick={()=>setClosing(item.id)}><Check size={16}/>Topdim</button>
             </> : <Link href={'/add-book?'+new URLSearchParams({wantedTitle:item.title,wantedAuthor:item.author,section:item.kind || "permanent"})}>Menda bor <ChevronRight size={16}/></Link>}
           </div>

@@ -45,7 +45,7 @@ import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, BookOpen, SlidersHorizontal, LayoutGrid, List, ChevronDown } from 'lucide-react';
+import { Search, X, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -86,7 +86,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
   const [feedFilter, setSection] = useState<FeedFilterType>(kind||'all');
   const setFeedFilter = (value:FeedFilterType) => {
     if (kind || value !== 'all') {
-      router.push(value==='all'?'/store':'/catalog/'+value)
+      router.push(value==='all'?'/catalog?all=1':'/catalog/'+value)
       return
     }
     setSection(value);
@@ -101,7 +101,6 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
   const [cityFilter, setCityFilter] = useState('');
   const [conditionFilter, setConditionFilter] = useState('');
   const [distanceFilter, setDistanceFilter] = useState('');
-  const [listView, setListView] = useState(false);
   const [catalogSort, setCatalogSort] = useState<CatalogSort>('recommended');
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const resetFilters = () => {
@@ -768,7 +767,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               router.push('/wishlist');
               return;
             }
-            if (tab === 'home' && saved) return router.push('/store');
+            if (tab === 'home' && saved) return router.push('/catalog');
             if (tab === 'home') {
               setSearchQuery('');
               setFeedFilter('all');
@@ -803,7 +802,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                 const b = books.find((x) => x.id === bookId);
                 if (b) handleOpenDetail(b);
               }}
-              onGoToFeed={() => router.push('/store')}
+              onGoToFeed={() => router.push('/catalog')}
               onOpenUserProfile={handleOpenUserProfile}
               onOpenAddModal={handleOpenAddBookModal}
               books={books}
@@ -815,7 +814,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               <section className="discover">
                 <div className="catalog-heading">
                   <div className="menu-title">
-                    {(kind || saved || initialGenre) && <BackLink compact fallback="/store" />}
+                    <BackLink compact fallback="/catalog" />
                     <div>
                       <h1 className="font-sans text-2xl sm:text-3xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100">
                         {currentTab === 'home' && (kind?sections[kind][0]:effectiveCategory||'Barcha kitoblar')}
@@ -860,9 +859,6 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                     <p aria-live="polite"><strong>{filteredBooks.length}</strong> ta kitob {searchQuery || feedFilter !== 'all' || advancedCount ? 'topildi' : 'mavjud'}</p>
                     </div>
                     <div className="kit-results-actions">
-                      <button className="view-switch" type="button" aria-label={listView ? 'Kartochkalar' : 'Ro‘yxat'} onClick={() => setListView(!listView)}>
-                        {listView ? <LayoutGrid size={19}/> : <List size={19}/>}
-                      </button>
                       {filteredBooks.length > 0 && (advancedCount > 0 || effectiveSort !== 'recommended') && (
                         <button type="button" onClick={resetFilters} className="kit-clear-filters">Tozalash</button>
                       )}
@@ -907,7 +903,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               ) : isLoadingBooks ? (
                 <BookGridSkeleton count={8} />
               ) : filteredBooks.length > 0 ? (
-                <div data-list={listView} className="feed-results grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="feed-results grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                   {filteredBooks.map((book) => (
                     <BookCard
                       key={book.id}
@@ -931,7 +927,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                   sectionName={feedFilter==='all'?undefined:listingNames[feedFilter]}
                   onResetFilters={resetFilters}
                   onOpenAddModal={handleOpenAddBookModal}
-                  onGoToFeed={() => router.push('/store')}
+                  onGoToFeed={() => router.push('/catalog')}
                   onOpenAuthModal={() => openAuthModal('Kitob joylash uchun tizimga kiring')}
                   isAuthenticated={!!user}
                   searchQuery={searchQuery}

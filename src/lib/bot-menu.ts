@@ -91,7 +91,7 @@ export function botMenu(command: string, query = '') {
       [
         appButton(
           'Natijalarni ko‘rish',
-          '/store?q=' + encodeURIComponent(query),
+          '/catalog?q=' + encodeURIComponent(query),
         ),
       ],
       home,

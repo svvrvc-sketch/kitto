@@ -1372,7 +1372,7 @@ html:has(.inbox.h-screen), body:has(.inbox.h-screen) {overflow:hidden;overscroll
 }
 @media(max-width:767px) and (prefers-reduced-motion:no-preference){
   .inbox[data-reading=true] .chat-layout>div:last-child {animation:open-thread .24s ease-out}
-  .inbox[data-reading=false] .chat-layout>div:first-child {animation:open-list .22s ease-out}
+  .inbox[data-reading=false] .chat-layout>div:nth-child(2) {animation:open-list .22s ease-out}
   @keyframes open-thread {from{transform:translateX(16%);opacity:.4}}
   @keyframes open-list {from{transform:translateX(-10%);opacity:.5}}
 }
@@ -1418,7 +1418,7 @@ dialog.kit-actions button[type=submit] {background:#245740;color:white;justify-c
 .reader-results p {padding:12px;text-align:center}
 .inbox [data-layer]:has(.reader-results) > div {max-height:min(560px,calc(var(--visible-height,100dvh) - var(--kit-top) - 40px))}
 @media(min-width:768px) {
-  .inbox .chat-layout > div:first-child {width:clamp(300px,26vw,380px);background:var(--panel)}
+  .inbox .chat-layout > div:nth-child(2) {width:clamp(300px,26vw,380px);background:var(--panel)}
   .inbox .chat-layout .chat-search {padding:12px 16px 0}
   .inbox .chat-search .thread-heading {min-height:44px;margin-bottom:12px}
   .inbox .thread-list [role=button] {padding:14px 16px;gap:12px}
@@ -1483,37 +1483,3 @@ dialog.kit-actions button[type=submit] {background:#245740;color:white;justify-c
 .kit-no-results p {font-size:16px}
 
 html:has(#kit-directory[open]) {overflow:hidden;scrollbar-gutter:stable}
-
-/* Shared navigation for the reader workspace */
-.workspace .account-rail nav a[aria-current] {background:var(--wash);color:var(--accent);box-shadow:none}
-.workspace .account-rail nav a {min-height:40px;padding-block:8px}
-.workspace .account-rail {scrollbar-width:thin;padding-top:calc(14px + var(--kit-top))}
-.workspace .account-rail > div:first-child {margin-bottom:auto}
-.workspace .view-switch {display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:var(--accent);background:var(--wash)}
-.catalog .feed-results[data-list=true] {grid-template-columns:minmax(0,1fr);gap:0}
-.catalog .feed-results[data-list=true] .book-tile {flex-direction:row;align-items:center;gap:clamp(12px,2vw,24px);padding:16px 0;border-bottom:1px solid var(--divider-line)}
-.catalog .feed-results[data-list=true] .book-tile>div:first-child {width:clamp(92px,22vw,136px)}
-.catalog .feed-results[data-list=true] .tile-info {min-width:0;flex:1}
-@media(min-width:1024px){
-  .with-rail {padding-left:256px}
-  .storefront .desktop-rail {display:none}
-  .workspace .inbox.h-screen {left:256px;width:auto}
-  .with-rail .unified .market-row>.brand,.with-rail .unified .site-actions>a[href="/wishlist"],.with-rail .unified .site-actions>a[href="/messages"] {display:none}
-  .with-rail .catalog .feed-results:not([data-list=true]) {grid-template-columns:repeat(auto-fill,minmax(174px,1fr))}
-  .with-rail .catalog {max-width:1280px}
-  .with-rail .kit-header .market-row {position:static}
-}
-@media(min-width:1024px){
-  .with-rail .unified .site-actions .general-publish {display:none}
-  .workspace .account-rail nav a {padding-block:6px;min-height:36px}
-  .workspace .account-rail nav > div+div {margin-top:12px}
-}
-.workspace .account-rail nav a[aria-current] svg {color:inherit}
-.workspace .kit-dock button {font-size:11px;color:var(--muted)}
-.reading-list {padding-block:16px}
-.reading-list header {display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
-.reading-list header p {grid-column:1/-1;color:var(--muted)}
-.reading-list h2 {font-size:20px;font-weight:600}
-.reading-list h3 {display:flex;align-items:center;gap:8px}
-.reading-list input {border-radius:12px}
-.reading-slots {color:var(--accent);font-variant-numeric:tabular-nums}

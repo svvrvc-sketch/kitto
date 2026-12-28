@@ -46,7 +46,7 @@ export default function HowItWorksPage() {
       <main className="guide flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
         {/* Breadcrumbs */}
         <div className="mb-6 flex items-center justify-between">
-          <BackLink fallback="/store" />
+          <BackLink fallback="/catalog" />
         </div>
 
         {/* Hero Header */}

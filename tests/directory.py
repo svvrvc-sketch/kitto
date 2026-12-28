@@ -32,22 +32,15 @@ with sync_playwright() as pw:
     p.locator('dialog').get_by_text('Psixologiya',exact=True).click()
     expect(p.locator('.book-tile h3')).to_have_text('Sinov',timeout=20000)
     p.goto(base+'/catalog',wait_until='domcontentloaded')
-    expect(p).to_have_url(base+'/store')
-    expect(p.locator('.book-tile')).to_have_count(2)
-    p.locator('.view-switch').click()
-    expect(p.locator('.feed-results')).to_have_attribute('data-list','true')
-    p.locator('.view-switch').click()
+    assert not p.locator('.book-tile').count()
+    assert p.locator('main nav[aria-label="Kitob janrlari"] a').count()==12
     for w in (320,360,390,640,768,1024,1280,1440,1920,2560):
         p.set_viewport_size(dict(width=w,height=880))
         p.wait_for_timeout(150)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
-        assert p.locator('aside.account-rail:visible').count()==0,w
-        if w>=1024:
-            assert p.locator('.market-row .brand').is_visible()
-            assert p.locator('.site-actions .publish').is_visible()
-            assert len(p.locator('.feed-results').evaluate('e=>getComputedStyle(e).gridTemplateColumns').split())==(5 if w>1120 else 4),w
+        assert p.locator('main a').evaluate_all('links=>links.every(a=>a.clientHeight>=44 && a.scrollWidth<=a.clientWidth+1)'),w
         if w in [390,1440]:p.screenshot(path=str(out/f'catalog{w}.png'))
-    p.locator('#filter-sale').click()
+    p.locator('main a[href="/catalog/sale"]').click()
     p.locator('#filter-sale[aria-pressed=true]').wait_for()
     p.locator('#filter-all').click()
     expect(p.locator('.book-tile h3')).to_have_count(2,timeout=20000)

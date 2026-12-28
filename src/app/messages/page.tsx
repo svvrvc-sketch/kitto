@@ -28,7 +28,7 @@ import {
 import { useChat } from '@/context/ChatContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-
+import { Sidebar } from '@/components/Sidebar';
 import { Logo } from '@/components/Logo';
 import { ExchangeProposalCard } from '@/components/chat/ExchangeProposalCard';
 import { booksService } from '@/services/db';
@@ -112,7 +112,7 @@ function MessagesContent() {
   const [changing,setChanging]=useState(false);
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
   const layer = useLayer(isNewChatModalOpen, () => setIsNewChatModalOpen(false), 'Yangi suhbat');
-
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [newChatSearch, setNewChatSearch] = useState('');
   const [recipient, setRecipient] = useState('');
   const openReaderSearch = () => {
@@ -366,7 +366,7 @@ function MessagesContent() {
           </button>
 
           <div className="mt-5">
-            <BackLink fallback="/store" />
+            <BackLink fallback="/catalog" />
           </div>
         </div>
       </div>
@@ -408,14 +408,14 @@ function MessagesContent() {
       <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <BackLink compact />
-          <Link href="/store" className="flex lg:hidden items-center gap-2 group focus:outline-none shrink-0" title="Kitto">
+          <Link href="/" className="flex lg:hidden items-center gap-2 group focus:outline-none shrink-0" title="Kitto">
             <Logo showTagline={false} size={26} />
           </Link>
 
           <span className="hidden sm:inline lg:hidden text-stone-300 dark:text-stone-700">|</span>
 
           <Link
-            href="/store"
+            href="/catalog"
             className="hidden sm:inline-flex lg:hidden items-center gap-1.5 text-xs font-semibold text-stone-600 dark:text-stone-300 hover:text-teal-600 dark:hover:text-teal-400 transition-colors shrink-0"
           >
             <Compass className="w-3.5 h-3.5" />
@@ -455,6 +455,15 @@ function MessagesContent() {
 
       {/* 2. Main Two-Column Layout (Zero Squishing, Wide & Dignified) */}
       <div className="chat-layout flex-1 min-w-0 flex overflow-hidden">
+        {/* Collapsible Sidebar for Desktop (>= 1024px) */}
+        <div className={`chat-rail hidden lg:flex shrink-0 ${isSidebarCollapsed ? "" : "w-64"}`}>
+          <Sidebar
+            standalone
+            isCollapsed={isSidebarCollapsed}
+            onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+          />
+        </div>
+
         {/* Left Pane: Conversations List */}
         <div
           className={`w-full md:w-80 lg:w-96 flex flex-col bg-white dark:bg-stone-900 shrink-0 ${

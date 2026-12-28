@@ -32,7 +32,7 @@ function LoginFormContent() {
       <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-3xl shadow-editorial p-7 sm:p-9 text-center space-y-6">
         {/* Logo & Headline */}
         <div>
-          <Link href="/store" className="inline-flex items-center gap-2 mb-3 group">
+          <Link href="/" className="inline-flex items-center gap-2 mb-3 group">
             <div className="p-2 rounded-2xl bg-amber-600 text-white shadow-md group-hover:scale-105 transition-transform">
               <LogoIcon size={32} />
             </div>
@@ -64,7 +64,7 @@ function LoginFormContent() {
         </div>
 
         <div>
-          <BackLink fallback="/store" />
+          <BackLink fallback="/" />
         </div>
       </div>
     </div>

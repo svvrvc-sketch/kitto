@@ -33,7 +33,7 @@ with sync_playwright() as p:
  assert m.locator('.kit-footer nav a[href="/catalog"],.kit-footer nav a[href="/cabinet"],.kit-footer nav a[href="/add-book"],.kit-footer nav a[href="/messages"],.kit-footer nav a[href="/wishlist"]').count()==0
  assert not m.locator('.kit-quick-actions').count()
  snap('mobile-home')
- m.locator('.kit-dock a[href="/store"]').click();m.wait_for_url('**/store');m.locator('.book-tile h3 button').first.wait_for()
+ m.locator('.kit-dock a[href="/catalog"]').click();m.wait_for_url('**/catalog');m.locator('main a[href="/catalog?all=1"]').click();m.locator('.book-tile h3 button').first.wait_for()
  assert m.locator('.book-tile').first.bounding_box()['y']<740
  assert m.locator('.book-tile').first.evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
  assert m.locator('.catalog-search').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
@@ -61,12 +61,10 @@ with sync_playwright() as p:
  assert m.locator('#catalog-category').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
  snap('mobile-filters');m.locator('#catalog-filters-toggle').click()
  print('PASS mobile home, catalog category/location/sort and reset',flush=True)
- go('/cabinet');m.locator('.library').wait_for();assert m.locator('.kit-cabinet-metrics').count()==0;assert m.locator('.kit-cabinet-actions').count()==0
- assert not m.locator('.account-tabs').count()
- m.locator('.kit-dock button').filter(has_text='Menyu').click()
- m.locator('.drawer a[href*="tab=profile"]').click()
- m.locator('form[aria-label="Profilni tahrirlash"]').wait_for()
- go('/cabinet')
+ go('/cabinet');m.locator('.account-tabs').wait_for();m.locator('.library').wait_for();assert m.locator('.kit-cabinet-metrics').count()==0;assert m.locator('.kit-cabinet-actions').count()==0
+ assert m.locator('.account-tabs').evaluate('e=>getComputedStyle(e).borderTopLeftRadius')=='16px'
+ assert m.locator('.account-tabs button[aria-pressed=true]').evaluate('e=>getComputedStyle(e).borderTopLeftRadius')=='11px'
+ assert m.locator('.account-tabs button[aria-pressed=true]').evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
  m.locator('.library').get_by_role('button',name='Faol (1)').click();m.locator('.library').wait_for();assert m.get_by_text('Javon faol',exact=True).is_visible();assert not m.get_by_text('Javon almashilgan',exact=True).is_visible()
  snap('mobile-cabinet')
  assert m.locator('a[href="/seller"]:visible').count()==0

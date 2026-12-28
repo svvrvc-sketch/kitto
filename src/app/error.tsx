@@ -50,7 +50,7 @@ export default function ErrorBoundary({
 
         <div className="pt-2">
           <Link
-            href="/store"
+            href="/"
             onClick={() => reset()}
             className="w-full py-3.5 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-semibold shadow-md flex items-center justify-center gap-2 transition-all"
           >

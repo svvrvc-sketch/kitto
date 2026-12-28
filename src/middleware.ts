@@ -13,7 +13,7 @@ export async function middleware(request: NextRequest) {
     request.headers.get('sec-fetch-site') === 'none' &&
     !request.headers.has('referer')
   ) {
-    return NextResponse.redirect(new URL('/store', request.url));
+    return NextResponse.redirect(new URL('/', request.url));
   }
 
   // Protect all /admin routes
@@ -31,7 +31,7 @@ export async function middleware(request: NextRequest) {
     // Role-Based Access Control: Only 'admin' role allowed
     if (userRoleCookie !== 'admin') {
       // Forbidden: redirect to home with security notice
-      const forbiddenUrl = new URL('/store', request.url);
+      const forbiddenUrl = new URL('/', request.url);
       forbiddenUrl.searchParams.set('error', 'unauthorized_admin');
       return NextResponse.redirect(forbiddenUrl);
     }

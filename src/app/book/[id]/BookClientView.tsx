@@ -153,7 +153,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
     <section className={styles.related} aria-label="Boshqa kitoblar">
       <div>
         <h2>Boshqa kitoblar</h2>
-        <Link href="/store">
+        <Link href="/catalog">
           Katalog <ChevronRight size={16} />
         </Link>
       </div>
@@ -176,7 +176,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
       </ul>
     </section>
   );
-  const back = fromWishlist ? '/wishlist' : '/store';
+  const back = fromWishlist ? '/wishlist' : '/catalog';
   const shareUrl =
     'https://kitto-fakv.vercel.app/book/' + encodeURIComponent(bookId);
   return (

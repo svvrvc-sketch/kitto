@@ -64,7 +64,7 @@ export function WishlistTitles({ books = [] }: { books?: Book[] }) {
   return (
     <section className="reading-list">
       <header>
-        <h2>Istaklar</h2>
+        <h2>O‘qish ro‘yxatim</h2>
         {user && (
           <div className="reading-slots">
             <span>{titles.length} / 6</span>

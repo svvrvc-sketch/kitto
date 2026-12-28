@@ -11,7 +11,7 @@ const slides = [
     "Kitob toping.",
     "O‘qing va ulashing.",
     "Katalogga o‘tish",
-    "/store",
+    "/catalog",
     "mutolaa",
     "#244e3d",
   ],
@@ -33,7 +33,7 @@ const slides = [
   ],
 ];
 const menuItems = [
-  ["/store", "Kitoblar", Library],
+  ["/catalog?all=1", "Kitoblar", Library],
   ...sections.map(([kind,label,,Icon])=>[`/catalog/${kind}`,label,Icon] as const),
   ["/wanted","Izlanayotgan kitoblar",Search],
 ] as const;
@@ -98,7 +98,7 @@ export function CatalogMenu({current}: {current: boolean}) {
             <nav aria-label="Kitob janrlari" className={styles.columns}>
               {groups.map(([heading,ids])=><div key={heading}>
                 <h3>{heading}</h3>
-                {ids.map(id=><Link key={id} href={(index ? href : '/store')+'?genre='+encodeURIComponent(BOOK_CATEGORIES[id])}>
+                {ids.map(id=><Link key={id} href={(index ? href : '/catalog')+'?genre='+encodeURIComponent(BOOK_CATEGORIES[id])}>
                   {BOOK_CATEGORIES[id]}
                 </Link>)}
               </div>)}

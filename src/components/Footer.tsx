@@ -13,7 +13,7 @@ export function Footer() {
     <footer className="site-footer mt-auto">
       <div className="kit-footer">
         <div className="flex flex-wrap gap-4 items-center justify-between">
-          <Link href="/store"><Logo showTagline={false} size={30}/></Link>
+          <Link href="/"><Logo showTagline={false} size={30}/></Link>
           <a href={`https://t.me/${SUPPORT_TELEGRAM}`} target="_blank" rel="noreferrer"
              className="inline-flex items-center gap-2 bg-teal-700 text-white rounded-2xl px-4 py-3 text-sm font-bold hover:bg-teal-800">
             <Send size={16}/> Yordam <ArrowUpRight size={16}/>
