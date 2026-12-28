@@ -180,7 +180,7 @@ export function Trust({ target, summary = false, actionLabel, hasShareButton = f
         </div>
         {view==='menu' && <>
           {!hasShareButton && nativeShare && <button onClick={()=>share(true)}><Share2/>Profilni ulashish</button>}
-          {(!hasShareButton || nativeShare) && <button onClick={()=>share(false)}><Copy/>Havolani nusxalash</button>}
+          {!hasShareButton && <button onClick={()=>share(false)}><Copy/>Havolani nusxalash</button>}
           <button onClick={()=>switchView('reviews')}><Star/>Baholar va sharhlar</button>
           {canReview && user?.id!==target && <>
             <hr/>

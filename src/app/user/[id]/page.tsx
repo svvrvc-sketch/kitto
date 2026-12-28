@@ -13,11 +13,12 @@ import {
   MapPin,
   BookOpen,
   ArrowLeftRight,
-  Bookmark, Share2, Star, Compass,
+  Bookmark, Share2, Star,
   } from 'lucide-react';
 import { profilesService, booksService } from '@/services/db';
 import { UserProfile } from '@/types/auth';
 import { Book } from '@/types/book';
+import { ProfileGenres } from '@/components/ProfileGenres';
 import { profileRegion } from '@/lib/regions';
 import styles from './profile.module.css'
 import { useAuth } from '@/context/AuthContext';
@@ -159,7 +160,7 @@ function UserProfileContent() {
             </div>
             {(genres.length > 0 || wishlist.length > 0) && (
               <dl className="reader-details">
-                {genres.length > 0 && <div><dt><Compass size={18}/>Sevimli janrlar</dt><dd>{genres.join(' · ')}</dd></div>}
+                {genres.length > 0 && <ProfileGenres genres={genres} />}
                 {wishlist.length > 0 && <div><dt><Bookmark size={18}/>Izlayotgan kitoblari</dt><dd>{wishlist.join(' · ')}</dd></div>}
               </dl>
             )}

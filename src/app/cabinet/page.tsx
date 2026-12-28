@@ -43,6 +43,7 @@ import { BottomNav } from '@/components/BottomNav';
 import { Book } from '@/types/book';
 import { booksService, exchangeTransactionsService, profilesService } from '@/services/db';
 import { uploadImageToStorage } from '@/utils/storage';
+import { ProfileGenres } from '@/components/ProfileGenres';
 import { profileRegion } from '@/lib/regions';
 import { Sidebar } from '@/components/Sidebar';
 
@@ -381,7 +382,7 @@ function CabinetContent() {
                 {user.contact && <div><dt><Phone size={18}/>Telefon raqami</dt><dd>{user.contact}</dd></div>}
                 {user.telegramUsername && <div><dt><Send size={18}/>Telegram</dt><dd>@{user.telegramUsername.replace(/^@/, '')}</dd></div>}
                 {user.bio?.trim() && <div><dt><BookOpen size={18}/>Men haqimda</dt><dd>{user.bio.trim()}</dd></div>}
-                {!!user.favoriteGenres?.length && <div><dt><Compass size={18}/>Sevimli janrlar</dt><dd>{user.favoriteGenres.join(' · ')}</dd></div>}
+                {!!user.favoriteGenres?.length && <ProfileGenres genres={user.favoriteGenres} />}
                 {!!user.wishlistBooks?.length && <div><dt><Search size={18}/>Izlayotgan kitoblarim</dt><dd>{user.wishlistBooks.join(' · ')}</dd></div>}
               </dl>
             )}
