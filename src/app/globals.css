@@ -1515,12 +1515,29 @@ html:has(#kit-directory[open]) {overflow:hidden;scrollbar-gutter:stable}
   .reader-heading {padding-inline:9px}
   .reader-actions :is(button,a) {font-size:12px}
 }
-.reader-totals {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--divider-line);padding:12px 0}
-.reader-totals > :is(div,button,a) {display:grid;justify-items:center;align-content:center;gap:3px;min-height:48px;color:var(--muted);font-size:clamp(12px,2.9vw,14px);line-height:1.35}
-.reader-totals > :not(:first-child) {border-left:1px solid var(--divider-line)}
-.reader-totals strong {color:var(--foreground);font-size:17px;font-weight:600}
-.reader-totals > :is(button,a) span {display:flex;align-items:center;gap:4px;color:var(--accent)}
-.reader-totals > :is(button,a):hover span {text-decoration:underline}
+.reader-totals {
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(6px,1vw,12px);padding:12px clamp(9px,2vw,20px) 16px;
+  border-top:1px solid var(--divider-line);
+}
+.reader-totals > :is(button,a) {
+  display:grid;justify-items:center;align-content:center;gap:5px;min-height:74px;
+  background:color-mix(in srgb,var(--wash) 64%,var(--panel));color:var(--foreground);
+  border-radius:14px;font-size:clamp(12px,3.3vw,14px);line-height:1.3;text-decoration:none;
+  transition:background-color .16s ease,transform .16s ease;
+}
+.reader-totals strong {
+  display:flex;align-items:center;gap:7px;font-size:18px;font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.reader-totals strong svg {color:var(--accent)}
+.reader-totals > :is(button,a):is(:hover,:focus-visible) {background:var(--wash);text-decoration:none}
+.reader-totals > :is(button,a):is([aria-current],:active) {
+  background:color-mix(in srgb,var(--accent) 18%,var(--panel));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 48%,transparent);
+}
+.reader-totals > :is(button,a):active {transform:scale(.97)}
+
 
 html:not(.dark) .dashboard .reader-card {
   --divider-line: #b8ae9b;

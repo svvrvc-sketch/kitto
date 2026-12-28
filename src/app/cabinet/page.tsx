@@ -388,12 +388,12 @@ function CabinetContent() {
               <Link href="/cabinet?tab=my_books&filter=active#bookshelf"
                 onClick={() => setMyBooksSearchQuery('')}
                 aria-current={activeTab === 'my_books' && myBooksFilterStatus === 'active' ? 'page' : undefined}>
-                <strong>{loading ? '…' : activeCount}</strong>
-                <span>Faol kitoblar <BookOpen size={13} aria-hidden /></span>
+                <strong><BookOpen size={17} aria-hidden />{loading ? '…' : activeCount}</strong>
+                <span>Faol kitoblar</span>
               </Link>
               <Link href="/cabinet?tab=swaps#exchanges" aria-current={activeTab === 'swaps' ? 'page' : undefined}>
-                <strong>{loading ? '…' : swappedCount}</strong>
-                <span>Almashuvlar <ArrowLeftRight size={13} aria-hidden /></span>
+                <strong><ArrowLeftRight size={17} aria-hidden />{loading ? '…' : swappedCount}</strong>
+                <span>Almashuvlar</span>
               </Link>
               <Trust key={user.id} target={user.id} summary />
             </div>

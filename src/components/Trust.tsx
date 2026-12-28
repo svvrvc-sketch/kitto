@@ -160,7 +160,7 @@ export function Trust({ target, summary = false }: { target: string; summary?: b
   return <>
     {summary ? <button type="button" aria-label="Ishonch, baholar va sharhlar" aria-haspopup="dialog"
       onClick={() => {switchView('reviews');dialog.current?.showModal()}}>
-      <strong>{user?.trustScore ?? 1} ball</strong><span>Ishonch <Star size={13}/></span>
+      <strong><Star size={17} aria-hidden />{user?.trustScore ?? 1} ball</strong><span>Ishonch</span>
     </button> : <button type="button" className="reader-more" aria-label="Profil menyusi" aria-haspopup="dialog" onClick={e=>{
       const rect=e.currentTarget.getBoundingClientRect();
       const el=dialog.current!;
