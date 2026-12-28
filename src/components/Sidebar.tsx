@@ -293,7 +293,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
       <div className="space-y-4">
         {/* 2. Brand Header: Shaxsiy Kabinet & Collapse Toggle */}
         <div className="flex items-center justify-between px-2 pt-1 pb-1">
-          <div className="flex items-center gap-2.5">
+          <Link href="/" aria-label="Kitto — Bosh sahifa" onClick={onCloseMobile} className="flex min-h-11 items-center gap-2.5 rounded-xl">
             <div className="p-1.5 rounded-xl bg-amber-600 text-white shadow-xs">
               <LogoIcon size={20} />
             </div>
@@ -306,7 +306,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                 {pathname?.startsWith('/cabinet') ? 'Shaxsiy Kabinet' : 'Kitobxon Tarmog‘i'}
               </p>
             </div>
-          </div>
+          </Link>
 
           <div className="flex items-center gap-1">
             {onToggleCollapse && (
