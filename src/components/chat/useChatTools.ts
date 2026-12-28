@@ -41,6 +41,11 @@ export function useChatTools(user: string, thread: string | null, messages: Chat
     if (text) drafts[thread]=text; else delete drafts[thread];
     update({...prefs,drafts});
   }
+  function forget(id:string) {
+    const drafts = {...prefs.drafts};
+    delete drafts[id];
+    update({drafts,pinned:prefs.pinned.filter(k=>k!==id)});
+  }
   function pin(id:string) {
     const pinned = prefs.pinned.includes(id) ? prefs.pinned.filter(k=>k!==id) : [id,...prefs.pinned];
     update({...prefs,pinned});
@@ -63,7 +68,7 @@ export function useChatTools(user: string, thread: string | null, messages: Chat
     try { await navigator.clipboard.writeText(text); showToast('Xabar nusxalandi','success'); }
     catch { showToast('Xabar matnini belgilang va nusxalang.','info'); }
   }
-  return { ...prefs, draft, pin, byId, composer, reply:byId.get(reply), setReply, actions, setActions, copy,
+  return { ...prefs, draft, pin, forget, byId, composer, reply:byId.get(reply), setReply, actions, setActions, copy,
     query, search:(q:string|null)=>{search(q);select(0);}, index, current, count:matches.length,
     move:(step:number)=>{if(matches.length)select((index+step+matches.length)%matches.length);},
     jump,away,setAway,reset:()=>update(empty) };

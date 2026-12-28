@@ -104,11 +104,11 @@
   .directory {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 30px;
   }
   .directory h2 {
     font-size: 16px;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
   }
   .directory .sections a,
   .genres a {
@@ -127,14 +127,19 @@
     display: none;
   }
   .genres {
-    gap: 8px;
+    gap: 12px 10px;
   }
   .genres a {
-    min-height: 64px;
+    min-height: 78px;
+    padding: 12px 10px;
+    line-height: 1.4;
   }
   .genres span {
     width: 32px;
     height: 32px;
     border-radius: 10px;
   }
+}
+@media(max-width:360px) {
+  .genres a {flex-direction:column;justify-content:center;text-align:center;min-height:96px}
 }

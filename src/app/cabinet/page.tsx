@@ -30,7 +30,7 @@ import {
   Menu,
   Bell,
   Search,
-  Pencil,
+  Settings, ChevronDown,
   ExternalLink,
   MessageSquare,
   Repeat,
@@ -358,28 +358,44 @@ function CabinetContent() {
           {activeTab !== 'profile' && (
           <section id="cabinet-profile" className="identity reader-card" aria-label="Profil">
             <div className="reader-heading">
-              <div className="reader-picture">
+              <button className="reader-picture" type="button" aria-label="Profil suratini almashtirish"
+                disabled={isUploadingAvatar} aria-busy={isUploadingAvatar} onClick={() => avatarInputRef.current?.click()}>
                 {user.avatar || user.avatar_url ? (
                   <KittoImage width={192} height={192} src={user.avatar || user.avatar_url || ''}
                     avatarFallback={user.name} alt={user.name} />
                 ) : (user.name || 'K').charAt(0).toUpperCase()}
+                <span><Camera size={14}/></span>
+              </button>
+              <div className="cabinet-name">
+                <h1>{user.name}</h1>
+                {displayCity && <p><MapPin size={14} aria-hidden />{displayCity}</p>}
               </div>
-              <h1>{user.name}</h1>
-              {displayCity && <p><MapPin size={14} aria-hidden />{displayCity}</p>}
               <div className="reader-actions">
-                <button type="button" disabled={isUploadingAvatar} onClick={() => avatarInputRef.current?.click()}>
-                  <Camera size={21}/>{isUploadingAvatar ? 'Yuklanmoqda' : 'Surat'}
-                </button>
                 <button type="button" aria-label="Profilni ulashish" onClick={() => shareProfile(user.id, true, showToast)}>
-                  <Share2 size={21}/>Ulashish
+                  <Share2 size={18}/><span>Ulashish</span>
                 </button>
-                <Link href="/cabinet?tab=profile#profile-settings">
-                  <Pencil size={20}/>Sozlamalar
+                <Link aria-label="Sozlamalar" href="/cabinet?tab=profile#profile-settings">
+                  <Settings size={19}/><span>Sozlamalar</span>
                 </Link>
               </div>
             </div>
+            <div className="reader-totals">
+              <Link href="/cabinet?tab=my_books&filter=active#bookshelf"
+                onClick={() => setMyBooksSearchQuery('')}
+                aria-current={activeTab === 'my_books' && myBooksFilterStatus === 'active' ? 'page' : undefined}>
+                <strong><BookOpen size={17} aria-hidden />{loading ? '…' : activeCount}</strong>
+                <span>Faol kitoblar</span>
+              </Link>
+              <Link href="/cabinet?tab=swaps#exchanges" aria-current={activeTab === 'swaps' ? 'page' : undefined}>
+                <strong><ArrowLeftRight size={17} aria-hidden />{loading ? '…' : swappedCount}</strong>
+                <span>Almashuvlar</span>
+              </Link>
+              <Trust key={user.id} target={user.id} summary />
+            </div>
             {(user.contact || telegram || user.bio?.trim() || !!user.favoriteGenres?.length || !!user.wishlistBooks?.length) && (
-              <dl className="reader-details">
+              <details className="cabinet-info">
+                <summary><UserIcon size={17}/>Profil ma’lumotlari<ChevronDown size={17}/></summary>
+                <dl className="reader-details">
                 {user.contact && (
                   <div><dt><Phone size={18}/>Telefon raqami</dt><dd><bdi>{user.contact}</bdi></dd></div>
                 )}
@@ -396,21 +412,9 @@ function CabinetContent() {
                     <dd>{user.wishlistBooks.map(title => <span key={title}>{title}</span>)}</dd>
                   </div>
                 )}
-              </dl>
+                </dl>
+              </details>
             )}
-            <div className="reader-totals">
-              <Link href="/cabinet?tab=my_books&filter=active#bookshelf"
-                onClick={() => setMyBooksSearchQuery('')}
-                aria-current={activeTab === 'my_books' && myBooksFilterStatus === 'active' ? 'page' : undefined}>
-                <strong><BookOpen size={17} aria-hidden />{loading ? '…' : activeCount}</strong>
-                <span>Faol kitoblar</span>
-              </Link>
-              <Link href="/cabinet?tab=swaps#exchanges" aria-current={activeTab === 'swaps' ? 'page' : undefined}>
-                <strong><ArrowLeftRight size={17} aria-hidden />{loading ? '…' : swappedCount}</strong>
-                <span>Almashuvlar</span>
-              </Link>
-              <Trust key={user.id} target={user.id} summary />
-            </div>
           </section>
           )}
 
@@ -448,6 +452,7 @@ function CabinetContent() {
 
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
                   <button
+                    aria-pressed={myBooksFilterStatus === 'all'}
                     onClick={() => setMyBooksFilterStatus('all')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                       myBooksFilterStatus === 'all'
@@ -458,6 +463,7 @@ function CabinetContent() {
                     Barchasi ({myBooks.length})
                   </button>
                   <button
+                    aria-pressed={myBooksFilterStatus === 'active'}
                     onClick={() => setMyBooksFilterStatus('active')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                       myBooksFilterStatus === 'active'
@@ -468,6 +474,7 @@ function CabinetContent() {
                     Faol ({activeCount})
                   </button>
                   <button
+                    aria-pressed={myBooksFilterStatus === 'swapped'}
                     onClick={() => setMyBooksFilterStatus('swapped')}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                       myBooksFilterStatus === 'swapped'

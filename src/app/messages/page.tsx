@@ -1,5 +1,6 @@
 'use client';
 
+import { useThreadPress } from '@/components/chat/useThreadPress';
 import { useChatTools } from '@/components/chat/useChatTools';
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
@@ -102,7 +103,7 @@ function MessagesContent() {
     startConversation,
     updateProposalStatus,
     markAsRead,
-    clearAllChats,
+    deleteThread, clearAllChats,
   } = useChat();
 
 
@@ -238,6 +239,35 @@ function MessagesContent() {
   const lastSeen = useRef({ thread: activeThreadId, count: 0 });
   const nearBottom = useRef(true);
   const inbox = useRef<HTMLDivElement>(null);
+  const threadMenu = useRef<HTMLDialogElement>(null);
+  const [targetId, targetThread] = useState('');
+  const [confirmDelete, askDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const target = conversations.find(t => t.id === targetId);
+  const press = useThreadPress(id => {
+    if (threadMenu.current?.open) return;
+    targetThread(id);
+    askDelete(false);
+  });
+  useEffect(() => {
+    const dialog = threadMenu.current;
+    if (target && !dialog?.open) dialog?.showModal();
+    if (!target) dialog?.close();
+  }, [target]);
+  async function removeThread() {
+    if (!target || deleting) return;
+    setDeleting(true);
+    try {
+      await deleteThread(target.id);
+      tools.forget(target.id);
+      if (threadParam === target.id || (bookIdParam && activeThreadId === target.id)) router.replace('/messages');
+      showToast('Suhbat o‘chirildi', 'success');
+    } catch {
+      showToast('Suhbatni o‘chirib bo‘lmadi', 'error');
+    } finally {
+      setDeleting(false);
+    }
+  }
   const menu = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const root = inbox.current;
@@ -485,6 +515,29 @@ function MessagesContent() {
                 <button onClick={()=>menu.current?.close()}>Bekor qilish</button>
               </div>
             </dialog>
+            <dialog className="kit-actions thread-menu" ref={threadMenu} aria-label="Suhbat amallari"
+              onClose={()=>targetThread('')} onCancel={e=>{if(deleting)e.preventDefault()}}
+              onClick={e=>{if(!deleting && e.target===e.currentTarget)threadMenu.current?.close()}}>
+              {target && <div>
+                <div className="actions-title">
+                  <strong>{target.initiatorId===currentUserId ? target.ownerName : target.initiatorName}</strong>
+                  <button disabled={deleting} aria-label="Yopish" onClick={()=>threadMenu.current?.close()}><X/></button>
+                </div>
+                {confirmDelete ? <>
+                  <p>Bu suhbat va barcha xabarlar ikkala suhbatdosh uchun ham o‘chadi. Buni ortga qaytarib bo‘lmaydi.</p>
+                  <button disabled={deleting} onClick={()=>threadMenu.current?.close()}><ArrowLeft/>Bekor qilish</button>
+                  <button className="danger" disabled={deleting} onClick={removeThread}><Trash2/>{deleting?'O‘chirilmoqda…':'Ikkala tomon uchun o‘chirish'}</button>
+                </> : <>
+                  <button onClick={()=>{tools.pin(target.id);threadMenu.current?.close()}}>
+                    {pinned.includes(target.id)?<><PinOff/>Mahkamlashni bekor qilish</>:<><Pin/>Suhbatni mahkamlash</>}
+                  </button>
+                  {target.messages.some(m=>!m.isRead && m.senderId!==currentUserId) &&
+                    <button onClick={()=>{markAsRead(target.id);threadMenu.current?.close()}}><CheckCheck/>O‘qildi deb belgilash</button>}
+                  <hr/>
+                  <button className="danger" onClick={()=>askDelete(true)}><Trash2/>Suhbatni o‘chirish</button>
+                </>}
+              </div>}
+            </dialog>
             {/* Search Input */}
             <div className="relative">
               <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-stone-400" />
@@ -529,6 +582,8 @@ function MessagesContent() {
                 return (
                   <div
                     key={thread.id}
+                    {...press(thread.id)}
+                    aria-haspopup="dialog"
                     role="button" aria-current={isSelected ? "true" : undefined} tabIndex={0}
                     onKeyDown={event => {
                       if (event.key === 'Enter' || event.key === ' ') {
@@ -540,7 +595,7 @@ function MessagesContent() {
                       setActiveThreadId(thread.id);
                       markAsRead(thread.id);
                     }}
-                    className={`p-3.5 flex items-center gap-3 cursor-pointer transition-colors ${
+                    className={`thread-press p-3.5 flex items-center gap-3 cursor-pointer transition-colors ${
                       isSelected
                         ? 'selected-thread'
                         : 'hover:bg-stone-50 dark:hover:bg-stone-800/50'
