@@ -16,7 +16,8 @@ import {
   BookOpen,
   MapPin,
   Share2,
-  ShieldCheck,
+  ShoppingBag,
+  Map,
   ArrowLeftRight,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -203,7 +204,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
             </figure>
             <section className={styles.info}>
               <div className={styles.meta}>
-                {gift ? <Gift size={17} /> : <ArrowLeftRight size={17} />}
+                {paid ? <ShoppingBag size={17} /> : gift ? <Gift size={17} /> : <ArrowLeftRight size={17} />}
                 <strong>
                   {paid ? listingNames[book.swapTerm.type] : gift
                     ? 'Bepul hadya'
@@ -232,7 +233,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     rel="noopener noreferrer"
                     href={`https://yandex.uz/maps/?pt=${pin.lng},${pin.lat}&z=16&l=map`}
                   >
-                    Xaritada
+                    <Map size={15}/> Xaritada
                   </a>
                 )}
               </div>
@@ -288,8 +289,16 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     title="Ulashish"
                   >
                     <Share2 size={17} />
-                    {!callable && 'Ulashish'}
+                    Ulashish
                   </button>
+                  <a
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Telegram’da ulashish"
+                    href={`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(book.title)}`}
+                  >
+                    <Send size={17} /> Telegram
+                  </a>
                   <button
                     onClick={toggleSave}
                     aria-pressed={isSaved}
@@ -299,29 +308,10 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
                     title={isSaved ? 'Saqlanganlardan chiqarish' : 'Saqlash'}
                   >
                     <Bookmark strokeWidth={1.55} fill={isSaved ? 'currentColor' : 'none'} size={18} />
-                    {!callable && (isSaved ? 'Saqlandi' : 'Saqlash')}
+                    {isSaved ? 'Saqlandi' : 'Saqlash'}
                   </button>
                 </div>
               </div>
-              <p className={styles.note}>
-                <ShieldCheck size={16} />
-                <Link href="/safety" className="underline underline-offset-4">Kitobni jamoat joyida uchrashib, holatini tekshirgach oling.</Link>
-              </p>
-              <a
-                className={styles.telegram}
-                target="_blank"
-                rel="noopener noreferrer"
-                href={
-                  'https://t.me/share/url?url=' +
-                  encodeURIComponent(shareUrl) +
-                  '&text=' +
-                  encodeURIComponent(book.title)
-                }
-              >
-                <Send size={16} />
-                Telegram’da ulashish
-              </a>
-              {related.length === 1 && suggestions}
             </section>
             <div className={styles.details}>
               {book.ownerId && (
@@ -357,7 +347,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
             )}
           </article>
         )}
-        {related.length > 1 && suggestions}
+        {suggestions}
       </main>
       {/* Swap Request Modal */}
       {book && (

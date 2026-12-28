@@ -102,7 +102,7 @@ export function RequestBook({ book }: { book: Book }) {
       )}
       {priced(kind) && (
         <p>
-          {total > 0 && Number.isSafeInteger(total) && (
+          {kind === "rent" && total > 0 && Number.isSafeInteger(total) && (
             <>Jami {money(total)}. </>
           )}
           To‘lov egasi bilan bevosita kelishiladi.
