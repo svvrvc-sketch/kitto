@@ -89,7 +89,14 @@ function CabinetContent() {
 
   // My Books Search & Filter State
   const [myBooksSearchQuery, setMyBooksSearchQuery] = useState('');
-  const [myBooksFilterStatus, setMyBooksFilterStatus] = useState<'all' | 'active' | 'swapped' | 'temporarily_given'>('all');
+  const filter = searchParams.get('filter');
+  const myBooksFilterStatus = filter === 'active' || filter === 'swapped' || filter === 'temporarily_given' ? filter : 'all';
+  const setMyBooksFilterStatus = (status: 'all' | 'active' | 'swapped') => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (status === 'all') params.delete('filter');
+    else params.set('filter', status);
+    router.replace(params.size ? `/cabinet?${params}` : '/cabinet', {scroll: false});
+  };
 
   // Filtered My Books
   const filteredMyBooks = useMemo(() => {
@@ -378,7 +385,12 @@ function CabinetContent() {
               </dl>
             )}
             <div className="reader-totals">
-              <div><strong>{loading ? '…' : activeCount}</strong>Faol kitoblar</div>
+              <Link href="/cabinet?tab=my_books&filter=active#bookshelf"
+                onClick={() => setMyBooksSearchQuery('')}
+                aria-current={activeTab === 'my_books' && myBooksFilterStatus === 'active' ? 'page' : undefined}>
+                <strong>{loading ? '…' : activeCount}</strong>
+                <span>Faol kitoblar <BookOpen size={13} aria-hidden /></span>
+              </Link>
               <Link href="/cabinet?tab=swaps#exchanges" aria-current={activeTab === 'swaps' ? 'page' : undefined}>
                 <strong>{loading ? '…' : swappedCount}</strong>
                 <span>Almashuvlar <ArrowLeftRight size={13} aria-hidden /></span>
@@ -389,7 +401,7 @@ function CabinetContent() {
 
           {/* TAB 1: MENING JAVONIM */}
           {activeTab === 'my_books' && (
-            <div data-empty={myBooks.length === 0} className="library space-y-4 animate-in fade-in duration-200">
+            <div id="bookshelf" data-empty={myBooks.length === 0} className="library space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="font-sans text-lg font-bold">Mening kitoblarim</h2>
@@ -517,10 +529,12 @@ function CabinetContent() {
                 <div className="shelf-empty p-8 sm:p-12 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 text-center">
                   <div className="shelf-art" aria-hidden="true"/>
                   <h3 className="font-sans text-base font-bold text-stone-900 dark:text-stone-100">
-                    {myBooksSearchQuery || myBooksFilterStatus !== 'all' ? 'Mos kitob topilmadi' : 'Javoningiz bo‘sh'}
+                    {!myBooksSearchQuery && myBooksFilterStatus === 'active' ? 'Faol kitoblaringiz yo‘q' : myBooksSearchQuery || myBooksFilterStatus !== 'all' ? 'Mos kitob topilmadi' : 'Javoningiz bo‘sh'}
                   </h3>
                   <p className="text-xs text-stone-500 max-w-sm mx-auto mt-1 mb-5">
-                    {myBooksSearchQuery || myBooksFilterStatus !== 'all'
+                    {!myBooksSearchQuery && myBooksFilterStatus === 'active'
+                      ? 'Faol e’lonlaringiz shu yerda ko‘rinadi.'
+                      : myBooksSearchQuery || myBooksFilterStatus !== 'all'
                       ? 'Boshqa kalit so‘z bilan qidiring yoki filtrlarni tozalang.'
                       : 'O‘qib bo‘lgan kitobingizni shu yerga joylang.'}
                   </p>

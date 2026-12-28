@@ -1504,7 +1504,7 @@ html:has(#kit-directory[open]) {overflow:hidden;scrollbar-gutter:stable}
 .reader-details dt {color:var(--muted);font-size:13px}
 .reader-details svg {position:absolute;left:0;top:17px;color:var(--accent)}
 .reader-details dd {font-size:16px;line-height:1.4;overflow-wrap:anywhere}
-#exchanges, #profile-settings {scroll-margin-top:calc(var(--kit-top) + 68px)}
+#bookshelf, #exchanges, #profile-settings {scroll-margin-top:calc(var(--kit-top) + 68px)}
 @media(min-width:768px){
   .dashboard .identity.reader-card:has(.reader-details) {grid-template-columns:46% minmax(0,1fr)}
   .reader-details {padding:0 32px;border-left:1px solid var(--divider-line)}
