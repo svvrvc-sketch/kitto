@@ -1521,3 +1521,8 @@ html:has(#kit-directory[open]) {overflow:hidden;scrollbar-gutter:stable}
 .reader-totals strong {color:var(--foreground);font-size:17px;font-weight:600}
 .reader-totals button span {display:flex;align-items:center;gap:4px;color:var(--accent)}
 .reader-totals button:hover span {text-decoration:underline}
+
+html:not(.dark) .dashboard .reader-card {
+  --divider-line: #b8ae9b;
+  border: 1px solid var(--line);
+}
