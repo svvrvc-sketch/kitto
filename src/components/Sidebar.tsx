@@ -340,7 +340,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <div className="hidden lg:block fixed inset-y-0 left-0 w-64 z-30">
+      <div className="desktop-rail hidden lg:block fixed inset-y-0 left-0 w-64 z-30">
         {content}
       </div>
 
@@ -364,7 +364,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   return (
     <Suspense
       fallback={
-        <div className={`hidden lg:block w-64 bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800`} />
+        <div className={`desktop-rail hidden lg:block w-64 bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800`} />
       }
     >
       <SidebarInner {...props} />

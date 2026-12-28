@@ -41,7 +41,11 @@ with sync_playwright() as pw:
         p.set_viewport_size(dict(width=w,height=880))
         p.wait_for_timeout(150)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
-        assert p.locator('aside.account-rail:visible').count()==int(w>=1024),w
+        assert p.locator('aside.account-rail:visible').count()==0,w
+        if w>=1024:
+            assert p.locator('.market-row .brand').is_visible()
+            assert p.locator('.site-actions .publish').is_visible()
+            assert len(p.locator('.feed-results').evaluate('e=>getComputedStyle(e).gridTemplateColumns').split())==(5 if w>1120 else 4),w
         if w in [390,1440]:p.screenshot(path=str(out/f'catalog{w}.png'))
     p.locator('#filter-sale').click()
     p.locator('#filter-sale[aria-pressed=true]').wait_for()
