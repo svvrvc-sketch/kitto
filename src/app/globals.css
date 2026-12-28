@@ -1622,15 +1622,7 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
   position:absolute;left:12px;top:50%;transform:translateY(-50%);
   width:35px;height:35px;padding:8px;border-radius:11px;background:var(--wash);color:var(--accent);
 }
-#cabinet-profile .personal-action {padding-right:46px;transition:background .15s,border-color .15s}
-#cabinet-profile .personal-action:is(:hover,:focus-within) {background:var(--wash);border-color:var(--accent)}
-#cabinet-profile .personal-action:active {opacity:.8}
-.personal-action dd :is(a,button) {
-  display:block;text-align:left;color:var(--foreground);font-size:15px;
-  font-weight:500;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;
-}
-.personal-action dd :is(a,button)::after {content:"";position:absolute;inset:0;border-radius:15px}
-#cabinet-profile .personal-action dd svg {top:50%;left:auto;right:15px;transform:translateY(-50%)}
+#cabinet-profile .reader-details dd {font-size:15px;font-weight:500;line-height:1.4}
 #cabinet-profile .profile-genres :is(a,button,span) {min-height:30px;padding:5px 10px;max-width:100%;font-size:13px}
 #cabinet-profile .profile-genres span {background:var(--wash);color:var(--accent);border-radius:10px}
 @media(min-width:768px) {

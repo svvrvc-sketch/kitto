@@ -30,7 +30,7 @@ import {
   Menu,
   Bell,
   Search,
-  Pencil, Copy, ArrowUpRight,
+  Pencil,
   ExternalLink,
   MessageSquare,
   Repeat,
@@ -353,11 +353,11 @@ function CabinetContent() {
           </div>
         </div>
 
-        {/* Hero Section */}
+        <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} hidden />
         <main className="dashboard flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+          {activeTab !== 'profile' && (
           <section id="cabinet-profile" className="identity reader-card" aria-label="Profil">
             <div className="reader-heading">
-              <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} hidden />
               <div className="reader-picture">
                 {user.avatar || user.avatar_url ? (
                   <KittoImage width={192} height={192} src={user.avatar || user.avatar_url || ''}
@@ -378,36 +378,16 @@ function CabinetContent() {
                 </Link>
               </div>
             </div>
-            {activeTab !== 'profile' && (user.contact || user.telegramUsername || user.bio?.trim() || !!user.favoriteGenres?.length || !!user.wishlistBooks?.length) && (
+            {(user.contact || telegram || user.bio?.trim() || !!user.favoriteGenres?.length || !!user.wishlistBooks?.length) && (
               <dl className="reader-details">
                 {user.contact && (
-                  <div className="personal-action">
-                    <dt><Phone size={18}/>Telefon raqami</dt>
-                    <dd><button type="button" title="Raqamni nusxalash" aria-label={user.contact + ' raqamini nusxalash'}
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(user.contact!);
-                          showToast('Raqam nusxalandi', 'success');
-                        } catch { showToast('Raqamni nusxalab bo‘lmadi', 'error'); }
-                      }}>
-                      <bdi>{user.contact}</bdi><Copy size={17}/>
-                    </button></dd>
-                  </div>
+                  <div><dt><Phone size={18}/>Telefon raqami</dt><dd><bdi>{user.contact}</bdi></dd></div>
                 )}
                 {telegram && (
-                  <div className="personal-action">
-                    <dt><Send size={18}/>Telegram</dt>
-                    <dd><a href={'https://t.me/' + encodeURIComponent(telegram)} target="_blank" rel="noopener noreferrer"
-                      title="Telegram profilini ochish">@{telegram}<ArrowUpRight size={19}/></a></dd>
-                  </div>
+                  <div><dt><Send size={18}/>Telegram</dt><dd>@{telegram}</dd></div>
                 )}
                 {user.bio?.trim() && (
-                  <div className="personal-action">
-                    <dt><BookOpen size={18}/>Men haqimda</dt>
-                    <dd><Link href="/cabinet?tab=profile#profile-settings" title="Ma’lumotni tahrirlash">
-                      {user.bio.trim()}<Pencil size={16}/>
-                    </Link></dd>
-                  </div>
+                  <div><dt><BookOpen size={18}/>Men haqimda</dt><dd>{user.bio.trim()}</dd></div>
                 )}
                 {!!user.favoriteGenres?.length && <ProfileGenres genres={user.favoriteGenres} />}
                 {!!user.wishlistBooks?.length && (
@@ -432,6 +412,7 @@ function CabinetContent() {
               <Trust key={user.id} target={user.id} summary />
             </div>
           </section>
+          )}
 
           {/* TAB 1: MENING JAVONIM */}
           {activeTab === 'my_books' && (
