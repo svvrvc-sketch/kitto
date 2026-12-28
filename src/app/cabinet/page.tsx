@@ -34,7 +34,6 @@ import {
   ExternalLink,
   MessageSquare,
   Repeat,
-  Sparkles,
   Shield,
   HelpCircle,
   CheckCircle,
@@ -945,16 +944,12 @@ function CabinetContent() {
           {activeTab === 'guide' && (
             <div className="space-y-6 animate-in fade-in duration-200">
               <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shadow-sm">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 text-teal-800 dark:text-teal-300 border border-teal-500/30 text-xs font-bold uppercase tracking-wider mb-3">
-                  <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-                  <span>Oddiy, tez va mutlaqo bepul</span>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-xl sm:text-2xl font-semibold">Kitto qanday ishlaydi?</h2>
+                  <Link href="/how-it-works" className="inline-flex items-center gap-2 text-sm min-h-11 px-4 rounded-xl bg-[var(--wash)] text-[var(--accent)]">
+                    Batafsil <ExternalLink size={16} />
+                  </Link>
                 </div>
-                <h2 className="font-sans text-2xl sm:text-3xl font-extrabold text-stone-900 dark:text-stone-100 mb-2">
-                  Kitto qanday ishlaydi?
-                </h2>
-                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-2xl leading-relaxed">
-                  Kitob almashish uchun to‘rt qadam.
-                </p>
               </div>
 
               {/* 4 Interactive Step Cards */}

@@ -5,7 +5,7 @@ import { ArrowUpRight, Send } from 'lucide-react';
 import { Logo } from './Logo';
 
 const links = [
-  ['/how-it-works', 'Qo‘llanma'], ['/safety', 'Xavfsizlik'], ['/faq', 'Savollar'], ['/about', 'Biz haqimizda']
+  ['/safety', 'Xavfsizlik'], ['/faq', 'Savollar'], ['/about', 'Biz haqimizda']
 ];
 
 export function Footer() {
