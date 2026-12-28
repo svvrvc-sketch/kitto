@@ -14,7 +14,7 @@ with sync_playwright() as pw:
  expect(p.locator('.account-tabs')).to_have_count(0)
  expect(p.locator('.reader-totals')).to_contain_text('Faol kitoblar')
  expect(p.get_by_role('button',name='Profilni ulashish')).to_be_visible()
- p.locator('.reader-totals button').click()
+ p.locator('.reader-totals > button').click()
  expect(p.get_by_role('dialog',name='Baholar va sharhlar')).to_be_visible()
  p.keyboard.press('Escape')
  p.locator('.cabinet-bar button[title="Menyu"]').click()
