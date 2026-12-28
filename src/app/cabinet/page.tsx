@@ -16,6 +16,7 @@ import {
   User as UserIcon,
   Plus,
   ShieldCheck,
+  Eye,
   MapPin,
   Phone,
   Send,
@@ -369,9 +370,13 @@ function CabinetContent() {
                       {user.name}
                     </h1>
                   </div>
-                  <Link className="public-profile-link" href={`/user/${encodeURIComponent(user.id)}`}>
-                    Ommaviy profilni ko‘rish <ExternalLink size={14} aria-hidden />
-                  </Link>
+                  {user.bio?.trim() ? (
+                    <p className="reader-bio">{user.bio.trim()}</p>
+                  ) : (
+                    <p className="reader-bio"><MapPin size={14} aria-hidden />
+                      {user.city ? normalizeRegionName(user.city) : 'O‘zbekiston'}
+                    </p>
+                  )}
 
                   {activeTab !== "profile" && <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
                     <span className="font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
@@ -384,16 +389,16 @@ function CabinetContent() {
                         <span>@{user.telegramUsername.replace(/^@/, '')}</span>
                       </span>
                     )}
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-                      <span>{user.city ? normalizeRegionName(user.city) : 'O‘zbekiston'}</span>
-                    </span>
                   </div>}
                 </div>
               </div>
 
               {/* Action buttons */}
               <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                <Link className="public-profile-link" href={`/user/${encodeURIComponent(user.id)}`}
+                  aria-label="Ommaviy profilni ko‘rish" title="Ommaviy profilni ko‘rish">
+                  <Eye size={19} aria-hidden /><span>Profilni ko‘rish</span>
+                </Link>
                 <button
                   onClick={() => logout()}
                   aria-label="Chiqish"
