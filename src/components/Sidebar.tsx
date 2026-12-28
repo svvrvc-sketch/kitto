@@ -106,7 +106,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/cabinet', 'my_books'),
         },
         {
-          label: 'Almashuvlar & Mutolaa',
+          label: 'Almashuvlar',
           href: '/cabinet?tab=swaps',
           icon: ArrowLeftRight,
           active: isLinkActive('/cabinet', 'swaps'),
@@ -134,10 +134,16 @@ const SidebarInner: React.FC<SidebarProps> = ({
       ],
     },
     {
-      group: 'SOZLAMALAR',
+      group: 'PROFIL',
       items: [
         {
-          label: 'Profil sozlamalari',
+          label: 'Janrlar',
+          href: '/cabinet?tab=genres',
+          icon: Compass,
+          active: isLinkActive('/cabinet', 'genres'),
+        },
+        {
+          label: 'Sozlamalar',
           href: '/cabinet?tab=profile',
           icon: UserIcon,
           active: isLinkActive('/cabinet', 'profile'),
@@ -149,13 +155,13 @@ const SidebarInner: React.FC<SidebarProps> = ({
       items: [
         {
           label: 'Qo‘llanma',
-          href: '/how-it-works',
+          href: pathname === '/cabinet' ? '/cabinet?tab=guide' : '/how-it-works',
           icon: HelpCircle,
           active: pathname === '/how-it-works' || isLinkActive('/cabinet', 'guide'),
         },
         {
           label: 'Xavfsizlik qoidalari',
-          href: '/safety',
+          href: pathname === '/cabinet' ? '/cabinet?tab=safety' : '/safety',
           icon: ShieldCheck,
           active: pathname === '/safety' || isLinkActive('/cabinet', 'safety'),
         },
@@ -175,13 +181,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
     },
   ];
 
-  const sections = pathname === '/cabinet'
-    ? navItems.map(section => ({
-        ...section,
-        items: section.items.filter(item => !item.href.startsWith('/cabinet?') &&
-          !['/how-it-works', '/safety'].includes(item.href)),
-      })).filter(section => section.items.length)
-    : navItems;
+  const sections = navItems;
 
   // Collapsed (Slim 64px Icon Rail) Mode
   if (isCollapsed) {

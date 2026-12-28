@@ -19,7 +19,6 @@ import {
   MapPin,
   Phone,
   Send,
-  Edit3,
   Camera,
   Trash2,
   RotateCcw,
@@ -34,7 +33,6 @@ import {
   MessageSquare,
   Repeat,
   Shield,
-  HelpCircle,
   CheckCircle,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -82,7 +80,6 @@ function CabinetContent() {
   const [loading, setLoading] = useState(true);
 
   // Edit Profile States
-  const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   // Wishlist state
@@ -112,27 +109,6 @@ function CabinetContent() {
     }
     return list;
   }, [myBooks, myBooksFilterStatus, myBooksSearchQuery]);
-
-  // Gamified User Tier
-  const userTier = useMemo(() => {
-    const count = myBooks.length;
-    if (count >= 8) {
-      return {
-        name: 'Mutolaa Ustasi',
-        color: 'text-teal-800 dark:text-teal-300 bg-teal-500/15 border-teal-500/30',
-      };
-    }
-    if (count >= 3) {
-      return {
-        name: 'Faol Kitobxon',
-        color: 'text-sky-800 dark:text-sky-300 bg-sky-500/15 border-sky-500/30',
-      };
-    }
-    return {
-      name: 'Yangi Kitobxon',
-      color: 'text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30',
-    };
-  }, [myBooks.length]);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
@@ -164,11 +140,6 @@ function CabinetContent() {
       isMounted = false;
     };
   }, [user?.id]);
-
-  const setTab = (newTab: string) => {
-    document.querySelector('.account-tabs')?.scrollIntoView({block: 'nearest'});
-    router.push(`/cabinet?tab=${newTab}`, { scroll: false });
-  };
 
   // Avatar upload
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -374,16 +345,8 @@ function CabinetContent() {
         <main className="dashboard flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
           {/* Identity Header Card */}
           <div className="identity p-6 sm:p-7 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 shadow-editorial relative overflow-hidden">
-            <div data-editing={isEditingProfile} className="identity-row flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div data-editing={false} className="identity-row flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
-                {/* Avatar with live upload button */}
-                <input
-                  ref={avatarInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarUpload}
-                  className="hidden"
-                />
                 <div className="relative shrink-0 group">
                   {user.avatar ? (
                     <KittoImage width={80} height={80}
@@ -397,18 +360,6 @@ function CabinetContent() {
                     </div>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => avatarInputRef.current?.click()}
-                    disabled={isUploadingAvatar}
-                    className="absolute inset-0 rounded-2xl bg-black/40 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-[1px]"
-                    title="Rasmni o'zgartirish"
-                  >
-                    <Camera className="w-5 h-5" />
-                  </button>
-                  <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-teal-500 text-white shadow-xs">
-                    <ShieldCheck className="w-3.5 h-3.5 stroke-[2.5]" />
-                  </div>
                 </div>
 
                 {/* Name & Contact Info */}
@@ -417,16 +368,12 @@ function CabinetContent() {
                     <h1 className="font-sans text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 truncate">
                       {user.name}
                     </h1>
-                    <div className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-bold shadow-2xs ${userTier.color}`}>
-                      <span>{userTier.name}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-500/15 border border-teal-500/30 text-teal-800 dark:text-teal-300 text-xs font-bold shadow-2xs">
-                      <ShieldCheck className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                      <span>{user.trustScore ?? 1} ball</span>
-                    </div>
                   </div>
+                  <Link className="public-profile-link" href={`/user/${encodeURIComponent(user.id)}`}>
+                    Ommaviy profilni ko‘rish <ExternalLink size={14} aria-hidden />
+                  </Link>
 
-                  {!isEditingProfile && activeTab !== "profile" && <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
+                  {activeTab !== "profile" && <div className="profile-contacts flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-stone-600 dark:text-zinc-400">
                     <span className="font-semibold text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
                       <Phone className="w-3.5 h-3.5 text-stone-400" />
                       <span>{user.contact || 'Telefon kiritilmagan'}</span>
@@ -448,17 +395,6 @@ function CabinetContent() {
               {/* Action buttons */}
               <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                 <button
-                  aria-label={isEditingProfile ? "Yopish" : "Tahrirlash"} aria-expanded={isEditingProfile} onClick={() => {
-                    if (activeTab === 'profile' && !isEditingProfile) {
-                      document.querySelector<HTMLInputElement>('form[aria-label="Profilni tahrirlash"] input')?.focus();
-                    } else setIsEditingProfile(!isEditingProfile);
-                  }}
-                  className="flex items-center gap-1.5 py-2 px-3.5 rounded-xl border border-stone-200 dark:border-zinc-700 text-stone-800 dark:text-stone-200 hover:bg-stone-50 dark:hover:bg-zinc-800 text-xs font-semibold transition-all active:scale-95 shadow-2xs"
-                >
-                  {isEditingProfile ? <X size={18} /> : <Edit3 size={16} />}
-                  <span>{isEditingProfile ? 'Yopish' : 'Tahrirlash'}</span>
-                </button>
-                <button
                   onClick={() => logout()}
                   aria-label="Chiqish"
                   className="p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-stone-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
@@ -469,88 +405,6 @@ function CabinetContent() {
               </div>
             </div>
 
-            {isEditingProfile && <ProfileEditor key={user.id} genres={GENRE_CHIPS} close={() => setIsEditingProfile(false)} />}
-          </div>
-
-          {/* Navigation Sub-Tabs Bar */}
-          <div className="account-tabs flex items-center gap-1.5 p-1 rounded-2xl bg-stone-200/70 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 overflow-x-auto scrollbar-none">
-            <button
-              aria-pressed={activeTab === 'my_books'}
-              onClick={() => {setMyBooksFilterStatus('all');setTab('my_books');}}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === 'my_books'
-                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Javon<span className="hidden sm:inline"> ({myBooks.length})</span></span>
-            </button>
-
-            <button
-              aria-pressed={activeTab === 'swaps'}
-              onClick={() => setTab('swaps')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === 'swaps'
-                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              <ArrowLeftRight className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Almashuvlar<span className="hidden sm:inline"> {lentBooks.length > 0 && `(${lentBooks.length})`}</span></span>
-            </button>
-
-            <button
-              aria-pressed={activeTab === 'genres'}
-              onClick={() => setTab('genres')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === 'genres'
-                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Janrlar</span>
-            </button>
-
-            <button
-              aria-pressed={activeTab === 'profile'}
-              onClick={() => setTab('profile')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === 'profile'
-                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              <UserIcon className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Sozlamalar</span>
-            </button>
-
-            <button
-              aria-pressed={activeTab === 'guide'}
-              onClick={() => setTab('guide')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === 'guide'
-                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              <HelpCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Qo‘llanma</span>
-            </button>
-
-            <button
-              aria-pressed={activeTab === 'safety'}
-              onClick={() => setTab('safety')}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                activeTab === 'safety'
-                  ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/60 dark:border-stone-700/60'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-              }`}
-            >
-              <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              <span>Xavfsizlik</span>
-            </button>
           </div>
 
           {/* TAB 1: MENING JAVONIM */}
@@ -868,7 +722,7 @@ function CabinetContent() {
                 </p>
               </div>
 
-              {/* Avatar Management Card */}
+              <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} hidden />
               <div className="p-5 sm:p-6 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-700/80 flex flex-col sm:flex-row items-center gap-6">
                 <div className="relative group shrink-0">
                   <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-teal-500 shadow-md bg-stone-200 dark:bg-stone-700">
@@ -932,7 +786,7 @@ function CabinetContent() {
                 </div>
               </div>
 
-              {!isEditingProfile && <ProfileEditor key={user.id} genres={GENRE_CHIPS} />}
+              <ProfileEditor key={user.id} genres={GENRE_CHIPS} />
             </div>
           )}
 

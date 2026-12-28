@@ -61,10 +61,8 @@ with sync_playwright() as p:
  assert m.locator('#catalog-category').evaluate('e=>getComputedStyle(e).borderTopColor')=='rgb(181, 173, 155)'
  snap('mobile-filters');m.locator('#catalog-filters-toggle').click()
  print('PASS mobile home, catalog category/location/sort and reset',flush=True)
- go('/cabinet');m.locator('.account-tabs').wait_for();m.locator('.library').wait_for();assert m.locator('.kit-cabinet-metrics').count()==0;assert m.locator('.kit-cabinet-actions').count()==0
- assert m.locator('.account-tabs').evaluate('e=>getComputedStyle(e).borderTopLeftRadius')=='16px'
- assert m.locator('.account-tabs button[aria-pressed=true]').evaluate('e=>getComputedStyle(e).borderTopLeftRadius')=='11px'
- assert m.locator('.account-tabs button[aria-pressed=true]').evaluate('e=>getComputedStyle(e).borderTopWidth')=='0px'
+ go('/cabinet');m.locator('.library').wait_for();assert m.locator('.kit-cabinet-metrics').count()==0;assert m.locator('.kit-cabinet-actions').count()==0
+ assert not m.locator(".account-tabs").count()
  m.locator('.library').get_by_role('button',name='Faol (1)').click();m.locator('.library').wait_for();assert m.get_by_text('Javon faol',exact=True).is_visible();assert not m.get_by_text('Javon almashilgan',exact=True).is_visible()
  snap('mobile-cabinet')
  assert m.locator('a[href="/seller"]:visible').count()==0
