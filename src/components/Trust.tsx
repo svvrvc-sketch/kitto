@@ -92,7 +92,7 @@ export async function shareProfile(target: string, native: boolean, showToast: R
     }
 }
 
-export function Trust({ target, summary = false }: { target: string; summary?: boolean }) {
+export function Trust({ target, summary = false, actionLabel }: { target: string; summary?: boolean; actionLabel?: string }) {
   const { user } = useAuth();
   const { showToast } = useToast();
   const [verified, verify] = useState(false),
@@ -156,7 +156,7 @@ export function Trust({ target, summary = false }: { target: string; summary?: b
     } catch { showToast('Qayta urinib ko‘ring','error'); }
     finally {setBusy(false)}
   };
-  if (!isSupabaseConfigured && !summary) return null;
+  if (!isSupabaseConfigured && !summary && !actionLabel) return null;
   return <>
     {summary ? <button type="button" aria-label="Ishonch, baholar va sharhlar" aria-haspopup="dialog"
       onClick={() => {switchView('reviews');dialog.current?.showModal()}}>
@@ -167,7 +167,7 @@ export function Trust({ target, summary = false }: { target: string; summary?: b
       el.style.setProperty('--anchor-x',Math.max(12,innerWidth-rect.right)+'px');
       el.style.setProperty('--anchor-y',Math.min(innerHeight*.4,rect.bottom+6)+'px');
       switchView('menu');choose('');el.showModal();
-    }}><Ellipsis size={21}/></button>}
+    }}><Ellipsis size={21}/>{actionLabel}</button>}
     <dialog ref={dialog} className="kit-actions" data-view={view} aria-label={title}
       onClick={e=>{if(e.target===e.currentTarget&&!busy)close()}} onCancel={e=>{if(busy)e.preventDefault()}}>
       <div>

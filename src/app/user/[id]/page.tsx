@@ -3,7 +3,8 @@
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import { exchangeable, listingNames, priceLabel } from '@/lib/listings';
-import { Trust } from '@/components/Trust';
+import { useToast } from '@/context/ToastContext';
+import { Trust, shareProfile } from '@/components/Trust';
 import React, { useState, useEffect, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -12,7 +13,7 @@ import {
   MapPin,
   BookOpen,
   ArrowLeftRight,
-  Bookmark,
+  Bookmark, Share2, Star, Compass,
   } from 'lucide-react';
 import { profilesService, booksService } from '@/services/db';
 import { UserProfile } from '@/types/auth';
@@ -28,6 +29,7 @@ import { LogoIcon } from '@/components/Logo';
 function UserProfileContent() {
   const params = useParams();
   const router = useRouter();
+  const { showToast } = useToast();
   const userId = params?.id as string;
 
   const { user: currentUser } = useAuth();
@@ -52,7 +54,7 @@ function UserProfileContent() {
       ])
         .then(([p, books]) => {
           if (!isMounted) return;
-          if (p) setProfile(p);
+          setProfile(p ?? null);
           setAllBooks(books);
           const uBooks = books.filter((b) => b.ownerId === userId);
           setUserBooks(uBooks);
@@ -141,81 +143,35 @@ function UserProfileContent() {
         {/* Content Pane */}
         <main className="guide member flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-          <section className={styles.card} aria-labelledby="reader-name">
-            <div className={styles.top}>
-              <div className={styles.person}>
-                <div className={styles.avatar}>
-                  {displayAvatar ? (
-                    <KittoImage width={72} height={72} src={displayAvatar} alt="" />
-                  ) : displayName.charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <h1 id="reader-name">{displayName}{isSelf && ' (siz)'}</h1>
-                  <p><MapPin size={15}/>{normalizeRegionName(displayCity)}</p>
-                </div>
-                <Trust key={userId} target={userId} />
+          <section className="identity reader-card" aria-labelledby="reader-name">
+            <div className="reader-heading">
+              <div className="reader-picture">
+                {displayAvatar ? <KittoImage width={192} height={192} src={displayAvatar} alt="" /> : displayName.charAt(0).toUpperCase()}
               </div>
-              {!isSelf && (
-                <button type="button" onClick={handleDirectMessage}>
-                  <MessageCircle size={17}/> Xabar yozish
-                </button>
-              )}
+              <h1 id="reader-name">{displayName}{isSelf && ' (siz)'}</h1>
+              <p><MapPin size={14} aria-hidden />{normalizeRegionName(displayCity)}</p>
+              <div className="reader-actions">
+                {isSelf ? <Link href="/cabinet"><BookOpen size={21}/>Kabinetim</Link> :
+                  <button type="button" onClick={handleDirectMessage}><MessageCircle size={21}/>Xabar yozish</button>}
+                <button type="button" onClick={() => shareProfile(userId, true, showToast)}><Share2 size={21}/>Ulashish</button>
+                <Trust key={userId} target={userId} actionLabel="Yana" />
+              </div>
             </div>
-            <dl className={styles.stats}>
-              <div><dt>Faol kitoblar</dt><dd>{activeBooks.length}</dd></div>
-              <div><dt>Almashilgan</dt><dd>{swappedCount}</dd></div>
-              <div><dt>Ishonch</dt><dd>{profile?.trustScore ?? 1} ball</dd></div>
-            </dl>
-
+            {(genres.length > 0 || wishlist.length > 0) && (
+              <dl className="reader-details">
+                {genres.length > 0 && <div><dt><Compass size={18}/>Sevimli janrlar</dt><dd>{genres.join(' · ')}</dd></div>}
+                {wishlist.length > 0 && <div><dt><Bookmark size={18}/>Izlayotgan kitoblari</dt><dd>{wishlist.join(' · ')}</dd></div>}
+              </dl>
+            )}
+            <div className="reader-totals">
+              <a href="#reader-shelf"><strong><BookOpen size={17}/>{activeBooks.length}</strong>Faol kitoblar</a>
+              <div><strong><ArrowLeftRight size={17}/>{swappedCount}</strong>Almashilgan</div>
+              <div><strong><Star size={17}/>{profile?.trustScore ?? 1} ball</strong>Ishonch</div>
+            </div>
           </section>
 
-          {/* Wishlist Section (What this owner wants!) */}
-          {wishlist.length > 0 && (
-            <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 space-y-3">
-              <div className="flex items-center gap-2">
-                <Bookmark className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <h2 className="font-sans text-base font-bold">
-                  Izlayotgan kitoblari
-                </h2>
-              </div>
-              <p className="text-xs text-stone-500">
-                Ushbu kitoblardan biri sizda boʻlsa, almashish ehtimoli ancha yuqori boʻladi!
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                {wishlist.map((item, idx) => (
-                  <span
-                    key={idx}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border border-amber-200/80 dark:border-amber-900/50"
-                  >
-                    <BookOpen className="w-3.5 h-3.5 text-amber-600" />
-                    <span>{item}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Favorite Genres Section */}
-          {genres.length > 0 && (
-            <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 space-y-2">
-              <h2 className="font-sans text-sm font-bold text-stone-700 dark:text-stone-300">
-                Sevimli janrlar
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {genres.map((g, idx) => (
-                  <span
-                    key={idx}
-                    className="px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 dark:bg-zinc-800 text-stone-600 dark:text-stone-300"
-                  >
-                    {g}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* User Bookshelf Section */}
-          <div className="space-y-4">
+          <div id="reader-shelf" className={styles.shelf}>
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-sans text-lg font-bold">
@@ -226,7 +182,7 @@ function UserProfileContent() {
             </div>
 
             {activeBooks.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className={styles.grid}>
                 {activeBooks.map((book) => (
                   <div
                     key={book.id}
@@ -265,7 +221,7 @@ function UserProfileContent() {
                         {exchangeable(book) ? (
                         <button
                           onClick={() => handleStartSwap(book)}
-                          className="w-full py-1.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
+                          className="w-full py-1.5 px-3 rounded-xl bg-[#245740] hover:bg-amber-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95"
                         >
                           <ArrowLeftRight className="w-3.5 h-3.5" />
                           <span>Almashish</span>
@@ -273,7 +229,7 @@ function UserProfileContent() {
                         ) : (
                           <Link href={`/book/${book.id}`} className="flex flex-col gap-2 text-center text-xs font-semibold">
                             {book.swapTerm && priceLabel(book.swapTerm.type, book.swapTerm.priceUZS)}
-                            <span className="rounded-xl bg-amber-600 py-2 text-white">Ko‘rish</span>
+                            <span className={styles.action}>Ko‘rish</span>
                           </Link>
                         )}
                       </div>
