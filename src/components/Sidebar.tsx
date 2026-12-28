@@ -22,7 +22,9 @@ import {
   Sun,
   Moon,
   Compass,
-  Sparkles,
+  House,
+  Settings,
+  Library,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
@@ -79,24 +81,24 @@ const SidebarInner: React.FC<SidebarProps> = ({
     }>;
   }> = [
     {
-      group: 'ASOSIY SAHIFALAR',
+      group: 'ASOSIY',
       items: [
-        {
-          label: 'Kitoblar katalogi',
-          href: '/catalog',
-          icon: Compass,
-          active: pathname === '/catalog' || pathname?.startsWith('/catalog'),
-        },
         {
           label: 'Bosh sahifa',
           href: '/',
-          icon: Sparkles,
+          icon: House,
           active: pathname === '/',
+        },
+        {
+          label: 'Kitoblar katalogi',
+          href: '/catalog',
+          icon: Library,
+          active: pathname === '/catalog' || pathname?.startsWith('/catalog'),
         },
       ],
     },
     {
-      group: 'SHAXSIY JAVON',
+      group: 'SHAXSIY KABINET',
       items: [
         {
           label: 'Mening javonim',
@@ -138,7 +140,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
         {
           label: 'Sozlamalar',
           href: '/cabinet?tab=profile',
-          icon: UserIcon,
+          icon: Settings,
           active: isLinkActive('/cabinet', 'profile'),
         },
       ],
@@ -165,7 +167,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: false,
         },
         {
-          label: 'Kitto haqida & Missiya',
+          label: 'Kitto haqida',
           href: '/about',
           icon: BookOpen,
           active: pathname === '/about',

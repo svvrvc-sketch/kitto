@@ -1574,3 +1574,48 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
 .reader-details .profile-genres button {margin-left:auto;background:#24573f;color:white}
 .profile-genres :is(a,button):hover {box-shadow:inset 0 0 0 1px var(--accent)}
 .profile-genres :is(a,button):active {transform:scale(.96)}
+
+@media (min-width: 768px) {
+  #cabinet-profile.identity.reader-card {
+    grid-template-columns: minmax(0,1fr);
+    align-items: stretch;
+  }
+  #cabinet-profile .reader-heading {
+    display: grid;
+    grid-template-columns: 72px minmax(0,1fr) auto;
+    align-items: center;
+    text-align: left;
+    column-gap: 16px;
+    padding: 20px 24px;
+  }
+  #cabinet-profile .reader-picture {grid-area:1/1/3/2;width:72px}
+  #cabinet-profile h1 {margin:0;grid-column:2}
+  #cabinet-profile h1:has(+ p) {align-self:end}
+  #cabinet-profile .reader-heading p {grid-area:2/2;margin:4px 0 0;justify-content:start;align-self:start}
+  #cabinet-profile .reader-actions {grid-area:1/3/3/4;display:flex;margin:0;max-width:none}
+  #cabinet-profile .reader-actions > :is(a,button) {
+    flex-direction:row;min-height:42px;padding:0 13px;border-radius:11px;
+  }
+  #cabinet-profile .reader-actions svg {width:17px;height:17px}
+  #cabinet-profile .reader-details {
+    border:0;border-top:1px solid var(--divider-line);
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px 32px;padding:18px 24px;
+  }
+  #cabinet-profile .reader-details div {
+    border:0;flex-direction:column;padding:0 0 0 27px;gap:5px;
+  }
+  #cabinet-profile .reader-details dt {font-size:13px;font-weight:500;color:var(--muted)}
+  #cabinet-profile .reader-details dt svg {position:absolute;top:1px;left:0;color:var(--accent)}
+  #cabinet-profile .reader-details dd {font-size:15px}
+  #cabinet-profile .profile-genres button {min-height:30px;padding:3px 10px}
+  #cabinet-profile .profile-genres a {min-height:30px;padding:4px 10px}
+  #cabinet-profile .reader-totals {padding:10px 16px;gap:8px}
+  #cabinet-profile .reader-totals > :is(a,button) {
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    min-height:46px;border-radius:11px;font-weight:500;
+  }
+  #cabinet-profile .reader-totals strong {display:contents;font-size:16px}
+  #cabinet-profile .reader-totals strong svg {order:-2}
+  #cabinet-profile .reader-totals span {order:-1;color:var(--muted)}
+}

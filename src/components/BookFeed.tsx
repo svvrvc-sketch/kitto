@@ -3,7 +3,6 @@
 
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
-import {Requests} from './Requests'
 import type {SwapType as SectionKind} from '@/types/book'
 const sections = {
  sale:['Sotib olish','Narxni tekshiring va xarid so‘rovini yuboring.','Kitob sotish'],
@@ -845,11 +844,11 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                 {(['all','permanent','temporary'] as const).map((value,i)=><button type="button" key={value} aria-pressed={exchangeFilter===value} onClick={()=>setExchangeFilter(value)}>{['Barcha almashuvlar','Doimiy','Vaqtinchalik'][i]}</button>)}
                 </div>
               </div>}
-              {kind && (user || kind==="permanent") && <div className="listing-tools">
-
-
-                {kind==='permanent'?<Link href="/messages">Almashuv takliflari</Link>:user&&<Requests key={user.id} uid={user.id} kind={kind}/>}
-              </div>}
+              {kind === 'permanent' && (
+                <div className="listing-tools">
+                  <Link href="/messages">Almashuv takliflari</Link>
+                </div>
+              )}
               {/* Compact controls stay above results; advanced options expand on demand. */}
               {!isLoadingBooks && !loadFailed && !(saved && !filteredBooks.length) && (
                 <section className="kit-results-tools" aria-label="Katalog boshqaruvlari">
