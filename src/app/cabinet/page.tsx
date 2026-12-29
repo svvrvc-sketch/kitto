@@ -12,7 +12,6 @@ import Link from 'next/link';
 import {
   BookOpen,
   ArrowLeftRight,
-  ArrowLeft,
   Compass,
   User as UserIcon,
   Plus,
@@ -728,9 +727,6 @@ function CabinetContent() {
                 <h3 className="font-sans text-lg sm:text-xl font-bold flex items-center gap-2.5 text-stone-900 dark:text-stone-100">
                   <UserIcon className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                   <span>Sozlamalar</span>
-                  <Link href="/cabinet#cabinet-profile" replace className="settings-back">
-                    <ArrowLeft size={17} aria-hidden /> Orqaga
-                  </Link>
                 </h3>
               </div>
 
@@ -798,7 +794,7 @@ function CabinetContent() {
                 </div>
               </div>
 
-              <ProfileEditor key={user.id} genres={GENRE_CHIPS} />
+              <ProfileEditor key={user.id} genres={GENRE_CHIPS} close={() => router.replace("/cabinet#cabinet-profile")} />
             </div>
           )}
 
