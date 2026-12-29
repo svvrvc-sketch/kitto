@@ -498,11 +498,11 @@ function CabinetContent() {
                   {filteredMyBooks.map((book) => (
                     <div
                       key={book.id}
-                      className="bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200/80 dark:border-zinc-800 p-3 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                      className="min-w-0 flex flex-col justify-between group"
                     >
                       <div>
                         {/* Book Cover */}
-                        <Link href={`/book/${book.id}`} className="block relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-800 mb-2.5 border border-stone-200/60 dark:border-zinc-700 shadow-2xs">
+                        <Link href={`/book/${book.id}`} className="block relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-800 mb-2.5">
                           {book.coverUrl ? (
                             <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px"
                               src={book.coverUrl}
@@ -530,7 +530,7 @@ function CabinetContent() {
                       </div>
 
                       {/* Controls */}
-                      <div className="mt-3 pt-2.5 border-t border-stone-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+                      <div className="mt-3 pt-2.5 border-t border-[var(--line)] flex items-center justify-between gap-2">
                         <span className="text-[10px] font-medium text-stone-500 dark:text-zinc-400">
                           {book.status === 'active' || (book.status as string) === 'available' ? 'Faol e\'lon' : book.status === 'temporarily_given' ? 'Vaqtinchalik berilgan' : book.status==='in_exchange'?'Band qilindi':book.swapTerm.type==='sale'?'Sotilgan':book.swapTerm.type==='gift'?'Hadya qilingan':'Almashilgan'}
                         </span>
@@ -547,7 +547,7 @@ function CabinetContent() {
                   ))}
                 </div>
               ) : (
-                <div className="shelf-empty p-8 sm:p-12 rounded-3xl bg-white dark:bg-zinc-900 border border-stone-200/80 dark:border-zinc-800 text-center">
+                <div className="shelf-empty py-8 sm:py-12 text-center">
                   <div className="shelf-art" aria-hidden="true"/>
                   <h3 className="font-sans text-base font-bold text-stone-900 dark:text-stone-100">
                     {!myBooksSearchQuery && myBooksFilterStatus === 'active' ? 'Faol kitoblaringiz yo‘q' : myBooksSearchQuery || myBooksFilterStatus !== 'all' ? 'Mos kitob topilmadi' : 'Javoningiz bo‘sh'}
@@ -586,13 +586,13 @@ function CabinetContent() {
                 </div>
 
                 {lentBooks.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="swap-list">
                     {lentBooks.map((book) => {
                       const daysLeft = getDaysRemaining(book.loanInfo?.dueAt);
                       return (
                         <div
                           key={book.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/80 dark:border-teal-900/50"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-3"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
                             <div className="w-12 h-16 rounded-xl overflow-hidden bg-stone-200 dark:bg-zinc-800 shrink-0 border border-black/10">
@@ -643,11 +643,11 @@ function CabinetContent() {
                 </div>
 
                 {allExchangeTransactions.length > 0 ? (
-                  <div className="space-y-2.5">
+                  <div className="swap-list">
                     {allExchangeTransactions.map((txn) => (
                       <div
                         key={txn.id}
-                        className="flex items-center justify-between p-3.5 rounded-2xl bg-stone-50 dark:bg-zinc-800/60 border border-stone-200/70 dark:border-zinc-700 text-xs"
+                        className="flex items-center justify-between py-3 gap-3 text-xs"
                       >
                         <div className="min-w-0">
                           <div className="font-semibold text-stone-900 dark:text-stone-100 truncate">
@@ -690,15 +690,12 @@ function CabinetContent() {
 
           {/* TAB 4: QIZIQQAN JANRLAR */}
           {activeTab === 'genres' && (
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 space-y-4 animate-in fade-in duration-200">
+            <div className="pt-4 border-t border-[var(--line)] space-y-4 animate-in fade-in duration-200">
               <div>
                 <h3 className="font-sans text-base font-bold flex items-center gap-2">
                   <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                   <span>Janrlarim</span>
                 </h3>
-                <p className="text-xs text-stone-500 mt-0.5">
-                  Yoqtirgan janrlaringizni tanlang.
-                </p>
               </div>
 
               <div className="flex flex-wrap gap-2.5 pt-2">
@@ -735,13 +732,10 @@ function CabinetContent() {
                     <ArrowLeft size={17} aria-hidden /> Orqaga
                   </Link>
                 </h3>
-                <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-1">
-                  Profil surati va kitobxonlik ma’lumotlari.
-                </p>
               </div>
 
 
-              <div className="p-5 sm:p-6 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/80 dark:border-stone-700/80 flex flex-col sm:flex-row items-center gap-6">
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                 <div className="relative group shrink-0">
                   <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-teal-500 shadow-md bg-stone-200 dark:bg-stone-700">
                     <KittoImage width={80} height={80}

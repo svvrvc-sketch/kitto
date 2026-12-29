@@ -247,7 +247,7 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .kit-header nav a:hover {color:var(--accent);background:var(--wash)}
 .kit-header > div:first-child {height:72px}
 .kit-header button {min-height:38px}
-.kit-footer,.empty-panel,.library,.dashboard .account-tabs,.book-tile,.shelf-empty {
+.kit-footer,.empty-panel,.library,.dashboard .account-tabs,.book-tile {
   background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:none
 }
 .kit-footer {padding:clamp(18px,3vw,34px);color:var(--muted)}
@@ -274,7 +274,7 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .catalog-search > svg,.catalog-search > button {top:17px;color:#305e44}
 .book-tile {padding:9px}
 .book-tile > div:first-child {border-radius:18px}
-.empty-panel,.shelf-empty {padding:32px 20px;background:radial-gradient(ellipse at top,var(--wash),transparent 70%),var(--panel)}
+.empty-panel {padding:32px 20px;background:radial-gradient(ellipse at top,var(--wash),transparent 70%),var(--panel)}
 .shelf-art {width:190px;height:120px;background:url(/shelf.svg) center/contain no-repeat;margin:0 auto 16px}
 .empty-panel h3,.shelf-empty h3 {font-size:21px;letter-spacing:-.035em}
 .empty-panel p,.shelf-empty p {font-size:14px;line-height:1.6;color:var(--muted)}
@@ -297,7 +297,7 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .library {padding:clamp(14px,2.5vw,28px)}
 .library h2 {font-size:22px}
 .library-tools input {background:var(--background)}
-.library .shelf-empty {box-shadow:none}
+.library .shelf-empty {border-top:1px solid var(--line)}
 .guide > div:has(> h1) {max-width:none;text-align:left}
 .guide > div:has(> h1) > div:first-child {margin-left:0;background:#ffffff26}
 .guide > div:has(> h1) p {max-width:58ch;line-height:1.6}
@@ -338,6 +338,9 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .welcome li {border:1px solid var(--divider-line);border-radius:21px}
 .welcome li {position:relative;padding-top:24px}
 .welcome li > div svg {background:var(--wash);color:var(--accent);width:48px;height:48px;padding:11px;border-radius:14px}
+.rail-groups > [role="group"] + [role="group"] {
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+}
 .account-rail {background:var(--panel);border-color:var(--line)}
 .account-rail :is(a,button).w-full {padding:13px;border-radius:15px}
 .detail-page .rounded-3xl,.member > .rounded-3xl:first-child,.admin-panel > .grid:first-child > div {
@@ -477,11 +480,11 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .kit-header a[href="/messages"] {display:none}
   .kit-header button {min-width:40px;min-height:40px}
   .kit-dock {background:var(--panel);border-radius:18px 18px 0 0;padding-bottom:var(--kit-bottom);box-shadow:none}
-  .kit-dock > div {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:var(--dock-pad)}
+  .kit-dock > div {display:grid;grid-template-columns:1.1fr 1.25fr .85fr 1fr .9fr;padding:var(--dock-pad)}
   .kit-dock > div > a {height:var(--dock-row);margin:0;padding:0;gap:4px;border-radius:13px}
   .kit-dock a > span {margin:0;font-size:11px;line-height:14px}
   .kit-dock a[href="/add-book"] {gap:9px}
-  .kit-dock a[aria-current] {background:var(--wash);color:var(--accent)}
+  .kit-dock a[aria-current] {font-weight:600;color:var(--accent)}
   .inbox {height:100dvh}
   .welcome,.dashboard,.catalog,.publisher {padding:14px 16px 24px}
   .welcome-banner > div:first-child {padding:22px 18px}
@@ -553,7 +556,7 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .dashboard .account-tabs button[aria-pressed=true] {color:var(--accent);border-bottom-color:currentColor}
   .dashboard .library {padding:0;border:none;box-shadow:none;background:none}
   .dashboard .library[data-empty=true] > div:first-child {display:none}
-  .dashboard .library .shelf-empty {margin:0;padding:24px 14px;border-radius:18px;box-shadow:none;border:1px solid var(--line);background:var(--panel)}
+  .dashboard .library .shelf-empty {margin:0;padding:24px 14px}
   .dashboard .shelf-empty .shelf-art {height:76px;width:122px;margin:0 auto 12px}
   .dashboard .library .shelf-empty h3 {font-size:17px;font-weight:450}
   .dashboard .library .shelf-empty p {font-size:13px;line-height:1.5;margin:6px auto 16px;max-width:28ch}
@@ -686,7 +689,7 @@ aside.h-full > div {flex-shrink:0}
 .kit-header > div a[href="/messages"] {display:flex}
 .kit-header button:has(>svg:only-child) {padding-inline:10px}
 .kit-dock a[href="/add-book"] {gap:4px}
-.kit-dock .publish-icon {width:28px;height:28px;padding:3px;margin:-2px 0;border-radius:5px;background:#24573f;color:white}
+.kit-dock .publish-icon {stroke-width:1.5;width:32px;height:23px;padding:2px 6px;border-radius:8px;background:#24573f;color:white}
 .dark .kit-dock .publish-icon {background:#357652}
 .kit-dock a > span {white-space:nowrap}
 
@@ -1018,7 +1021,10 @@ main.market {padding-top:14px}
  .market-banner .banner-slide h1 {font-size:clamp(16px,4.6vw,28px)}
 }
 .market-banner .banner-link {align-items:center;min-height:40px}
-.kit-dock > div > a {justify-content:center;color:var(--muted)}
+.kit-dock > div > a {display:flex;flex-direction:column;align-items:center;justify-content:center;color:inherit;font-weight:500}
+.kit-dock svg {width:23px;height:23px;stroke-width:1.85}
+.kit-dock a[aria-current] svg:not(.publish-icon) {fill:currentColor}
+.kit-dock > div > a > span {font-size:clamp(10px,2.9vw,11px);letter-spacing:-.02em}
 .kit-dock > div > a[aria-current] {color:var(--accent)}
 .kit-dock a>span {margin-top:0}
 .directory-page {width:min(1240px,calc(100% - 40px));margin:24px auto 48px}
@@ -1326,14 +1332,15 @@ footer.site-footer,main.catalog + footer.site-footer {
 .empty-panel.saved-empty {border:0;background:none;box-shadow:none}
 
 .dashboard .account-tabs {scroll-margin-top:calc(var(--kit-top, 0px) + 66px)}
-.swap-panel {background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 clamp(12px,3vw,20px) 14px;min-width:0}
+.swap-panel {min-width:0}
+.swap-list > div + div {border-top:1px solid var(--line)}
 .swap-heading {min-height:61px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
 .swap-heading h3,.swap-heading a {display:flex;align-items:center;gap:6px;margin:0}
 .swap-heading h3 {font-size:clamp(14px,3.8vw,17px);line-height:1.35;letter-spacing:-.02em}
 .swap-heading svg {flex:none;color:var(--accent)}
 .swap-heading > :is(span,a) {white-space:nowrap;flex:none;color:var(--accent);font-size:13px}
 .swap-heading > span {background:var(--wash);border-radius:20px;padding:4px 10px}
-.swap-heading > a {min-height:40px}
+.swap-heading > a {min-height:40px;padding:0 12px;background:var(--wash);border-radius:11px}
 .swap-panel .swap-empty {font-size:14px;color:var(--muted);text-align:center;padding:8px 0}
 
 /* Only the message log and conversation list scroll inside the visible viewport. */
@@ -1629,7 +1636,7 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
 #cabinet-profile .reader-details dt svg {position:absolute;left:0;top:13px;color:var(--accent)}
 #cabinet-profile .reader-details dd {font-size:14px;font-weight:500}
 #bookshelf .library-tools > div:last-child {
-  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px;
+  background:var(--panel);border-radius:14px;padding:3px;
   gap:3px;flex-wrap:nowrap;overflow:auto;
 }
 #bookshelf .library-tools button[aria-pressed] {

@@ -918,7 +918,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       {/* Brand Attribution Footer */}
       <div className="pt-4 pb-2 text-center">
         <p className="text-xs font-medium text-stone-500 dark:text-zinc-400">
-          Kitto © 2026 — Kitobxonlar hamjamiyati
+          © {new Date().getFullYear()} Kitto
         </p>
       </div>
     </div>

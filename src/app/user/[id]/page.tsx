@@ -191,10 +191,10 @@ function UserProfileContent() {
                 {activeBooks.map((book) => (
                   <div
                     key={book.id}
-                    className="min-w-0 bg-white dark:bg-zinc-900 rounded-2xl border border-stone-200/80 dark:border-zinc-800 p-3 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+                    className="min-w-0 flex flex-col justify-between group"
                   >
                     <div>
-                      <Link href={`/book/${book.id}`} className="block relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-800 mb-2.5 border border-stone-200/60 dark:border-zinc-700 shadow-2xs">
+                      <Link href={`/book/${book.id}`} className="block relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-zinc-800 mb-2.5">
                         {book.coverUrl ? (
                           <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px"
                             src={book.coverUrl}
@@ -222,7 +222,7 @@ function UserProfileContent() {
                     </div>
 
                     {!isSelf && (
-                      <div className="mt-3 pt-2.5 border-t border-stone-100 dark:border-zinc-800">
+                      <div className="mt-3 pt-2.5 border-t border-[var(--line)]">
                         {exchangeable(book) ? (
                         <button
                           onClick={() => handleStartSwap(book)}

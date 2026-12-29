@@ -21,9 +21,10 @@
 .tabs button:hover,.peer:hover,.book:hover h2 {color:var(--accent)}
 .ticket {
   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
-  gap:16px 20px;background:var(--panel);padding:20px;border-radius:18px;
-  border:1px solid var(--divider-line);overflow-wrap:anywhere;
+  gap:16px 20px;padding:12px 0;
+  overflow-wrap:anywhere;
 }
+.ticket + .ticket {border-top:1px solid var(--line);padding-top:24px}
 .book {display:flex;align-items:center;gap:16px;min-width:0}
 .book > img,.book > svg {width:64px;height:90px;object-fit:cover;flex:none;border-radius:5px 9px 9px 5px;box-shadow:0 3px 8px #0001}
 .book > svg {background:var(--wash);color:var(--accent);padding:16px;stroke-width:1.4}
@@ -36,7 +37,7 @@
 :global(.dark) .meta span[data-state=pending] {color:#f5bf7d}
 .meta strong {font-size:16px;font-variant-numeric:tabular-nums}
 .meta small {color:var(--muted);font-size:13px}
-.peer {grid-column:1/-1;border-top:1px solid var(--divider-line);padding-top:14px;min-height:42px}
+.peer {grid-column:1/-1;min-height:42px}
 .peer b {margin-left:auto;color:var(--foreground);text-align:right;font-size:14px;font-weight:500}
 .peer svg {flex:none}
 .ticket p {grid-column:1/-1;color:var(--muted);font-size:14px}
@@ -49,7 +50,7 @@
 .empty {display:grid;gap:16px;justify-items:center;padding:12vh 0;color:var(--muted)}
 .empty svg {color:var(--accent)}
 @container (max-width:560px) {
-  .ticket {grid-template-columns:minmax(0,1fr);padding:15px;gap:14px}
+  .ticket {grid-template-columns:minmax(0,1fr);padding:12px 0;gap:14px}
   .book {gap:12px}
   .book > img,.book > svg {width:52px;height:74px}
   .ticket .book h2 {font-size:17px}

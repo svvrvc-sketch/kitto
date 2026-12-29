@@ -286,7 +286,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
   const content = (
     <aside className="account-rail h-full w-full max-w-full flex flex-col justify-between p-4 bg-white dark:bg-[#222820] border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200">
       <div className="space-y-4">
-        {/* 2. Brand Header: Shaxsiy Kabinet & Collapse Toggle */}
+        {/* 2. Brand and collapse toggle */}
         <div className="flex items-center justify-between px-2 pt-1 pb-1">
           <Link href="/" aria-label="Kitto — Bosh sahifa" onClick={onCloseMobile} className="flex min-h-11 items-center gap-2.5 rounded-xl">
             <div className="p-1.5 rounded-xl bg-amber-600 text-white shadow-xs">
@@ -297,9 +297,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
                 <span>Kitto</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block mb-1" />
               </div>
-              <p className="text-[10px] text-amber-700 dark:text-amber-400 font-bold uppercase tracking-wider">
-                {pathname?.startsWith('/cabinet') ? 'Shaxsiy Kabinet' : 'Kitobxon Tarmog‘i'}
-              </p>
             </div>
           </Link>
 
@@ -339,12 +336,9 @@ const SidebarInner: React.FC<SidebarProps> = ({
         </div>
 
         {/* 4. Navigation Sections */}
-        <nav className="space-y-4 pt-1">
+        <nav className="rail-groups" aria-label="Asosiy menyu">
           {sections.map((section) => (
-            <div key={section.group} className="space-y-1">
-              <div className="px-3 text-[10px] font-bold tracking-wider uppercase text-stone-500 dark:text-stone-400">
-                {section.group}
-              </div>
+            <div key={section.group} role="group" aria-label={section.group}>
               <div className="space-y-0.5">
                 {section.items.map((item, itemIdx) => {
                   const Icon = item.icon;

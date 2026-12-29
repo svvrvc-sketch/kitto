@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { BookOpen, Sparkles, ArrowRight, ShieldCheck, HeartHandshake, MapPin } from 'lucide-react';
+import { BookOpen, ArrowRight, ShieldCheck, HeartHandshake } from 'lucide-react';
 
 export const HeroExchangeShowcase: React.FC<{ className?: string }> = ({ className = '' }) => {
   return (
@@ -12,19 +12,6 @@ export const HeroExchangeShowcase: React.FC<{ className?: string }> = ({ classNa
 
       {/* Modern Matte Dark Card inspired by reference UI */}
       <div className="relative rounded-3xl bg-[#121413] border border-zinc-800/80 p-5 sm:p-7 shadow-2xl text-white overflow-hidden">
-        {/* Top Eyebrow Tag */}
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-bold tracking-wide uppercase">
-            <Sparkles className="w-3 h-3 text-amber-400" />
-            <span>100% Xolis Hamjamiyat</span>
-          </div>
-          <span className="text-[11px] font-semibold text-zinc-400 flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-emerald-400" />
-            <span>O‘zbekiston</span>
-          </span>
-        </div>
-
-        {/* Card Title & Description */}
         <h3 className="text-lg sm:text-xl font-black text-white tracking-tight leading-snug">
           Kitoblarga erkinlik bering — javoningizdagi durdonalarni ulashing
         </h3>
