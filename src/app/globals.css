@@ -1519,7 +1519,7 @@ html:has(#kit-directory[open]) {overflow:hidden;scrollbar-gutter:stable}
   .reader-actions > :is(button,a) {font-size:12px}
 }
 .reader-totals {
-  grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:clamp(6px,1vw,12px);padding:12px clamp(9px,2vw,20px) 16px;
   border-top:1px solid var(--divider-line);
 }

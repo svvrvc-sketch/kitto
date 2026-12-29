@@ -297,12 +297,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                     {user.name}
                   </h2>
 
-                  {(user.isTrusted || (user.trustScore && user.trustScore >= 3)) && (
-                    <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[11px] font-bold shadow-xs">
-                      <ShieldCheck className="w-3.5 h-3.5 text-white" />
-                      <span>Ishonchli kitobxon</span>
-                    </span>
-                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-y-1 gap-x-3 mt-1.5 text-xs">

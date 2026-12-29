@@ -3,7 +3,7 @@ import { KittoImage } from '@/components/KittoImage';
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
 
 import { listingNames } from '@/lib/listings';
-import { Review, Trust, shareProfile } from '@/components/Trust';
+import { Review, shareProfile } from '@/components/Trust';
 import { ProfileEditor } from './ProfileEditor';
 
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
@@ -390,7 +390,6 @@ function CabinetContent() {
                 <strong><ArrowLeftRight size={17} aria-hidden />{loading ? '…' : swappedCount}</strong>
                 <span>Almashuvlar</span>
               </Link>
-              <Trust key={user.id} target={user.id} summary />
             </div>
             {(user.contact || telegram || user.bio?.trim() || !!user.favoriteGenres?.length || !!user.wishlistBooks?.length) && (
               <details className="cabinet-info">

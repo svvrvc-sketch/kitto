@@ -92,7 +92,7 @@ export async function shareProfile(target: string, native: boolean, showToast: R
     }
 }
 
-export function Trust({ target, summary = false, actionLabel, hasShareButton = false }: { target: string; summary?: boolean; actionLabel?: string; hasShareButton?: boolean }) {
+export function Trust({ target, actionLabel, hasShareButton = false }: { target: string; actionLabel?: string; hasShareButton?: boolean }) {
   const [nativeShare, setNativeShare] = useState(false);
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -111,7 +111,7 @@ export function Trust({ target, summary = false, actionLabel, hasShareButton = f
         .select('stars,body')
         .eq('target', target)
         .order('created_at', { ascending: false }) : null,
-      canReview && !summary
+      canReview
         ? supabase.from('reader_blocks').select('target').eq('target', target)
         : null,
     ]).then(([v, r, b]) => {
@@ -124,7 +124,7 @@ export function Trust({ target, summary = false, actionLabel, hasShareButton = f
     return () => {
       active = false;
     };
-  }, [target, user?.id, canReview, summary]);
+  }, [target, user?.id, canReview]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [view, switchView] = useState<'menu'|'reviews'|'block'|'report'>('menu');
   const [busy, setBusy] = useState(false);
@@ -157,24 +157,21 @@ export function Trust({ target, summary = false, actionLabel, hasShareButton = f
     } catch { showToast('Qayta urinib ko‘ring','error'); }
     finally {setBusy(false)}
   };
-  if (!isSupabaseConfigured && !summary && !actionLabel) return null;
+  if (!isSupabaseConfigured && !actionLabel) return null;
   return <>
-    {summary ? <button type="button" aria-label="Ishonch, baholar va sharhlar" aria-haspopup="dialog"
-      onClick={() => {switchView('reviews');dialog.current?.showModal()}}>
-      <strong><Star size={17} aria-hidden /></strong><span>Ishonch</span>
-    </button> : <button type="button" className="reader-more" aria-label="Profil menyusi" aria-haspopup="dialog" onClick={e=>{
+    <button type="button" className="reader-more" aria-label="Profil menyusi" aria-haspopup="dialog" onClick={e=>{
       setNativeShare(typeof navigator.share === "function");
       const rect=e.currentTarget.getBoundingClientRect();
       const el=dialog.current!;
       el.style.setProperty('--anchor-x',Math.max(12,innerWidth-rect.right)+'px');
       el.style.setProperty('--anchor-y',Math.min(innerHeight*.4,rect.bottom+6)+'px');
       switchView('menu');choose('');el.showModal();
-    }}><Ellipsis size={21}/>{actionLabel}</button>}
+    }}><Ellipsis size={21}/>{actionLabel}</button>
     <dialog ref={dialog} className="kit-actions" data-view={view} aria-label={title}
       onClick={e=>{if(e.target===e.currentTarget&&!busy)close()}} onCancel={e=>{if(busy)e.preventDefault()}}>
       <div>
         <div className="actions-title">
-          {!summary && view!=='menu' && <button disabled={busy} aria-label="Orqaga" onClick={()=>switchView('menu')}><ArrowLeft size={18}/></button>}
+          {view!=='menu' && <button disabled={busy} aria-label="Orqaga" onClick={()=>switchView('menu')}><ArrowLeft size={18}/></button>}
           <strong>{title}</strong>
           <button disabled={busy} aria-label="Yopish" onClick={close}><X size={18}/></button>
         </div>

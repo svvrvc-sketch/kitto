@@ -401,10 +401,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
                   <div className="text-xs font-bold truncate text-stone-900 dark:text-stone-100">
                     {user.name || 'Kitobxon'}
                   </div>
-                  <div className="flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                    <ShieldCheck className="w-3 h-3 stroke-[2.5]" />
-                    <span>Ishonchli kitobxon</span>
-                  </div>
                 </div>
               </div>
 

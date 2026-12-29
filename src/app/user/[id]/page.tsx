@@ -13,7 +13,7 @@ import {
   MapPin,
   BookOpen,
   ArrowLeftRight,
-  Bookmark, Share2, Star,
+  Bookmark, Share2,
   } from 'lucide-react';
 import { profilesService, booksService } from '@/services/db';
 import { UserProfile } from '@/types/auth';
@@ -172,7 +172,6 @@ function UserProfileContent() {
             <div className="reader-totals">
               <a href="#reader-shelf"><strong><BookOpen size={17}/>{activeBooks.length}</strong>Faol kitoblar</a>
               <div><strong><ArrowLeftRight size={17}/>{swappedCount}</strong>Almashilgan</div>
-              <div><strong><Star size={17}/></strong>Ishonch</div>
             </div>
           </section>
 
