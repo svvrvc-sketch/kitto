@@ -61,7 +61,8 @@ export function Sections({
         <span>
           <Search size={21} />
         </span>
-        Izlanayotgan kitoblar
+        <div className="hidden sm:block">Izlanayotgan kitoblar</div>
+        <div className="sm:hidden">Izlanmoqda</div>
       </Link>
     </nav>
   );

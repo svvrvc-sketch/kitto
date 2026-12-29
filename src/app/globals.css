@@ -1090,8 +1090,8 @@ main.market .market-banner .banner-link {min-height:42px;justify-content:center;
  main.market .market-banner {height:auto;min-height:clamp(164px,43vw,224px)}
  main.market .market-banner h1 {font-size:clamp(16px,4.7vw,26px)}
  main.market .market-banner .banner-link {min-height:38px;font-size:12px;padding:6px 10px;margin-top:10px}
- :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"] {gap:6px;margin:10px 0}
- :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a,button) {flex-direction:column;gap:4px;padding:8px 2px;min-height:62px;font-size:12px}
+ :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"] {grid-auto-rows:1fr;gap:6px;margin:10px 0}
+ :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"]>:is(a,button) {flex-direction:column;gap:4px;padding:8px 2px;min-height:62px;font-size:clamp(11px,3.3vw,12px)}
 }
 .unified #header-login-btn {background:var(--wash)}
 @media(max-width:639px){
