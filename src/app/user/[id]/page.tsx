@@ -172,7 +172,7 @@ function UserProfileContent() {
             <div className="reader-totals">
               <a href="#reader-shelf"><strong><BookOpen size={17}/>{activeBooks.length}</strong>Faol kitoblar</a>
               <div><strong><ArrowLeftRight size={17}/>{swappedCount}</strong>Almashilgan</div>
-              <div><strong><Star size={17}/>{profile?.trustScore ?? 1} ball</strong>Ishonch</div>
+              <div><strong><Star size={17}/></strong>Ishonch</div>
             </div>
           </section>
 

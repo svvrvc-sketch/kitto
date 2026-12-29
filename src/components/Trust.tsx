@@ -161,7 +161,7 @@ export function Trust({ target, summary = false, actionLabel, hasShareButton = f
   return <>
     {summary ? <button type="button" aria-label="Ishonch, baholar va sharhlar" aria-haspopup="dialog"
       onClick={() => {switchView('reviews');dialog.current?.showModal()}}>
-      <strong><Star size={17} aria-hidden />{user?.trustScore ?? 1} ball</strong><span>Ishonch</span>
+      <strong><Star size={17} aria-hidden /></strong><span>Ishonch</span>
     </button> : <button type="button" className="reader-more" aria-label="Profil menyusi" aria-haspopup="dialog" onClick={e=>{
       setNativeShare(typeof navigator.share === "function");
       const rect=e.currentTarget.getBoundingClientRect();

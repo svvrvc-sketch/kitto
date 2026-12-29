@@ -296,10 +296,6 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                   <h2 id="profile-user-name" className="font-sans text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 truncate">
                     {user.name}
                   </h2>
-                  <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold shadow-xs">
-                    <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Ishonch bali: {user.trustScore ?? 1} ball</span>
-                  </div>
 
                   {(user.isTrusted || (user.trustScore && user.trustScore >= 3)) && (
                     <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[11px] font-bold shadow-xs">
