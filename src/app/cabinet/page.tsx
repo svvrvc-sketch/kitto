@@ -364,7 +364,7 @@ function CabinetContent() {
                   <KittoImage width={192} height={192} src={user.avatar || user.avatar_url || ''}
                     avatarFallback={user.name} alt={user.name} />
                 ) : (user.name || 'K').charAt(0).toUpperCase()}
-                <span><Camera size={14}/></span>
+                <span className="camera-badge" aria-hidden="true"><Camera size={14}/></span>
               </button>
               <div className="cabinet-name">
                 <h1>{user.name}</h1>

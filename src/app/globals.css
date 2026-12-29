@@ -1489,9 +1489,12 @@ html:has(#kit-directory[open]) {overflow:hidden;scrollbar-gutter:stable}
 }
 .reader-heading {min-width:0;text-align:center;padding:24px 14px 16px;
   background:radial-gradient(ellipse at top,color-mix(in srgb,var(--accent) 12%,transparent),transparent 75%)}
-.reader-picture {width:92px;aspect-ratio:1;margin:auto;display:grid;place-items:center;
+.reader-picture {--avatar-size:92px;width:var(--avatar-size);height:var(--avatar-size);
+  grid-template:100% / 100%;margin:auto;display:grid;place-items:center;
   border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#549c83,#24573f);color:white;font-size:34px}
-.reader-picture img {width:100%;height:100%;object-fit:cover}
+.reader-picture img,.reader-picture [role="img"] {
+  width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:center;border-radius:50%
+}
 .reader-heading h1 {font-size:21px;font-weight:600;line-height:1.25;letter-spacing:-.03em;margin-top:12px;overflow-wrap:anywhere}
 .reader-heading p {margin-inline:auto;display:flex;justify-content:center;align-items:center;gap:4px;color:var(--accent);font-size:14px;margin-top:4px}
 .reader-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:390px;margin:18px auto 0}
@@ -1586,10 +1589,9 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
   padding:18px 16px;background:linear-gradient(115deg,var(--wash),transparent 72%);
 }
 #cabinet-profile .reader-picture {
-  position:relative;overflow:visible;width:58px;flex:none;margin:0;font-size:24px;
+  --avatar-size:58px;position:relative;overflow:visible;flex:none;margin:0;padding:0;font-size:24px;
 }
-#cabinet-profile .reader-picture img {border-radius:50%}
-#cabinet-profile .reader-picture span {
+#cabinet-profile .reader-picture .camera-badge {
   position:absolute;bottom:-2px;right:-3px;display:grid;place-items:center;
   background:#24573f;color:white;border-radius:50%;width:25px;height:25px;border:2px solid var(--panel);
 }
@@ -1644,7 +1646,7 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
 }
 @media(min-width:768px) {
   #cabinet-profile .reader-heading {padding:20px 24px;gap:16px}
-  #cabinet-profile .reader-picture {width:68px}
+  #cabinet-profile .reader-picture {--avatar-size:68px}
   #cabinet-profile .reader-totals > :is(a,button) {display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
   #cabinet-profile .reader-totals strong {display:contents}
   #cabinet-profile .reader-totals strong svg {order:-2}
