@@ -36,7 +36,7 @@ interface ChatContextType {
     status: 'accepted' | 'declined' | 'completed'
   ) => Promise<void>;
   markAsRead: (threadId: string) => void;
-  deleteThread: (id: string) => Promise<void>;
+  deleteThread: (ids: string[]) => Promise<void>;
   clearAllChats: () => void;
   totalUnreadCount: number;
 }
@@ -395,13 +395,13 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   };
 
-  async function deleteThread(id: string) {
-    if (!user || !threads.some(t => t.id === id && (t.ownerId === user.id || t.initiatorId === user.id))) {
+  async function deleteThread(ids: string[]) {
+    if (!user || !ids.length || !ids.every(id=>threads.some(t => t.id === id && (t.ownerId === user.id || t.initiatorId === user.id)))) {
       throw new Error('Chat unavailable');
     }
-    await chatsService.deleteChat(id);
-    setThreads(prev => prev.filter(t => t.id !== id));
-    setActiveThreadId(current => current === id ? null : current);
+    await chatsService.deleteChat(ids);
+    setThreads(prev => prev.filter(t => !ids.includes(t.id)));
+    setActiveThreadId(current => current && ids.includes(current) ? null : current);
   }
 
   const clearAllChats = useCallback(() => {

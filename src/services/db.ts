@@ -782,10 +782,11 @@ export const chatsService = {
   /**
    * Deletes a chat thread from Supabase and localStorage.
    */
-  async deleteChat(chatId: string): Promise<void> {
+  async deleteChat(chatId: string | string[]): Promise<void> {
+    const ids = Array.isArray(chatId) ? chatId : [chatId];
     if (isSupabaseConfigured) {
-      const {data, error} = await supabase.from('chats').delete().eq('id', chatId).select('id').single();
-      if (error || !data) throw error || new Error('Chat not deleted');
+      const {data, error} = await supabase.from('chats').delete().in('id', ids).select('id');
+      if (error || data?.length !== ids.length) throw error || new Error('Chat not deleted');
     }
     if (typeof window !== 'undefined') {
       for (const key of [STORAGE_CHATS_KEY, 'bookswap_chats']) {
@@ -793,7 +794,7 @@ export const chatsService = {
           const stored = localStorage.getItem(key);
           if (!stored) continue;
           const chats = JSON.parse(stored);
-          if (Array.isArray(chats)) localStorage.setItem(key, JSON.stringify(chats.filter(c => c.id !== chatId)));
+          if (Array.isArray(chats)) localStorage.setItem(key, JSON.stringify(chats.filter(c => !ids.includes(c.id))));
         } catch (error) {
           if (!isSupabaseConfigured) throw error;
         }

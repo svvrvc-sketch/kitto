@@ -1,5 +1,6 @@
 'use client';
 
+import { groupChats } from '@/components/chat/groupChats';
 import { useThreadPress } from '@/components/chat/useThreadPress';
 import { useChatTools } from '@/components/chat/useChatTools';
 import { BackLink } from "@/components/BackLink";
@@ -162,16 +163,20 @@ function MessagesContent() {
   }, [threadParam, threads, setActiveThreadId, markAsRead]);
 
   // Search affects only the list, not the open conversation.
-  const conversations = useMemo(() => {
-    if (!currentUserId) return [];
-    return threads.filter(
-      (t) => t.ownerId === currentUserId || t.initiatorId === currentUserId
-    );
-  }, [threads, currentUserId]);
+  const conversations = useMemo(
+    () => groupChats(threads, currentUserId, activeThreadId),
+    [threads, currentUserId, activeThreadId]
+  );
 
   const activeThread = useMemo(() => {
     return conversations.find((t) => t.id === activeThreadId) || null;
   }, [conversations, activeThreadId]);
+
+  useEffect(() => {
+    activeThread?.books.forEach(t => {
+      if (t.messages.some(m=>!m.isRead && m.senderId!==currentUserId)) markAsRead(t.id);
+    });
+  }, [activeThread, currentUserId, markAsRead]);
 
   const peerId = activeThread?.initiatorId === currentUserId ? activeThread?.ownerId : activeThread?.initiatorId;
   const peerName = (activeThread?.initiatorId === currentUserId ? activeThread?.ownerName : activeThread?.initiatorName) || 'Kitobxon';
@@ -204,7 +209,7 @@ function MessagesContent() {
 
   const tools = useChatTools(currentUserId, activeThreadId, messages);
   const inputText = edit ? edit.text : activeThreadId ? tools.drafts[activeThreadId] || '' : '';
-  const { pinned } = tools;
+  const pinned = useMemo(() => conversations.filter(t=>t.ids.some(id=>tools.pinned.includes(id))).map(t=>t.id), [conversations,tools.pinned]);
   useEffect(()=>{setEdit(null);},[activeThreadId]);
 
   const userThreads = useMemo(() => {
@@ -216,7 +221,7 @@ function MessagesContent() {
         const otherParty =
           t.initiatorId === currentUserId ? t.ownerName : t.initiatorName;
         return (
-          (t.bookTitle && norm(t.bookTitle).includes(q)) ||
+          t.books.some(b=>norm(b.bookTitle || "").includes(q)) ||
           (otherParty && norm(otherParty).includes(q)) ||
           t.messages?.some(m=>norm(m.text||'').includes(q))
         );
@@ -243,7 +248,7 @@ function MessagesContent() {
   const [targetId, targetThread] = useState('');
   const [confirmDelete, askDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const target = conversations.find(t => t.id === targetId);
+  const target = conversations.find(t => t.ids.includes(targetId));
   const press = useThreadPress(id => {
     if (threadMenu.current?.open) return;
     targetThread(id);
@@ -258,9 +263,9 @@ function MessagesContent() {
     if (!target || deleting) return;
     setDeleting(true);
     try {
-      await deleteThread(target.id);
-      tools.forget(target.id);
-      if (threadParam === target.id || (bookIdParam && activeThreadId === target.id)) router.replace('/messages');
+      await deleteThread(target.ids);
+      tools.forget(target.ids);
+      if (target.ids.includes(threadParam || "") || (bookIdParam && activeThreadId === target.id)) router.replace('/messages');
       showToast('Suhbat o‘chirildi', 'success');
     } catch {
       showToast('Suhbatni o‘chirib bo‘lmadi', 'error');
@@ -310,7 +315,7 @@ function MessagesContent() {
     if (text===null && !window.confirm('Xabar ikkala suhbatdosh uchun ham o‘chirilsinmi?')) return;
     setChanging(true);
     try {
-      await changeMessage(activeThreadId,id,text);
+      await changeMessage(tools.byId.get(id)?.conversationId || activeThreadId,id,text);
       setEdit(prev=>prev?.id===id?null:prev);
       tools.setActions('');
       showToast(text===null?'Xabar o‘chirildi':'Xabar tahrirlandi','success');
@@ -323,28 +328,31 @@ function MessagesContent() {
     e?.preventDefault();
     if (!inputText.trim() || !activeThreadId || !activeThread || changing) return;
     if (edit) { void change(edit.id,inputText.trim()); return; }
-    sendMessage(activeThreadId,inputText.trim(),tools.reply?.id);
+    const destination = tools.reply?.conversationId || activeThreadId;
+    sendMessage(destination,inputText.trim(),tools.reply?.id);
+    if (destination !== activeThreadId) setActiveThreadId(destination);
     tools.setReply('');
     tools.setActions('');
     tools.draft('');
   };
 
+  const proposalThread = (id:string) => messages.find(m=>m.proposal?.proposal_id===id)?.conversationId || activeThreadId!;
   const handleAcceptProposal = async (proposalId: string) => {
     if (!activeThreadId) return;
-    try{await updateProposalStatus(activeThreadId, proposalId, 'accepted');}catch{return showToast('Taklif yangilanmadi. Qayta tekshiring.', 'error')}
+    try{await updateProposalStatus(proposalThread(proposalId), proposalId, 'accepted');}catch{return showToast('Taklif yangilanmadi. Qayta tekshiring.', 'error')}
     showToast('Almashish taklifi qabul qilindi!', 'success');
   };
 
   const handleDeclineProposal = async (proposalId: string) => {
     if (!activeThreadId) return;
-    try{await updateProposalStatus(activeThreadId, proposalId, 'declined');}catch{return showToast('Taklif yangilanmadi. Qayta tekshiring.', 'error')}
+    try{await updateProposalStatus(proposalThread(proposalId), proposalId, 'declined');}catch{return showToast('Taklif yangilanmadi. Qayta tekshiring.', 'error')}
     showToast('Taklif rad etildi', 'info');
   };
 
   const handleCompleteProposal = async (proposalId: string) => {
     if (!activeThreadId) return;
     try {
-      await updateProposalStatus(activeThreadId, proposalId, 'completed');
+      await updateProposalStatus(proposalThread(proposalId), proposalId, 'completed');
       const currentTrust = user?.trustScore || 0;
       updateProfile({
         trustScore: currentTrust + 1,
@@ -524,15 +532,15 @@ function MessagesContent() {
                   <button disabled={deleting} aria-label="Yopish" onClick={()=>threadMenu.current?.close()}><X/></button>
                 </div>
                 {confirmDelete ? <>
-                  <p>Bu suhbat va barcha xabarlar ikkala suhbatdosh uchun ham o‘chadi. Buni ortga qaytarib bo‘lmaydi.</p>
+                  <p>{target.bookCount > 1 ? target.bookCount + ' ta kitob bo‘yicha barcha xabarlar' : 'Bu suhbat va barcha xabarlar'} ikkala suhbatdosh uchun ham o‘chadi. Buni ortga qaytarib bo‘lmaydi.</p>
                   <button disabled={deleting} onClick={()=>threadMenu.current?.close()}><ArrowLeft/>Bekor qilish</button>
                   <button className="danger" disabled={deleting} onClick={removeThread}><Trash2/>{deleting?'O‘chirilmoqda…':'Ikkala tomon uchun o‘chirish'}</button>
                 </> : <>
-                  <button onClick={()=>{tools.pin(target.id);threadMenu.current?.close()}}>
+                  <button onClick={()=>{tools.pin(target.ids);threadMenu.current?.close()}}>
                     {pinned.includes(target.id)?<><PinOff/>Mahkamlashni bekor qilish</>:<><Pin/>Suhbatni mahkamlash</>}
                   </button>
                   {target.messages.some(m=>!m.isRead && m.senderId!==currentUserId) &&
-                    <button onClick={()=>{markAsRead(target.id);threadMenu.current?.close()}}><CheckCheck/>O‘qildi deb belgilash</button>}
+                    <button onClick={()=>{target.ids.forEach(markAsRead);threadMenu.current?.close()}}><CheckCheck/>O‘qildi deb belgilash</button>}
                   <hr/>
                   <button className="danger" onClick={()=>askDelete(true)}><Trash2/>Suhbatni o‘chirish</button>
                 </>}
@@ -581,7 +589,7 @@ function MessagesContent() {
 
                 return (
                   <div
-                    key={thread.id}
+                    key={thread.peer}
                     {...press(thread.id)}
                     aria-haspopup="dialog"
                     role="button" aria-current={isSelected ? "true" : undefined} tabIndex={0}
@@ -629,7 +637,7 @@ function MessagesContent() {
                       {/* Book name badge */}
                       <div className="text-[10px] font-semibold text-teal-700 dark:text-teal-400 truncate flex items-center gap-1 mb-0.5">
                         <BookOpen className="w-2.5 h-2.5 shrink-0" />
-                        <span className="truncate">{thread.bookTitle}</span>
+                        <span className="truncate">{thread.bookCount > 1 ? thread.bookCount + ' ta kitob' : thread.bookTitle}</span>
                       </div>
 
                       {/* Last message text */}
@@ -697,7 +705,7 @@ function MessagesContent() {
                   <button aria-label="Xabarlardan izlash" aria-pressed={tools.query!==null}
                     onClick={()=>tools.search(tools.query===null?'':null)}><Search size={18}/></button>
                   <button aria-label={pinned.includes(activeThread.id)?'Mahkamlashni bekor qilish':'Suhbatni mahkamlash'}
-                    aria-pressed={pinned.includes(activeThread.id)} onClick={()=>tools.pin(activeThread.id)}>
+                    aria-pressed={pinned.includes(activeThread.id)} onClick={()=>tools.pin(activeThread.ids)}>
                     {pinned.includes(activeThread.id)?<PinOff size={18}/>:<Pin size={18}/>}
                   </button>
                   <Link
@@ -726,11 +734,17 @@ function MessagesContent() {
                   const isMe = msg.senderId === currentUserId;
 
                   const quoted = msg.replyTo ? tools.byId.get(msg.replyTo) : undefined;
+                  const source = activeThread.books.find(t=>t.id===msg.conversationId) || activeThread;
                   const previous = messages[i-1];
                   const date = msg.createdAt ? dayLabel(msg.createdAt) : '';
                   const newDay = date && (!previous || date !== dayLabel(previous.createdAt));
                   return <React.Fragment key={msg.id}>
                     {newDay && <div className="chat-day"><span>{date}</span></div>}
+                    {activeThread.bookCount > 1 && previous?.conversationId !== msg.conversationId && (
+                      <div className="chat-topic">
+                        <Link href={'/book/' + encodeURIComponent(source.bookId)}><BookOpen size={15}/><span>{source.bookTitle}</span><ChevronRight size={14}/></Link>
+                      </div>
+                    )}
                     {msg.type === 'exchange_proposal' && msg.proposal ? (
                       <div id={'chat-msg-'+msg.id} tabIndex={-1} data-match={tools.current===msg.id} className="flex justify-center my-4">
                         <ExchangeProposalCard
@@ -739,7 +753,7 @@ function MessagesContent() {
                           senderId={msg.senderId}
                           senderName={msg.senderName}
                           currentUserId={currentUserId}
-                          targetOwnerId={activeThread.ownerId}
+                          targetOwnerId={source.ownerId}
                           onAccept={handleAcceptProposal}
                           onDecline={handleDeclineProposal}
                           onComplete={handleCompleteProposal}
@@ -790,6 +804,11 @@ function MessagesContent() {
                 <div ref={messagesEndRef} />
               </div>
 
+              {activeThread.bookCount > 1 && messages[messages.length-1]?.conversationId !== activeThread.id && !tools.reply && !edit && (
+                <div className="chat-topic"><Link href={'/book/' + encodeURIComponent(activeThread.bookId)}>
+                  <BookOpen size={15}/><span>{activeThread.bookTitle}</span><ChevronRight size={14}/>
+                </Link></div>
+              )}
               {tools.away && <button className="to-latest" onClick={()=>messagesEndRef.current?.scrollIntoView({block:'nearest'})}><ArrowDown size={16}/>Oxirgi xabar</button>}
               {tools.reply && <div className="reply-preview">
                 <Reply size={17}/><span>{tools.reply.text}</span>
@@ -877,7 +896,7 @@ function MessagesContent() {
                     setIsNewChatModalOpen(false);
                   }}>
                     <ChatAvatar src={avatars[id]} name={name}/>
-                    <span>{name}<small>{thread.bookTitle}</small></span>
+                    <span>{name}<small>{thread.bookCount > 1 ? thread.bookCount + ' ta kitob' : thread.bookTitle}</small></span>
                     <MessageSquare size={17}/>
                   </button>;
                 })}

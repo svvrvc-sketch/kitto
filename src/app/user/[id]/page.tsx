@@ -34,7 +34,7 @@ function UserProfileContent() {
   const userId = params?.id as string;
 
   const { user: currentUser } = useAuth();
-  const { startConversation } = useChat();
+  const { startConversation, threads } = useChat();
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [userBooks, setUserBooks] = useState<Book[]>([]);
@@ -82,6 +82,11 @@ function UserProfileContent() {
   };
 
   const handleDirectMessage = () => {
+    const recent = threads.find(t => t.ownerId === userId || t.initiatorId === userId);
+    if (recent) {
+      router.push('/messages?thread=' + encodeURIComponent(recent.id));
+      return;
+    }
     if (activeBooks.length > 0) {
       const threadId = startConversation(activeBooks[0]);
       router.push(`/messages?thread=${threadId}`);

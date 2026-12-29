@@ -1671,3 +1671,12 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
 }
 #bookshelf .library-tools > div:first-child > :is(svg,button) {top:50%;transform:translateY(-50%)}
 #bookshelf .library-tools input::placeholder {color:var(--muted)}
+.chat-topic {display:flex;justify-content:center;min-width:0;padding:8px 12px}
+.chat-topic a {
+  display:inline-flex;gap:8px;align-items:center;max-width:100%;min-height:36px;
+  border-radius:14px;background:var(--wash);color:var(--accent);
+  border:1px solid var(--line);padding:6px 12px;font-size:13px;font-weight:550;text-decoration:none
+}
+.chat-topic svg {flex:none}
+.chat-topic span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chat-topic a:hover {border-color:var(--accent)}

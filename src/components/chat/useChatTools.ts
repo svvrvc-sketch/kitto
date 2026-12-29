@@ -41,13 +41,13 @@ export function useChatTools(user: string, thread: string | null, messages: Chat
     if (text) drafts[thread]=text; else delete drafts[thread];
     update({...prefs,drafts});
   }
-  function forget(id:string) {
+  function forget(ids:string[]) {
     const drafts = {...prefs.drafts};
-    delete drafts[id];
-    update({drafts,pinned:prefs.pinned.filter(k=>k!==id)});
+    ids.forEach(id => delete drafts[id]);
+    update({drafts,pinned:prefs.pinned.filter(k=>!ids.includes(k))});
   }
-  function pin(id:string) {
-    const pinned = prefs.pinned.includes(id) ? prefs.pinned.filter(k=>k!==id) : [id,...prefs.pinned];
+  function pin(ids:string[]) {
+    const pinned = ids.some(id=>prefs.pinned.includes(id)) ? prefs.pinned.filter(k=>!ids.includes(k)) : [ids[0],...prefs.pinned];
     update({...prefs,pinned});
   }
   const byId = useMemo(()=>new Map(messages.map(m=>[m.id,m])),[messages]);
