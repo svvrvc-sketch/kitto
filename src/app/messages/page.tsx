@@ -31,7 +31,6 @@ import {
 import { useChat } from '@/context/ChatContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { Sidebar } from '@/components/Sidebar';
 import { Logo } from '@/components/Logo';
 import { ExchangeProposalCard } from '@/components/chat/ExchangeProposalCard';
 import { booksService } from '@/services/db';
@@ -115,7 +114,7 @@ function MessagesContent() {
   const [changing,setChanging]=useState(false);
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false);
   const layer = useLayer(isNewChatModalOpen, () => setIsNewChatModalOpen(false), 'Yangi suhbat');
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+
   const [newChatSearch, setNewChatSearch] = useState('');
   const [recipient, setRecipient] = useState('');
   const openReaderSearch = () => {
@@ -496,15 +495,6 @@ function MessagesContent() {
 
       {/* 2. Main Two-Column Layout (Zero Squishing, Wide & Dignified) */}
       <div className="chat-layout flex-1 min-w-0 flex overflow-hidden">
-        {/* Collapsible Sidebar for Desktop (>= 1024px) */}
-        <div className={`chat-rail hidden lg:flex shrink-0 ${isSidebarCollapsed ? "" : "w-64"}`}>
-          <Sidebar
-            standalone
-            isCollapsed={isSidebarCollapsed}
-            onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          />
-        </div>
-
         {/* Left Pane: Conversations List */}
         <div
           className={`w-full md:w-80 lg:w-96 flex flex-col bg-white dark:bg-stone-900 shrink-0 ${

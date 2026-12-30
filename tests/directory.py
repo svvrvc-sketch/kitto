@@ -20,7 +20,8 @@ with sync_playwright() as pw:
     p.screenshot(path=str(out/'menu.png'))
     box=panel.bounding_box()
     assert abs(box['y']-p.locator('.kit-header').first.evaluate('h=>h.getBoundingClientRect().bottom'))<2,box
-    assert box['x']==0 and abs(box['y']+box['height']-880)<2,box
+    rail=p.locator('.desktop-sidebar')
+    assert box['x']==rail.bounding_box()['width'] and abs(box['y']+box['height']-880)<2,box
     panel.locator('a[href="/catalog/sale"]').hover()
     expect(panel.locator('a[href^="/catalog/sale?genre="]')).to_have_count(12)
     p.locator('.market-menu').click()
@@ -31,18 +32,32 @@ with sync_playwright() as pw:
     p.locator('.market-menu').click()
     p.locator('dialog').get_by_text('Psixologiya',exact=True).click()
     expect(p.locator('.book-tile h3')).to_have_text('Sinov',timeout=20000)
-    p.goto(base+'/catalog',wait_until='domcontentloaded')
+    rail.locator('button[aria-expanded=true]').click()
+    expect(rail).to_have_attribute('data-compact','true')
+    rail.locator('a[href="/catalog"]').click()
+    p.wait_for_url('**/catalog')
+    p.reload(wait_until='domcontentloaded')
+    expect(rail).to_have_attribute('data-compact','true')
+    rail.locator('button[aria-expanded=false]').click()
+    expect(rail).to_have_attribute('data-compact','false')
     assert not p.locator('.book-tile').count()
     assert p.locator('main nav[aria-label="Kitob janrlari"] a').count()==12
     for w in (320,360,390,640,768,1024,1280,1440,1920,2560):
         p.set_viewport_size(dict(width=w,height=880))
         p.wait_for_timeout(150)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
-        assert p.locator('main a').evaluate_all('links=>links.every(a=>a.clientHeight>=44 && a.scrollWidth<=a.clientWidth+1)'),w
+        assert p.locator('main a:visible').evaluate_all('links=>links.every(a=>a.clientHeight>=44 && a.scrollWidth<=a.clientWidth+1)'),w
         if w in [390,1440]:p.screenshot(path=str(out/f'catalog{w}.png'))
     p.locator('main a[href="/catalog/sale"]').click()
     p.locator('#filter-sale[aria-pressed=true]').wait_for()
     p.locator('#filter-all').click()
     expect(p.locator('.book-tile h3')).to_have_count(2,timeout=20000)
     print('PASS catalog navigation, genres, all listings and 10 screen widths')
+    p.set_viewport_size(dict(width=375,height=740))
+    p.locator('.kit-dock a[href="/"]').click()
+    p.locator('.home-menu').click()
+    p.locator('.drawer a[href="/catalog"]').click()
+    p.wait_for_url('**/catalog')
+    expect(p.locator('.drawer')).to_be_hidden()
+    expect(p.locator('.kit-dock a[href="/wishlist"]')).to_be_visible()
     b.close()

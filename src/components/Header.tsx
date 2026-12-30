@@ -1,11 +1,13 @@
 "use client";
 
+import { Sidebar } from './Sidebar';
 import { MobileBar } from '@/components/MobileBar';
 import { KittoImage } from '@/components/KittoImage';
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
+  Menu,
   Bell,
   Bookmark,
   Moon,
@@ -69,6 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { totalUnreadCount } = useChat();
   const unreadChatCount = suppliedCount ?? totalUnreadCount;
   const pathname = usePathname();
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const { user, isAuthenticated, isAdmin, openAuthModal, logout } = useAuth();
   const { showToast } = useToast();
   const { isDark: globalIsDark, toggleTheme: globalToggleTheme } = useTheme();
@@ -116,8 +119,14 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       {pathname !== '/' && <MobileBar title={mobileTitle || pageTitles[pathname] || 'Kitob haqida'} />}
-      <header className="kit-header unified" data-inner={pathname !== '/'}>
+      {pathname === '/' && <Sidebar drawerOnly mobileOpen={drawerOpen} onCloseMobile={() => setDrawerOpen(false)} />}
+      <header className="kit-header unified"  data-inner={pathname !== '/'}>
         <div className="market-row">
+          {pathname === '/' && (
+            <button type="button" className="home-menu" aria-label="Menyu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
+              <Menu size={20} />
+            </button>
+          )}
           <Link href="/" aria-label="Kitto" className="brand">
             <Logo showTagline={false} />
           </Link>

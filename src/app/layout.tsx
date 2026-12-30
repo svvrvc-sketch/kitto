@@ -1,3 +1,4 @@
+import { DesktopSidebar } from '@/components/Sidebar';
 import { PageStretch } from "@/components/PageStretch";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
@@ -92,6 +93,7 @@ export default function RootLayout({
           <ToastProvider>
             <AuthProvider>
               <ChatProvider>
+                <DesktopSidebar />
                 {children}
                 <AuthModal />
                 <PhonePromptModal />

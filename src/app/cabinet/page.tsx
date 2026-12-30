@@ -318,10 +318,10 @@ function CabinetContent() {
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100">
       {/* Sidebar Navigation */}
-      <Sidebar mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)} />
+      <Sidebar drawerOnly mobileOpen={mobileMenuOpen} onCloseMobile={() => setMobileMenuOpen(false)} />
 
       {/* Main Content Pane */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-screen">
         <div className="cabinet-bar lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
           <div className="flex items-center gap-3">
             <button

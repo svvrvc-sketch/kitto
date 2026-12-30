@@ -84,7 +84,7 @@ export function CatalogMenu({current}: {current: boolean}) {
   return <>
     <button ref={trigger} aria-current={current ? "page" : undefined} className="market-menu" aria-expanded={open} aria-controls="kit-directory"
       aria-haspopup="dialog" onClick={()=>{select(0);toggle(!open)}}>
-      {open ? <X size={18}/> : <Grid2X2 size={18}/>} Katalog
+      {open ? <X size={18}/> : <Grid2X2 size={18}/>} <span className="lg:hidden">Katalog</span><span className="hidden lg:inline">Bo‘limlar</span>
     </button>
     <dialog ref={menu} id="kit-directory" open={open} className={styles.panel} aria-label="Katalog"
       onClick={e=>{if ((e.target as Element).closest('a')) toggle(false)}}>

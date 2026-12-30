@@ -36,7 +36,6 @@ export interface SidebarProps {
   onCloseMobile?: () => void;
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
-  standalone?: boolean;
   drawerOnly?: boolean;
 }
 
@@ -45,7 +44,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
   onCloseMobile,
   isCollapsed = false,
   onToggleCollapse,
-  standalone = false,
   drawerOnly = false,
 }) => {
   const drawer = useLayer(mobileOpen, onCloseMobile, 'Menyu');
@@ -95,7 +93,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           label: 'Kitoblar katalogi',
           href: '/catalog',
           icon: Library,
-          active: pathname === '/catalog' || pathname?.startsWith('/catalog'),
+          active: pathname.startsWith('/catalog') || pathname.startsWith('/book/') || pathname === '/wanted',
         },
       ],
     },
@@ -112,7 +110,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           label: 'Faoliyatim',
           href: '/activity',
           icon: Bell,
-          active: isLinkActive('/activity'),
+          active: pathname.startsWith('/activity'),
         },
         {
           label: 'Suhbatlar',
@@ -148,17 +146,17 @@ const SidebarInner: React.FC<SidebarProps> = ({
       ],
     },
     {
-      group: pathname === '/cabinet' ? 'KITTO' : "QO'LLANMA & XAVFSIZLIK",
+      group: 'YORDAM',
       items: [
         {
           label: 'Qo‘llanma',
-          href: pathname === '/cabinet' ? '/cabinet?tab=guide' : '/how-it-works',
+          href: '/how-it-works',
           icon: HelpCircle,
           active: pathname === '/how-it-works' || isLinkActive('/cabinet', 'guide'),
         },
         {
           label: 'Xavfsizlik qoidalari',
-          href: pathname === '/cabinet' ? '/cabinet?tab=safety' : '/safety',
+          href: '/safety',
           icon: ShieldCheck,
           active: pathname === '/safety' || isLinkActive('/cabinet', 'safety'),
         },
@@ -178,7 +176,9 @@ const SidebarInner: React.FC<SidebarProps> = ({
     },
   ];
 
-  const sections = navItems;
+  const sections = drawerOnly && pathname === '/'
+    ? navItems.map(group => ({ ...group, items: group.items.filter(item => item.href !== '/') }))
+    : navItems;
 
   // Collapsed (Slim 64px Icon Rail) Mode
   if (isCollapsed) {
@@ -186,6 +186,15 @@ const SidebarInner: React.FC<SidebarProps> = ({
       <aside className="h-full w-16 flex flex-col justify-between py-3.5 px-2 bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200 z-30">
         {/* Top: Logo & Quick Links */}
         <div className="flex flex-col items-center gap-3">
+          {onToggleCollapse && (
+            <button
+              onClick={onToggleCollapse}
+              className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 dark:text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+              title="Menyuni kengaytirish" aria-expanded="false"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+          )}
           <Link
             href="/"
             className="p-2 rounded-xl bg-amber-600 text-white shadow-xs hover:bg-amber-700 active:scale-95 transition-all"
@@ -206,14 +215,14 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
           {/* Navigation Icon List */}
           <nav className="flex flex-col items-center gap-1.5 w-full">
-            {navItems.flatMap((sec) => sec.items).filter(item => item.href !== '/' && item.href !== '/cabinet?tab=my_books').map((item, idx) => {
+            {navItems.flatMap((sec) => sec.items).filter(item => item.href !== '/' && (!user || item.href !== '/cabinet?tab=my_books')).map((item, idx) => {
               const Icon = item.icon;
               const active = item.active;
 
               return (
                 <Link
                   key={idx}
-                  href={item.href}
+                  href={item.href} aria-current={active ? 'page' : undefined}
                   {...(item.href.startsWith('https://') ? {target: '_blank', rel: 'noreferrer'} : {})}
                   className={`relative p-2.5 rounded-xl transition-all ${
                     active
@@ -254,7 +263,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
             </Link>
           ) : (
             <button
-              onClick={() => openAuthModal()}
+              onClick={() => { onCloseMobile?.(); openAuthModal(); }}
               className="p-2 rounded-xl text-amber-600 hover:bg-amber-500/10 transition-colors"
               title="Kirish"
             >
@@ -270,15 +279,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          {onToggleCollapse && (
-            <button
-              onClick={onToggleCollapse}
-              className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 dark:text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
-              title="Menyuni kengaytirish (Yozuvlar bilan ko‘rish)"
-            >
-              <PanelLeftOpen className="w-4 h-4" />
-            </button>
-          )}
+
         </div>
       </aside>
     );
@@ -307,7 +308,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
               <button
                 onClick={onToggleCollapse}
                 className="hidden lg:flex p-1.5 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
-                title="Menyuni ixchamlash (faqat iconlar)"
+                title="Menyuni ixchamlash" aria-expanded="true"
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
@@ -349,7 +350,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                   return (
                     <Link
                       key={itemIdx}
-                      href={item.href}
+                      href={item.href} aria-current={active ? 'page' : undefined}
                   {...(item.href.startsWith('https://') ? {target: '_blank', rel: 'noreferrer'} : {})}
                       onClick={onCloseMobile}
                       className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
@@ -409,7 +410,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                   {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
                 </button>
                 <button
-                  onClick={logout}
+                  onClick={() => { onCloseMobile?.(); logout(); }}
                   className="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-500 hover:text-red-600 transition-colors"
                   title="Chiqish"
                 >
@@ -421,7 +422,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
         ) : (
           <div className="flex items-center gap-2">
             <button
-              onClick={() => openAuthModal()}
+              onClick={() => { onCloseMobile?.(); openAuthModal(); }}
               className="flex-1 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
             >
               <span>Kirish</span>
@@ -439,17 +440,10 @@ const SidebarInner: React.FC<SidebarProps> = ({
     </aside>
   );
 
-  if (standalone) {
-    return content;
-  }
+  if (!drawerOnly) return content;
 
   return (
     <>
-      {/* Desktop Persistent Sidebar */}
-      {!drawerOnly && <div className="hidden lg:block fixed inset-y-0 left-0 w-64 z-30">
-        {content}
-      </div>}
-
       {/* Mobile Drawer Backdrop & Slide-over */}
       {drawer.visible && (
         <div {...drawer.props} className="drawer lg:hidden fixed inset-0 z-50 flex">
@@ -468,12 +462,47 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
 export const Sidebar: React.FC<SidebarProps> = (props) => {
   return (
-    <Suspense
-      fallback={
-        <div className={`hidden lg:block ${props.isCollapsed ? 'w-16' : 'w-64'} bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800`} />
-      }
-    >
+    <Suspense fallback={null}>
       <SidebarInner {...props} />
     </Suspense>
   );
 };
+
+const narrowScreen = '(max-width: 1199px)';
+
+function subscribeToWidth(update: () => void) {
+  const query = window.matchMedia(narrowScreen);
+  query.addEventListener('change', update);
+  return () => query.removeEventListener('change', update);
+}
+
+function isNarrow() {
+  return window.matchMedia(narrowScreen).matches;
+}
+
+export function DesktopSidebar() {
+  const pathname = usePathname();
+  const [compact, setCompact] = React.useState<boolean | null>(null);
+  React.useEffect(() => {
+    try {
+      const saved = localStorage.getItem('kitto:compact-menu');
+      if (saved !== null) setCompact(saved === '1');
+    } catch { /* Keep the default when storage is unavailable. */ }
+  }, []);
+
+  const narrow = React.useSyncExternalStore(subscribeToWidth, isNarrow, () => false);
+  const collapsed = compact ?? narrow;
+
+  if (/^\/(admin|auth|login)(\/|$)/.test(pathname)) return null;
+
+  function toggle() {
+    setCompact(!collapsed);
+    try { localStorage.setItem('kitto:compact-menu', collapsed ? '0' : '1'); } catch { /* Session only. */ }
+  }
+
+  return (
+    <div className="desktop-sidebar" data-compact={collapsed}>
+      <Sidebar isCollapsed={collapsed} onToggleCollapse={toggle} />
+    </div>
+  );
+}
