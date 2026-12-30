@@ -1447,16 +1447,6 @@ dialog.kit-actions button[type=submit] {background:#245740;color:white;justify-c
   .inbox .conversation-actions a span {display:none}
   .inbox .conversation-actions a {padding:0;width:40px}
 }
-@media(min-width:1024px){
-  .desktop-sidebar aside.w-16 > div:first-child {min-height:0;flex:1;overflow-y:auto;scrollbar-width:thin}
-  .desktop-sidebar aside.w-16 > div:first-child > * {flex:none}
-}
-@media(min-width:1024px) and (max-height:720px){
-  .desktop-sidebar aside.w-16 {padding-block:8px}
-  .desktop-sidebar aside.w-16 > div {gap:5px}
-  .desktop-sidebar aside.w-16 nav {gap:2px}
-}
-
 .market.welcome > section.home-faq {margin-top:clamp(14px,2vw,26px)}
 
 .picker-title,.picker-search {display:flex;align-items:center;gap:10px;flex:none}
@@ -1738,14 +1728,24 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .desktop-sidebar {display:block;position:fixed;inset:var(--kit-top) auto 0 0;width:var(--rail-size);z-index:35}
   .desktop-sidebar aside {background:var(--panel);border-color:var(--divider-line);scrollbar-width:thin}
   .desktop-sidebar button[aria-expanded] {display:grid;place-items:center;min-width:36px;min-height:36px;color:var(--foreground)}
-  .desktop-sidebar aside.w-16 > div > * {flex-shrink:0}
-  .desktop-sidebar aside.w-16 nav a {display:grid;place-items:center;width:40px;height:40px}
+  .desktop-sidebar aside.w-16 {overflow:hidden;gap:6px;padding:8px 4px}
+  .desktop-sidebar aside.w-16 > div:first-child {flex:1;min-height:0;gap:6px}
+  .desktop-sidebar aside.w-16 > div:first-child > :not(nav) {flex:none}
+  .desktop-sidebar aside.w-16 > div:last-child {margin:0;gap:4px;padding-top:5px}
+  .desktop-sidebar aside.w-16 nav {
+    min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:none;gap:clamp(2px,calc(4vh - 26px),8px);padding-block:2px
+  }
+  .desktop-sidebar aside.w-16 nav::-webkit-scrollbar {display:none}
+  .desktop-sidebar aside.w-16 nav a {
+    display:grid;place-items:center;flex:none;padding:0;
+    width:40px;height:clamp(32px,calc(7vh - 11px),40px)
+  }
   .inbox.h-screen {left:var(--rail-size)}
   .kit-header .brand,.unified .site-actions .publish,.unified .site-actions a[title="Suhbatlar"],
   .unified .site-actions>button:last-child,.unified .site-actions>a[href="/wishlist"],
   .desktop-page-bar:not(.inbox > header) a[href="/"],.desktop-page-bar:not(.inbox > header) a[href="/"] + span {display:none}
   .kit-header .site-actions>a[href="/activity"]>span {display:none}
-  .desktop-sidebar aside.w-16 nav {flex-shrink:0}
   .kit-header .site-actions #kit-profile-links a[href="/wishlist"] {display:none}
 }
 @media(min-width:1024px) and (max-width:1320px){
