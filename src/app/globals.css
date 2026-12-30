@@ -480,7 +480,7 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .kit-header a[href="/messages"] {display:none}
   .kit-header button {min-width:40px;min-height:40px}
   .kit-dock {background:var(--panel);border-radius:18px 18px 0 0;padding-bottom:var(--kit-bottom);box-shadow:none}
-  .kit-dock > div {display:grid;grid-template-columns:1.1fr 1.25fr .85fr 1fr .9fr;padding:var(--dock-pad)}
+  .kit-dock > div {display:grid;grid-template-columns:1fr 1.12fr .84fr 1.12fr 1fr;padding:var(--dock-pad)}
   .kit-dock > div > a {height:var(--dock-row);margin:0;padding:0;gap:4px;border-radius:13px}
   .kit-dock a > span {margin:0;font-size:11px;line-height:14px}
   .kit-dock a[href="/add-book"] {gap:9px}
