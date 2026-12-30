@@ -101,9 +101,9 @@ const SidebarInner: React.FC<SidebarProps> = ({
       group: 'SHAXSIY KABINET',
       items: [
         {
-          label: 'Mening javonim',
-          href: '/cabinet?tab=my_books',
-          icon: BookOpen,
+          label: 'Shaxsiy kabinet',
+          href: '/cabinet',
+          icon: UserIcon,
           active: isLinkActive('/cabinet', 'my_books'),
         },
         {
@@ -215,7 +215,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
           {/* Navigation Icon List */}
           <nav className="flex flex-col items-center gap-1.5 w-full">
-            {navItems.flatMap((sec) => sec.items).filter(item => item.href !== '/' && (!user || item.href !== '/cabinet?tab=my_books')).map((item, idx) => {
+            {navItems.flatMap((sec) => sec.items).filter(item => item.href !== '/' && (!user || item.href !== '/cabinet')).map((item, idx) => {
               const Icon = item.icon;
               const active = item.active;
 

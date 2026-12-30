@@ -235,7 +235,7 @@ export const Header: React.FC<HeaderProps> = ({
                         >
                           <span className="flex items-center gap-2">
                             <UserIcon className="w-3.5 h-3.5 text-teal-600" />
-                            <span>Shaxsiy kabinetim</span>
+                            <span>Shaxsiy kabinet</span>
                           </span>
                           {myListingsCount > 0 && (
                             <span className="text-[10px] font-bold px-1.5 py-0.5 bg-stone-100 dark:bg-stone-800 rounded-full">
