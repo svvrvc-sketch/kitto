@@ -13,7 +13,7 @@ const sections = {
 }
 import { listingNames, listingType, exchangeable } from '@/lib/listings';
 import { Sections } from './Sections';
-import { Library,useReader } from './Reader';
+import { Library, ReadingList, useReader } from './Reader';
 import { useBlocks } from './Trust';
 import { score, norm } from '@/lib/reader';
 import { supabase as readerDb,isSupabaseConfigured as connected } from '@/lib/supabase';
@@ -44,7 +44,7 @@ import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, BookOpen, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, X, BookOpen, Bookmark, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -60,6 +60,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
   const router = useRouter();
   const blocked=useBlocks();
   const {data:history,change,search}=useReader();
+  const [reading, setReading] = useState(false);
   const [counts,setCounts]=useState<Record<string,number>>({});
   const { user, openAuthModal, openPhonePrompt, hasValidPhone } = useAuth();
   const { showToast } = useToast();
@@ -781,8 +782,22 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
 
         {/* Main Content Area */}
         <main className="catalog flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 sm:pb-16">
-          {/* Profile Tab View (Shaxsiy Kabinet) */}
-          {currentTab === 'profile' ? (
+          {saved && (
+            <div className="exchange-choice library-switch">
+              <div role="group" aria-label="Kitoblarim">
+                <button type="button" aria-pressed={!reading} onClick={() => setReading(false)}>
+                  <Bookmark size={16} aria-hidden /> Saqlanganlar
+                </button>
+                <button type="button" aria-pressed={reading} onClick={() => setReading(true)}>
+                  <BookOpen size={16} aria-hidden /> Mutolaa
+                </button>
+              </div>
+            </div>
+          )}
+          {saved && reading ? (
+            <ReadingList items={history.items} books={books.filter(b => !blocked.includes(b.ownerId))}
+              change={change} open={handleOpenDetail} />
+          ) : currentTab === 'profile' ? (
             <ProfileTab
               myListingsCount={myListings.length}
               swappedCount={swappedListingsCount}
@@ -935,7 +950,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               )}
             </>
           )}
-          {saved && <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/> }
+          {saved && !reading && <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/> }
         </main>
 
 

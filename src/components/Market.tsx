@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, LayoutGrid, X, Library, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Grid2X2, X, Library, Search } from "lucide-react";
 import { sections } from "./Sections";
 import { BOOK_CATEGORIES } from "@/lib/book-constants";
 import styles from "./catalogMenu.module.css";
@@ -42,7 +42,7 @@ const slides = [
   ],
 ];
 const menuItems = [
-  ["/catalog?all=1", "Barcha kitoblar", Library],
+  ["/catalog?all=1", "Kitoblar", Library],
   ...sections.map(([kind,label,,Icon])=>[`/catalog/${kind}`,label,Icon] as const),
   ["/wanted","Izlanayotgan kitoblar",Search],
 ] as const;
@@ -84,13 +84,12 @@ export function CatalogMenu({current}: {current: boolean}) {
   return <>
     <button ref={trigger} aria-current={current ? "page" : undefined} className="market-menu" aria-expanded={open} aria-controls="kit-directory"
       aria-haspopup="dialog" onClick={()=>{select(0);toggle(!open)}}>
-      {open ? <X size={18}/> : <LayoutGrid size={18}/>} Katalog
+      {open ? <X size={18}/> : <Grid2X2 size={18}/>} Katalog
     </button>
     <dialog ref={menu} id="kit-directory" open={open} className={styles.panel} aria-label="Katalog"
       onClick={e=>{if ((e.target as Element).closest('a')) toggle(false)}}>
       {open && <div className={styles.inner}>
         <nav className={styles.side} aria-label="Kitob bo‘limlari">
-          <Link href="/catalog"><LayoutGrid size={20}/>Kitoblar katalogi<ChevronRight size={15}/></Link>
           {menuItems.map(([url,label,Icon],i)=>(
             <Link key={url} href={url} onMouseEnter={()=>select(i)} onFocus={()=>select(i)}
               data-selected={i===index}>

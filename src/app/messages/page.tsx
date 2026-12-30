@@ -385,7 +385,7 @@ function MessagesContent() {
   // If not authenticated
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4 max-sm:pt-16 max-sm:pb-24">
+      <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
         <div className="guest-inbox absolute inset-x-0 top-0"><MobileBar title="Suhbatlar" /></div>
         <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
           <div className="w-16 h-16 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center mx-auto mb-4 border border-teal-500/20">
@@ -409,7 +409,6 @@ function MessagesContent() {
             <BackLink fallback="/catalog" />
           </div>
         </div>
-        <BottomNav />
       </div>
     );
   }

@@ -32,7 +32,7 @@ const pageTitles: Record<string, string> = {
   '/wishlist': 'Saqlanganlar',
   '/activity': 'Faoliyatim',
   '/activity/requests': 'So‘rovlarim',
-  '/wanted': 'Izlanayotgan kitoblar',
+  '/wanted': 'Izlanmoqda',
   '/faq': 'Savollar',
   '/about': 'Kitto haqida',
   '/how-it-works': 'Qo‘llanma',
