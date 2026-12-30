@@ -802,7 +802,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                 const b = books.find((x) => x.id === bookId);
                 if (b) handleOpenDetail(b);
               }}
-              onGoToFeed={() => router.push('/catalog')}
+              onGoToFeed={() => router.push('/catalog?all=1')}
               onOpenUserProfile={handleOpenUserProfile}
               onOpenAddModal={handleOpenAddBookModal}
               books={books}
@@ -927,7 +927,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
                   sectionName={feedFilter==='all'?undefined:listingNames[feedFilter]}
                   onResetFilters={resetFilters}
                   onOpenAddModal={handleOpenAddBookModal}
-                  onGoToFeed={() => router.push('/catalog')}
+                  onGoToFeed={() => router.push('/catalog?all=1')}
                   onOpenAuthModal={() => openAuthModal('Kitob joylash uchun tizimga kiring')}
                   isAuthenticated={!!user}
                   searchQuery={searchQuery}

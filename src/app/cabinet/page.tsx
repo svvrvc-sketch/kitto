@@ -1,4 +1,5 @@
 'use client';
+import { SavedLink } from '@/components/SavedLink';
 import { KittoImage } from '@/components/KittoImage';
 import { MobileBar } from "@/components/MobileBar";
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
@@ -282,7 +283,7 @@ function CabinetContent() {
   // Unauthenticated view
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
+      <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4 max-sm:pt-16 max-sm:pb-24">
         <div className="absolute inset-x-0 top-0"><MobileBar title="Shaxsiy kabinet" /></div>
         <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
           <div className="w-16 h-16 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 flex items-center justify-center mx-auto mb-4 border border-stone-200 dark:border-stone-700">
@@ -301,7 +302,7 @@ function CabinetContent() {
           >
             <span>Kirish</span>
           </button>
-          <Link className="inline-flex items-center min-h-11 mt-2 text-sm underline underline-offset-4" href="/">Bosh sahifaga qaytish</Link>
+          <Link className="hidden sm:inline-flex items-center min-h-11 mt-2 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm" href="/">Bosh sahifaga qaytish</Link>
 
 
           <div className="mt-6 pt-5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
@@ -309,6 +310,7 @@ function CabinetContent() {
             <span>15 kun kirmasangiz, hisobingizdan avtomatik chiqiladi.</span>
           </div>
         </div>
+        <BottomNav />
       </div>
     );
   }
@@ -333,6 +335,7 @@ function CabinetContent() {
             </button>
             <div className="font-sans text-lg font-bold">Shaxsiy kabinet</div>
           </div>
+          <SavedLink />
           <Link href="/activity" aria-label="Faoliyat va bildirishnomalar" className="grid place-items-center w-11 h-11">
             <Bell size={19}/>
           </Link>

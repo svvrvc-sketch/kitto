@@ -1,5 +1,6 @@
 'use client';
 
+import { SavedLink } from '@/components/SavedLink';
 import { useState } from 'react';
 import { Bell, Menu } from 'lucide-react';
 import Link from 'next/link';
@@ -14,6 +15,7 @@ export function MobileBar({ title }: { title: string }) {
           <Menu size={20} />
         </button>
         <span className="truncate">{title}</span>
+        <SavedLink />
         <Link href="/activity" aria-label="Faoliyat va bildirishnomalar"><Bell size={19} /></Link>
       </div>
       <Sidebar drawerOnly mobileOpen={open} onCloseMobile={() => setOpen(false)} />

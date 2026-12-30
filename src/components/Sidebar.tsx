@@ -95,7 +95,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           label: 'Kitoblar katalogi',
           href: '/catalog',
           icon: Library,
-          active: pathname === '/catalog' || pathname?.startsWith('/catalog'),
+          active: pathname.startsWith('/catalog') || pathname.startsWith('/book/') || pathname === '/wanted',
         },
       ],
     },

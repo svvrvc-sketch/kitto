@@ -1,5 +1,6 @@
 "use client";
 
+import { SavedLink } from '@/components/SavedLink';
 import { MobileBar } from '@/components/MobileBar';
 import { KittoImage } from '@/components/KittoImage';
 import React, { useState, useEffect, useRef } from "react";
@@ -7,7 +8,6 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
   Bell,
-  Bookmark,
   Moon,
   Sun,
   User as UserIcon,
@@ -32,7 +32,7 @@ const pageTitles: Record<string, string> = {
   '/wishlist': 'Saqlanganlar',
   '/activity': 'Faoliyatim',
   '/activity/requests': 'So‘rovlarim',
-  '/wanted': 'Izlanayotgan kitoblar',
+  '/wanted': 'Izlanmoqda',
   '/faq': 'Savollar',
   '/about': 'Kitto haqida',
   '/how-it-works': 'Qo‘llanma',
@@ -138,15 +138,11 @@ export const Header: React.FC<HeaderProps> = ({
             </form>
           )}
           <div className="site-actions">
-            {isAuthenticated && user ? (
+            <SavedLink />
+            {isAuthenticated && user && (
               <Link href="/activity" title="Faoliyat va bildirishnomalar" aria-label="Faoliyat va bildirishnomalar">
                 <Bell size={19} />
                 <span>Bildirishnomalar</span>
-              </Link>
-            ) : (
-              <Link href="/wishlist" title="Saqlanganlar" aria-label="Saqlanganlar">
-                <Bookmark strokeWidth={1.55} size={19} />
-                <span>Saqlanganlar</span>
               </Link>
             )}
 
@@ -235,14 +231,6 @@ export const Header: React.FC<HeaderProps> = ({
                           )}
                         </Link>
 
-                        <Link
-                          href="/wishlist"
-                          onClick={() => setShowProfileMenu(false)}
-                          className="flex items-center gap-2 px-3 py-2 text-xs rounded-xl"
-                        >
-                          <Bookmark size={14} />
-                          Saqlanganlar
-                        </Link>
                         {isAdmin && (
                           <Link
                             href="/admin"
