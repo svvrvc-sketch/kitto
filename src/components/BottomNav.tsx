@@ -1,6 +1,6 @@
 'use client';
 
-import { LayoutGrid, House, MessageCircle, Plus } from 'lucide-react';
+import { Bookmark, House, MessageCircle, Plus } from 'lucide-react';
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -22,20 +22,20 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
 
   const unreadChatCount = propUnreadCount ?? (chatContext?.totalUnreadCount || 0);
 
-  const isCatalog = pathname.startsWith('/catalog') || pathname.startsWith('/book/') || pathname === '/wanted';
+  const isHome = pathname === "/" || pathname?.startsWith('/catalog') || pathname?.startsWith('/book/');
   const isMessages = pathname === '/messages' || pathname?.startsWith('/messages');
   const isCabinet = pathname === '/cabinet';
 
   return (
     <nav aria-label="Asosiy menyu" className="kit-dock fixed bottom-0 left-0 right-0 z-40 sm:hidden border-t dark:border-white/10">
       <div className="max-w-md mx-auto">
-        <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>
+        <Link href="/" aria-current={isHome ? 'page' : undefined}>
           <House aria-hidden="true" />
           <span>Bosh sahifa</span>
         </Link>
-        <Link href="/catalog" aria-current={isCatalog ? 'page' : undefined}>
-          <LayoutGrid aria-hidden="true" />
-          <span>Katalog</span>
+        <Link href="/wishlist" aria-current={pathname === '/wishlist' ? 'page' : undefined}>
+          <Bookmark aria-hidden="true" />
+          <span>Saqlanganlar</span>
         </Link>
 
         <Link

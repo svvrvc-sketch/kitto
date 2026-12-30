@@ -480,7 +480,7 @@ body :is(button,a):focus-visible {outline:3px solid var(--accent);outline-offset
   .kit-header a[href="/messages"] {display:none}
   .kit-header button {min-width:40px;min-height:40px}
   .kit-dock {background:var(--panel);border-radius:18px 18px 0 0;padding-bottom:var(--kit-bottom);box-shadow:none}
-  .kit-dock > div {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:var(--dock-pad)}
+  .kit-dock > div {display:grid;grid-template-columns:1.1fr 1.25fr .85fr 1fr .9fr;padding:var(--dock-pad)}
   .kit-dock > div > a {height:var(--dock-row);margin:0;padding:0;gap:4px;border-radius:13px}
   .kit-dock a > span {margin:0;font-size:11px;line-height:14px}
   .kit-dock a[href="/add-book"] {gap:9px}
@@ -1690,11 +1690,7 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
     display:grid;place-items:center;flex:none;width:44px;height:44px;
     border-radius:12px;color:inherit;background:transparent;
   }
-  .mobile-page-bar .saved-link,.cabinet-bar .saved-link {margin-left:auto;margin-right:-10px}
-  .cabinet-bar .saved-link {display:grid;place-items:center;width:44px;height:44px}
-  .mobile-page-bar .saved-link[aria-current] {color:var(--accent)}
-  .cabinet-bar > div:first-child {min-width:0}
-  .cabinet-bar .text-lg {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mobile-page-bar a {margin-left:auto}
   .mobile-page-bar :is(button,a):active {background:var(--wash)}
   html:not(.dark) :is(.inbox,.guest-inbox) .mobile-page-bar {background:white;color:#1b241d}
   .inbox[data-reading=true] > .mobile-page-bar,

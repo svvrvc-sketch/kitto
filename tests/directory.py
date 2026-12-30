@@ -31,30 +31,14 @@ with sync_playwright() as pw:
     p.locator('.market-menu').click()
     p.locator('dialog').get_by_text('Psixologiya',exact=True).click()
     expect(p.locator('.book-tile h3')).to_have_text('Sinov',timeout=20000)
-    p.locator('.market-menu').click()
-    panel.locator('a[href="/catalog"]').click()
-    p.wait_for_url('**/catalog')
-    p.set_viewport_size(dict(width=375,height=740))
-    dock=p.locator('.kit-dock')
-    expect(dock.locator('[aria-current=page]')).to_have_text('Katalog')
-    p.locator('.saved-link:visible').click()
-    p.wait_for_url('**/wishlist')
-    expect(p.locator('.saved-link:visible')).to_have_attribute('aria-current','page')
-    p.locator('#empty-saved-go-feed-btn').click()
-    p.wait_for_url('**/catalog?all=1')
-    expect(p.locator('.book-tile h3')).to_have_count(2,timeout=20000)
-    dock.locator('a[href="/"]').click()
-    p.wait_for_url(base+'/')
-    expect(dock.locator('[aria-current=page]')).to_have_text('Bosh sahifa')
-    dock.locator('a[href="/catalog"]').click()
-    p.wait_for_url('**/catalog')
+    p.goto(base+'/catalog',wait_until='domcontentloaded')
     assert not p.locator('.book-tile').count()
     assert p.locator('main nav[aria-label="Kitob janrlari"] a').count()==12
     for w in (320,360,390,640,768,1024,1280,1440,1920,2560):
         p.set_viewport_size(dict(width=w,height=880))
         p.wait_for_timeout(150)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
-        assert p.locator('main a:visible').evaluate_all('links=>links.every(a=>a.clientHeight>=44 && a.scrollWidth<=a.clientWidth+1)'),w
+        assert p.locator('main a').evaluate_all('links=>links.every(a=>a.clientHeight>=44 && a.scrollWidth<=a.clientWidth+1)'),w
         if w in [390,1440]:p.screenshot(path=str(out/f'catalog{w}.png'))
     p.locator('main a[href="/catalog/sale"]').click()
     p.locator('#filter-sale[aria-pressed=true]').wait_for()

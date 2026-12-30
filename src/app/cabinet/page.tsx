@@ -1,5 +1,4 @@
 'use client';
-import { SavedLink } from '@/components/SavedLink';
 import { KittoImage } from '@/components/KittoImage';
 import { MobileBar } from "@/components/MobileBar";
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
@@ -335,7 +334,6 @@ function CabinetContent() {
             </button>
             <div className="font-sans text-lg font-bold">Shaxsiy kabinet</div>
           </div>
-          <SavedLink />
           <Link href="/activity" aria-label="Faoliyat va bildirishnomalar" className="grid place-items-center w-11 h-11">
             <Bell size={19}/>
           </Link>
