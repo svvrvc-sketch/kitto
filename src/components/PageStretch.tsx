@@ -59,11 +59,9 @@ export function PageStretch() {
 
       // Scrub a paused animation so the browser keeps control of native scrolling.
       if (!motion) {
-        const origin = drag.edge > 0 ? 'top' : 'bottom';
-        const scale = 1 + Math.min(0.045, 28 / page.offsetHeight);
         motion = page.animate([
-          { translate: '0 0', scale: '1 1', transformOrigin: origin },
-          { translate: '0 ' + drag.edge * 32 + 'px', scale: '1 ' + scale, transformOrigin: origin },
+          { translate: '0 0' },
+          { translate: '0 ' + drag.edge * 32 + 'px' },
         ], { duration: 300, fill: 'both', easing: 'cubic-bezier(.2,.7,.35,1)' });
         motion.pause();
       }
@@ -74,12 +72,11 @@ export function PageStretch() {
       const page = drag?.page;
       drag = undefined;
       if (!motion || !page || !motion.currentTime) return reset();
-      const style = getComputedStyle(page);
-      const { translate, scale, transformOrigin } = style;
+      const { translate } = getComputedStyle(page);
       motion.cancel();
       motion = page.animate([
-        { translate, scale, transformOrigin },
-        { translate: '0 0', scale: '1 1', transformOrigin },
+        { translate },
+        { translate: '0 0' },
       ], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1.12)' });
       motion.onfinish = event => { if (motion === event.target) reset(); };
     }
