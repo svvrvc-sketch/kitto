@@ -1,5 +1,6 @@
 'use client';
 
+import { MobileBar } from '@/components/MobileBar';
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import { exchangeable, listingNames, priceLabel } from '@/lib/listings';
@@ -112,7 +113,8 @@ function UserProfileContent() {
   return (
     <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
       {/* Clean Store Header */}
-      <header className="sticky top-0 z-30 w-full bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <MobileBar title="Kitobxon profili" />
+      <header className="desktop-page-bar sticky top-0 z-30 w-full bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">

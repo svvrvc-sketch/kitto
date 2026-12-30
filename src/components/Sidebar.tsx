@@ -37,6 +37,7 @@ export interface SidebarProps {
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   standalone?: boolean;
+  drawerOnly?: boolean;
 }
 
 const SidebarInner: React.FC<SidebarProps> = ({
@@ -45,6 +46,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
   isCollapsed = false,
   onToggleCollapse,
   standalone = false,
+  drawerOnly = false,
 }) => {
   const drawer = useLayer(mobileOpen, onCloseMobile, 'Menyu');
   React.useEffect(() => {
@@ -444,9 +446,9 @@ const SidebarInner: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <div className="hidden lg:block fixed inset-y-0 left-0 w-64 z-30">
+      {!drawerOnly && <div className="hidden lg:block fixed inset-y-0 left-0 w-64 z-30">
         {content}
-      </div>
+      </div>}
 
       {/* Mobile Drawer Backdrop & Slide-over */}
       {drawer.visible && (

@@ -744,6 +744,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
 
         {/* Main Header with Region location trigger */}
         <Header
+          mobileTitle={saved ? "Saqlanganlar" : kind ? sections[kind][0] : effectiveCategory || "Barcha kitoblar"}
           publish={kind?handleOpenAddBookModal:undefined}
           publishLabel={kind?sections[kind][2]:undefined}
           darkMode={isDark}

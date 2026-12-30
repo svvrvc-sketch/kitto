@@ -1677,3 +1677,36 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
 .chat-topic svg {flex:none}
 .chat-topic span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .chat-topic a:hover {border-color:var(--accent)}
+
+.mobile-page-bar {display:none}
+@media(max-width:639px){
+  .mobile-page-bar {
+    display:flex;align-items:center;gap:10px;flex:none;position:sticky;
+    top:var(--kit-top);z-index:30;height:53px;padding:4px 12px;
+    background:var(--background);border-bottom:1px solid var(--divider-line);
+    color:var(--foreground);font-size:16px;font-weight:450;
+  }
+  .mobile-page-bar :is(button,a) {
+    display:grid;place-items:center;flex:none;width:44px;height:44px;
+    border-radius:12px;color:inherit;background:transparent;
+  }
+  .mobile-page-bar a {margin-left:auto}
+  .mobile-page-bar :is(button,a):active {background:var(--wash)}
+  html:not(.dark) :is(.inbox,.guest-inbox) .mobile-page-bar {background:white;color:#1b241d}
+  .inbox[data-reading=true] > .mobile-page-bar,
+  body .desktop-page-bar, .inbox > header.desktop-page-bar,
+  .kit-header.unified[data-inner=true]:not(:has(form)),
+  .kit-header[data-inner=true] .market-row > :not(form),
+  .directory-page .menu-title,.catalog .catalog-heading,
+  .kit-header[data-inner=true] ~ main > .menu-title > :is(h1,:first-child) {display:none}
+  .kit-header.unified[data-inner=true] {position:static}
+  .inbox .chat-search .thread-heading:has(.new-reader) {position:absolute;right:10px;z-index:2;height:46px}
+}
+@media(min-width:640px){.inbox .thread-heading button.new-reader {display:none}}
+@media(max-width:639px){
+  .publisher > h1,.inbox .kit-actions button.tablet-new-chat {display:none}
+  .inbox .chat-layout .chat-search:has(.new-reader) {position:relative;padding-right:60px}
+  .inbox .chat-layout .chat-search:has(.new-reader + button) {padding-right:102px}
+}
+html:not(.dark) .inbox :is(.conversation-head,header.desktop-page-bar) {background:white;color:#1b241d}
+html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:inherit;background:transparent}

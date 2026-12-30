@@ -1,5 +1,6 @@
 'use client';
 
+import { MobileBar } from '@/components/MobileBar';
 import { groupChats } from '@/components/chat/groupChats';
 import { useThreadPress } from '@/components/chat/useThreadPress';
 import { useChatTools } from '@/components/chat/useChatTools';
@@ -385,6 +386,7 @@ function MessagesContent() {
   if (!isAuthenticated || !user) {
     return (
       <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
+        <div className="guest-inbox absolute inset-x-0 top-0"><MobileBar title="Suhbatlar" /></div>
         <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
           <div className="w-16 h-16 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center mx-auto mb-4 border border-teal-500/20">
             <MessageSquare className="w-8 h-8 stroke-[1.8]" />
@@ -443,7 +445,8 @@ function MessagesContent() {
   return (
     <div ref={inbox} data-reading={Boolean(activeThread)} className="inbox h-screen flex flex-col bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors overflow-hidden">
       {/* 1. Dedicated Full-Width Header (Clean & Uncrowded on Mobile & Desktop) */}
-      <header className="h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
+      <MobileBar title="Suhbatlar" />
+      <header className="desktop-page-bar h-14 sm:h-16 px-3 sm:px-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-2 sm:gap-4 min-w-0">
           <BackLink compact />
           <Link href="/" className="flex lg:hidden items-center gap-2 group focus:outline-none shrink-0" title="Kitto">
@@ -513,12 +516,13 @@ function MessagesContent() {
             <div className="thread-heading">
               <div><h2>Suhbatlar</h2></div>
               <div className="flex gap-1">
+                <button className="new-reader" aria-label="Yangi suhbat" onClick={openReaderSearch}><UserPlus size={18}/></button>
                 {conversations.length > 0 && <button aria-label="Suhbatlar menyusi" onClick={()=>menu.current?.showModal()}><Ellipsis size={21}/></button>}
               </div>
             </div>
             <dialog className="kit-actions" ref={menu} aria-label="Suhbatlar menyusi" onClick={e=>{if(e.target===e.currentTarget)menu.current?.close()}}>
               <div>
-                <button onClick={()=>{menu.current?.close();openReaderSearch()}}><UserPlus size={18}/>Yangi suhbat</button>
+                <button className="tablet-new-chat" onClick={()=>{menu.current?.close();openReaderSearch()}}><UserPlus size={18}/>Yangi suhbat</button>
                 <button className="danger" onClick={()=>{menu.current?.close();handleClearAllChatsConfirm()}}><Trash2 size={18}/>Barcha suhbatlarni tozalash</button>
                 <button onClick={()=>menu.current?.close()}>Bekor qilish</button>
               </div>

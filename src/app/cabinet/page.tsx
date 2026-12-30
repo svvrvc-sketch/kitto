@@ -1,5 +1,6 @@
 'use client';
 import { KittoImage } from '@/components/KittoImage';
+import { MobileBar } from "@/components/MobileBar";
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
 
 import { listingNames } from '@/lib/listings';
@@ -282,6 +283,7 @@ function CabinetContent() {
   if (!isAuthenticated || !user) {
     return (
       <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 flex flex-col justify-center items-center p-4">
+        <div className="absolute inset-x-0 top-0"><MobileBar title="Shaxsiy kabinet" /></div>
         <div className="max-w-md w-full bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl p-8 sm:p-10 text-center shadow-xl">
           <div className="w-16 h-16 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 flex items-center justify-center mx-auto mb-4 border border-stone-200 dark:border-stone-700">
             <UserIcon className="w-8 h-8 stroke-[1.6]" />

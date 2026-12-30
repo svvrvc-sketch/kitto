@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileBar } from '@/components/MobileBar';
 import { KittoImage } from '@/components/KittoImage';
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -26,7 +27,20 @@ import { useChat } from "@/context/ChatContext";
 import { CatalogMenu } from "./Market";
 import { Logo } from "./Logo";
 
+const pageTitles: Record<string, string> = {
+  '/catalog': 'Katalog',
+  '/wishlist': 'Saqlanganlar',
+  '/activity': 'Faoliyatim',
+  '/activity/requests': 'So‘rovlarim',
+  '/wanted': 'Izlanayotgan kitoblar',
+  '/faq': 'Savollar',
+  '/about': 'Kitto haqida',
+  '/how-it-works': 'Qo‘llanma',
+  '/safety': 'Xavfsizlik',
+};
+
 interface HeaderProps {
+  mobileTitle?: string;
   hideLogin?: boolean;
   showSearch?: boolean;
   publish?: () => void;
@@ -41,6 +55,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  mobileTitle,
   hideLogin = false,
   showSearch = false,
   publish,
@@ -100,7 +115,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <>
-      <header className="kit-header unified">
+      {pathname !== '/' && <MobileBar title={mobileTitle || pageTitles[pathname] || 'Kitob haqida'} />}
+      <header className="kit-header unified" data-inner={pathname !== '/'}>
         <div className="market-row">
           <Link href="/" aria-label="Kitto" className="brand">
             <Logo showTagline={false} />

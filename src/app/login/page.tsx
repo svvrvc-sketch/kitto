@@ -1,5 +1,6 @@
 'use client';
 
+import { MobileBar } from "@/components/MobileBar";
 import { BackLink } from "@/components/BackLink";
 import React, { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -29,10 +30,11 @@ function LoginFormContent() {
 
   return (
     <div className="access-screen min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-stone-900 dark:text-stone-100 flex flex-col justify-center items-center p-4">
+      <div className="absolute inset-x-0 top-0"><MobileBar title="Kirish" /></div>
       <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-stone-200/90 dark:border-zinc-800 rounded-3xl shadow-editorial p-7 sm:p-9 text-center space-y-6">
         {/* Logo & Headline */}
         <div>
-          <Link href="/" className="inline-flex items-center gap-2 mb-3 group">
+          <Link href="/" className="hidden sm:inline-flex items-center gap-2 mb-3 group">
             <div className="p-2 rounded-2xl bg-amber-600 text-white shadow-md group-hover:scale-105 transition-transform">
               <LogoIcon size={32} />
             </div>
