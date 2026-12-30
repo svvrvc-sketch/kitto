@@ -14,14 +14,16 @@ export default function LandingPage() {
       {/* 1. Global Uniform Header */}
       <Header showSearch />
 
-      <main className="market welcome w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-7 flex-1">
-        <MarketBanner/>
-        <Sections />
-        <Discover/>
-      </main>
+      <div data-page-content className="flex flex-1 flex-col">
+        <main className="market welcome w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 lg:py-7 flex-1">
+          <MarketBanner/>
+          <Sections />
+          <Discover/>
+        </main>
 
-      {/* Footer */}
-      <Footer />
+        {/* Footer */}
+        <Footer />
+      </div>
 
       {/* Mobile App-style Bottom Navigation Dock */}
       <BottomNav />

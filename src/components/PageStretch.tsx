@@ -7,7 +7,7 @@ export function PageStretch() {
   const path = usePathname();
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let drag: { page: HTMLElement; x: number; y: number; edge: number } | undefined;
+    let drag: { page: HTMLElement; root: Element; x: number; y: number; edge: number } | undefined;
     let motion: Animation | undefined;
 
     function reset() {
@@ -21,33 +21,37 @@ export function PageStretch() {
       const target = event.target;
       if (reduced.matches || event.touches.length !== 1 || !(target instanceof Element) ||
           (window.visualViewport?.scale ?? 1) !== 1 ||
-          target.closest('input,textarea,select,[contenteditable],dialog,[data-layer],.kit-dock,aside,.inbox') ||
+          target.closest('input,textarea,select,[contenteditable],dialog,[data-layer],.kit-dock,aside') ||
           document.querySelector('dialog[open],[data-layer],[aria-modal=true]')) return;
 
-      const page = target.closest('main') ?? document.querySelector('main');
+      const pane = target.closest('.thread-list, .chat-log');
+      if (!pane && target.closest('.inbox')) return;
+      const root = pane ?? document.documentElement;
+      const page = pane
+        ? pane.querySelector(':scope > [data-scroll-content]')
+        : target.closest('[data-page-content]') ?? target.closest('main') ?? document.querySelector('main');
       if (!(page instanceof HTMLElement) || !page.offsetHeight) return;
-      for (let el: Element | null = target; el && el !== document.body; el = el.parentElement) {
+      for (let el: Element | null = target; el && el !== pane && el !== document.body; el = el.parentElement) {
         const style = getComputedStyle(el);
         if (style.position === 'fixed' ||
             (/auto|scroll/.test(style.overflowY) && el.scrollHeight > el.clientHeight)) return;
       }
       const { clientX: x, clientY: y } = event.touches[0];
-      drag = { page, x, y, edge: 0 };
+      drag = { page, root, x, y, edge: 0 };
     }
 
     function move(event: TouchEvent) {
       if (!drag) return;
       if (event.touches.length !== 1 || reduced.matches) return reset();
       const { clientX: x, clientY: y } = event.touches[0];
-      const { page } = drag;
+      const { page, root } = drag;
       const dy = y - drag.y;
       if (!drag.edge) {
         if (Math.abs(dy) < 5 && Math.abs(x - drag.x) < 5) return;
         if (Math.abs(x - drag.x) >= Math.abs(dy)) return reset();
         drag.edge = Math.sign(dy);
       }
-      const root = document.documentElement;
-      const atEdge = drag.edge > 0 ? scrollY <= 1 : scrollY + root.clientHeight >= root.scrollHeight - 1;
+      const atEdge = drag.edge > 0 ? root.scrollTop <= 1 : root.scrollTop + root.clientHeight >= root.scrollHeight - 1;
       if (!atEdge || dy * drag.edge < 0) {
         motion?.cancel();
         motion = undefined;

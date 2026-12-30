@@ -575,6 +575,7 @@ function MessagesContent() {
 
           {/* Thread Items List */}
           <div className="thread-list flex-1 overflow-y-auto">
+            <div data-scroll-content>
             {userThreads.length > 0 ? (
               userThreads.map((thread) => {
                 const isSelected = thread.id === activeThreadId;
@@ -668,6 +669,7 @@ function MessagesContent() {
                 </p>
               </div>
             )}
+            </div>
           </div>
         </div>
 
@@ -730,6 +732,7 @@ function MessagesContent() {
               </div>}
               <div className="chat-log flex-1 min-h-0 overflow-y-auto" role="log" aria-label="Xabarlar"
                 onScroll={({currentTarget: el}) => { nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 90; tools.setAway(!nearBottom.current); }}>
+                <div data-scroll-content>
                 {messages.map((msg, i) => {
                   const isMe = msg.senderId === currentUserId;
 
@@ -802,6 +805,7 @@ function MessagesContent() {
                 })}
 
                 <div ref={messagesEndRef} />
+                </div>
               </div>
 
               {activeThread.bookCount > 1 && messages[messages.length-1]?.conversationId !== activeThread.id && !tools.reply && !edit && (
