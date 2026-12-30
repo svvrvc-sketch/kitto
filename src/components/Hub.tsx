@@ -227,7 +227,7 @@ function Activity() {
     <>
 
       {rows.length > 0 && !error && <div className={s.actions}>
-        <h2>Bildirishnomalar</h2>
+        <h2 className="sr-only">Bildirishnomalar</h2>
         {(pending.length > 0 || unread) && (
         <button
           className={s.btn}
@@ -302,7 +302,7 @@ export function Hub({requests = false}: {requests?: boolean}) {
       <main className={s.main}>
         <div className="menu-title">
           <BackLink compact fallback={requests ? "/activity" : "/"} />
-          <h1>{requests ? "So‘rovlarim" : "Faoliyatim"}</h1>
+          <h1>{requests ? "So‘rovlarim" : "Bildirishnoma"}</h1>
           {!requests && user && online && <Requests uid={user.id} shortcut />}
         </div>
         {!user ? (

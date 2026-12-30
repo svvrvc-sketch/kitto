@@ -14,7 +14,7 @@ export function MobileBar({ title }: { title: string }) {
           <Menu size={20} />
         </button>
         <span className="truncate">{title}</span>
-        <Link href="/activity" aria-label="Faoliyat va bildirishnomalar"><Bell size={19} /></Link>
+        <Link href="/activity" aria-label="Bildirishnoma"><Bell size={19} /></Link>
       </div>
       <Sidebar drawerOnly mobileOpen={open} onCloseMobile={() => setOpen(false)} />
     </>

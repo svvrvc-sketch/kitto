@@ -11,7 +11,7 @@ export const botCommands = [
   ['saved', 'Saqlanganlar'],
   ['wanted', 'Izlanayotgan kitoblar'],
   ['messages', 'Suhbatlar'],
-  ['activity', 'Faoliyat va bildirishnomalar'],
+  ['activity', 'Bildirishnoma'],
   ['profile', 'Shaxsiy kabinet'],
   ['help', 'Kirish va foydalanish bo‘yicha yordam'],
   ['support', 'Yordam xizmati'],

@@ -333,7 +333,7 @@ function CabinetContent() {
             </button>
             <div className="font-sans text-lg font-bold">Shaxsiy kabinet</div>
           </div>
-          <Link href="/activity" aria-label="Faoliyat va bildirishnomalar" className="grid place-items-center w-11 h-11">
+          <Link href="/activity" aria-label="Bildirishnoma" className="grid place-items-center w-11 h-11">
             <Bell size={19}/>
           </Link>
           <div className="hidden sm:flex items-center gap-2">

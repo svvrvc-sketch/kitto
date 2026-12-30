@@ -32,7 +32,7 @@ import { Logo } from "./Logo";
 const pageTitles: Record<string, string> = {
   '/catalog': 'Katalog',
   '/wishlist': 'Saqlanganlar',
-  '/activity': 'Faoliyatim',
+  '/activity': 'Bildirishnoma',
   '/activity/requests': 'So‘rovlarim',
   '/wanted': 'Izlanmoqda',
   '/faq': 'Savollar',
@@ -148,9 +148,9 @@ export const Header: React.FC<HeaderProps> = ({
           )}
           <div className="site-actions">
             {isAuthenticated && user ? (
-              <Link href="/activity" title="Faoliyat va bildirishnomalar" aria-label="Faoliyat va bildirishnomalar">
+              <Link href="/activity" title="Bildirishnoma" aria-label="Bildirishnoma">
                 <Bell size={19} />
-                <span>Bildirishnomalar</span>
+                <span>Bildirishnoma</span>
               </Link>
             ) : (
               <Link href="/wishlist" title="Saqlanganlar" aria-label="Saqlanganlar">
