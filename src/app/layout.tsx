@@ -1,3 +1,4 @@
+import { PageStretch } from "@/components/PageStretch";
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import "@fontsource-variable/inter";
@@ -86,6 +87,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased min-h-screen bg-[#F6F2E9] dark:bg-zinc-950 text-[#1B241D] dark:text-[#F6F2E9] font-sans selection:bg-amber-600 selection:text-white dark:selection:bg-amber-500 dark:selection:text-zinc-900 overflow-x-clip transition-colors duration-200">
         <TelegramAppInit />
+        <PageStretch />
         <ThemeProvider>
           <ToastProvider>
             <AuthProvider>
