@@ -543,10 +543,10 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
             </div>
 
             {/* Submit Button */}
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="publish-actions">
               <Link
                 href={wanted ? "/wanted" : "/catalog"}
-                className="px-5 py-3 rounded-2xl border border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-stone-300 font-semibold text-xs hover:bg-stone-50"
+                className="border border-stone-200 dark:border-zinc-700 text-stone-700 dark:text-stone-300 hover:bg-stone-50"
               >
                 Bekor qilish
               </Link>
@@ -554,14 +554,14 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
               <button
                 type="submit"
                 disabled={isSubmitting || isUploading}
-                className="px-8 py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-semibold text-xs tracking-wide shadow-md transition-all disabled:opacity-50 flex items-center gap-2"
+                className="bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white transition-all disabled:opacity-50"
               >
                 {isSubmitting ? (
-                  <span>Joylashtirilmoqda...</span>
+                  <span>Kuting…</span>
                 ) : (
                   <>
                     <Plus className="w-4 h-4 stroke-[2.5]" />
-                    <span>{wanted ? 'E’lon berish' : 'Kitobni eʼlon qilish'}</span>
+                    <span>E’lon berish</span>
                   </>
                 )}
               </button>

@@ -1752,3 +1752,13 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   body:has(.desktop-sidebar[data-compact=false]) :is(.market-grid,.catalog .feed-results) {grid-template-columns:repeat(4,minmax(0,1fr))}
   body:has(.desktop-sidebar[data-compact=false]) :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"] {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+.publisher .publish-actions {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  max-width:380px;margin-inline-start:auto;padding-top:8px
+}
+.publisher .publish-actions > :is(a,button) {
+  display:flex;justify-content:center;align-items:center;gap:6px;
+  min-width:0;min-height:48px;padding:10px 4px;border-radius:12px;
+  font-size:clamp(13px,3.7vw,14px);font-weight:600;line-height:1.3;text-align:center
+}
