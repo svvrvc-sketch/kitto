@@ -11,6 +11,7 @@ import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
+  Bookmark,
   BookOpen,
   ArrowLeftRight,
   Compass,
@@ -66,10 +67,10 @@ const GENRE_CHIPS = [
 function CabinetContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const rawTab = searchParams.get('tab') || 'my_books';
-  const activeTab = ['my_books', 'swaps', 'genres', 'profile', 'guide', 'safety'].includes(rawTab)
+  const rawTab = searchParams.get('tab') || 'overview';
+  const activeTab = ['overview', 'my_books', 'swaps', 'genres', 'profile', 'guide', 'safety'].includes(rawTab)
     ? rawTab
-    : 'my_books';
+    : 'overview';
 
   const { user, isAuthenticated, updateProfile, openAuthModal } = useAuth();
   const { showToast } = useToast();
@@ -261,7 +262,7 @@ function CabinetContent() {
       setMyBooks((prev) =>
         prev.map((b) => (b.id === book.id ? { ...b, status: 'active' } : b))
       );
-      showToast("Kitob javoningizga qaytarildi va faollashtirildi!", 'success');
+      showToast("E’lon qayta faollashtirildi!", 'success');
     } catch {
       showToast("Xatolik yuz berdi", 'error');
     }
@@ -331,7 +332,7 @@ function CabinetContent() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="font-sans text-lg font-bold">Shaxsiy kabinet</div>
+            <div className="font-sans text-lg font-bold">{activeTab === 'my_books' ? 'Mening kitoblarim' : 'Shaxsiy kabinet'}</div>
           </div>
           <Link href="/activity" aria-label="Bildirishnoma" className="grid place-items-center w-11 h-11">
             <Bell size={19}/>
@@ -356,7 +357,7 @@ function CabinetContent() {
 
         <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} hidden />
         <main className="dashboard flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-          {activeTab !== 'profile' && (
+          {activeTab === 'overview' && (
           <section id="cabinet-profile" className="identity reader-card" aria-label="Profil">
             <div className="reader-heading">
               <button className="reader-picture" type="button" aria-label="Profil suratini almashtirish"
@@ -382,12 +383,11 @@ function CabinetContent() {
             </div>
             <div className="reader-totals">
               <Link href="/cabinet?tab=my_books&filter=active#bookshelf"
-                onClick={() => setMyBooksSearchQuery('')}
-                aria-current={activeTab === 'my_books' && myBooksFilterStatus === 'active' ? 'page' : undefined}>
+                onClick={() => setMyBooksSearchQuery('')}>
                 <strong><BookOpen size={17} aria-hidden />{loading ? '…' : activeCount}</strong>
                 <span>Faol kitoblar</span>
               </Link>
-              <Link href="/cabinet?tab=swaps#exchanges" aria-current={activeTab === 'swaps' ? 'page' : undefined}>
+              <Link href="/cabinet?tab=swaps#exchanges">
                 <strong><ArrowLeftRight size={17} aria-hidden />{loading ? '…' : swappedCount}</strong>
                 <span>Almashuvlar</span>
               </Link>
@@ -418,12 +418,17 @@ function CabinetContent() {
           </section>
           )}
 
-          {/* TAB 1: MENING JAVONIM */}
+          {activeTab === 'overview' && (
+            <nav aria-label="Kitoblar" className="cabinet-links">
+              <Link href="/cabinet?tab=my_books"><BookOpen size={20}/><span>Mening kitoblarim<small>Joylagan e’lonlarim</small></span><ChevronDown className="-rotate-90" size={16}/></Link>
+              <Link href="/wishlist"><Bookmark size={20}/><span>Mening javonim<small>Saqlanganlar va mutolaa</small></span><ChevronDown className="-rotate-90" size={16}/></Link>
+            </nav>
+          )}
           {activeTab === 'my_books' && (
             <div id="bookshelf" data-empty={myBooks.length === 0} className="library space-y-4 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="font-sans text-lg font-bold">Mening kitoblarim</h2>
+                  <h2 className="hidden lg:block font-sans text-lg font-bold">Mening kitoblarim</h2>
 
                 </div>
               </div>
@@ -437,7 +442,7 @@ function CabinetContent() {
                     type="text"
                     value={myBooksSearchQuery}
                     onChange={(e) => setMyBooksSearchQuery(e.target.value)}
-                    placeholder="Javondan kitob qidirish..."
+                    placeholder="E’lonlardan qidirish…"
                     className="w-full pl-8 pr-7 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-teal-500"
                   />
                   {myBooksSearchQuery && (
@@ -551,7 +556,7 @@ function CabinetContent() {
                 <div className="shelf-empty py-8 sm:py-12 text-center">
                   <div className="shelf-art" aria-hidden="true"/>
                   <h3 className="font-sans text-base font-bold text-stone-900 dark:text-stone-100">
-                    {!myBooksSearchQuery && myBooksFilterStatus === 'active' ? 'Faol kitoblaringiz yo‘q' : myBooksSearchQuery || myBooksFilterStatus !== 'all' ? 'Mos kitob topilmadi' : 'Javoningiz bo‘sh'}
+                    {!myBooksSearchQuery && myBooksFilterStatus === 'active' ? 'Faol kitoblaringiz yo‘q' : myBooksSearchQuery || myBooksFilterStatus !== 'all' ? 'Mos kitob topilmadi' : 'Hali kitob joylamagansiz'}
                   </h3>
                   <p className="text-xs text-stone-500 max-w-sm mx-auto mt-1 mb-5">
                     {!myBooksSearchQuery && myBooksFilterStatus === 'active'

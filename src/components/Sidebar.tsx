@@ -57,7 +57,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
   }, [mobileOpen, onCloseMobile]);
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentTab = searchParams.get('tab') || 'my_books';
+  const currentTab = searchParams.get('tab') || 'overview';
   const { user, isAuthenticated, logout, openAuthModal } = useAuth();
   const { totalUnreadCount } = useChat();
   const { isDark, toggleTheme } = useTheme();
@@ -104,6 +104,12 @@ const SidebarInner: React.FC<SidebarProps> = ({
           label: 'Shaxsiy kabinet',
           href: '/cabinet',
           icon: UserIcon,
+          active: isLinkActive('/cabinet', 'overview'),
+        },
+        {
+          label: 'Mening kitoblarim',
+          href: '/cabinet?tab=my_books',
+          icon: BookOpen,
           active: isLinkActive('/cabinet', 'my_books'),
         },
         {
@@ -121,7 +127,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/messages'),
         },
         {
-          label: 'Saqlanganlar',
+          label: 'Mening javonim',
           href: '/wishlist',
           icon: Bookmark,
           active: isLinkActive('/wishlist'),

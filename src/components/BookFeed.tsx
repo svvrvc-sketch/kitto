@@ -745,7 +745,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
 
         {/* Main Header with Region location trigger */}
         <Header
-          mobileTitle={saved ? "Saqlanganlar" : kind ? sections[kind][0] : effectiveCategory || "Barcha kitoblar"}
+          mobileTitle={saved ? "Mening javonim" : kind ? sections[kind][0] : effectiveCategory || "Barcha kitoblar"}
           publish={kind?handleOpenAddBookModal:undefined}
           publishLabel={kind?sections[kind][2]:undefined}
           darkMode={isDark}
@@ -784,7 +784,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
         <main className="catalog flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 sm:pb-16">
           {saved && (
             <div className="exchange-choice library-switch">
-              <div role="group" aria-label="Kitoblarim">
+              <div role="group" aria-label="Mening javonim">
                 <button type="button" aria-pressed={!reading} onClick={() => setReading(false)}>
                   <Bookmark size={16} aria-hidden /> Saqlanganlar
                 </button>

@@ -31,7 +31,7 @@ import { Logo } from "./Logo";
 
 const pageTitles: Record<string, string> = {
   '/catalog': 'Katalog',
-  '/wishlist': 'Saqlanganlar',
+  '/wishlist': 'Mening javonim',
   '/activity': 'Bildirishnoma',
   '/activity/requests': 'So‘rovlarim',
   '/wanted': 'Izlanmoqda',
@@ -153,9 +153,9 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>Bildirishnoma</span>
               </Link>
             ) : (
-              <Link href="/wishlist" title="Saqlanganlar" aria-label="Saqlanganlar">
+              <Link href="/wishlist" title="Mening javonim" aria-label="Mening javonim">
                 <Bookmark strokeWidth={1.55} size={19} />
-                <span>Saqlanganlar</span>
+                <span>Mening javonim</span>
               </Link>
             )}
 
@@ -250,7 +250,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="flex items-center gap-2 px-3 py-2 text-xs rounded-xl"
                         >
                           <Bookmark size={14} />
-                          Saqlanganlar
+                          Mening javonim
                         </Link>
                         {isAdmin && (
                           <Link

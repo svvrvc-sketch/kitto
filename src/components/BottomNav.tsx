@@ -35,7 +35,7 @@ const BottomNavInner: React.FC<BottomNavProps> = ({
         </Link>
         <Link href="/wishlist" aria-current={pathname === '/wishlist' ? 'page' : undefined}>
           <Bookmark aria-hidden="true" />
-          <span>Saqlanganlar</span>
+          <span>Javonim</span>
         </Link>
 
         <Link
