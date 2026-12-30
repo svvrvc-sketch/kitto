@@ -278,6 +278,13 @@ const SidebarInner: React.FC<SidebarProps> = ({
           >
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           </button>
+          {isAuthenticated && user && (
+            <button type="button" onClick={logout}
+              className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 hover:text-red-600"
+              aria-label="Tizimdan chiqish" title="Tizimdan chiqish">
+              <LogOut size={16} aria-hidden />
+            </button>
+          )}
 
 
         </div>
@@ -412,7 +419,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                 <button
                   onClick={() => { onCloseMobile?.(); logout(); }}
                   className="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-500 hover:text-red-600 transition-colors"
-                  title="Chiqish"
+                  aria-label="Tizimdan chiqish" title="Tizimdan chiqish"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>

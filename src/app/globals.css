@@ -1739,7 +1739,7 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .desktop-sidebar aside.w-16 nav::-webkit-scrollbar {display:none}
   .desktop-sidebar aside.w-16 nav a {
     display:grid;place-items:center;flex:none;padding:0;
-    width:40px;height:clamp(32px,calc(7vh - 11px),40px)
+    width:40px;height:clamp(31px,calc(7vh - 12px),40px)
   }
   .inbox.h-screen {left:var(--rail-size)}
   .kit-header .brand,.unified .site-actions .publish,.unified .site-actions a[title="Suhbatlar"],
