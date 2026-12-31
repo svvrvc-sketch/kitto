@@ -281,7 +281,7 @@ function CabinetContent() {
             <button
               onClick={() => setMobileMenuOpen(true)}
               className="p-2 rounded-xl lg:!hidden"
-              title="Menyu"
+              aria-label="Menyu" aria-expanded={mobileMenuOpen}
             >
               <Menu className="w-5 h-5" />
             </button>

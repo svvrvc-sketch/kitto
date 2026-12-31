@@ -119,14 +119,12 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <>
       {pathname !== '/' && <MobileBar title={mobileTitle || pageTitles[pathname] || 'Kitob haqida'} />}
-      {pathname === '/' && <Sidebar drawerOnly mobileOpen={drawerOpen} onCloseMobile={() => setDrawerOpen(false)} />}
+      <Sidebar drawerOnly mobileOpen={drawerOpen} onCloseMobile={() => setDrawerOpen(false)} />
       <header className="kit-header unified"  data-inner={pathname !== '/'}>
         <div className="market-row">
-          {pathname === '/' && (
-            <button type="button" className="home-menu" aria-label="Menyu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
+          <button type="button" className="home-menu" aria-label="Menyu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
               <Menu size={20} />
-            </button>
-          )}
+          </button>
           <Link href="/" aria-label="Kitto" className="brand">
             <Logo showTagline={false} />
           </Link>
