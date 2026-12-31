@@ -173,7 +173,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
     return (
       <aside className="kit-rail" aria-label="Yon panel">
         <Link className="rail-home" href="/" aria-label="Kitto — Bosh sahifa">
-          <LogoIcon size={32} />
+          <LogoIcon size={26} />
           <span className="kit-wordmark text-xl font-semibold">Kitto<span className="text-[var(--accent)]">•</span></span>
         </Link>
         <Link className="rail-add" href="/add-book">
@@ -220,7 +220,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
         {/* 2. Brand */}
         <div className="flex items-center justify-between px-2 pt-1 pb-1">
           <Link href="/" aria-label="Kitto — Bosh sahifa" onClick={onCloseMobile} className="flex min-h-11 items-center gap-2.5 rounded-xl">
-            <Logo />
+            <Logo size={26} />
           </Link>
 
           <div className="flex items-center gap-1">

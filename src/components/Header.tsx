@@ -20,6 +20,7 @@ import {
   Plus,
 
   Search,
+  Inbox,
 } from "lucide-react";
 import { AppTab } from "@/types/book";
 import { useAuth } from "@/context/AuthContext";
@@ -125,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Menu size={20} />
           </button>
           <Link href="/" aria-label="Kitto" className="brand">
-            <Logo showTagline={false} />
+            <Logo size={26} />
           </Link>
           {showSearch && (
             <form action="/catalog" role="search">
@@ -140,6 +141,12 @@ export const Header: React.FC<HeaderProps> = ({
               <button aria-label="Qidirish">
                 <Search size={19} />
               </button>
+              {pathname !== '/wishlist' && (
+                <Link href="/wishlist?tab=requests" className="search-requests"
+                  aria-label="So‘rovlarim" title="So‘rovlarim">
+                  <Inbox size={19} strokeWidth={1.7} aria-hidden />
+                </Link>
+              )}
             </form>
           )}
           <div className="site-actions">

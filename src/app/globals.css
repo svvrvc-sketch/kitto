@@ -392,7 +392,7 @@ body :is(h1,h2,h3),body :is(h1,h2,h3).font-sans,body .kit-wordmark {
   line-height:1.24;
   text-wrap:balance;
 }
-body .kit-wordmark {font-size:1.55rem;font-weight:450}
+body .kit-wordmark {font-size:1.2rem;font-weight:450}
 .welcome-banner h1 {font-size:clamp(1.85rem,4.2vw,3.65rem);line-height:1.12;letter-spacing:-.035em}
 .welcome-banner h1 em {font-style:normal;color:#f6d5a5}
 .welcome-banner p,.guide > div:has(> h1) p {font-size:1.075rem;line-height:1.55}
@@ -1805,4 +1805,16 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .catalog .library-switch > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .catalog .library-switch button {flex-direction:row;gap:6px;font-size:13px}
   .catalog #bookshelf[data-empty=true] .books-empty {min-height:max(180px,calc(100dvh - var(--kit-top) - var(--dock-clearance,0px) - 222px))}
+}
+
+.unified form .search-requests {
+  position:relative;display:grid;place-items:center;flex:0 0 44px;
+  align-self:stretch;color:var(--accent);border-radius:0 11px 11px 0;
+}
+.unified form .search-requests::before {
+  content:"";position:absolute;left:0;height:20px;border-left:1px solid var(--divider-line);
+}
+.unified form .search-requests:is(:hover,:focus-visible) {background:var(--wash)}
+@media(max-width:359px) {
+  .unified .market-row input::placeholder {font-size:14px}
 }
