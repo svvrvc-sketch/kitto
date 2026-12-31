@@ -21,7 +21,6 @@ import {
   PanelLeftOpen,
   Sun,
   Moon,
-  Compass,
   House,
   Settings,
   Library,
@@ -131,12 +130,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
     {
       group: 'PROFIL',
       items: [
-        {
-          label: 'Janrlar',
-          href: '/cabinet?tab=genres',
-          icon: Compass,
-          active: isLinkActive('/cabinet', 'genres'),
-        },
         {
           label: 'Sozlamalar',
           href: '/cabinet?tab=profile',
