@@ -1439,9 +1439,6 @@ dialog.kit-actions button[type=submit] {background:#245740;color:white;justify-c
   .inbox .chat-log,.inbox .chat-layout form {padding-inline:max(20px,calc((100% - 880px)/2))}
   .inbox .chat-layout form {padding-block:14px;gap:10px}
   .inbox .chat-log {padding-block:20px}
-  .desktop-sidebar aside {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-  .desktop-sidebar aside > div {flex:none}
-  .desktop-sidebar aside > div:last-child {margin-top:12px}
 }
 @media(min-width:768px) and (max-width:1150px){
   .inbox .conversation-actions a span {display:none}
@@ -1723,40 +1720,45 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .kit-header[data-inner=false] .site-actions>button:last-child {display:none}
 }
 @media(min-width:1024px){
-  body:has(.desktop-sidebar) {--rail-size:64px;padding-inline-start:var(--rail-size)}
-  .desktop-sidebar {display:block;position:fixed;inset:var(--kit-top) auto 0 0;width:var(--rail-size);z-index:35}
-  .desktop-sidebar aside {background:var(--panel);border-color:var(--divider-line);scrollbar-width:thin}
-  .desktop-sidebar aside.w-16 {
-    width:64px;overflow:hidden;gap:6px;padding:8px 10px;
-    transition:width .22s ease,box-shadow .22s ease;
+  body:has(.desktop-sidebar) {
+    --rail-size:64px; padding-inline-start:var(--rail-size);
+    transition:padding-inline-start .22s ease;
   }
-  .desktop-sidebar aside.w-16:is(:hover,:has(:focus-visible)) {
-    width:252px;box-shadow:8px 0 24px rgb(0 0 0 / .09);
+  body:has(.desktop-sidebar :focus-visible),
+  body:has(.desktop-sidebar:hover) {--rail-size:244px}
+  .desktop-sidebar {
+    display:block;position:fixed;inset:var(--kit-top) auto 0 0;width:var(--rail-size);
+    z-index:35;transition:width .22s ease;
   }
-  .desktop-sidebar aside.w-16 :is(a,button) {
-    display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;
-    justify-items:center;width:100%;height:36px;padding:0;text-align:left;flex:none;
+  .inbox.h-screen {left:var(--rail-size);transition:left .22s ease}
+  .kit-rail {
+    --row:clamp(34px,5.7dvh,44px);
+    display:flex;flex-direction:column;gap:8px;height:100%;overflow:hidden;
+    padding:10px;background:var(--panel);border-right:1px solid var(--divider-line);
   }
-  .desktop-sidebar .rail-label {
-    justify-self:stretch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    opacity:0;transition:opacity .12s ease;
+  .kit-rail :is(a,button) {
+    display:grid;grid-template-columns:43px minmax(0,1fr);align-items:center;
+    justify-items:center;position:relative;flex:none;width:100%;height:var(--row);
+    font-size:14px;font-weight:500;border-radius:11px;color:var(--foreground);
+    transition:background .15s ease,color .15s ease;
   }
-  .desktop-sidebar .rail-label:not(.kit-wordmark) {font-size:14px}
-  .desktop-sidebar aside:is(:hover,:has(:focus-visible)) .rail-label {opacity:1;transition-delay:.06s}
-  .desktop-sidebar aside.w-16 > div:first-child > div {width:100%}
-  @media(prefers-reduced-motion:reduce) {
-    .desktop-sidebar aside.w-16,.desktop-sidebar .rail-label {transition:none!important}
+  .kit-rail :is(a,button)>span {
+    justify-self:stretch;text-align:start;white-space:nowrap;text-overflow:ellipsis;
+    overflow:hidden;opacity:0;transition:opacity .12s ease;
   }
-  .desktop-sidebar aside.w-16 > div:first-child {flex:1;min-height:0;gap:6px}
-  .desktop-sidebar aside.w-16 > div:first-child > :not(nav) {flex:none}
-  .desktop-sidebar aside.w-16 > div:last-child {margin:0;gap:4px;padding-top:5px}
-  .desktop-sidebar aside.w-16 nav {
-    min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
-    scrollbar-width:none;gap:clamp(2px,calc(4vh - 26px),8px);padding-block:2px
+  .desktop-sidebar:is(:hover,:has(:focus-visible)) .kit-rail :is(a,button)>span {opacity:1;transition-delay:.06s}
+  .kit-rail :is(a,button):is(:hover,[aria-current]) {background:var(--wash);color:var(--accent)}
+  .kit-rail :is(a,button):focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+  .kit-rail .rail-add,.kit-rail .rail-add:hover {background:#225c44;color:white;font-weight:600}
+  .kit-rail .rail-add:hover {background:#194a36}
+  .kit-rail nav {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .kit-rail nav::-webkit-scrollbar {display:none}
+  .kit-rail nav>div+div,.rail-account {padding-top:8px;border-top:1px solid var(--divider-line)}
+  .kit-rail nav>div+div {margin-top:8px}
+  .rail-dot {position:absolute;left:28px;top:6px;width:7px;height:7px;border-radius:50%;background:#29aa73}
+  @media (prefers-reduced-motion:reduce) {
+    body:has(.desktop-sidebar),.desktop-sidebar,.inbox.h-screen,.kit-rail :is(a,button)>span {transition:none}
   }
-  .desktop-sidebar aside.w-16 nav::-webkit-scrollbar {display:none}
-  .desktop-sidebar aside.w-16 nav a {height:clamp(31px,calc(7vh - 12px),40px)}
-  .inbox.h-screen {left:var(--rail-size)}
   .kit-header .brand,.unified .site-actions .publish,.unified .site-actions a[title="Suhbatlar"],
   .unified .site-actions>button:last-child,.unified .site-actions>a[href="/wishlist"],
   .desktop-page-bar:not(.inbox > header) a[href="/"],.desktop-page-bar:not(.inbox > header) a[href="/"] + span {display:none}
@@ -1778,4 +1780,9 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
 @media (max-width: 600px) {
   .library-switch button {flex-direction:column;gap:4px;padding:6px 1px;text-wrap:balance}
   .library-switch button svg {flex-shrink:0}
+}
+
+.catalog #bookshelf[data-empty=true] .books-empty {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:max(200px,calc(100dvh - var(--kit-top) - var(--dock-clearance,0px) - 178px));
 }

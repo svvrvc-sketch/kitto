@@ -170,7 +170,7 @@ export function MyBooks({myBooks, loading, onDelete}: {
           ))}
         </div>
       ) : (
-        <div className="py-8 px-3 text-center">
+        <div className="books-empty py-8 px-3 text-center">
           <BookCopy className="mx-auto mb-3 text-[var(--accent)]" size={28} strokeWidth={1.7} aria-hidden />
           <h2 className="font-semibold">
             {!myBooksSearchQuery && myBooksFilterStatus === 'active' ? 'Faol kitoblaringiz yo‘q' : myBooksSearchQuery || myBooksFilterStatus !== 'all' ? 'Mos kitob topilmadi' : 'Hali kitob joylamagansiz'}

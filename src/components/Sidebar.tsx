@@ -10,7 +10,6 @@ import {
   BookOpen,
   MessageSquare,
   Bookmark,
-  Bell,
   User as UserIcon,
   Plus,
   LogOut,
@@ -102,12 +101,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/cabinet', 'overview'),
         },
         {
-          label: 'Bildirishnoma',
-          href: '/activity',
-          icon: Bell,
-          active: pathname.startsWith('/activity'),
-        },
-        {
           label: 'Suhbatlar',
           href: '/messages',
           icon: MessageSquare,
@@ -171,108 +164,53 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
   // Desktop hover rail
   if (desktop) {
+    const groups = [
+      { name: 'Asosiy', items: navItems.filter(({group}) => group === 'ASOSIY' || group === 'SHAXSIY KABINET').flatMap(group => group.items)
+        .filter(item => !['/', '/cabinet'].includes(item.href)) },
+      { name: 'Yordam', items: navItems.filter(({group}) => group === 'YORDAM').flatMap(group => group.items) },
+    ];
+    const signedIn = isAuthenticated && user;
     return (
-      <aside className="h-full w-16 flex flex-col justify-between py-3.5 px-2 bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200 z-30">
-        {/* Top: Logo & Quick Links */}
-        <div className="flex flex-col items-center gap-3">
-          <Link
-            href="/"
-            className="grid size-10 place-items-center rounded-xl active:scale-95 transition-transform"
-            title="Kitto — Bosh sahifa"
-          >
-            <LogoIcon size={32} /><span className="rail-label kit-wordmark text-xl font-semibold">Kitto<span className="text-[var(--accent)]">•</span></span>
-          </Link>
-
-          <Link
-            href="/add-book"
-            className="p-2 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 border border-amber-500/30 transition-colors"
-            title="Kitob qo‘shish"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span className="rail-label">Kitob qo‘shish</span>
-          </Link>
-
-          <div className="w-8 h-px bg-stone-200 dark:bg-stone-800 my-1" />
-
-          {/* Navigation Icon List */}
-          <nav className="flex flex-col items-center gap-1.5 w-full">
-            {navItems.flatMap((sec) => sec.items).filter(item => item.href !== '/' && (!user || item.href !== '/cabinet')).map((item, idx) => {
-              const Icon = item.icon;
-              const active = item.active;
-
-              return (
-                <Link
-                  key={idx}
-                  href={item.href} aria-current={active ? 'page' : undefined}
-                  {...(item.href.startsWith('https://') ? {target: '_blank', rel: 'noreferrer'} : {})}
-                  className={`relative p-2.5 rounded-xl transition-all ${
-                    active
-                      ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-stone-800/80 hover:text-stone-900 dark:hover:text-stone-100'
-                  }`}
-                  title={item.label}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-              <span className="rail-label">{item.label}</span>
-                  {item.badge && (
-                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-stone-900 animate-pulse" />
-                  )}
+      <aside className="kit-rail" aria-label="Yon panel">
+        <Link className="rail-home" href="/" aria-label="Kitto — Bosh sahifa">
+          <LogoIcon size={32} />
+          <span className="kit-wordmark text-xl font-semibold">Kitto<span className="text-[var(--accent)]">•</span></span>
+        </Link>
+        <Link className="rail-add" href="/add-book">
+          <Plus size={19} /><span>Kitob qo‘shish</span>
+        </Link>
+        <nav aria-label="Asosiy menyu">
+          {groups.map(group => (
+            <div key={group.name} role="group" aria-label={group.name}>
+              {group.items.map(({icon: Icon, ...item}) => (
+                <Link key={item.href} href={item.href} aria-current={item.active ? 'page' : undefined}
+                  {...(item.href.startsWith('https://') ? {target: '_blank', rel: 'noreferrer'} : {})}>
+                  <Icon size={18} strokeWidth={1.7} />
+                  <span>{item.label}</span>
+                  {item.badge && <i aria-label={item.badge} className="rail-dot" />}
                 </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Bottom: User Avatar and account actions */}
-        <div className="flex flex-col items-center gap-2 pt-2 border-t border-stone-200/80 dark:border-stone-800">
-          {isAuthenticated && user ? (
-            <Link
-              href="/cabinet"
-              className="relative rounded-xl hover:bg-stone-200/60 dark:hover:bg-stone-800"
-              title={`${user.name || 'Kitobxon'} — Shaxsiy kabinet`}
-            >
-              {user.avatar ? (
-                <KittoImage width={80} height={80}
-                  avatarFallback={user.name} src={user.avatar}
-                  alt={user.name || 'Kitobxon'}
-                  className="w-7 h-7 rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-xs flex items-center justify-center">
-                  {(user.name || 'K').charAt(0).toUpperCase()}
-                </div>
-              )}
-              <span className="rail-label">{user.name || 'Shaxsiy kabinet'}</span>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="rail-account" role="group" aria-label="Hisob">
+          {signedIn ? (
+            <Link href="/cabinet" aria-current={isLinkActive('/cabinet','overview') ? 'page' : undefined}>
+              {user.avatar ? <KittoImage width={60} height={60} avatarFallback={user.name}
+                src={user.avatar} alt="" className="size-7 rounded-full object-cover" />
+                : <b className="grid size-7 place-items-center rounded-full bg-[var(--wash)] text-[var(--accent)]">{(user.name || 'K')[0].toUpperCase()}</b>}
+              <span>{user.name || 'Shaxsiy kabinet'}</span>
             </Link>
-          ) : (
-            <button
-              onClick={() => { onCloseMobile?.(); openAuthModal(); }}
-              className="p-2 rounded-xl text-amber-600 hover:bg-amber-500/10 transition-colors"
-              title="Kirish"
-            >
-              <UserIcon className="w-4 h-4" />
-              <span className="rail-label">Kirish</span>
-            </button>
-          )}
-
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 dark:text-stone-400 hover:text-amber-500 transition-colors"
-            title="Mavzuni almashtirish"
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-              <span className="rail-label">Mavzu</span>
+          ) : <button onClick={() => openAuthModal()}><UserIcon size={18}/><span>Kirish</span></button>}
+          <Link href="/cabinet?tab=profile" aria-current={isLinkActive('/cabinet','profile') ? 'page' : undefined}>
+            <Settings size={18}/><span>Sozlamalar</span>
+          </Link>
+          <button onClick={toggleTheme}>
+            {isDark ? <Sun size={18}/> : <Moon size={18}/>}<span>{isDark ? 'Yorug‘ rejim' : 'Tungi rejim'}</span>
           </button>
-          {isAuthenticated && user && (
-            <button type="button" onClick={logout}
-              className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 hover:text-red-600"
-              aria-label="Tizimdan chiqish" title="Tizimdan chiqish">
-              <LogOut size={16} aria-hidden />
-              <span className="rail-label">Tizimdan chiqish</span>
-            </button>
-          )}
-
-
+          {signedIn && <button onClick={logout} title="Tizimdan chiqish">
+            <LogOut size={18}/><span>Tizimdan chiqish</span>
+          </button>}
         </div>
       </aside>
     );
