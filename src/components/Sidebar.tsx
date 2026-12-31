@@ -28,7 +28,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
 import { useTheme } from '@/context/ThemeContext';
-import { LogoIcon } from './Logo';
+import { Logo, LogoIcon } from './Logo';
 
 export interface SidebarProps {
   mobileOpen?: boolean;
@@ -190,10 +190,10 @@ const SidebarInner: React.FC<SidebarProps> = ({
           )}
           <Link
             href="/"
-            className="p-2 rounded-xl bg-amber-600 text-white shadow-xs hover:bg-amber-700 active:scale-95 transition-all"
+            className="grid size-10 place-items-center rounded-xl active:scale-95 transition-transform"
             title="Kitto — Bosh sahifa"
           >
-            <LogoIcon size={20} />
+            <LogoIcon size={32} />
           </Link>
 
           <Link
@@ -292,15 +292,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
         {/* 2. Brand and collapse toggle */}
         <div className="flex items-center justify-between px-2 pt-1 pb-1">
           <Link href="/" aria-label="Kitto — Bosh sahifa" onClick={onCloseMobile} className="flex min-h-11 items-center gap-2.5 rounded-xl">
-            <div className="p-1.5 rounded-xl bg-amber-600 text-white shadow-xs">
-              <LogoIcon size={20} />
-            </div>
-            <div>
-              <div className="flex items-center gap-1 font-sans text-lg font-extrabold tracking-tight">
-                <span>Kitto</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block mb-1" />
-              </div>
-            </div>
+            <Logo />
           </Link>
 
           <div className="flex items-center gap-1">

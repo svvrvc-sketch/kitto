@@ -35,9 +35,7 @@ function LoginFormContent() {
         {/* Logo & Headline */}
         <div>
           <Link href="/" className="hidden sm:inline-flex items-center gap-2 mb-3 group">
-            <div className="p-2 rounded-2xl bg-amber-600 text-white shadow-md group-hover:scale-105 transition-transform">
-              <LogoIcon size={32} />
-            </div>
+            <LogoIcon size={48} />
             <span className="font-sans text-2xl font-bold tracking-tight">Kitto.</span>
           </Link>
           <h1 className="font-sans text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100">

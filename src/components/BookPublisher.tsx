@@ -233,9 +233,7 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="p-1.5 rounded-xl bg-teal-600 text-white shadow-xs">
-                <LogoIcon size={20} />
-              </div>
+              <LogoIcon size={32} />
               <span className="font-sans text-lg font-bold">Kitto</span>
             </Link>
             <span className="text-stone-300 dark:text-stone-700">/</span>
