@@ -26,7 +26,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useChat } from "@/context/ChatContext";
-import { CatalogMenu } from "./Market";
 import { Logo } from "./Logo";
 
 const pageTitles: Record<string, string> = {
@@ -128,7 +127,6 @@ export const Header: React.FC<HeaderProps> = ({
           <Link href="/" aria-label="Kitto" className="brand">
             <Logo showTagline={false} />
           </Link>
-          <CatalogMenu current={pathname.startsWith("/catalog")} />
           {showSearch && (
             <form action="/catalog" role="search">
               <input
