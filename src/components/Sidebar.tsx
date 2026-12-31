@@ -17,8 +17,6 @@ import {
   ShieldCheck,
   HelpCircle,
   X,
-  PanelLeftClose,
-  PanelLeftOpen,
   Sun,
   Moon,
   House,
@@ -33,16 +31,14 @@ import { Logo, LogoIcon } from './Logo';
 export interface SidebarProps {
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
-  isCollapsed?: boolean;
-  onToggleCollapse?: () => void;
+  desktop?: boolean;
   drawerOnly?: boolean;
 }
 
 const SidebarInner: React.FC<SidebarProps> = ({
   mobileOpen = false,
   onCloseMobile,
-  isCollapsed = false,
-  onToggleCollapse,
+  desktop = false,
   drawerOnly = false,
 }) => {
   const drawer = useLayer(mobileOpen, onCloseMobile, 'Menyu');
@@ -173,27 +169,18 @@ const SidebarInner: React.FC<SidebarProps> = ({
     ? navItems.map(group => ({ ...group, items: group.items.filter(item => item.href !== '/') }))
     : navItems;
 
-  // Collapsed (Slim 64px Icon Rail) Mode
-  if (isCollapsed) {
+  // Desktop hover rail
+  if (desktop) {
     return (
       <aside className="h-full w-16 flex flex-col justify-between py-3.5 px-2 bg-[#F6F2E9] dark:bg-stone-900 border-r border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200 z-30">
         {/* Top: Logo & Quick Links */}
         <div className="flex flex-col items-center gap-3">
-          {onToggleCollapse && (
-            <button
-              onClick={onToggleCollapse}
-              className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 dark:text-stone-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
-              title="Menyuni kengaytirish" aria-expanded="false"
-            >
-              <PanelLeftOpen className="w-4 h-4" />
-            </button>
-          )}
           <Link
             href="/"
             className="grid size-10 place-items-center rounded-xl active:scale-95 transition-transform"
             title="Kitto — Bosh sahifa"
           >
-            <LogoIcon size={32} />
+            <LogoIcon size={32} /><span className="rail-label kit-wordmark text-xl font-semibold">Kitto<span className="text-[var(--accent)]">•</span></span>
           </Link>
 
           <Link
@@ -202,6 +189,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
             title="Kitob qo‘shish"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span className="rail-label">Kitob qo‘shish</span>
           </Link>
 
           <div className="w-8 h-px bg-stone-200 dark:bg-stone-800 my-1" />
@@ -225,8 +213,9 @@ const SidebarInner: React.FC<SidebarProps> = ({
                   title={item.label}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
+              <span className="rail-label">{item.label}</span>
                   {item.badge && (
-                    <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-stone-900 animate-pulse" />
+                    <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-stone-900 animate-pulse" />
                   )}
                 </Link>
               );
@@ -234,12 +223,12 @@ const SidebarInner: React.FC<SidebarProps> = ({
           </nav>
         </div>
 
-        {/* Bottom: User Avatar & Expand Toggle */}
+        {/* Bottom: User Avatar and account actions */}
         <div className="flex flex-col items-center gap-2 pt-2 border-t border-stone-200/80 dark:border-stone-800">
           {isAuthenticated && user ? (
             <Link
               href="/cabinet"
-              className="relative rounded-full ring-2 ring-stone-200 dark:ring-stone-700 hover:ring-amber-500 transition-all"
+              className="relative rounded-xl hover:bg-stone-200/60 dark:hover:bg-stone-800"
               title={`${user.name || 'Kitobxon'} — Shaxsiy kabinet`}
             >
               {user.avatar ? (
@@ -253,6 +242,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                   {(user.name || 'K').charAt(0).toUpperCase()}
                 </div>
               )}
+              <span className="rail-label">{user.name || 'Shaxsiy kabinet'}</span>
             </Link>
           ) : (
             <button
@@ -261,6 +251,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
               title="Kirish"
             >
               <UserIcon className="w-4 h-4" />
+              <span className="rail-label">Kirish</span>
             </button>
           )}
 
@@ -270,12 +261,14 @@ const SidebarInner: React.FC<SidebarProps> = ({
             title="Mavzuni almashtirish"
           >
             {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              <span className="rail-label">Mavzu</span>
           </button>
           {isAuthenticated && user && (
             <button type="button" onClick={logout}
               className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 hover:text-red-600"
               aria-label="Tizimdan chiqish" title="Tizimdan chiqish">
               <LogOut size={16} aria-hidden />
+              <span className="rail-label">Tizimdan chiqish</span>
             </button>
           )}
 
@@ -285,26 +278,17 @@ const SidebarInner: React.FC<SidebarProps> = ({
     );
   }
 
-  // Expanded (Full 256px) Mode
+  // Mobile drawer
   const content = (
     <aside className="account-rail h-full w-full max-w-full flex flex-col justify-between p-4 bg-white dark:bg-[#222820] border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200">
       <div className="space-y-4">
-        {/* 2. Brand and collapse toggle */}
+        {/* 2. Brand */}
         <div className="flex items-center justify-between px-2 pt-1 pb-1">
           <Link href="/" aria-label="Kitto — Bosh sahifa" onClick={onCloseMobile} className="flex min-h-11 items-center gap-2.5 rounded-xl">
             <Logo />
           </Link>
 
           <div className="flex items-center gap-1">
-            {onToggleCollapse && (
-              <button
-                onClick={onToggleCollapse}
-                className="hidden lg:flex p-1.5 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors"
-                title="Menyuni ixchamlash" aria-expanded="true"
-              >
-                <PanelLeftClose className="w-4 h-4" />
-              </button>
-            )}
 
             {onCloseMobile && (
               <button
@@ -460,41 +444,12 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   );
 };
 
-const narrowScreen = '(max-width: 1199px)';
-
-function subscribeToWidth(update: () => void) {
-  const query = window.matchMedia(narrowScreen);
-  query.addEventListener('change', update);
-  return () => query.removeEventListener('change', update);
-}
-
-function isNarrow() {
-  return window.matchMedia(narrowScreen).matches;
-}
-
 export function DesktopSidebar() {
   const pathname = usePathname();
-  const [compact, setCompact] = React.useState<boolean | null>(null);
-  React.useEffect(() => {
-    try {
-      const saved = localStorage.getItem('kitto:compact-menu');
-      if (saved !== null) setCompact(saved === '1');
-    } catch { /* Keep the default when storage is unavailable. */ }
-  }, []);
-
-  const narrow = React.useSyncExternalStore(subscribeToWidth, isNarrow, () => false);
-  const collapsed = compact ?? narrow;
-
   if (/^\/(admin|auth|login)(\/|$)/.test(pathname)) return null;
-
-  function toggle() {
-    setCompact(!collapsed);
-    try { localStorage.setItem('kitto:compact-menu', collapsed ? '0' : '1'); } catch { /* Session only. */ }
-  }
-
   return (
-    <div className="desktop-sidebar" data-compact={collapsed}>
-      <Sidebar isCollapsed={collapsed} onToggleCollapse={toggle} />
+    <div className="desktop-sidebar">
+      <Sidebar desktop />
     </div>
   );
 }

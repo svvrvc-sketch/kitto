@@ -1723,12 +1723,30 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .kit-header[data-inner=false] .site-actions>button:last-child {display:none}
 }
 @media(min-width:1024px){
-  body:has(.desktop-sidebar) {--rail-size:256px;padding-inline-start:var(--rail-size)}
-  body:has(.desktop-sidebar[data-compact=true]) {--rail-size:64px}
+  body:has(.desktop-sidebar) {--rail-size:64px;padding-inline-start:var(--rail-size)}
   .desktop-sidebar {display:block;position:fixed;inset:var(--kit-top) auto 0 0;width:var(--rail-size);z-index:35}
   .desktop-sidebar aside {background:var(--panel);border-color:var(--divider-line);scrollbar-width:thin}
-  .desktop-sidebar button[aria-expanded] {display:grid;place-items:center;min-width:36px;min-height:36px;color:var(--foreground)}
-  .desktop-sidebar aside.w-16 {overflow:hidden;gap:6px;padding:8px 4px}
+  .desktop-sidebar aside.w-16 {
+    width:64px;overflow:hidden;gap:6px;padding:8px 10px;
+    transition:width .22s ease,box-shadow .22s ease;
+  }
+  .desktop-sidebar aside.w-16:is(:hover,:has(:focus-visible)) {
+    width:252px;box-shadow:8px 0 24px rgb(0 0 0 / .09);
+  }
+  .desktop-sidebar aside.w-16 :is(a,button) {
+    display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;
+    justify-items:center;width:100%;height:36px;padding:0;text-align:left;flex:none;
+  }
+  .desktop-sidebar .rail-label {
+    justify-self:stretch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    opacity:0;transition:opacity .12s ease;
+  }
+  .desktop-sidebar .rail-label:not(.kit-wordmark) {font-size:14px}
+  .desktop-sidebar aside:is(:hover,:has(:focus-visible)) .rail-label {opacity:1;transition-delay:.06s}
+  .desktop-sidebar aside.w-16 > div:first-child > div {width:100%}
+  @media(prefers-reduced-motion:reduce) {
+    .desktop-sidebar aside.w-16,.desktop-sidebar .rail-label {transition:none!important}
+  }
   .desktop-sidebar aside.w-16 > div:first-child {flex:1;min-height:0;gap:6px}
   .desktop-sidebar aside.w-16 > div:first-child > :not(nav) {flex:none}
   .desktop-sidebar aside.w-16 > div:last-child {margin:0;gap:4px;padding-top:5px}
@@ -1737,10 +1755,7 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
     scrollbar-width:none;gap:clamp(2px,calc(4vh - 26px),8px);padding-block:2px
   }
   .desktop-sidebar aside.w-16 nav::-webkit-scrollbar {display:none}
-  .desktop-sidebar aside.w-16 nav a {
-    display:grid;place-items:center;flex:none;padding:0;
-    width:40px;height:clamp(31px,calc(7vh - 12px),40px)
-  }
+  .desktop-sidebar aside.w-16 nav a {height:clamp(31px,calc(7vh - 12px),40px)}
   .inbox.h-screen {left:var(--rail-size)}
   .kit-header .brand,.unified .site-actions .publish,.unified .site-actions a[title="Suhbatlar"],
   .unified .site-actions>button:last-child,.unified .site-actions>a[href="/wishlist"],
@@ -1748,10 +1763,7 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .kit-header .site-actions>a[href="/activity"]>span {display:none}
   .kit-header .site-actions #kit-profile-links a[href="/wishlist"] {display:none}
 }
-@media(min-width:1024px) and (max-width:1320px){
-  body:has(.desktop-sidebar[data-compact=false]) :is(.market-grid,.catalog .feed-results) {grid-template-columns:repeat(4,minmax(0,1fr))}
-  body:has(.desktop-sidebar[data-compact=false]) :is(.market,.catalog)>nav[aria-label="Kitob bo‘limlari"] {grid-template-columns:repeat(3,minmax(0,1fr))}
-}
+
 
 .publisher .publish-actions {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
