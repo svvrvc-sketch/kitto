@@ -4,9 +4,9 @@ import { KittoImage } from '@/components/KittoImage';
 import { priced, listingNames, priceLabel } from '@/lib/listings';
 import React, { useState, useEffect } from 'react';
 import { Book } from '@/types/book';
-import { Bookmark, Trash2, RefreshCw, MapPin, BookOpen, Clock, ShieldCheck, ArrowLeftRight, Gift } from 'lucide-react';
+import { Bookmark, Trash2, RefreshCw, MapPin, BookOpen, Clock, ArrowLeftRight, Gift } from 'lucide-react';
 import { calculateDistanceKm, formatDistance, bookAddress, bookCoordinates } from '@/lib/geo-utils';
-import { formatBookCondition } from '@/lib/book-constants';
+
 
 interface BookCardProps {
   book: Book;
@@ -30,7 +30,6 @@ export const BookCard: React.FC<BookCardProps> = ({
   onToggleStatus,
   onDeleteBook,
   userCoordinates = null,
-  onOpenUserProfile,
   onOpenSwapModal,
 }) => {
   const [imageError, setImageError] = useState(false);
@@ -148,44 +147,20 @@ export const BookCard: React.FC<BookCardProps> = ({
             <Bookmark strokeWidth={1.55} size={19} fill={isSaved?'currentColor':'none'}/>
           </button>
         )}
-        <h3><button type="button" title={book.title} onClick={e=>{e.stopPropagation();onClick(book)}}>{book.title||'Nomsiz kitob'}</button></h3>
-        <p className="tile-author">{book.author||'Muallif ko‘rsatilmagan'}</p>
-        <p className="tile-meta"><span>{state}</span>{[book.category||book.genre,book.condition&&formatBookCondition(book.condition)].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}</p>
+        <h3><button type="button" title={book.title} onClick={e=>{e.stopPropagation();onClick(book)}}><span>{book.title||'Nomsiz kitob'}</span></button></h3>
+        <p className="tile-author" title={book.author}>{book.author||'Muallif ko‘rsatilmagan'}</p>
+        <p className="tile-meta" title={state}>{state}</p>
         {/* Human-readable Address Text & Distance */}
         <div className="book-location">
           <div className="flex items-center gap-1 min-w-0">
             <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
             <span className="tile-area" title={address}>
               {distanceKm !== null
-                ? `Sizdan ${formatDistance(distanceKm)} • ${area}`
+                ? `${area} · ${formatDistance(distanceKm)}`
                 : area}
             </span>
           </div>
-          <div className="tile-owner">
-            <button
-              type="button"
-              id={`book-owner-${book.id}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (onOpenUserProfile) {
-                  onOpenUserProfile(book.ownerId, e);
-                }
-              }}
-              className="text-[10px] text-stone-500 dark:text-zinc-400 hover:text-stone-900 dark:hover:text-stone-100 hover:underline shrink-0 transition-colors font-medium"
-              title="Kitobxon profilini ko'rish"
-            >
-              {book.ownerName || 'Kitob egasi'}
-            </button>
-            {(book.ownerIsTrusted || (book.ownerTrustScore && book.ownerTrustScore >= 3)) && (
-              <span
-                className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-400 text-[9px] font-bold border border-teal-500/20"
-                title="Ishonchli kitobxon (Tasdiqlangan bitimlar)"
-              >
-                <ShieldCheck className="w-2.5 h-2.5 text-teal-500" />
-                <span>Ishonchli</span>
-              </span>
-            )}
-          </div>
+
         </div>
 
         {/* Action Controls for Non-My Listing Cards (Feed View) */}

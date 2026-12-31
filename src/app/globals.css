@@ -915,15 +915,11 @@ body :where(button,a,article,section,aside,div,span,img,header,footer,nav,main,f
 .tile-info .tile-save {position:absolute;top:-5px;right:-6px;display:grid;place-items:center;width:40px;height:40px;color:var(--muted);border-radius:12px}
 .tile-save:is(:hover,[aria-pressed=true]) {color:var(--accent);background:var(--wash)}
 .tile-author {font-size:14px;color:var(--muted)}
-.tile-meta,.book-location,.tile-owner,.book-exchange {display:flex;align-items:center;min-width:0;gap:5px}
+.tile-meta,.book-location,.book-exchange {display:flex;align-items:center;min-width:0;gap:5px}
 .tile-meta,.book-location {color:var(--muted);font-size:12px;line-height:1.4}
 .tile-meta {flex-wrap:wrap;margin-block:3px;row-gap:1px}
-.tile-meta span:first-child {color:var(--accent)}
-.tile-meta span+span:before {content:'·';margin-right:5px}
 .book-location {flex-direction:column;align-items:start;gap:0}
 .book-location>div {max-width:100%}
-.tile-owner button {font-size:13px;line-height:24px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex-shrink:1;color:var(--accent)}
-.tile-owner button:hover {text-decoration:underline}
 .book-exchange {justify-content:space-between;flex-wrap:wrap;margin-top:auto;padding-top:5px;gap:6px}
 .book-exchange .tile-price {font-size:15px;line-height:1.2;color:var(--accent);overflow-wrap:anywhere}
 .book-exchange button {min-height:38px;justify-content:center;border-radius:11px;font-size:13px}
@@ -984,7 +980,7 @@ main.market {padding-top:14px}
 .market-grid article button,.catalog .tile-info .tile-save {display:grid;place-items:center;position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:50%;background:var(--panel);color:var(--accent)}
 .catalog .feed-results .book-tile {display:flex;flex-direction:column;gap:10px;background:transparent;padding:0;border:none;border-radius:0;overflow:visible;transform:none}
 .catalog .feed-results .book-tile>div:first-child {flex:none;aspect-ratio:3/4}
-.catalog .tile-info {position:static;flex:1}
+.catalog .tile-info {position:static;flex:1;justify-content:flex-start}
 .catalog .tile-info :is(h3,.tile-author) {padding:0}
 .catalog .tile-info h3 button {font-size:16px}
 .catalog .book-exchange button {width:100%;min-height:40px}
@@ -1258,9 +1254,12 @@ a.menu-back:focus-visible {outline:2px solid currentColor;outline-offset:1px}
 .chat-peer:hover h2 {text-decoration:underline}
 
 .kit-header .market-row input[type="search"]::placeholder {color:var(--muted);opacity:1}
-.catalog .tile-info h3 button,.tile-area {white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.catalog .tile-info h3 button {line-height:1.3;min-height:2.6em}
-.tile-area {min-width:0}
+.catalog .tile-info h3 button span {white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.catalog .tile-info h3 button {line-height:1.3;height:2.6em;width:100%;display:flex;align-items:flex-start}
+.tile-area,.catalog .tile-meta {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.catalog .tile-meta {display:block;color:var(--accent);font-size:13px;margin:0}
+.catalog .tile-info h3 {height:2.6rem}
+.catalog .book-location {min-height:1.4em}
 .catalog .book-exchange {margin-top:auto}
 
 :root {
