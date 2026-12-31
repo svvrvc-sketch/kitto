@@ -171,3 +171,9 @@
   .terms {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
   .terms > button {font-size:12px;padding:8px;gap:6px}
 }
+
+.shortTerm {display:none}
+@media (max-width: 359px) {
+  .fullTerm {display:none}
+  .shortTerm {display:inline}
+}

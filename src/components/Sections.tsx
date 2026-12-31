@@ -96,7 +96,12 @@ export function Terms({
             onClick={() => select(key)}
           >
             <Icon size={18} />
-            {wanted ? (key === 'temporary' ? 'Bepul o‘qishga olish' : requestLabel) : label}
+            {key === 'temporary' ? (
+              <>
+                <span className={styles.fullTerm}>{wanted ? 'Bepul o‘qishga olish' : label}</span>
+                <span className={styles.shortTerm}>Bepul mutolaa</span>
+              </>
+            ) : wanted ? requestLabel : label}
           </button>
         ))}
       </div>
