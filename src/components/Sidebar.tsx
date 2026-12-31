@@ -107,12 +107,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
           active: isLinkActive('/cabinet', 'overview'),
         },
         {
-          label: 'Mening kitoblarim',
-          href: '/cabinet?tab=my_books',
-          icon: BookOpen,
-          active: isLinkActive('/cabinet', 'my_books'),
-        },
-        {
           label: 'Bildirishnoma',
           href: '/activity',
           icon: Bell,

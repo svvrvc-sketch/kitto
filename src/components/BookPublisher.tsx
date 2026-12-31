@@ -216,7 +216,7 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
       await booksService.addBook(newBook);
       rememberIsbn(user.id,isbn,newBook.title,newBook.author,coverUrl);
       showToast('Kitob muvaffaqiyatli joylashtirildi!', 'success');
-      router.push('/cabinet?tab=my_books');
+      router.push('/wishlist?tab=my_books');
     } catch (err) {
       console.error('Book add error:', err);
       showToast('Kitob joylashda xatolik yuz berdi', 'error');

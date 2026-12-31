@@ -17,6 +17,7 @@ import { Library, ReadingList, useReader } from './Reader';
 import { useBlocks } from './Trust';
 import { score, norm } from '@/lib/reader';
 import { supabase as readerDb,isSupabaseConfigured as connected } from '@/lib/supabase';
+import { MyBooks } from './MyBooks';
 import { useBookmarks } from '@/components/useBookmarks';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -44,7 +45,7 @@ import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, BookOpen, Bookmark, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, X, BookOpen, BookCopy, Bookmark, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -56,11 +57,12 @@ const conditionOf = (b: Book) => b.condition ? formatBookCondition(b.condition) 
 const CONDITIONS = ['Yangi', "A'lo holatda", "O'qilgan (yaxshi)", "O'rtacha"];
 const isPublicBook = (b: Book) => b.status !== 'swapped' && b.status !== 'in_exchange' && !b.isCompleted && (b as { is_available?: boolean }).is_available !== false && (b as { isAvailable?: boolean }).isAvailable !== false;
 
-export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?:string;saved?: boolean;kind?:SectionKind }) {
+export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shelfTab?:string;initialGenre?:string;saved?: boolean;kind?:SectionKind }) {
   const router = useRouter();
   const blocked=useBlocks();
   const {data:history,change,search}=useReader();
-  const [reading, setReading] = useState(false);
+  const reading = shelfTab === 'reading';
+  const mine = shelfTab === 'my_books';
   const [counts,setCounts]=useState<Record<string,number>>({});
   const { user, openAuthModal, openPhonePrompt, hasValidPhone } = useAuth();
   const { showToast } = useToast();
@@ -761,7 +763,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               return;
             }
             if (tab === 'my_listings') {
-              router.push('/cabinet?tab=my_books');
+              router.push('/wishlist?tab=my_books');
               return;
             }
             if (tab === 'saved') {
@@ -785,16 +787,23 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
           {saved && (
             <div className="exchange-choice library-switch">
               <div role="group" aria-label="Mening javonim">
-                <button type="button" aria-pressed={!reading} onClick={() => setReading(false)}>
+                <button type="button" aria-pressed={!reading && !mine} onClick={() => router.replace('/wishlist')}>
                   <Bookmark size={16} aria-hidden /> Saqlanganlar
                 </button>
-                <button type="button" aria-pressed={reading} onClick={() => setReading(true)}>
+                <button type="button" aria-pressed={reading} onClick={() => router.replace('/wishlist?tab=reading')}>
                   <BookOpen size={16} aria-hidden /> Mutolaa
+                </button>
+                <button type="button" aria-pressed={mine} onClick={() => router.replace('/wishlist?tab=my_books')}>
+                  <BookCopy size={16} aria-hidden /><span className="sm:hidden">Kitoblarim</span><span className="hidden sm:inline">Mening kitoblarim</span>
                 </button>
               </div>
             </div>
           )}
-          {saved && reading ? (
+          {saved && mine ? (
+            !user ? <button className="rounded-xl bg-[var(--wash)] px-5 py-3" onClick={() => openAuthModal()}>Tizimga kirish</button>
+            : loadFailed ? <button className="rounded-xl bg-[var(--wash)] px-5 py-3" onClick={() => window.location.reload()}>Qayta yuklash</button>
+            : <MyBooks myBooks={myListings} loading={isLoadingBooks} onDelete={handleDeleteBook}/>
+          ) : saved && reading ? (
             <ReadingList items={history.items} books={books.filter(b => !blocked.includes(b.ownerId))}
               change={change} open={handleOpenDetail} />
           ) : currentTab === 'profile' ? (
@@ -802,7 +811,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               myListingsCount={myListings.length}
               swappedCount={swappedListingsCount}
               savedCount={savedBookIds.size}
-              onGoToMyListings={() => router.push('/cabinet?tab=my_books')}
+              onGoToMyListings={() => router.push('/wishlist?tab=my_books')}
               onGoToSaved={() => router.push('/wishlist')}
               myBooks={myListings}
               onActivateBook={handleActivateBook}
@@ -950,7 +959,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
               )}
             </>
           )}
-          {saved && !reading && <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/> }
+          {saved && !reading && !mine && <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/> }
         </main>
 
 
@@ -967,7 +976,7 @@ export function BookFeed({ saved = false,kind,initialGenre='' }: { initialGenre?
         onDeleteBook={handleDeleteBook}
         onToggleComplete={handleToggleStatus}
         onStartChat={handleStartChatFromDetail}
-        onGoToMyListings={() => router.push('/cabinet?tab=my_books')}
+        onGoToMyListings={() => router.push('/wishlist?tab=my_books')}
         onOpenUserProfile={handleOpenUserProfile}
         onOpenSwapModal={handleOpenSwapModal}
         isSaved={selectedBook ? savedBookIds.has(selectedBook.id) : false}

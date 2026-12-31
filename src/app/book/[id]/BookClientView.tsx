@@ -242,7 +242,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
               </div>
               <div className={styles.actions}>
                 {isOwner ? (
-                  <Link href="/cabinet?tab=my_books" className={styles.primary}>
+                  <Link href="/wishlist?tab=my_books" className={styles.primary}>
                     Mening kitoblarim
                   </Link>
                 ) : restricted ? (
