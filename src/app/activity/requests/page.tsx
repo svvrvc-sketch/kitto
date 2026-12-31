@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { Hub } from "@/components/Hub";
 
 export default function Page() {
-  redirect('/wishlist?tab=requests');
+  return <Hub requests />;
 }

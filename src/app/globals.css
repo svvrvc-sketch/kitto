@@ -1807,14 +1807,13 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .catalog #bookshelf[data-empty=true] .books-empty {min-height:max(180px,calc(100dvh - var(--kit-top) - var(--dock-clearance,0px) - 222px))}
 }
 
-.unified form .search-requests {
-  position:relative;display:grid;place-items:center;flex:0 0 44px;
-  align-self:stretch;color:var(--accent);border-radius:0 11px 11px 0;
-}
-.unified form .search-requests::before {
-  content:"";position:absolute;left:0;height:20px;border-left:1px solid var(--divider-line);
-}
-.unified form .search-requests:is(:hover,:focus-visible) {background:var(--wash)}
 @media(max-width:359px) {
-  .unified .market-row input::placeholder {font-size:14px}
+  body .unified.kit-header>.market-row {gap:4px;width:calc(100% - 16px)}
+  .unified .site-actions {gap:0}
+  .unified .site-actions .requests-link {width:40px}
+  .mobile-page-bar {gap:4px;padding-inline:6px}
+  .mobile-page-bar .ml-auto :is(a,button) {width:38px}
+}
+@media(max-width:639px) {
+  body:has(.kit-dock) .unified .site-actions>a[href="/wishlist"] {display:none}
 }

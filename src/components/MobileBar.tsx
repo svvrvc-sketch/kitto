@@ -1,15 +1,28 @@
 'use client';
 
 import { useState } from 'react';
-import { Bell, Menu, Sun, Moon } from 'lucide-react';
+import { Bell, Menu, Sun, Moon, Inbox } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Sidebar } from './Sidebar';
 
 import { useTheme } from '@/context/ThemeContext';
 
+export function RequestsLink() {
+  const path = usePathname();
+  if (path === '/activity/requests') return null;
+  return (
+    <Link href="/activity/requests" className="requests-link grid size-11 place-items-center"
+      aria-label="So‘rovlarim" title="So‘rovlarim">
+      <Inbox size={19} strokeWidth={1.7} aria-hidden />
+    </Link>
+  );
+}
+
 export function TopActions() {
   const {isDark,toggleTheme} = useTheme();
   return <div className="ml-auto flex items-center">
+    <RequestsLink />
     <button type="button" className="grid size-11 place-items-center" onClick={toggleTheme}
       title={isDark ? 'Yorug‘ rejim' : 'Qorong‘i rejim'}>
       {isDark ? <Sun size={18}/> : <Moon size={18}/>}

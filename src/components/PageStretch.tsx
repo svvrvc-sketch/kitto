@@ -26,10 +26,10 @@ export function PageStretch() {
 
       const pane = target.closest('.thread-list, .chat-log');
       if (!pane && target.closest('.inbox')) return;
-      const root = pane ?? document.documentElement;
+      const root = pane ?? document.scrollingElement ?? document.documentElement;
       const page = pane
         ? pane.querySelector(':scope > [data-scroll-content]')
-        : target.closest('[data-page-content]') ?? target.closest('main') ?? document.querySelector('main');
+        : target.closest('[data-page-content]') ?? target.closest('main') ?? document.querySelector('[data-page-content],main');
       if (!(page instanceof HTMLElement) || !page.offsetHeight) return;
       for (let el: Element | null = target; el && el !== pane && el !== document.body; el = el.parentElement) {
         const style = getComputedStyle(el);
@@ -51,7 +51,8 @@ export function PageStretch() {
         if (Math.abs(x - drag.x) >= Math.abs(dy)) return reset();
         drag.edge = Math.sign(dy);
       }
-      const atEdge = drag.edge > 0 ? root.scrollTop <= 1 : root.scrollTop + root.clientHeight >= root.scrollHeight - 1;
+      const remaining = root.scrollHeight - root.clientHeight - root.scrollTop;
+      const atEdge = drag.edge > 0 ? root.scrollTop <= 1 : remaining <= 2;
       if (!atEdge || dy * drag.edge < 0) {
         motion?.cancel();
         motion = undefined;
@@ -63,9 +64,10 @@ export function PageStretch() {
 
       // Scrub a paused animation so the browser keeps control of native scrolling.
       if (!motion) {
+        const limit = drag.edge < 0 ? Math.min(68, root.clientHeight * 0.11) : 32;
         motion = page.animate([
           { translate: '0 0' },
-          { translate: '0 ' + drag.edge * 32 + 'px' },
+          { translate: '0 ' + drag.edge * limit + 'px' },
         ], { duration: 300, fill: 'both', easing: 'cubic-bezier(.2,.7,.35,1)' });
         motion.pause();
       }

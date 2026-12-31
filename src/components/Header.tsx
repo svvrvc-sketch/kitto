@@ -1,7 +1,7 @@
 "use client";
 
 import { Sidebar } from './Sidebar';
-import { MobileBar } from '@/components/MobileBar';
+import { MobileBar, RequestsLink } from '@/components/MobileBar';
 import { KittoImage } from '@/components/KittoImage';
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -20,7 +20,6 @@ import {
   Plus,
 
   Search,
-  Inbox,
 } from "lucide-react";
 import { AppTab } from "@/types/book";
 import { useAuth } from "@/context/AuthContext";
@@ -141,15 +140,10 @@ export const Header: React.FC<HeaderProps> = ({
               <button aria-label="Qidirish">
                 <Search size={19} />
               </button>
-              {pathname !== '/wishlist' && (
-                <Link href="/wishlist?tab=requests" className="search-requests"
-                  aria-label="So‘rovlarim" title="So‘rovlarim">
-                  <Inbox size={19} strokeWidth={1.7} aria-hidden />
-                </Link>
-              )}
             </form>
           )}
           <div className="site-actions">
+            <RequestsLink />
             <button
               onClick={toggleTheme}
               className="p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/60 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors shadow-2xs shrink-0"
