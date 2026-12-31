@@ -147,6 +147,17 @@ export const Header: React.FC<HeaderProps> = ({
             </form>
           )}
           <div className="site-actions">
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/60 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors shadow-2xs shrink-0"
+              title={isDark ? "Yorug‘ rejim" : "Qorong‘i rejim"}
+            >
+              {isDark ? (
+                <Sun className="w-[18px] h-[18px]" />
+              ) : (
+                <Moon className="w-[18px] h-[18px]" />
+              )}
+            </button>
             {isAuthenticated && user ? (
               <Link href="/activity" title="Bildirishnoma" aria-label="Bildirishnoma">
                 <Bell size={19} />
@@ -297,17 +308,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>{publishLabel}</span>
               </button>
             )}
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white/60 dark:bg-stone-800/60 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700 transition-colors shadow-2xs shrink-0"
-              title={isDark ? "Yorug‘ rejim" : "Qorong‘i rejim"}
-            >
-              {isDark ? (
-                <Sun className="w-4 h-4 text-teal-400" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </button>
+
           </div>
         </div>
       </header>

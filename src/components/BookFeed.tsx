@@ -62,7 +62,7 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
   const blocked=useBlocks();
   const {data:history,change,search}=useReader();
   const reading = shelfTab === 'reading';
-  const mine = shelfTab === 'my_books';
+  const mine = saved && !reading && shelfTab !== 'saved';
   const [counts,setCounts]=useState<Record<string,number>>({});
   const { user, openAuthModal, openPhonePrompt, hasValidPhone } = useAuth();
   const { showToast } = useToast();
@@ -767,7 +767,7 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
               return;
             }
             if (tab === 'saved') {
-              router.push('/wishlist');
+              router.push('/wishlist?tab=saved');
               return;
             }
             if (tab === 'home' && saved) return router.push('/catalog');
@@ -787,14 +787,14 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
           {saved && (
             <div className="exchange-choice library-switch">
               <div role="group" aria-label="Mening javonim">
-                <button type="button" aria-pressed={!reading && !mine} onClick={() => router.replace('/wishlist')}>
-                  <Bookmark size={16} aria-hidden /> Saqlanganlar
+                <button type="button" aria-pressed={mine} onClick={() => router.replace('/wishlist?tab=my_books')}>
+                  <BookCopy size={16} aria-hidden /><span className="sm:hidden">Kitoblarim</span><span className="hidden sm:inline">Mening kitoblarim</span>
                 </button>
                 <button type="button" aria-pressed={reading} onClick={() => router.replace('/wishlist?tab=reading')}>
                   <BookOpen size={16} aria-hidden /> Mutolaa
                 </button>
-                <button type="button" aria-pressed={mine} onClick={() => router.replace('/wishlist?tab=my_books')}>
-                  <BookCopy size={16} aria-hidden /><span className="sm:hidden">Kitoblarim</span><span className="hidden sm:inline">Mening kitoblarim</span>
+                <button type="button" aria-pressed={!reading && !mine} onClick={() => router.replace('/wishlist?tab=saved')}>
+                  <Bookmark size={16} aria-hidden /> Saqlanganlar
                 </button>
               </div>
             </div>
@@ -812,7 +812,7 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
               swappedCount={swappedListingsCount}
               savedCount={savedBookIds.size}
               onGoToMyListings={() => router.push('/wishlist?tab=my_books')}
-              onGoToSaved={() => router.push('/wishlist')}
+              onGoToSaved={() => router.push('/wishlist?tab=saved')}
               myBooks={myListings}
               onActivateBook={handleActivateBook}
               onOpenBookDetail={handleOpenDetail}

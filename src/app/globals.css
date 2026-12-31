@@ -1717,7 +1717,6 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .kit-header .home-menu:active {background:var(--wash)}
 }
 @media(max-width:639px){
-  .kit-header[data-inner=false] .site-actions>button:last-child {display:none}
 }
 @media(min-width:1024px){
   body:has(.desktop-sidebar) {
@@ -1760,7 +1759,7 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
     body:has(.desktop-sidebar),.desktop-sidebar,.inbox.h-screen,.kit-rail :is(a,button)>span {transition:none}
   }
   .kit-header .brand,.unified .site-actions .publish,.unified .site-actions a[title="Suhbatlar"],
-  .unified .site-actions>button:last-child,.unified .site-actions>a[href="/wishlist"],
+  .unified .site-actions>a[href="/wishlist"],
   .desktop-page-bar:not(.inbox > header) a[href="/"],.desktop-page-bar:not(.inbox > header) a[href="/"] + span {display:none}
   .kit-header .site-actions>a[href="/activity"]>span {display:none}
   .kit-header .site-actions #kit-profile-links a[href="/wishlist"] {display:none}

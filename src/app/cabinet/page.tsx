@@ -1,6 +1,6 @@
 'use client';
 import { KittoImage } from '@/components/KittoImage';
-import { MobileBar } from "@/components/MobileBar";
+import { MobileBar, TopActions } from "@/components/MobileBar";
 import {isSupabaseConfigured,supabase} from '@/lib/supabase'
 
 import { redirect } from 'next/navigation';
@@ -276,36 +276,18 @@ function CabinetContent() {
 
       {/* Main Content Pane */}
       <div className="flex flex-col min-h-screen">
-        <div className="cabinet-bar lg:hidden sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+        <div className="cabinet-bar sticky top-0 z-20 flex items-center justify-between px-4 py-3 bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200"
+              className="p-2 rounded-xl lg:!hidden"
               title="Menyu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="font-sans text-lg font-bold">Shaxsiy kabinet</div>
           </div>
-          <Link href="/activity" aria-label="Bildirishnoma" className="grid place-items-center w-11 h-11">
-            <Bell size={19}/>
-          </Link>
-          <div className="hidden sm:flex items-center gap-2">
-            <Link
-              href="/catalog"
-              className="p-2 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300"
-              title="Katalogga qaytish"
-            >
-              <Compass className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/add-book"
-              className="p-2 rounded-xl bg-teal-600 text-white shadow-xs"
-              title="Kitob qo'shish"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-            </Link>
-          </div>
+          <TopActions />
         </div>
 
         <input ref={avatarInputRef} type="file" accept="image/*" onChange={handleAvatarUpload} hidden />

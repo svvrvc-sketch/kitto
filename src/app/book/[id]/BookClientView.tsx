@@ -172,7 +172,7 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
       </ul>
     </section>
   );
-  const back = fromWishlist ? '/wishlist' : '/catalog';
+  const back = fromWishlist ? '/wishlist?tab=saved' : '/catalog';
   return (
     <div className={styles.page}>
       <Header showSearch />

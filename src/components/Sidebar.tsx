@@ -16,15 +16,12 @@ import {
   ShieldCheck,
   HelpCircle,
   X,
-  Sun,
-  Moon,
   House,
   Settings,
   Library,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useChat } from '@/context/ChatContext';
-import { useTheme } from '@/context/ThemeContext';
 import { Logo, LogoIcon } from './Logo';
 
 export interface SidebarProps {
@@ -54,7 +51,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
   const currentTab = searchParams.get('tab') || 'overview';
   const { user, isAuthenticated, logout, openAuthModal } = useAuth();
   const { totalUnreadCount } = useChat();
-  const { isDark, toggleTheme } = useTheme();
 
   const isLinkActive = (path: string, tab?: string) => {
     if (tab) {
@@ -158,9 +154,13 @@ const SidebarInner: React.FC<SidebarProps> = ({
     },
   ];
 
-  const sections = drawerOnly && pathname === '/'
-    ? navItems.map(group => ({ ...group, items: group.items.filter(item => item.href !== '/') }))
-    : navItems;
+  const sections = navItems.map(group => ({
+    ...group,
+    items: group.items.filter(({href}) =>
+      !(pathname === '/' && href === '/') &&
+      !(isAuthenticated && user && (href === '/cabinet' || href === '/cabinet?tab=profile'))
+    ),
+  })).filter(group => group.items.length);
 
   // Desktop hover rail
   if (desktop) {
@@ -199,15 +199,12 @@ const SidebarInner: React.FC<SidebarProps> = ({
               {user.avatar ? <KittoImage width={60} height={60} avatarFallback={user.name}
                 src={user.avatar} alt="" className="size-7 rounded-full object-cover" />
                 : <b className="grid size-7 place-items-center rounded-full bg-[var(--wash)] text-[var(--accent)]">{(user.name || 'K')[0].toUpperCase()}</b>}
-              <span>{user.name || 'Shaxsiy kabinet'}</span>
+              <span>Shaxsiy kabinet</span>
             </Link>
           ) : <button onClick={() => openAuthModal()}><UserIcon size={18}/><span>Kirish</span></button>}
           <Link href="/cabinet?tab=profile" aria-current={isLinkActive('/cabinet','profile') ? 'page' : undefined}>
             <Settings size={18}/><span>Sozlamalar</span>
           </Link>
-          <button onClick={toggleTheme}>
-            {isDark ? <Sun size={18}/> : <Moon size={18}/>}<span>{isDark ? 'Yorug‘ rejim' : 'Tungi rejim'}</span>
-          </button>
           {signedIn && <button onClick={logout} title="Tizimdan chiqish">
             <LogOut size={18}/><span>Tizimdan chiqish</span>
           </button>}
@@ -296,11 +293,11 @@ const SidebarInner: React.FC<SidebarProps> = ({
         {isAuthenticated && user ? (
           <div className="space-y-2">
             <div className="flex items-center justify-between p-2 rounded-xl bg-stone-100/80 dark:bg-stone-800/60">
-              <div className="flex items-center gap-2.5 min-w-0">
+              <Link href="/cabinet" onClick={onCloseMobile} className="flex items-center gap-2.5 min-w-0">
                 {user.avatar ? (
                   <KittoImage width={80} height={80}
                     avatarFallback={user.name} src={user.avatar}
-                    alt={user.name || 'Kitobxon'}
+                    alt=""
                     className="w-8 h-8 rounded-full object-cover border border-stone-200 dark:border-stone-700 shrink-0"
                   />
                 ) : (
@@ -310,19 +307,11 @@ const SidebarInner: React.FC<SidebarProps> = ({
                 )}
                 <div className="min-w-0">
                   <div className="text-xs font-bold truncate text-stone-900 dark:text-stone-100">
-                    {user.name || 'Kitobxon'}
+                    Shaxsiy kabinet
                   </div>
                 </div>
-              </div>
-
+              </Link>
               <div className="flex items-center gap-1 shrink-0">
-                <button
-                  onClick={toggleTheme}
-                  className="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-500 hover:text-amber-500 transition-colors"
-                  title="Mavzuni almashtirish"
-                >
-                  {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-                </button>
                 <button
                   onClick={() => { onCloseMobile?.(); logout(); }}
                   className="p-1.5 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-500 hover:text-red-600 transition-colors"
@@ -332,6 +321,10 @@ const SidebarInner: React.FC<SidebarProps> = ({
                 </button>
               </div>
             </div>
+            <Link href="/cabinet?tab=profile" onClick={onCloseMobile}
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-[var(--wash)]">
+              <Settings size={18}/>Sozlamalar
+            </Link>
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -340,13 +333,6 @@ const SidebarInner: React.FC<SidebarProps> = ({
               className="flex-1 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-xs"
             >
               <span>Kirish</span>
-            </button>
-            <button
-              onClick={toggleTheme}
-              className="p-2.5 rounded-xl border border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors shrink-0"
-              title="Mavzuni almashtirish"
-            >
-              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
           </div>
         )}

@@ -303,7 +303,6 @@ export function Hub({requests = false}: {requests?: boolean}) {
         <div className="menu-title">
           <BackLink compact fallback={requests ? "/activity" : "/"} />
           <h1>{requests ? "So‘rovlarim" : "Bildirishnoma"}</h1>
-          {!requests && user && online && <Requests uid={user.id} shortcut />}
         </div>
         {!user ? (
           <section className={s.guest}>
