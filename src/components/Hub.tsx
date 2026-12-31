@@ -1,11 +1,10 @@
 "use client";
-import { durationText } from '@/lib/exchangeDuration';
+import { MarketCard } from './MarketCard';
 import { BackLink } from "@/components/BackLink";
-import { KittoImage } from '@/components/KittoImage';
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bell, BookOpen, Bookmark } from "lucide-react";
+import { Bell } from "lucide-react";
 import { supabase, isSupabaseConfigured as online } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
@@ -16,7 +15,6 @@ import { Requests } from "./Requests";
 import { useBlocks } from "./Trust";
 import { booksService } from "@/services/db";
 
-import { priceLabel, listingNames } from "@/lib/listings";
 import type { Book } from "@/types/book";
 import s from "./hub.module.css";
 
@@ -120,41 +118,10 @@ export function Discover() {
     <section className="market-books" aria-label="Kitoblar">
       {!!list.length && (
           <div className="market-grid">
-            {shown.map((b) => {
-              const type =
-                b.swapTerm?.type || (b.type === "gift" ? "gift" : "permanent");
-              return (
-                <article key={b.id}>
-                  <Link href={path(b.id)}>
-                    <div className="market-cover">
-                      {b.coverUrl ? (
-                        <KittoImage sizes="(max-width: 639px) 46vw, (max-width: 1080px) 30vw, 270px" src={b.coverUrl} alt="" loading="lazy" />
-                      ) : (
-                        <BookOpen size={36} />
-                      )}
-                    </div>
-                    <strong>
-                      {priceLabel(type, b.swapTerm?.priceUZS) ||
-                        (b.swapTerm?.exchangeMode==='temporary'?'Almashuv · ' + durationText(b.swapTerm.durationPreset):listingNames[type])}
-                    </strong>
-                    <h3>{b.title}</h3>
-                    <p>{b.author}</p>
-                    <span>Ko‘rish</span>
-                  </Link>
-                  <button
-                    type="button"
-                    aria-label={b.title + " — saqlash"}
-                    aria-pressed={savedBookIds.has(b.id)}
-                    onClick={() => save(b.id)}
-                  >
-                    <Bookmark strokeWidth={1.55}
-                      size={19}
-                      fill={savedBookIds.has(b.id) ? "currentColor" : "none"}
-                    />
-                  </button>
-                </article>
-              );
-            })}
+            {shown.map(book => (
+              <MarketCard key={book.id} book={book} href={path(book.id)}
+                saved={savedBookIds.has(book.id)} onSave={save} />
+            ))}
           </div>
       )}
     </section>

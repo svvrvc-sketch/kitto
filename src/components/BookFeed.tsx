@@ -17,6 +17,7 @@ import { Library, ReadingList, useReader } from './Reader';
 import { useBlocks } from './Trust';
 import { score, norm } from '@/lib/reader';
 import { supabase as readerDb,isSupabaseConfigured as connected } from '@/lib/supabase';
+import { MarketCard } from './MarketCard';
 import { MyBooks } from './MyBooks';
 import { useBookmarks } from '@/components/useBookmarks';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -926,6 +927,14 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
                 </div>
               ) : isLoadingBooks ? (
                 <BookGridSkeleton count={8} />
+              ) : filteredBooks.length > 0 && currentTab !== 'my_listings' ? (
+                <div className="market-grid feed-results">
+                  {filteredBooks.map(book => (
+                    <MarketCard key={book.id} book={book}
+                      href={`/book/${encodeURIComponent(book.id)}${saved ? '?from=wishlist' : ''}`}
+                      saved={savedBookIds.has(book.id)} onSave={handleToggleSave} />
+                  ))}
+                </div>
               ) : filteredBooks.length > 0 ? (
                 <div className="feed-results grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                   {filteredBooks.map((book) => (
