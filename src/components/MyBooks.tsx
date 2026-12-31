@@ -2,7 +2,7 @@
 import {useState,useMemo} from 'react';
 import {useRouter,useSearchParams} from 'next/navigation';
 import Link from 'next/link';
-import {BookOpen,Search,X,Trash2} from 'lucide-react';
+import {BookCopy,BookOpen,Search,X,Trash2} from 'lucide-react';
 import {KittoImage} from './KittoImage';
 import {listingNames} from '@/lib/listings';
 import {Book} from '@/types/book';
@@ -49,7 +49,7 @@ export function MyBooks({myBooks, loading, onDelete}: {
   }, [myBooks, myBooksFilterStatus, myBooksSearchQuery]);
 
   return (
-    <div id="bookshelf" data-empty={myBooks.length === 0} className="library space-y-4 animate-in fade-in duration-200">
+    <div id="bookshelf" data-empty={myBooks.length === 0} className={`space-y-4 animate-in fade-in duration-200 ${myBooks.length ? "library" : ""}`}>
       {/* Search & Filter Bar */}
       {myBooks.length > 0 && (
       <div className="library-tools flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
@@ -170,17 +170,17 @@ export function MyBooks({myBooks, loading, onDelete}: {
           ))}
         </div>
       ) : (
-        <div className="shelf-empty py-8 sm:py-12 text-center">
-          <div className="shelf-art" aria-hidden="true"/>
-          <h3 className="font-sans text-base font-bold text-stone-900 dark:text-stone-100">
+        <div className="py-8 px-3 text-center">
+          <BookCopy className="mx-auto mb-3 text-[var(--accent)]" size={28} strokeWidth={1.7} aria-hidden />
+          <h2 className="font-semibold">
             {!myBooksSearchQuery && myBooksFilterStatus === 'active' ? 'Faol kitoblaringiz yo‘q' : myBooksSearchQuery || myBooksFilterStatus !== 'all' ? 'Mos kitob topilmadi' : 'Hali kitob joylamagansiz'}
-          </h3>
-          <p className="text-xs text-stone-500 max-w-sm mx-auto mt-1 mb-5">
+          </h2>
+          <p className="mt-2 text-sm text-[var(--muted)]">
             {!myBooksSearchQuery && myBooksFilterStatus === 'active'
               ? 'Faol e’lonlaringiz shu yerda ko‘rinadi.'
               : myBooksSearchQuery || myBooksFilterStatus !== 'all'
               ? 'Boshqa kalit so‘z bilan qidiring yoki filtrlarni tozalang.'
-              : 'O‘qib bo‘lgan kitobingizni shu yerga joylang.'}
+              : 'Kitob qo‘shish uchun «Joylash»ni bosing.'}
           </p>
           {myBooksSearchQuery || myBooksFilterStatus !== 'all' ? (
             <button
@@ -189,7 +189,7 @@ export function MyBooks({myBooks, loading, onDelete}: {
                 setMyBooksSearchQuery('');
                 setMyBooksFilterStatus('all');
               }}
-              className="inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-stone-200 dark:bg-zinc-800 text-stone-800 dark:text-stone-200 font-semibold text-xs"
+              className="mt-4 inline-flex items-center gap-2 py-2 px-4 rounded-xl bg-stone-200 dark:bg-zinc-800 text-stone-800 dark:text-stone-200 font-semibold text-xs"
             >
               Filtrni tozalash
             </button>
