@@ -1593,14 +1593,14 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
 #cabinet-profile .reader-totals strong {font-size:16px}
 #cabinet-profile .reader-totals > :is(a,button):is(:hover,:active,[aria-current]),
 #cabinet-profile .reader-actions > :is(a,button):hover,
-.cabinet-info summary:hover,.cabinet-requests:hover {background:var(--wash)}
-.cabinet-info,.cabinet-requests {border-top:1px solid var(--line)}
-.cabinet-info summary,.cabinet-requests {
+.cabinet-info summary:hover {background:var(--wash)}
+.cabinet-info {border-top:1px solid var(--line)}
+.cabinet-info summary {
   display:flex;align-items:center;gap:9px;min-height:45px;padding:0 18px;
-  font-size:14px;font-weight:400;color:var(--accent);list-style:none;cursor:pointer;
+  font-size:14px;font-weight:500;color:var(--accent);list-style:none;cursor:pointer;
 }
 .cabinet-info summary::-webkit-details-marker {display:none}
-.cabinet-info summary svg:last-child,.cabinet-requests svg:last-child {margin-left:auto;transition:transform .18s}
+.cabinet-info summary svg:last-child {margin-left:auto;transition:transform .18s}
 .cabinet-info[open] summary svg:last-child {transform:rotate(180deg)}
 #cabinet-profile .reader-details {display:grid;border:0;padding:0 18px 6px;gap:0}
 #cabinet-profile .reader-details > div {
@@ -1798,4 +1798,11 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .mobile-page-bar + .desktop-page-bar {display:none}
   .mobile-page-bar:has(+ .desktop-page-bar) button[aria-label="Menyu"] {display:grid;place-items:center;width:44px;height:44px}
   .inbox[data-reading=true] > .mobile-page-bar {display:none}
+}
+
+.catalog .library-switch button {font-weight:400}
+@media (max-width: 419px) {
+  .catalog .library-switch > div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog .library-switch button {flex-direction:row;gap:6px;font-size:13px}
+  .catalog #bookshelf[data-empty=true] .books-empty {min-height:max(180px,calc(100dvh - var(--kit-top) - var(--dock-clearance,0px) - 222px))}
 }

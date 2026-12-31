@@ -30,7 +30,7 @@ import {
   Menu,
   Bell,
   Search,
-  Settings, ChevronDown, ChevronRight, Inbox,
+  Settings, ChevronDown,
   ExternalLink,
   MessageSquare,
   Repeat,
@@ -349,10 +349,6 @@ function CabinetContent() {
                 </dl>
               </details>
             )}
-            <Link className="cabinet-requests" href="/activity/requests">
-              <Inbox size={17} aria-hidden />So‘rovlarim
-              <ChevronRight size={17} aria-hidden />
-            </Link>
           </section>
           )}
 

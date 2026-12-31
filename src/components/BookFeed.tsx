@@ -18,6 +18,7 @@ import { useBlocks } from './Trust';
 import { score, norm } from '@/lib/reader';
 import { supabase as readerDb,isSupabaseConfigured as connected } from '@/lib/supabase';
 import { MarketCard } from './MarketCard';
+import { Requests } from './Requests';
 import { MyBooks } from './MyBooks';
 import { useBookmarks } from '@/components/useBookmarks';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
@@ -46,7 +47,7 @@ import { UZBEKISTAN_REGIONS } from '@/lib/regions';
 import { BOOK_CATEGORIES, formatBookCondition, normalizeBookCategory } from '@/lib/book-constants';
 import { booksService, STORAGE_BOOKS_KEY, mapRowToBook } from '@/services/db';
 import { BookGridSkeleton } from '@/components/BookCardSkeleton';
-import { Search, X, BookOpen, BookCopy, Bookmark, SlidersHorizontal, ChevronDown } from 'lucide-react';
+import { Search, X, BookOpen, BookCopy, Inbox, Bookmark, SlidersHorizontal, ChevronDown } from 'lucide-react';
 
 const SESSION_GEO_COORDS_KEY = 'kitto_user_coords';
 const STORAGE_GEO_DISMISSED_KEY = 'kitto_geo_prompt_dismissed';
@@ -63,7 +64,9 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
   const blocked=useBlocks();
   const {data:history,change,search}=useReader();
   const reading = shelfTab === 'reading';
-  const mine = saved && !reading && shelfTab !== 'saved';
+  const requests = saved && shelfTab === 'requests';
+  const bookmarks = saved && shelfTab === 'saved';
+  const mine = saved && !reading && !requests && !bookmarks;
   const [counts,setCounts]=useState<Record<string,number>>({});
   const { user, openAuthModal, openPhonePrompt, hasValidPhone } = useAuth();
   const { showToast } = useToast();
@@ -794,13 +797,20 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
                 <button type="button" aria-pressed={reading} onClick={() => router.replace('/wishlist?tab=reading')}>
                   <BookOpen size={16} aria-hidden /> Mutolaa
                 </button>
-                <button type="button" aria-pressed={!reading && !mine} onClick={() => router.replace('/wishlist?tab=saved')}>
+                <button type="button" aria-pressed={bookmarks} onClick={() => router.replace('/wishlist?tab=saved')}>
                   <Bookmark size={16} aria-hidden /> Saqlanganlar
+                </button>
+                <button type="button" aria-pressed={requests} onClick={() => router.replace('/wishlist?tab=requests')}>
+                  <Inbox size={16} aria-hidden /> So‘rovlarim
                 </button>
               </div>
             </div>
           )}
-          {saved && mine ? (
+          {requests ? (
+            !user ? <button className="rounded-xl bg-[var(--wash)] px-5 py-3" onClick={() => openAuthModal()}>Tizimga kirish</button>
+            : connected ? <Requests key={user.id} uid={user.id} />
+            : <p role="status">Serverga ulanish sozlanmagan.</p>
+          ) : mine ? (
             !user ? <button className="rounded-xl bg-[var(--wash)] px-5 py-3" onClick={() => openAuthModal()}>Tizimga kirish</button>
             : loadFailed ? <button className="rounded-xl bg-[var(--wash)] px-5 py-3" onClick={() => window.location.reload()}>Qayta yuklash</button>
             : <MyBooks myBooks={myListings} loading={isLoadingBooks} onDelete={handleDeleteBook}/>
@@ -968,7 +978,7 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
               )}
             </>
           )}
-          {saved && !reading && !mine && <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/> }
+          {bookmarks && <Library books={books.filter(b=>!blocked.includes(b.ownerId))}/> }
         </main>
 
 
