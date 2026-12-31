@@ -1,4 +1,5 @@
 'use client';
+import { relatedBooks } from '@/lib/related-books';
 import { durationText } from '@/lib/exchangeDuration';
 import { BackLink } from "@/components/BackLink";
 import {isCatalogCover} from '@/lib/catalog-cover';
@@ -128,26 +129,14 @@ export const BookClientView: React.FC<BookClientViewProps> = ({
   const temporary = book?.swapTerm?.type === 'temporary';
   const unavailable = book?.status !== 'active' || book?.isCompleted;
   const restricted = !!book && blocked.includes(book.ownerId);
-  const related = React.useMemo(() => {
-    if (!book) return [];
-    const priority = (item: Book) =>
-      Number(item.category === book.category) +
-      2 * Number(item.author === book.author);
-    return allBooks
-      .filter(
-        (item) =>
-          item.id !== book.id &&
-          item.status === 'active' &&
-          !item.isCompleted &&
-          !blocked.includes(item.ownerId),
-      )
-      .sort((a, b) => priority(b) - priority(a))
-      .slice(0, 6);
-  }, [allBooks, book, blocked]);
+  const related = React.useMemo(
+    () => book ? relatedBooks(book, allBooks, blocked) : [],
+    [allBooks, book, blocked],
+  );
   const suggestions = book && related.length > 0 && (
-    <section className={styles.related} aria-label="Boshqa kitoblar">
+    <section className={styles.related} aria-label="O‘xshash kitoblar">
       <div>
-        <h2>Boshqa kitoblar</h2>
+        <h2>O‘xshash kitoblar</h2>
         <Link href="/catalog">
           Katalog <ChevronRight size={16} />
         </Link>
