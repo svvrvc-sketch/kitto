@@ -1593,14 +1593,14 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
 #cabinet-profile .reader-totals strong {font-size:16px}
 #cabinet-profile .reader-totals > :is(a,button):is(:hover,:active,[aria-current]),
 #cabinet-profile .reader-actions > :is(a,button):hover,
-.cabinet-info summary:hover {background:var(--wash)}
-.cabinet-info {border-top:1px solid var(--line)}
-.cabinet-info summary {
+.cabinet-info summary:hover,.cabinet-requests:hover {background:var(--wash)}
+.cabinet-info,.cabinet-requests {border-top:1px solid var(--line)}
+.cabinet-info summary,.cabinet-requests {
   display:flex;align-items:center;gap:9px;min-height:45px;padding:0 18px;
-  font-size:14px;font-weight:500;color:var(--accent);list-style:none;cursor:pointer;
+  font-size:14px;font-weight:400;color:var(--accent);list-style:none;cursor:pointer;
 }
 .cabinet-info summary::-webkit-details-marker {display:none}
-.cabinet-info summary svg:last-child {margin-left:auto;transition:transform .18s}
+.cabinet-info summary svg:last-child,.cabinet-requests svg:last-child {margin-left:auto;transition:transform .18s}
 .cabinet-info[open] summary svg:last-child {transform:rotate(180deg)}
 #cabinet-profile .reader-details {display:grid;border:0;padding:0 18px 6px;gap:0}
 #cabinet-profile .reader-details > div {

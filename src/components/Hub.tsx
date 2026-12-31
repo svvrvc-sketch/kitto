@@ -268,7 +268,7 @@ export function Hub({requests = false}: {requests?: boolean}) {
       <Header hideLogin />
       <main className={s.main}>
         <div className="menu-title">
-          <BackLink compact fallback={requests ? "/activity" : "/"} />
+          <BackLink compact fallback={requests ? "/cabinet" : "/"} />
           <h1>{requests ? "So‘rovlarim" : "Bildirishnoma"}</h1>
         </div>
         {!user ? (
