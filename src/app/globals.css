@@ -1678,7 +1678,7 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
     display:grid;place-items:center;flex:none;width:44px;height:44px;
     border-radius:12px;color:inherit;background:transparent;
   }
-  .mobile-page-bar a {margin-left:auto}
+  .mobile-page-bar > a.menu-back {margin-left:0}
   .mobile-page-bar :is(button,a):active {background:var(--wash)}
   html:not(.dark) :is(.inbox,.guest-inbox) .mobile-page-bar {background:white;color:#1b241d}
   .inbox[data-reading=true] > .mobile-page-bar,

@@ -1,6 +1,7 @@
 "use client";
 
 import { Sidebar } from './Sidebar';
+import { markActivityVisit } from './BackLink';
 import { MobileBar, RequestsLink } from '@/components/MobileBar';
 import { KittoImage } from '@/components/KittoImage';
 import React, { useState, useEffect, useRef } from "react";
@@ -156,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </button>
             {isAuthenticated && user ? (
-              <Link href="/activity" title="Bildirishnoma" aria-label="Bildirishnoma">
+              <Link href="/activity" onClick={markActivityVisit} title="Bildirishnoma" aria-label="Bildirishnoma">
                 <Bell size={19} />
                 <span>Bildirishnoma</span>
               </Link>
