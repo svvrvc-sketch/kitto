@@ -1,7 +1,6 @@
 "use client";
 import { MarketCard } from './MarketCard';
 import { PageBar } from './PageBar';
-import { BackLink } from "@/components/BackLink";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -10,7 +9,6 @@ import { supabase, isSupabaseConfigured as online } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
 import { useBookmarks } from "./useBookmarks";
-import { Header } from "./Header";
 import { BottomNav } from "./BottomNav";
 import { Requests } from "./Requests";
 import { useBlocks } from "./Trust";
@@ -266,14 +264,8 @@ export function Hub({requests = false}: {requests?: boolean}) {
   const { user, openAuthModal } = useAuth();
   return (
     <>
-      {requests ? <Header hideLogin /> : <PageBar title="Bildirishnomalar" />}
+      <PageBar title={requests ? "So‘rovlarim" : "Bildirishnomalar"} fallback={requests ? "/wishlist" : "/"} />
       <main className={s.main}>
-        {requests && (
-          <div className="menu-title">
-            <BackLink compact fallback="/activity" />
-            <h1>So‘rovlarim</h1>
-          </div>
-        )}
         {!user ? (
           <section className={s.guest}>
             {<Bell size={30} />}
