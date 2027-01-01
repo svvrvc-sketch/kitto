@@ -38,7 +38,7 @@
 .meta strong {font-size:16px;font-variant-numeric:tabular-nums}
 .meta small {color:var(--muted);font-size:13px}
 .peer {grid-column:1/-1;min-height:42px}
-.peer b {margin-left:auto;color:var(--foreground);text-align:right;font-size:14px;font-weight:500}
+.peer b {margin-left:6px;color:var(--foreground);text-align:left;font-size:14px;font-weight:500}
 .peer svg {flex:none}
 .ticket p {grid-column:1/-1;color:var(--muted);font-size:14px}
 .actions {grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
@@ -78,7 +78,6 @@
 }
 @container (min-width:561px) {
   .ticket:has(.actions:not(:empty)) .peer {grid-column:1;justify-content:flex-start}
-  .ticket:has(.actions:not(:empty)) .peer b {margin-left:6px}
   .ticket:has(.actions:not(:empty)) .actions {grid-column:2;grid-row:2;align-self:end}
   .ticket .peer {border:0;padding-top:0}
 }
