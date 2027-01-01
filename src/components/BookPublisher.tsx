@@ -224,12 +224,15 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
   };
 
   return (
-    <div className="publisher-page">
-      <header className="sticky z-30 flex items-center">
-        <BackLink compact fallback={wanted ? "/wanted" : "/"} />
-        <h1 className="text-base font-normal">E’lon joylash</h1>
+    <div className="publisher-page min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
+      <header className="publisher-bar sticky z-30 grid items-center">
+        <BackLink compact fallback={wanted ? "/wanted" : "/catalog"} />
+        <h1>E’lon joylash</h1>
       </header>
-      <main className="guide publisher max-w-3xl w-full mx-auto px-4 sm:px-6 pb-8">
+
+      <div className="flex flex-col flex-1 min-h-screen">
+        {/* Content Body */}
+        <main className="guide publisher flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
             <div className="exchange-choice">
               <div role="group" aria-label="E’lon maqsadi">
                 {([false, true] as const).map(seeking => {
@@ -537,7 +540,8 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
               </button>
             </div>
           </form>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
