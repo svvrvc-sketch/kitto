@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
+import { PageBar } from './PageBar';
 import { BackLink } from "@/components/BackLink";
 import { KittoImage } from '@/components/KittoImage';
 import type {SwapType as SectionKind} from '@/types/book'
@@ -749,9 +750,8 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
         {/* Geolocation Banner / Prompt */}
         <GeolocationPrompt isOpen={isGeoPromptOpen} onAllow={handleAllowGeo} onSkip={handleSkipGeo} />
 
-        {/* Main Header with Region location trigger */}
-        <Header
-          mobileTitle={saved ? "Mening javonim" : kind ? sections[kind][0] : effectiveCategory || "Barcha kitoblar"}
+        {saved ? <PageBar title="Mening javonim" /> : <Header
+          mobileTitle={kind ? sections[kind][0] : effectiveCategory || "Barcha kitoblar"}
           publish={kind?handleOpenAddBookModal:undefined}
           publishLabel={kind?sections[kind][2]:undefined}
           darkMode={isDark}
@@ -784,7 +784,7 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
           myListingsCount={myListings.length}
           unreadChatCount={totalUnreadCount}
           onOpenSupport={() => setIsSupportModalOpen(true)}
-        />
+        />}
 
         {/* Main Content Area */}
         <main className="catalog flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 sm:pb-16">
@@ -847,7 +847,7 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
             <>
               {/* Editorial Tab Header */}
               <section className="discover">
-                <div className="catalog-heading">
+                {!saved && <div className="catalog-heading">
                   <div className="menu-title">
                     <BackLink compact fallback="/catalog" />
                     <div>
@@ -863,7 +863,7 @@ export function BookFeed({ saved = false,shelfTab,kind,initialGenre='' }: { shel
                       </p>}
                     </div>
                   </div>
-                </div>
+                </div>}
 
                 {!saved && searchBar}
                 {!saved && !searchQuery && history.queries.length>0 && <details className="reader">

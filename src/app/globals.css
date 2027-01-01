@@ -1819,16 +1819,16 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   body:has(.kit-dock) .unified .site-actions>a[href="/wishlist"] {display:none}
 }
 
-.publisher-bar {
+.page-bar {
   top:var(--kit-top);height:53px;padding:4px 12px;grid-template-columns:44px 1fr 44px;
   background:var(--background);border-bottom:1px solid var(--divider-line);
   font-size:16px;font-weight:400;
 }
 @media(min-width:1024px) {
-  .publisher-bar {height:64px;padding-inline:24px}
+  .page-bar {height:64px;padding-inline:24px}
 }
 
-.publisher-bar h1 {margin:0;text-align:center;font-size:16px;font-weight:400}
+.page-bar h1 {margin:0;text-align:center;font-size:16px;font-weight:400}
 @keyframes publisher-enter {
   from {transform:translateY(100dvh)}
   to {transform:translateY(0)}

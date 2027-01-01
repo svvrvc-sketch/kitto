@@ -1,5 +1,6 @@
 "use client";
 import { MarketCard } from './MarketCard';
+import { PageBar } from './PageBar';
 import { BackLink } from "@/components/BackLink";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -265,12 +266,14 @@ export function Hub({requests = false}: {requests?: boolean}) {
   const { user, openAuthModal } = useAuth();
   return (
     <>
-      <Header hideLogin />
+      {requests ? <Header hideLogin /> : <PageBar title="Bildirishnomalar" />}
       <main className={s.main}>
-        <div className="menu-title">
-          <BackLink compact fallback={requests ? "/activity" : "/"} />
-          <h1>{requests ? "So‘rovlarim" : "Bildirishnoma"}</h1>
-        </div>
+        {requests && (
+          <div className="menu-title">
+            <BackLink compact fallback="/activity" />
+            <h1>So‘rovlarim</h1>
+          </div>
+        )}
         {!user ? (
           <section className={s.guest}>
             {<Bell size={30} />}

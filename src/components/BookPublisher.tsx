@@ -2,7 +2,7 @@
 
 import { supabase } from '@/lib/supabase';
 import { exchangeDuration, durationText } from '@/lib/exchangeDuration';
-import { BackLink } from "@/components/BackLink";
+import { PageBar } from './PageBar';
 import {isCatalogCover} from '@/lib/catalog-cover';
 import { KittoImage } from '@/components/KittoImage';
 import { priced, priceLabel, listingType } from '@/lib/listings';
@@ -225,10 +225,7 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
 
   return (
     <div className="publisher-page min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
-      <header className="publisher-bar sticky z-30 grid items-center">
-        <BackLink compact fallback={wanted ? "/wanted" : "/catalog"} />
-        <h1>E’lon joylash</h1>
-      </header>
+      <PageBar title="E’lon joylash" fallback={wanted ? "/wanted" : "/catalog"} />
 
       <div className="flex flex-col flex-1 min-h-screen">
         {/* Content Body */}
