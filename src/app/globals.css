@@ -1691,7 +1691,6 @@ main.market .banner-slide[data-art="advertise"] h1 {font-size:clamp(24px,2.8vw,4
 }
 @media(min-width:1024px){.inbox .thread-heading button.new-reader {display:none}}
 @media(max-width:639px){
-  .publisher > h1 {display:none}
 }
 @media(max-width:1023px){
   .inbox .chat-search .thread-heading:has(.new-reader) {position:absolute;right:10px;z-index:2;height:46px}
@@ -1820,4 +1819,17 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
 }
 @media(max-width:639px) {
   body:has(.kit-dock) .unified .site-actions>a[href="/wishlist"] {display:none}
+}
+
+.publisher-page {min-height:100dvh;background:var(--background)}
+.publisher-page > header {top:var(--kit-top);padding:4px 10px;background:var(--background)}
+.publisher-page > header h1 {margin:0 0 0 6px;font-size:16px;font-weight:400}
+.publisher-page .publisher {padding-top:0;animation:none}
+.publisher-page .publisher > .exchange-choice:first-of-type {margin-top:0}
+@keyframes publisher-enter {
+  from {transform:translateY(100dvh)}
+  to {transform:translateY(0)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .publisher-page {animation:publisher-enter 340ms cubic-bezier(.22,.75,.24,1)}
 }

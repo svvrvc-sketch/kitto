@@ -1,6 +1,5 @@
 'use client';
 
-import { MobileBar } from '@/components/MobileBar';
 import { supabase } from '@/lib/supabase';
 import { exchangeDuration, durationText } from '@/lib/exchangeDuration';
 import { BackLink } from "@/components/BackLink";
@@ -29,7 +28,6 @@ import { Book, SwapType, DurationPreset, BookLocation, SwapTerm } from '@/types/
 import { booksService } from '@/services/db';
 import { uploadImageToStorage } from '@/utils/storage';
 import { YandexMapPicker, Coordinates } from '@/components/YandexMapPicker';
-import { LogoIcon } from '@/components/Logo';
 import { BOOK_CATEGORIES } from '@/lib/book-constants';
 import { UZBEKISTAN_REGIONS, regionFromLocation, specificLocation } from '@/lib/regions';
 import { regionForCoordinates } from '@/lib/geo-utils';
@@ -226,38 +224,12 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F2E9] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col">
-      {/* Clean Store Header */}
-      <MobileBar title={wanted ? "Kitob izlash" : "E’lon joylash"} />
-      <header className="desktop-page-bar sticky top-0 z-30 w-full bg-[#F6F2E9]/90 dark:bg-stone-900/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2 group">
-              <LogoIcon size={32} />
-              <span className="font-sans text-lg font-bold">Kitto</span>
-            </Link>
-            <span className="text-stone-300 dark:text-stone-700">/</span>
-            <BackLink fallback={wanted ? "/wanted" : "/catalog"} />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/cabinet"
-              className="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 text-xs font-semibold"
-            >
-              Kabinetim
-            </Link>
-          </div>
-        </div>
+    <div className="publisher-page">
+      <header className="sticky z-30 flex items-center">
+        <BackLink compact fallback={wanted ? "/wanted" : "/"} />
+        <h1 className="text-base font-normal">E’lon joylash</h1>
       </header>
-
-      <div className="flex flex-col flex-1 min-h-screen">
-        {/* Content Body */}
-        <main className="guide publisher flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
-          {/* Header */}
-            <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight">
-              E’lon joylash
-            </h1>
+      <main className="guide publisher max-w-3xl w-full mx-auto px-4 sm:px-6 pb-8">
             <div className="exchange-choice">
               <div role="group" aria-label="E’lon maqsadi">
                 {([false, true] as const).map(seeking => {
@@ -565,8 +537,7 @@ function AddBookContent({ wanted: initialWanted }: { wanted: boolean }) {
               </button>
             </div>
           </form>
-        </main>
-      </div>
+      </main>
     </div>
   );
 }

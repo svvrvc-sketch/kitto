@@ -370,7 +370,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
 
 export function DesktopSidebar() {
   const pathname = usePathname();
-  if (/^\/(admin|auth|login)(\/|$)/.test(pathname)) return null;
+  if (/^\/(admin|auth|login|add-book|wanted\/new)(\/|$)/.test(pathname)) return null;
   return (
     <div className="desktop-sidebar">
       <Sidebar desktop />
