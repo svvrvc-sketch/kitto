@@ -1724,15 +1724,16 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
 @media(min-width:1024px){
   body:has(.desktop-sidebar) {
     --rail-size:64px; padding-inline-start:var(--rail-size);
-    transition:padding-inline-start .22s ease;
   }
-  body:has(.desktop-sidebar :focus-visible),
-  body:has(.desktop-sidebar:hover) {--rail-size:244px}
+  .desktop-sidebar:is(:hover,:has(:focus-visible)) {
+    width:244px;
+    box-shadow:8px 0 24px rgb(0 0 0 / 12%);
+  }
   .desktop-sidebar {
     display:block;position:fixed;inset:var(--kit-top) auto 0 0;width:var(--rail-size);
-    z-index:35;transition:width .22s ease;
+    z-index:35;transition:width .22s ease,box-shadow .22s ease;
   }
-  .inbox.h-screen {left:var(--rail-size);transition:left .22s ease}
+  .inbox.h-screen {left:var(--rail-size)}
   .kit-rail {
     --row:clamp(34px,calc(8dvh - 6px),48px);
     display:flex;flex-direction:column;gap:8px;height:100%;overflow:hidden;
@@ -1762,7 +1763,7 @@ html:not(.dark) .inbox > header.desktop-page-bar :is(a,span,svg,button) {color:i
   .kit-rail nav>div:first-child {padding-bottom:8px}
   .rail-dot {position:absolute;left:28px;top:6px;width:7px;height:7px;border-radius:50%;background:#29aa73}
   @media (prefers-reduced-motion:reduce) {
-    body:has(.desktop-sidebar),.desktop-sidebar,.inbox.h-screen,.kit-rail :is(a,button)>span {transition:none}
+    .desktop-sidebar,.kit-rail :is(a,button)>span {transition:none}
   }
   .kit-header .brand,.unified .site-actions .publish,.unified .site-actions a[title="Suhbatlar"],
   .unified .site-actions>a[href="/wishlist"],
