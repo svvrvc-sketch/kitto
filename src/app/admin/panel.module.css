@@ -1,0 +1,213 @@
+.panel {
+  max-width: 1120px;
+  margin: auto;
+  padding: 0 22px 112px;
+  font-size: 14px;
+}
+.panel header,
+.tools,
+.filters,
+.metric,
+.panel article,
+.panel aside,
+.filters label,
+.panel nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel header,
+.tools,
+.metric {
+  justify-content: space-between;
+}
+.panel header {
+  height: 64px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+.panel h1,
+.panel h2,
+.panel b {
+  font-weight: 500;
+}
+.panel h1 {
+  font-size: 19px;
+}
+.panel h2 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.panel button,
+.filters label,
+.filters select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 13px;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.panel button:hover,
+.panel button[aria-pressed='true'] {
+  background: var(--wash);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.panel button:disabled {
+  opacity: 0.6;
+}
+.tools {
+  margin: 22px 0;
+}
+.panel nav {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.panel nav button {
+  background: none;
+  border-color: transparent;
+}
+.panel section,
+.cards button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+}
+.cards,
+.summary,
+.filters {
+  display: grid;
+  gap: 14px;
+}
+.cards {
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 14px;
+}
+.cards button {
+  text-align: left;
+  white-space: normal;
+}
+.cards svg {
+  float: right;
+  color: var(--accent);
+}
+.cards strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 500;
+  margin: 9px 0 3px;
+  color: var(--accent);
+}
+.panel small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.summary {
+  grid-template-columns: 1.6fr 1fr;
+}
+.metric {
+  padding-top: 10px;
+}
+.chart {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  align-items: end;
+  text-align: center;
+  height: 166px;
+  font-size: 12px;
+}
+.chart i {
+  display: block;
+  background: var(--accent);
+  width: 62%;
+  margin: 6px auto;
+  border-radius: 5px;
+}
+.filters {
+  grid-template-columns: 1fr auto;
+  margin-bottom: 12px;
+}
+.filters label,
+.filters input,
+.filters select {
+  min-width: 0;
+}
+.filters input {
+  background: none;
+  width: 100%;
+}
+.panel article {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+}
+.panel article > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.panel article > span {
+  background: var(--wash);
+  color: var(--accent);
+  padding: 5px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.panel article a:hover {
+  text-decoration: underline;
+}
+.panel p {
+  text-align: center;
+  padding: 28px;
+}
+@media (max-width: 700px) {
+  .panel {
+    padding-inline: 12px;
+  }
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .panel section,
+  .cards button {
+    padding: 13px;
+  }
+  .cards,
+  .summary,
+  .filters {
+    gap: 8px;
+  }
+  .summary,
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  .panel nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    flex: 1;
+    gap: 2px;
+  }
+  .panel nav button,
+  .tools button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .tools {
+    gap: 3px;
+    margin: 12px 0;
+  }
+  .panel article {
+    flex-wrap: wrap;
+  }
+  .panel article > div {
+    flex-basis: 55%;
+  }
+  .panel aside {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .chart small {
+    font-size: 10px;
+  }
+}

@@ -478,7 +478,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [isHydrated, user, hasValidPhone]);
 
-  const isAdmin = user?.role === 'admin';
+  const [adminAccount,setAdminAccount]=useState('');
+  const accountId=user?.id;
+  useEffect(()=>{
+    if(!accountId || !isSupabaseConfigured)return;
+    const abort=new AbortController();
+    supabase.auth.getSession().then(async ({data:{session}})=>{
+      if(session?.user.id!==accountId)return;
+      const response=await fetch('/api/admin',{method:'HEAD',signal:abort.signal,
+        headers:{Authorization:'Bearer '+session.access_token}});
+      if(!abort.signal.aborted && response.status===204)setAdminAccount(accountId);
+    }).catch(()=>{});
+    return ()=>abort.abort();
+  },[accountId]);
+  const isAdmin = !!accountId && adminAccount===accountId;
 
   return (
     <AuthContext.Provider

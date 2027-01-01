@@ -1,39 +1,71 @@
+import { appButton } from './miniapp';
+import { label, sections, type Snapshot } from './admin-model';
 import { loginDB } from './telegram-login';
 import { telegramRequest } from './notices';
 
 // Never derive this destination from chat contents or mutable profile fields.
 export const adminId = process.env.TELEGRAM_ADMIN_CHAT_ID || '5111794979';
 
-export async function getLiveSiteStats() {
-  const db = loginDB();
-  const total = async (table: string, status?: string) => {
-    const query = db.from(table).select('*', { count: 'exact', head: true });
-    const { count, error } = await (status
-      ? query.eq('status', status)
-      : query);
-    return error || count === null
-      ? '—'
-      : count.toLocaleString('en-US').replaceAll(',', ' ');
-  };
-  const [users, books, active, swapped, reading, votes] = await Promise.all([
-    total('profiles'),
-    total('books'),
-    total('books', 'active'),
-    total('books', 'swapped'),
-    total('books', 'temporarily_given'),
-    db.from('regional_votes').select('votes_count'),
-  ]);
-  const count =
-    votes.data?.reduce((sum, r) => sum + Number(r.votes_count || 0), 0) ?? '—';
-  return [
-    '<b>Kitto statistikasi</b>',
-    'Kitobxonlar — ' + users,
-    'Kitoblar — ' + books,
-    'Faol e’lonlar — ' + active,
-    'Almashilgan — ' + swapped,
-    'Mutolaada — ' + reading,
-    'Hududlar bo‘yicha ovozlar — ' + count,
-  ].join('\n');
+const menu = (text: string, key: string) => ({
+  text,
+  callback_data: 'menu:' + key,
+});
+const escapeText = (s: string) =>
+  s
+    .slice(0, 60)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+
+export async function adminMenu(command: string) {
+  const { data, error } = await loginDB().rpc('kitto_admin_snapshot');
+  if (error || !data) throw Error('Statistics unavailable');
+  const d: Snapshot = data;
+  const section = Object.hasOwn(sections, command)
+    ? (command as keyof typeof sections)
+    : null;
+  const rows = [
+    [menu('Hisoblar', 'members'), menu('E’lonlar', 'listings')],
+    [menu('So‘rovlar', 'tickets'), menu('Izlanmoqda', 'searches')],
+    [menu('Amallar tarixi', 'history'), menu('Umumiy statistika', 'stats')],
+    [
+      appButton(
+        'Panelni ochish',
+        '/admin' + (section ? '?tab=' + section : ''),
+      ),
+    ],
+    [menu('Yangilash', command), menu('Bosh menyu', 'start')],
+  ];
+  const lines = section
+    ? [
+        '<b>' + sections[section] + '</b>',
+        ...(d[section].length
+          ? d[section]
+              .slice(0, 6)
+              .map(
+                (r) =>
+                  escapeText(r.title) + ' · ' + escapeText(label(r.status)),
+              )
+          : ['Hozircha ma’lumot yo‘q.']),
+      ]
+    : [
+        '<b>Kitto · Admin paneli</b>',
+        'Hisoblar — ' + d.users + ' · Profillar — ' + d.profiles,
+        'Tasdiqlangan — ' + d.confirmed,
+        '7 kunda yangi — ' + d.joined + ' · Kirgan — ' + d.signed,
+        '',
+        'Kitoblar — ' + d.books + ' · Faol — ' + d.active,
+        'Yakunlangan — ' + d.swapped + ' · Mutolaada — ' + d.reading,
+        'So‘rovlar — ' + d.requests + ' · Kutilmoqda — ' + d.pending,
+        'Izlanayotgan kitoblar — ' + d.wanted,
+        'Hududlar bo‘yicha ovozlar — ' + d.votes,
+      ];
+  lines.push(
+    '',
+    new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Tashkent' }) +
+      ' · Toshkent',
+  );
+  return { text: lines.join('\n'), reply_markup: { inline_keyboard: rows } };
 }
 
 export async function notifyAdminNewUser() {

@@ -39,10 +39,16 @@ const {POST:start}=await import('../src/app/api/auth/send-telegram-code/route.ts
 const {POST:verify}=await import('../src/app/api/auth/verify-telegram-code/route.ts');
 const {POST:hook}=await import('../src/app/api/telegram-webhook/route.ts');
 const replies=[];
+const {GET:adminAPI}=await import('../src/app/api/admin/route.ts');
+let verifiedAdmin=false;
+const adminChat=Number(process.env.TELEGRAM_ADMIN_CHAT_ID||'5111794979');
 let account;
 global.fetch=async (url,init)=>{
  const path=new URL(url).pathname;
  const body=init.body?JSON.parse(init.body):{};
+ if(path.endsWith('/kitto_admin_snapshot'))return Response.json({users:30,members:[{title:'<sample>',status:'confirmed'}]});
+ if(path.endsWith('/auth/v1/user'))return Response.json({id:'test',app_metadata:{kitto_telegram:String(verifiedAdmin?adminChat:12)}});
+ if(path.endsWith('/profiles'))return Response.json([{role:'user'}]);
  if(path.endsWith('/sendMessage')||path.endsWith('/answerCallbackQuery')||path.endsWith('/editMessageText')) {replies.push(body);return Response.json({ok:true});}
  if(path.endsWith('/kitto_begin_login')) {
   const rows=await query('select public.kitto_begin_login($1,$2,$3,$4) ok',body.p_id,body.p_name,body.p_username,body.p_challenge);
@@ -165,6 +171,19 @@ for(const name of ['add','saved','messages','profile','activity','site']) {
  await update({text:'/'+name});
  assert(replies.at(-1).reply_markup.inline_keyboard[0][0].web_app.url.startsWith('https://kitto-fakv.vercel.app/'));
 }
+await update({text:'/admin'});
+assert(replies.at(-1).text.includes('faqat administrator'));
+await call('menu:members');
+assert(replies.at(-1).text.includes('faqat administrator'));
+await update({text:'/admin',from:{id:adminChat},chat:{id:adminChat,type:'private'}});
+assert(replies.at(-1).text.includes('Hisoblar — 30'));
+await update({text:'/members',from:{id:adminChat},chat:{id:adminChat,type:'private'}});
+assert(replies.at(-1).text.includes('&lt;sample&gt;'));
+assert.equal((await adminAPI(new Request('https://unit.invalid',{headers:{cookie:'kitto_user_role=admin'}}))).status,401);
+const panelReq=new Request('https://unit.invalid',{headers:{authorization:'Bearer sample'}});
+assert.equal((await adminAPI(panelReq)).status,403);
+verifiedAdmin=true;
+assert.equal((await (await adminAPI(panelReq)).json()).users,30);
 console.log('PASS menus, mini app routes, callback edits, search, OTP privacy and admin boundary');
 
 // Exercise production-only registration without contacting Telegram.

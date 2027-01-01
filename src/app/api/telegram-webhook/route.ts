@@ -1,7 +1,8 @@
+import { sections } from '@/lib/admin-model';
 import { botMenu } from '@/lib/bot-menu';
 import { deliver, telegramRequest } from '@/lib/notices';
 import { approveBrowser, authenticWebhook, telegramLogin, loginDB } from '@/lib/telegram-login';
-import { adminId, getLiveSiteStats } from '@/lib/telegram-admin';
+import { adminId, adminMenu } from '@/lib/telegram-admin';
 
 const ok = () => Response.json({ ok: true });
 const send = (id: number, text: string, reply_markup?: object) =>
@@ -19,11 +20,12 @@ async function showMenu(
   messageId?: number,
 ) {
   const admin = String(id) === adminId;
-  const page = botMenu(command, query);
-  if (command === 'stats') {
-    page.text = admin
-      ? await getLiveSiteStats()
-      : 'Bu bo‘lim faqat administrator uchun.';
+  let page = botMenu(command, query);
+  if (command==='admin'||command==='stats'||Object.hasOwn(sections,command)) {
+    if(admin) page=await adminMenu(command);
+    else page.text='Bu bo‘lim faqat administrator uchun.';
+  } else if(admin && command==='start'){
+    page.reply_markup.inline_keyboard.push([{text:'Admin paneli',callback_data:'menu:admin'}]);
   }
   if (messageId) {
     await telegramRequest('editMessageText', {

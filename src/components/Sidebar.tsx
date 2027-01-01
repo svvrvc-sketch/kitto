@@ -49,7 +49,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentTab = searchParams.get('tab') || 'overview';
-  const { user, isAuthenticated, logout, openAuthModal } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout, openAuthModal } = useAuth();
   const { totalUnreadCount } = useChat();
 
   const isLinkActive = (path: string, tab?: string) => {
@@ -205,6 +205,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
           <Link href="/cabinet?tab=profile" aria-current={isLinkActive('/cabinet','profile') ? 'page' : undefined}>
             <Settings size={18}/><span>Sozlamalar</span>
           </Link>
+          {isAdmin && <Link href="/admin"><ShieldCheck size={18}/><span>Admin paneli</span></Link>}
           {signedIn && <button onClick={logout} title="Tizimdan chiqish">
             <LogOut size={18}/><span>Tizimdan chiqish</span>
           </button>}
@@ -321,6 +322,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
                 </button>
               </div>
             </div>
+            {isAdmin && <Link href="/admin" onClick={onCloseMobile} className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-[var(--wash)]"><ShieldCheck size={18}/>Admin paneli</Link>}
             <Link href="/cabinet?tab=profile" onClick={onCloseMobile}
               className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-[var(--wash)]">
               <Settings size={18}/>Sozlamalar
