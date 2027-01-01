@@ -64,7 +64,10 @@ export function PageStretch() {
 
       // Scrub a paused animation so the browser keeps control of native scrolling.
       if (!motion) {
-        const limit = drag.edge < 0 ? Math.min(68, root.clientHeight * 0.11) : 32;
+        const chat = root.matches('.thread-list, .chat-log');
+        const limit = chat
+          ? Math.min(76, root.clientHeight * 0.18)
+          : drag.edge < 0 ? Math.min(68, root.clientHeight * 0.11) : 32;
         motion = page.animate([
           { translate: '0 0' },
           { translate: '0 ' + drag.edge * limit + 'px' },

@@ -215,10 +215,10 @@ const SidebarInner: React.FC<SidebarProps> = ({
 
   // Mobile drawer
   const content = (
-    <aside className="account-rail h-full w-full max-w-full flex flex-col justify-between p-4 bg-white dark:bg-[#222820] border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200">
-      <div className="space-y-4">
+    <aside className="account-rail h-full w-full max-w-full flex flex-col justify-between p-3 bg-white dark:bg-[#222820] border-r border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 select-none shrink-0 transition-all duration-200">
+      <div className="space-y-2">
         {/* 2. Brand */}
-        <div className="flex items-center justify-between px-2 pt-1 pb-1">
+        <div className="flex items-center justify-between px-1">
           <Link href="/" aria-label="Kitto — Bosh sahifa" onClick={onCloseMobile} className="flex min-h-11 items-center gap-2.5 rounded-xl">
             <Logo size={26} />
           </Link>
@@ -351,7 +351,7 @@ const SidebarInner: React.FC<SidebarProps> = ({
             className="fixed inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
           />
-          <div className="relative w-72 max-w-[85vw] h-full bg-white dark:bg-[#222820] shadow-2xl z-10 animate-in slide-in-from-left duration-200 overflow-y-auto">
+          <div className="relative w-[248px] max-w-[75vw] h-full bg-white dark:bg-[#222820] shadow-2xl z-10 animate-in slide-in-from-left duration-200 overflow-y-auto">
             {content}
           </div>
         </div>

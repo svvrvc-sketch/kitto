@@ -338,7 +338,7 @@ body :is(input,textarea,select):focus {outline:2px solid #779968;outline-offset:
 .welcome li {position:relative;padding-top:24px}
 .welcome li > div svg {background:var(--wash);color:var(--accent);width:48px;height:48px;padding:11px;border-radius:14px}
 .rail-groups > [role="group"] + [role="group"] {
-  margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+  margin-top:6px;padding-top:6px;border-top:1px solid var(--line);
 }
 .account-rail {background:var(--panel);border-color:var(--line)}
 .account-rail :is(a,button).w-full {padding:13px;border-radius:15px}
@@ -668,7 +668,10 @@ aside.h-full {overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:
 aside.h-full > div {flex-shrink:0}
 .account-rail :is(button,a).w-full {padding:10px 12px;min-height:42px}
 .account-rail :is(button,a) {overflow-wrap:anywhere}
-.drawer aside {padding-bottom:max(16px,var(--kit-bottom))}
+.drawer aside {padding-bottom:max(12px,var(--kit-bottom));gap:10px}
+.drawer .rail-groups a {min-height:40px;padding:8px 10px;font-weight:400}
+.drawer .account-rail button[title] {min-width:40px;min-height:40px}
+.inbox :is(.thread-list,.chat-log) {overscroll-behavior-y:none}
 .cabinet-bar button {min-height:42px;min-width:42px}
 .admin-panel .overflow-x-auto {overscroll-behavior-x:contain}
 .admin-panel table {min-width:720px}
